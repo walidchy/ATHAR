@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="ATHAR geometric emblem">
-  <rect width="64" height="64" rx="14" fill="#201B15"/>
-  <!-- Outer Khatam 8-point star representing Moroccan heritage & lasting knowledge -->
-  <rect x="16" y="16" width="32" height="32" stroke="#E8CBA1" stroke-width="2.2" transform="rotate(0 32 32)"/>
-  <rect x="16" y="16" width="32" height="32" stroke="#B58B50" stroke-width="2.2" transform="rotate(45 32 32)"/>
-  <!-- Inner sanctuary diamond & trace dot -->
-  <polygon points="32,20 44,32 32,44 20,32" fill="#27594D" stroke="#F5EFE4" stroke-width="1.6"/>
-  <circle cx="32" cy="32" r="3.6" fill="#E8CBA1"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><clipPath id="r"><path d="M0 0H48L0 48Z"/></clipPath><clipPath id="g"><path d="M48 0V48H0Z"/></clipPath></defs><path d="M7.7 0H48V40.3L40.3 48H0V7.7Z" fill="#201B15"/><polygon points="24.00,8.16 28.64,12.80 35.20,12.80 35.20,19.36 39.84,24.00 35.20,28.64 35.20,35.20 28.64,35.20 24.00,39.84 19.36,35.20 12.80,35.20 12.80,28.64 8.16,24.00 12.80,19.36 12.80,12.80 19.36,12.80" fill="#A65C39" clip-path="url(#r)"/><polygon points="24.00,8.16 28.64,12.80 35.20,12.80 35.20,19.36 39.84,24.00 35.20,28.64 35.20,35.20 28.64,35.20 24.00,39.84 19.36,35.20 12.80,35.20 12.80,28.64 8.16,24.00 12.80,19.36 12.80,12.80 19.36,12.80" fill="#1B6A54" clip-path="url(#g)"/><path d="M37.62 10.38 10.38 37.62" stroke="#201B15" stroke-width="2.21"/><circle cx="24.0" cy="24.0" r="3.41" fill="#D48E27"/></svg>

@@ -1,0 +1,48 @@
+/** The mark: one khatam, half raw clay and half glazed. What ATHAR does to a craft. */
+const STAR = (() => {
+  const points: string[] = [];
+  for (let k = 0; k < 16; k++) {
+    const radius = k % 2 === 0 ? 21 : 21 * 0.76536686;
+    const a = (k * Math.PI) / 8 - Math.PI / 2;
+    points.push(`${(24 + radius * Math.cos(a)).toFixed(2)},${(24 + radius * Math.sin(a)).toFixed(2)}`);
+  }
+  return points.join(" ");
+})();
+
+export function Mark({ size = 28, className }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className={className}>
+      <defs>
+        <clipPath id="athar-raw"><path d="M0 0H48L0 48Z" /></clipPath>
+        <clipPath id="athar-glazed"><path d="M48 0V48H0Z" /></clipPath>
+      </defs>
+      <polygon points={STAR} fill="#A65C39" clipPath="url(#athar-raw)" />
+      <polygon points={STAR} fill="#1B6A54" clipPath="url(#athar-glazed)" />
+      <path d="M41.5 6.5 6.5 41.5" stroke="var(--bg, #F5EFE4)" strokeWidth="2.2" />
+      <circle cx="24" cy="24" r="3.4" fill="#D48E27" />
+    </svg>
+  );
+}
+
+export function Logo({ compact = false }: { compact?: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-2.5">
+      <Mark size={30} />
+      <span className="flex items-baseline gap-2 leading-none">
+        <span className="display text-[1.22rem] font-semibold tracking-[0.2em]" lang="en" dir="ltr">ATHAR</span>
+        {!compact && <span className="display text-[1.3rem] text-[var(--muted)]" lang="ar" dir="rtl">أثر</span>}
+      </span>
+    </span>
+  );
+}
+
+/** A single eight-point star, the unit of every wall in ATHAR. */
+export function Star({ size = 16, className, style }: { size?: number; className?: string; style?: React.CSSProperties }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className={className} style={style}>
+      <polygon points={STAR} fill="currentColor" />
+    </svg>
+  );
+}
+
+export const STAR_POINTS = STAR;
