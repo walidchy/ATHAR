@@ -6,7 +6,7 @@ Maintainer: Walid Chyboub (`chyboubwalid@gmail.com` — https://walidchyboub.com
 | Module | Status | Verification |
 |---|---|---|
 | Monorepo, Docs, Architecture, ER Diagram, ADRs | Completed | Files written under `docs/` |
-| FastAPI Modular Monolith & Normalized SQLAlchemy ORM | Completed | `pytest` 7/7 passed |
+| FastAPI Modular Monolith & Normalized SQLAlchemy ORM | Completed | `pytest` 7/7 passed; backend dependency audit clean |
 | Auth (scrypt/Argon2id + HttpOnly cookies) & RBAC | Completed & Verified | Tested 401/403/200 flows |
 | SSRF URL validation & Source Rights Enforcement | Completed & Verified | `EMBED_ONLY` & private IPs blocked |
 | Async Ingestion Pipeline & Draft Course Generator | Completed & Verified | Full E2E test passed |
