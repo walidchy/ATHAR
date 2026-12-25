@@ -26,6 +26,7 @@ export function Navbar() {
 
   const handleLogout = async () => {
     await logout();
+    setOpen(false);
     router.push("/");
   };
 
@@ -94,12 +95,13 @@ export function Navbar() {
               <button
                 key={l}
                 onClick={() => setLocale(l)}
+                aria-pressed={locale === l}
                 className={`px-1.5 py-0.5 rounded uppercase font-medium ${
                   locale === l
                     ? "bg-[var(--athar-atlas)] text-[#FBF7F0]"
                     : "text-[var(--athar-ink-muted)] hover:text-[var(--athar-ink)]"
                 }`}
-                aria-label={`Switch language to ${l}`}
+                aria-label={`${t("language_label")} ${l}`}
               >
                 {l}
               </button>
@@ -109,7 +111,8 @@ export function Navbar() {
           <button
             onClick={toggleTheme}
             className="rounded-md border border-[var(--athar-border)] p-2 text-[var(--athar-ink)] hover:bg-[var(--athar-surface-muted)]"
-            aria-label="Toggle color theme"
+            aria-label={t("theme_toggle")}
+            aria-pressed={theme === "dark"}
           >
             {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
           </button>
@@ -148,29 +151,46 @@ export function Navbar() {
         </div>
 
         <button
-          onClick={() => setOpen(!open)}
+          onClick={() => setOpen((isOpen) => !isOpen)}
           className="lg:hidden rounded-md border border-[var(--athar-border)] p-2"
-          aria-label="Toggle navigation menu"
+          aria-label={open ? t("menu_close") : t("menu_open")}
+          aria-expanded={open}
+          aria-controls="mobile-navigation"
+          type="button"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
       {open && (
-        <div className="lg:hidden border-t border-[var(--athar-border)] bg-[var(--athar-surface)] px-4 py-4 space-y-3">
+        <div
+          id="mobile-navigation"
+          className="lg:hidden border-t border-[var(--athar-border)] bg-[var(--athar-surface)] px-4 py-4 space-y-3"
+        >
           <div className="flex flex-col gap-2">
-            {links.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="py-1.5 text-sm font-medium"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {links.map((item) => {
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={`rounded-md px-2 py-1.5 text-sm font-medium ${
+                    active
+                      ? "bg-[var(--athar-surface-muted)] text-[var(--athar-atlas)]"
+                      : "text-[var(--athar-ink-muted)] hover:bg-[var(--athar-surface-muted)] hover:text-[var(--athar-ink)]"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
             {user && (
               <>
+                <Link href="/profile" onClick={() => setOpen(false)} className="py-1.5 text-sm font-medium">
+                  {t("nav_profile")}
+                </Link>
                 <Link href="/dashboard" onClick={() => setOpen(false)} className="py-1.5 text-sm font-medium">
                   {t("nav_dashboard")}
                 </Link>
@@ -180,7 +200,7 @@ export function Navbar() {
               </>
             )}
             {hasRole("admin", "reviewer") && (
-              <Link href="/admin" onClick={() => setOpen(false)} className="py-1.5 text-sm font-medium text-[var(--athar-terracotta)]">
+              <Link href="/admin" onClick={() => setOpen(false)} aria-current={pathname === "/admin" ? "page" : undefined} className="py-1.5 text-sm font-medium text-[var(--athar-terracotta)]">
                 {t("nav_admin")}
               </Link>
             )}
@@ -191,6 +211,8 @@ export function Navbar() {
                 <button
                   key={l}
                   onClick={() => setLocale(l)}
+                  aria-pressed={locale === l}
+                  aria-label={`${t("language_label")} ${l}`}
                   className={`px-2 py-1 text-xs rounded uppercase ${
                     locale === l ? "bg-[var(--athar-atlas)] text-white" : "border border-[var(--athar-border)]"
                   }`}
@@ -199,7 +221,13 @@ export function Navbar() {
                 </button>
               ))}
             </div>
-            <button onClick={toggleTheme} className="rounded-md border border-[var(--athar-border)] p-1.5">
+            <button
+              onClick={toggleTheme}
+              className="rounded-md border border-[var(--athar-border)] p-1.5"
+              aria-label={t("theme_toggle")}
+              aria-pressed={theme === "dark"}
+              type="button"
+            >
               {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
             </button>
           </div>
