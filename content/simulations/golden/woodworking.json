@@ -1,0 +1,964 @@
+{
+ "cases": [
+  {
+   "challenge": "mark-tenon",
+   "name": "solution",
+   "state": {
+    "near": 8,
+    "far": 16
+   },
+   "score": 100.0,
+   "passed": true,
+   "criteria": [
+    {
+     "id": "thickness",
+     "weight": 55.0,
+     "earned": 55.0,
+     "ok": true,
+     "data": {
+      "want": 8.0,
+      "got": 8.0
+     }
+    },
+    {
+     "id": "centred",
+     "weight": 45.0,
+     "earned": 45.0,
+     "ok": true,
+     "data": {
+      "off": 0.0
+     }
+    }
+   ],
+   "report": {
+    "near": 8.0,
+    "far": 16.0,
+    "third": 8.0
+   }
+  },
+  {
+   "challenge": "mark-tenon",
+   "name": "empty",
+   "state": {},
+   "score": 0.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "thickness",
+     "weight": 55.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "want": 8.0,
+      "got": null
+     }
+    },
+    {
+     "id": "centred",
+     "weight": 45.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "off": null
+     }
+    }
+   ],
+   "report": {
+    "near": null,
+    "far": null,
+    "third": 8.0
+   }
+  },
+  {
+   "challenge": "mark-tenon",
+   "name": "off-centre",
+   "state": {
+    "near": 6,
+    "far": 14
+   },
+   "score": 55.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "thickness",
+     "weight": 55.0,
+     "earned": 55.0,
+     "ok": true,
+     "data": {
+      "want": 8.0,
+      "got": 8.0
+     }
+    },
+    {
+     "id": "centred",
+     "weight": 45.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "off": -2.0
+     }
+    }
+   ],
+   "report": {
+    "near": 6.0,
+    "far": 14.0,
+    "third": 8.0
+   }
+  },
+  {
+   "challenge": "mark-tenon",
+   "name": "too-thick",
+   "state": {
+    "near": 6,
+    "far": 18
+   },
+   "score": 45.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "thickness",
+     "weight": 55.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "want": 8.0,
+      "got": 12.0
+     }
+    },
+    {
+     "id": "centred",
+     "weight": 45.0,
+     "earned": 45.0,
+     "ok": true,
+     "data": {
+      "off": 0.0
+     }
+    }
+   ],
+   "report": {
+    "near": 6.0,
+    "far": 18.0,
+    "third": 8.0
+   }
+  },
+  {
+   "challenge": "square-frame",
+   "name": "solution",
+   "state": {
+    "lean": 0,
+    "diagonal": 500
+   },
+   "score": 100.0,
+   "passed": true,
+   "criteria": [
+    {
+     "id": "diagonals",
+     "weight": 65.0,
+     "earned": 65.0,
+     "ok": true,
+     "data": {
+      "difference": 0.0,
+      "limit": 1.0
+     }
+    },
+    {
+     "id": "reading",
+     "weight": 35.0,
+     "earned": 35.0,
+     "ok": true,
+     "data": {
+      "got": 500.0
+     }
+    }
+   ],
+   "report": {
+    "d1": 500.0,
+    "d2": 500.0
+   }
+  },
+  {
+   "challenge": "square-frame",
+   "name": "empty",
+   "state": {},
+   "score": 0.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "diagonals",
+     "weight": 65.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "difference": 33.62,
+      "limit": 1.0
+     }
+    },
+    {
+     "id": "reading",
+     "weight": 35.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "got": null
+     }
+    }
+   ],
+   "report": {
+    "d1": 516.53,
+    "d2": 482.91
+   }
+  },
+  {
+   "challenge": "square-frame",
+   "name": "leaning",
+   "state": {
+    "lean": 6,
+    "diagonal": 500
+   },
+   "score": 35.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "diagonals",
+     "weight": 65.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "difference": 7.2,
+      "limit": 1.0
+     }
+    },
+    {
+     "id": "reading",
+     "weight": 35.0,
+     "earned": 35.0,
+     "ok": true,
+     "data": {
+      "got": 500.0
+     }
+    }
+   ],
+   "report": {
+    "d1": 503.59,
+    "d2": 496.39
+   }
+  },
+  {
+   "challenge": "panel-movement",
+   "name": "solution",
+   "state": {
+    "cut": "radial",
+    "gap": 3.4
+   },
+   "score": 100.0,
+   "passed": true,
+   "criteria": [
+    {
+     "id": "cut",
+     "weight": 40.0,
+     "earned": 40.0,
+     "ok": true,
+     "data": {
+      "cut": "radial"
+     }
+    },
+    {
+     "id": "gap",
+     "weight": 60.0,
+     "earned": 60.0,
+     "ok": true,
+     "data": {
+      "need": 3.37,
+      "got": 3.4
+     }
+    }
+   ],
+   "report": {
+    "movement": 3.366
+   }
+  },
+  {
+   "challenge": "panel-movement",
+   "name": "empty",
+   "state": {},
+   "score": 0.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "cut",
+     "weight": 40.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "cut": null
+     }
+    },
+    {
+     "id": "gap",
+     "weight": 60.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "need": 6.3,
+      "got": null
+     }
+    }
+   ],
+   "report": {
+    "movement": 6.3
+   }
+  },
+  {
+   "challenge": "panel-movement",
+   "name": "flat-sawn",
+   "state": {
+    "cut": "tangential",
+    "gap": 6.3
+   },
+   "score": 60.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "cut",
+     "weight": 40.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "cut": "tangential"
+     }
+    },
+    {
+     "id": "gap",
+     "weight": 60.0,
+     "earned": 60.0,
+     "ok": true,
+     "data": {
+      "need": 6.3,
+      "got": 6.3
+     }
+    }
+   ],
+   "report": {
+    "movement": 6.3
+   }
+  },
+  {
+   "challenge": "panel-movement",
+   "name": "tight",
+   "state": {
+    "cut": "radial",
+    "gap": 0
+   },
+   "score": 40.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "cut",
+     "weight": 40.0,
+     "earned": 40.0,
+     "ok": true,
+     "data": {
+      "cut": "radial"
+     }
+    },
+    {
+     "id": "gap",
+     "weight": 60.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "need": 3.37,
+      "got": 0.0
+     }
+    }
+   ],
+   "report": {
+    "movement": 3.366
+   }
+  },
+  {
+   "challenge": "stool",
+   "name": "solution",
+   "state": {
+    "ops": [
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-fl",
+      "turn": 0,
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "rail",
+      "slot": "rail-f",
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "stretcher",
+      "slot": "str-f",
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-fr",
+      "turn": 1,
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-bl",
+      "turn": 3,
+      "bench": "B"
+     },
+     {
+      "op": "place",
+      "part": "rail",
+      "slot": "rail-b",
+      "bench": "B"
+     },
+     {
+      "op": "place",
+      "part": "stretcher",
+      "slot": "str-b",
+      "bench": "B"
+     },
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-br",
+      "turn": 2,
+      "bench": "B"
+     },
+     {
+      "op": "place",
+      "part": "rail",
+      "slot": "rail-l",
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "rail",
+      "slot": "rail-r",
+      "bench": "A"
+     },
+     {
+      "op": "close"
+     },
+     {
+      "op": "place",
+      "part": "seat",
+      "slot": "seat",
+      "bench": "A"
+     }
+    ]
+   },
+   "score": 100.0,
+   "passed": true,
+   "criteria": [
+    {
+     "id": "joints",
+     "weight": 50.0,
+     "earned": 50.0,
+     "ok": true,
+     "data": {
+      "closed": 16,
+      "total": 16
+     }
+    },
+    {
+     "id": "parts",
+     "weight": 20.0,
+     "earned": 20.0,
+     "ok": true,
+     "data": {
+      "placed": 11,
+      "total": 11
+     }
+    },
+    {
+     "id": "clean",
+     "weight": 30.0,
+     "earned": 30.0,
+     "ok": true,
+     "data": {
+      "faults": 0
+     }
+    }
+   ],
+   "report": {
+    "placed": [
+     "leg-bl",
+     "leg-br",
+     "leg-fl",
+     "leg-fr",
+     "rail-b",
+     "rail-f",
+     "rail-l",
+     "rail-r",
+     "seat",
+     "str-b",
+     "str-f"
+    ],
+    "aside": [],
+    "closedJoints": 16,
+    "totalJoints": 16,
+    "faults": []
+   }
+  },
+  {
+   "challenge": "stool",
+   "name": "empty",
+   "state": {},
+   "score": 0.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "joints",
+     "weight": 50.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "closed": 0,
+      "total": 16
+     }
+    },
+    {
+     "id": "parts",
+     "weight": 20.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "placed": 0,
+      "total": 11
+     }
+    },
+    {
+     "id": "clean",
+     "weight": 30.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "faults": 0
+     }
+    }
+   ],
+   "report": {
+    "placed": [],
+    "aside": [],
+    "closedJoints": 0,
+    "totalJoints": 16,
+    "faults": []
+   }
+  },
+  {
+   "challenge": "stool",
+   "name": "no-side-rails",
+   "state": {
+    "ops": [
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-fl",
+      "turn": 0,
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "rail",
+      "slot": "rail-f",
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "stretcher",
+      "slot": "str-f",
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-fr",
+      "turn": 1,
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-bl",
+      "turn": 3,
+      "bench": "B"
+     },
+     {
+      "op": "place",
+      "part": "rail",
+      "slot": "rail-b",
+      "bench": "B"
+     },
+     {
+      "op": "place",
+      "part": "stretcher",
+      "slot": "str-b",
+      "bench": "B"
+     },
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-br",
+      "turn": 2,
+      "bench": "B"
+     },
+     {
+      "op": "close"
+     },
+     {
+      "op": "place",
+      "part": "seat",
+      "slot": "seat",
+      "bench": "A"
+     }
+    ]
+   },
+   "score": 50.3,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "joints",
+     "weight": 50.0,
+     "earned": 25.0,
+     "ok": false,
+     "data": {
+      "closed": 8,
+      "total": 16
+     }
+    },
+    {
+     "id": "parts",
+     "weight": 20.0,
+     "earned": 7.27,
+     "ok": false,
+     "data": {
+      "placed": 4,
+      "total": 11
+     }
+    },
+    {
+     "id": "clean",
+     "weight": 30.0,
+     "earned": 18.0,
+     "ok": false,
+     "data": {
+      "faults": 2
+     }
+    }
+   ],
+   "report": {
+    "placed": [
+     "leg-fl",
+     "leg-fr",
+     "rail-f",
+     "str-f"
+    ],
+    "aside": [
+     "leg-bl",
+     "leg-br",
+     "rail-b",
+     "str-b"
+    ],
+    "closedJoints": 8,
+    "totalJoints": 16,
+    "faults": [
+     {
+      "move": 8,
+      "code": "no_shared_joint"
+     },
+     {
+      "move": 9,
+      "code": "seat_too_early",
+      "slot": "seat"
+     }
+    ]
+   }
+  },
+  {
+   "challenge": "stool",
+   "name": "one-bench",
+   "state": {
+    "ops": [
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-fl",
+      "turn": 0,
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "rail",
+      "slot": "rail-f",
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "stretcher",
+      "slot": "str-f",
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-fr",
+      "turn": 1,
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-bl",
+      "turn": 3,
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "rail",
+      "slot": "rail-b",
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "stretcher",
+      "slot": "str-b",
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-br",
+      "turn": 2,
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "rail",
+      "slot": "rail-l",
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "rail",
+      "slot": "rail-r",
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "seat",
+      "slot": "seat",
+      "bench": "A"
+     }
+    ]
+   },
+   "score": 85.9,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "joints",
+     "weight": 50.0,
+     "earned": 43.75,
+     "ok": false,
+     "data": {
+      "closed": 14,
+      "total": 16
+     }
+    },
+    {
+     "id": "parts",
+     "weight": 20.0,
+     "earned": 18.18,
+     "ok": false,
+     "data": {
+      "placed": 10,
+      "total": 11
+     }
+    },
+    {
+     "id": "clean",
+     "weight": 30.0,
+     "earned": 24.0,
+     "ok": false,
+     "data": {
+      "faults": 1
+     }
+    }
+   ],
+   "report": {
+    "placed": [
+     "leg-bl",
+     "leg-br",
+     "leg-fl",
+     "leg-fr",
+     "rail-b",
+     "rail-f",
+     "rail-l",
+     "seat",
+     "str-b",
+     "str-f"
+    ],
+    "aside": [],
+    "closedJoints": 14,
+    "totalJoints": 16,
+    "faults": [
+     {
+      "move": 9,
+      "code": "no_room",
+      "slot": "rail-r"
+     }
+    ]
+   }
+  },
+  {
+   "challenge": "stool",
+   "name": "leg-turned",
+   "state": {
+    "ops": [
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-fl",
+      "turn": 2,
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "rail",
+      "slot": "rail-f",
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "stretcher",
+      "slot": "str-f",
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-fr",
+      "turn": 1,
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-bl",
+      "turn": 3,
+      "bench": "B"
+     },
+     {
+      "op": "place",
+      "part": "rail",
+      "slot": "rail-b",
+      "bench": "B"
+     },
+     {
+      "op": "place",
+      "part": "stretcher",
+      "slot": "str-b",
+      "bench": "B"
+     },
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-br",
+      "turn": 2,
+      "bench": "B"
+     },
+     {
+      "op": "place",
+      "part": "rail",
+      "slot": "rail-l",
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "rail",
+      "slot": "rail-r",
+      "bench": "A"
+     },
+     {
+      "op": "close"
+     },
+     {
+      "op": "place",
+      "part": "seat",
+      "slot": "seat",
+      "bench": "A"
+     }
+    ]
+   },
+   "score": 62.5,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "joints",
+     "weight": 50.0,
+     "earned": 28.13,
+     "ok": false,
+     "data": {
+      "closed": 9,
+      "total": 16
+     }
+    },
+    {
+     "id": "parts",
+     "weight": 20.0,
+     "earned": 16.36,
+     "ok": false,
+     "data": {
+      "placed": 9,
+      "total": 11
+     }
+    },
+    {
+     "id": "clean",
+     "weight": 30.0,
+     "earned": 18.0,
+     "ok": false,
+     "data": {
+      "faults": 2
+     }
+    }
+   ],
+   "report": {
+    "placed": [
+     "leg-bl",
+     "leg-br",
+     "leg-fr",
+     "rail-b",
+     "rail-f",
+     "rail-l",
+     "rail-r",
+     "str-b",
+     "str-f"
+    ],
+    "aside": [],
+    "closedJoints": 9,
+    "totalJoints": 16,
+    "faults": [
+     {
+      "move": 0,
+      "code": "mortise_outside",
+      "slot": "leg-fl"
+     },
+     {
+      "move": 11,
+      "code": "seat_too_early",
+      "slot": "seat"
+     }
+    ]
+   }
+  }
+ ]
+}

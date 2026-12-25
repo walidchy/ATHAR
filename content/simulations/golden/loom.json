@@ -1,0 +1,2509 @@
+{
+ "cases": [
+  {
+   "challenge": "plain-weave",
+   "name": "solution",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     }
+    ]
+   },
+   "score": 100.0,
+   "passed": true,
+   "criteria": [
+    {
+     "id": "pattern",
+     "weight": 60.0,
+     "earned": 60.0,
+     "ok": true,
+     "data": {
+      "wrongRows": [],
+      "extra": 0,
+      "rows": 8
+     }
+    },
+    {
+     "id": "yarn",
+     "weight": 10.0,
+     "earned": 10.0,
+     "ok": true,
+     "data": {
+      "right": 8,
+      "rows": 8
+     }
+    },
+    {
+     "id": "floats",
+     "weight": 20.0,
+     "earned": 20.0,
+     "ok": true,
+     "data": {
+      "longest": 1,
+      "limit": 1
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 10.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 8,
+    "weftFloat": 1,
+    "warpFloat": 1,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": false
+   }
+  },
+  {
+   "challenge": "plain-weave",
+   "name": "empty",
+   "state": {},
+   "score": 0.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "pattern",
+     "weight": 60.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "wrongRows": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "extra": 0,
+      "rows": 8
+     }
+    },
+    {
+     "id": "yarn",
+     "weight": 10.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "right": 0,
+      "rows": 8
+     }
+    },
+    {
+     "id": "floats",
+     "weight": 20.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "longest": 0,
+      "limit": 1
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "dead": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 0,
+    "weftFloat": 0,
+    "warpFloat": 0,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": false
+   }
+  },
+  {
+   "challenge": "plain-weave",
+   "name": "one-short",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     }
+    ]
+   },
+   "score": 83.8,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "pattern",
+     "weight": 60.0,
+     "earned": 45.0,
+     "ok": false,
+     "data": {
+      "wrongRows": [
+       7
+      ],
+      "extra": 0,
+      "rows": 8
+     }
+    },
+    {
+     "id": "yarn",
+     "weight": 10.0,
+     "earned": 8.75,
+     "ok": false,
+     "data": {
+      "right": 7,
+      "rows": 8
+     }
+    },
+    {
+     "id": "floats",
+     "weight": 20.0,
+     "earned": 20.0,
+     "ok": true,
+     "data": {
+      "longest": 1,
+      "limit": 1
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 10.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 7,
+    "weftFloat": 1,
+    "warpFloat": 1,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": true
+   }
+  },
+  {
+   "challenge": "plain-weave",
+   "name": "same-treadle",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     }
+    ]
+   },
+   "score": 10.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "pattern",
+     "weight": 60.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "wrongRows": [
+       1,
+       3,
+       5,
+       7
+      ],
+      "extra": 0,
+      "rows": 8
+     }
+    },
+    {
+     "id": "yarn",
+     "weight": 10.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "right": 0,
+      "rows": 8
+     }
+    },
+    {
+     "id": "floats",
+     "weight": 20.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "longest": 8,
+      "limit": 1
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 10.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 8,
+    "weftFloat": 1,
+    "warpFloat": 8,
+    "deadSheds": 0,
+    "looseEnds": 20,
+    "mirrorRows": true
+   }
+  },
+  {
+   "challenge": "twill",
+   "name": "solution",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     }
+    ]
+   },
+   "score": 100.0,
+   "passed": true,
+   "criteria": [
+    {
+     "id": "pattern",
+     "weight": 60.0,
+     "earned": 60.0,
+     "ok": true,
+     "data": {
+      "wrongRows": [],
+      "extra": 0,
+      "rows": 12
+     }
+    },
+    {
+     "id": "yarn",
+     "weight": 10.0,
+     "earned": 10.0,
+     "ok": true,
+     "data": {
+      "right": 12,
+      "rows": 12
+     }
+    },
+    {
+     "id": "floats",
+     "weight": 20.0,
+     "earned": 20.0,
+     "ok": true,
+     "data": {
+      "longest": 2,
+      "limit": 2
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 10.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 12,
+    "weftFloat": 2,
+    "warpFloat": 2,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": false
+   }
+  },
+  {
+   "challenge": "twill",
+   "name": "empty",
+   "state": {},
+   "score": 0.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "pattern",
+     "weight": 60.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "wrongRows": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11
+      ],
+      "extra": 0,
+      "rows": 12
+     }
+    },
+    {
+     "id": "yarn",
+     "weight": 10.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "right": 0,
+      "rows": 12
+     }
+    },
+    {
+     "id": "floats",
+     "weight": 20.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "longest": 0,
+      "limit": 2
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "dead": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 0,
+    "weftFloat": 0,
+    "warpFloat": 0,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": false
+   }
+  },
+  {
+   "challenge": "twill",
+   "name": "one-short",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     }
+    ]
+   },
+   "score": 89.2,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "pattern",
+     "weight": 60.0,
+     "earned": 50.0,
+     "ok": false,
+     "data": {
+      "wrongRows": [
+       11
+      ],
+      "extra": 0,
+      "rows": 12
+     }
+    },
+    {
+     "id": "yarn",
+     "weight": 10.0,
+     "earned": 9.17,
+     "ok": false,
+     "data": {
+      "right": 11,
+      "rows": 12
+     }
+    },
+    {
+     "id": "floats",
+     "weight": 20.0,
+     "earned": 20.0,
+     "ok": true,
+     "data": {
+      "longest": 2,
+      "limit": 2
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 10.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 11,
+    "weftFloat": 2,
+    "warpFloat": 2,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": false
+   }
+  },
+  {
+   "challenge": "twill",
+   "name": "same-treadle",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     }
+    ]
+   },
+   "score": 10.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "pattern",
+     "weight": 60.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "wrongRows": [
+       1,
+       2,
+       3,
+       5,
+       6,
+       7,
+       9,
+       10,
+       11
+      ],
+      "extra": 0,
+      "rows": 12
+     }
+    },
+    {
+     "id": "yarn",
+     "weight": 10.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "right": 0,
+      "rows": 12
+     }
+    },
+    {
+     "id": "floats",
+     "weight": 20.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "longest": 12,
+      "limit": 2
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 10.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 12,
+    "weftFloat": 2,
+    "warpFloat": 12,
+    "deadSheds": 0,
+    "looseEnds": 20,
+    "mirrorRows": true
+   }
+  },
+  {
+   "challenge": "broken-twill",
+   "name": "solution",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     }
+    ]
+   },
+   "score": 100.0,
+   "passed": true,
+   "criteria": [
+    {
+     "id": "pattern",
+     "weight": 65.0,
+     "earned": 65.0,
+     "ok": true,
+     "data": {
+      "wrongRows": [],
+      "extra": 0,
+      "rows": 12
+     }
+    },
+    {
+     "id": "yarn",
+     "weight": 5.0,
+     "earned": 5.0,
+     "ok": true,
+     "data": {
+      "right": 12,
+      "rows": 12
+     }
+    },
+    {
+     "id": "floats",
+     "weight": 20.0,
+     "earned": 20.0,
+     "ok": true,
+     "data": {
+      "longest": 2,
+      "limit": 2
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 10.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 12,
+    "weftFloat": 2,
+    "warpFloat": 2,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": false
+   }
+  },
+  {
+   "challenge": "broken-twill",
+   "name": "empty",
+   "state": {},
+   "score": 0.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "pattern",
+     "weight": 65.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "wrongRows": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11
+      ],
+      "extra": 0,
+      "rows": 12
+     }
+    },
+    {
+     "id": "yarn",
+     "weight": 5.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "right": 0,
+      "rows": 12
+     }
+    },
+    {
+     "id": "floats",
+     "weight": 20.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "longest": 0,
+      "limit": 2
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "dead": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 0,
+    "weftFloat": 0,
+    "warpFloat": 0,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": false
+   }
+  },
+  {
+   "challenge": "broken-twill",
+   "name": "one-short",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     }
+    ]
+   },
+   "score": 88.8,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "pattern",
+     "weight": 65.0,
+     "earned": 54.17,
+     "ok": false,
+     "data": {
+      "wrongRows": [
+       11
+      ],
+      "extra": 0,
+      "rows": 12
+     }
+    },
+    {
+     "id": "yarn",
+     "weight": 5.0,
+     "earned": 4.58,
+     "ok": false,
+     "data": {
+      "right": 11,
+      "rows": 12
+     }
+    },
+    {
+     "id": "floats",
+     "weight": 20.0,
+     "earned": 20.0,
+     "ok": true,
+     "data": {
+      "longest": 2,
+      "limit": 2
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 10.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 11,
+    "weftFloat": 2,
+    "warpFloat": 2,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": false
+   }
+  },
+  {
+   "challenge": "broken-twill",
+   "name": "same-treadle",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     }
+    ]
+   },
+   "score": 10.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "pattern",
+     "weight": 65.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "wrongRows": [
+       1,
+       2,
+       3,
+       5,
+       6,
+       7,
+       9,
+       10,
+       11
+      ],
+      "extra": 0,
+      "rows": 12
+     }
+    },
+    {
+     "id": "yarn",
+     "weight": 5.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "right": 0,
+      "rows": 12
+     }
+    },
+    {
+     "id": "floats",
+     "weight": 20.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "longest": 12,
+      "limit": 2
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 10.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 12,
+    "weftFloat": 2,
+    "warpFloat": 12,
+    "deadSheds": 0,
+    "looseEnds": 20,
+    "mirrorRows": true
+   }
+  },
+  {
+   "challenge": "broken-twill",
+   "name": "start",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     }
+    ]
+   },
+   "score": 82.4,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "pattern",
+     "weight": 65.0,
+     "earned": 54.17,
+     "ok": false,
+     "data": {
+      "wrongRows": [
+       5,
+       8
+      ],
+      "extra": 0,
+      "rows": 12
+     }
+    },
+    {
+     "id": "yarn",
+     "weight": 5.0,
+     "earned": 5.0,
+     "ok": true,
+     "data": {
+      "right": 12,
+      "rows": 12
+     }
+    },
+    {
+     "id": "floats",
+     "weight": 20.0,
+     "earned": 13.2,
+     "ok": false,
+     "data": {
+      "longest": 3,
+      "limit": 2
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 10.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 12,
+    "weftFloat": 2,
+    "warpFloat": 3,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": false
+   }
+  },
+  {
+   "challenge": "lozenge",
+   "name": "solution",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "walnut"
+     },
+     {
+      "t": 1,
+      "y": "walnut"
+     },
+     {
+      "t": 2,
+      "y": "walnut"
+     },
+     {
+      "t": 3,
+      "y": "walnut"
+     },
+     {
+      "t": 2,
+      "y": "walnut"
+     },
+     {
+      "t": 1,
+      "y": "walnut"
+     },
+     {
+      "t": 0,
+      "y": "walnut"
+     },
+     {
+      "t": 1,
+      "y": "walnut"
+     },
+     {
+      "t": 2,
+      "y": "walnut"
+     },
+     {
+      "t": 3,
+      "y": "walnut"
+     },
+     {
+      "t": 2,
+      "y": "walnut"
+     },
+     {
+      "t": 1,
+      "y": "walnut"
+     },
+     {
+      "t": 0,
+      "y": "walnut"
+     }
+    ]
+   },
+   "score": 100.0,
+   "passed": true,
+   "criteria": [
+    {
+     "id": "pattern",
+     "weight": 65.0,
+     "earned": 65.0,
+     "ok": true,
+     "data": {
+      "wrongRows": [],
+      "extra": 0,
+      "rows": 13
+     }
+    },
+    {
+     "id": "yarn",
+     "weight": 5.0,
+     "earned": 5.0,
+     "ok": true,
+     "data": {
+      "right": 13,
+      "rows": 13
+     }
+    },
+    {
+     "id": "floats",
+     "weight": 20.0,
+     "earned": 20.0,
+     "ok": true,
+     "data": {
+      "longest": 3,
+      "limit": 3
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 10.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 13,
+    "weftFloat": 3,
+    "warpFloat": 3,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": true
+   }
+  },
+  {
+   "challenge": "lozenge",
+   "name": "empty",
+   "state": {},
+   "score": 0.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "pattern",
+     "weight": 65.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "wrongRows": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11
+      ],
+      "extra": 0,
+      "rows": 13
+     }
+    },
+    {
+     "id": "yarn",
+     "weight": 5.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "right": 0,
+      "rows": 13
+     }
+    },
+    {
+     "id": "floats",
+     "weight": 20.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "longest": 0,
+      "limit": 3
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "dead": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 0,
+    "weftFloat": 0,
+    "warpFloat": 0,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": false
+   }
+  },
+  {
+   "challenge": "lozenge",
+   "name": "one-short",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "walnut"
+     },
+     {
+      "t": 1,
+      "y": "walnut"
+     },
+     {
+      "t": 2,
+      "y": "walnut"
+     },
+     {
+      "t": 3,
+      "y": "walnut"
+     },
+     {
+      "t": 2,
+      "y": "walnut"
+     },
+     {
+      "t": 1,
+      "y": "walnut"
+     },
+     {
+      "t": 0,
+      "y": "walnut"
+     },
+     {
+      "t": 1,
+      "y": "walnut"
+     },
+     {
+      "t": 2,
+      "y": "walnut"
+     },
+     {
+      "t": 3,
+      "y": "walnut"
+     },
+     {
+      "t": 2,
+      "y": "walnut"
+     },
+     {
+      "t": 1,
+      "y": "walnut"
+     }
+    ]
+   },
+   "score": 89.6,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "pattern",
+     "weight": 65.0,
+     "earned": 55.0,
+     "ok": false,
+     "data": {
+      "wrongRows": [
+       12
+      ],
+      "extra": 0,
+      "rows": 13
+     }
+    },
+    {
+     "id": "yarn",
+     "weight": 5.0,
+     "earned": 4.62,
+     "ok": false,
+     "data": {
+      "right": 12,
+      "rows": 13
+     }
+    },
+    {
+     "id": "floats",
+     "weight": 20.0,
+     "earned": 20.0,
+     "ok": true,
+     "data": {
+      "longest": 3,
+      "limit": 3
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 10.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 12,
+    "weftFloat": 3,
+    "warpFloat": 3,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": false
+   }
+  },
+  {
+   "challenge": "lozenge",
+   "name": "same-treadle",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     }
+    ]
+   },
+   "score": 10.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "pattern",
+     "weight": 65.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "wrongRows": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       7,
+       8,
+       9,
+       10,
+       11
+      ],
+      "extra": 0,
+      "rows": 13
+     }
+    },
+    {
+     "id": "yarn",
+     "weight": 5.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "right": 0,
+      "rows": 13
+     }
+    },
+    {
+     "id": "floats",
+     "weight": 20.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "longest": 13,
+      "limit": 3
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 10.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 13,
+    "weftFloat": 3,
+    "warpFloat": 13,
+    "deadSheds": 0,
+    "looseEnds": 19,
+    "mirrorRows": true
+   }
+  },
+  {
+   "challenge": "mirrored-bands",
+   "name": "solution",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 1,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "saffron"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     }
+    ]
+   },
+   "score": 100.0,
+   "passed": true,
+   "criteria": [
+    {
+     "id": "floats",
+     "weight": 15.0,
+     "earned": 15.0,
+     "ok": true,
+     "data": {
+      "longest": 1,
+      "limit": 1
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 10.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    },
+    {
+     "id": "length",
+     "weight": 15.0,
+     "earned": 15.0,
+     "ok": true,
+     "data": {
+      "picks": 17,
+      "need": 17
+     }
+    },
+    {
+     "id": "mirror",
+     "weight": 45.0,
+     "earned": 45.0,
+     "ok": true,
+     "data": {}
+    },
+    {
+     "id": "yarns",
+     "weight": 15.0,
+     "earned": 15.0,
+     "ok": true,
+     "data": {
+      "used": 4,
+      "need": 3
+     }
+    }
+   ],
+   "report": {
+    "picks": 17,
+    "weftFloat": 1,
+    "warpFloat": 1,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": true
+   }
+  },
+  {
+   "challenge": "mirrored-bands",
+   "name": "empty",
+   "state": {},
+   "score": 0.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "floats",
+     "weight": 15.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "longest": 0,
+      "limit": 1
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "dead": 0
+     }
+    },
+    {
+     "id": "length",
+     "weight": 15.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "picks": 0,
+      "need": 17
+     }
+    },
+    {
+     "id": "mirror",
+     "weight": 45.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {}
+    },
+    {
+     "id": "yarns",
+     "weight": 15.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "used": 0,
+      "need": 3
+     }
+    }
+   ],
+   "report": {
+    "picks": 0,
+    "weftFloat": 0,
+    "warpFloat": 0,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": false
+   }
+  },
+  {
+   "challenge": "mirrored-bands",
+   "name": "one-short",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 1,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "saffron"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     }
+    ]
+   },
+   "score": 54.1,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "floats",
+     "weight": 15.0,
+     "earned": 15.0,
+     "ok": true,
+     "data": {
+      "longest": 1,
+      "limit": 1
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 10.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    },
+    {
+     "id": "length",
+     "weight": 15.0,
+     "earned": 14.12,
+     "ok": false,
+     "data": {
+      "picks": 16,
+      "need": 17
+     }
+    },
+    {
+     "id": "mirror",
+     "weight": 45.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {}
+    },
+    {
+     "id": "yarns",
+     "weight": 15.0,
+     "earned": 15.0,
+     "ok": true,
+     "data": {
+      "used": 4,
+      "need": 3
+     }
+    }
+   ],
+   "report": {
+    "picks": 16,
+    "weftFloat": 1,
+    "warpFloat": 1,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": false
+   }
+  },
+  {
+   "challenge": "mirrored-bands",
+   "name": "same-treadle",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     }
+    ]
+   },
+   "score": 75.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "floats",
+     "weight": 15.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "longest": 17,
+      "limit": 1
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 10.0,
+     "earned": 10.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    },
+    {
+     "id": "length",
+     "weight": 15.0,
+     "earned": 15.0,
+     "ok": true,
+     "data": {
+      "picks": 17,
+      "need": 17
+     }
+    },
+    {
+     "id": "mirror",
+     "weight": 45.0,
+     "earned": 45.0,
+     "ok": true,
+     "data": {}
+    },
+    {
+     "id": "yarns",
+     "weight": 15.0,
+     "earned": 5.0,
+     "ok": false,
+     "data": {
+      "used": 1,
+      "need": 3
+     }
+    }
+   ],
+   "report": {
+    "picks": 17,
+    "weftFloat": 1,
+    "warpFloat": 17,
+    "deadSheds": 0,
+    "looseEnds": 20,
+    "mirrorRows": true
+   }
+  },
+  {
+   "challenge": "free",
+   "name": "solution",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "mint"
+     },
+     {
+      "t": 1,
+      "y": "mint"
+     },
+     {
+      "t": 2,
+      "y": "mint"
+     },
+     {
+      "t": 3,
+      "y": "mint"
+     },
+     {
+      "t": 2,
+      "y": "mint"
+     },
+     {
+      "t": 1,
+      "y": "mint"
+     },
+     {
+      "t": 0,
+      "y": "mint"
+     },
+     {
+      "t": 1,
+      "y": "mint"
+     },
+     {
+      "t": 2,
+      "y": "mint"
+     },
+     {
+      "t": 3,
+      "y": "mint"
+     },
+     {
+      "t": 2,
+      "y": "mint"
+     },
+     {
+      "t": 1,
+      "y": "mint"
+     }
+    ]
+   },
+   "score": 100.0,
+   "passed": true,
+   "criteria": [
+    {
+     "id": "floats",
+     "weight": 35.0,
+     "earned": 35.0,
+     "ok": true,
+     "data": {
+      "longest": 3,
+      "limit": 4
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 15.0,
+     "earned": 15.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    },
+    {
+     "id": "length",
+     "weight": 25.0,
+     "earned": 25.0,
+     "ok": true,
+     "data": {
+      "picks": 12,
+      "need": 12
+     }
+    },
+    {
+     "id": "bound",
+     "weight": 25.0,
+     "earned": 25.0,
+     "ok": true,
+     "data": {
+      "loose": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 12,
+    "weftFloat": 2,
+    "warpFloat": 3,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": false
+   }
+  },
+  {
+   "challenge": "free",
+   "name": "empty",
+   "state": {},
+   "score": 0.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "floats",
+     "weight": 35.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "longest": 0,
+      "limit": 4
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 15.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "dead": 0
+     }
+    },
+    {
+     "id": "length",
+     "weight": 25.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "picks": 0,
+      "need": 12
+     }
+    },
+    {
+     "id": "bound",
+     "weight": 25.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "loose": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 0,
+    "weftFloat": 0,
+    "warpFloat": 0,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": false
+   }
+  },
+  {
+   "challenge": "free",
+   "name": "one-short",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "mint"
+     },
+     {
+      "t": 1,
+      "y": "mint"
+     },
+     {
+      "t": 2,
+      "y": "mint"
+     },
+     {
+      "t": 3,
+      "y": "mint"
+     },
+     {
+      "t": 2,
+      "y": "mint"
+     },
+     {
+      "t": 1,
+      "y": "mint"
+     },
+     {
+      "t": 0,
+      "y": "mint"
+     },
+     {
+      "t": 1,
+      "y": "mint"
+     },
+     {
+      "t": 2,
+      "y": "mint"
+     },
+     {
+      "t": 3,
+      "y": "mint"
+     },
+     {
+      "t": 2,
+      "y": "mint"
+     }
+    ]
+   },
+   "score": 97.9,
+   "passed": true,
+   "criteria": [
+    {
+     "id": "floats",
+     "weight": 35.0,
+     "earned": 35.0,
+     "ok": true,
+     "data": {
+      "longest": 3,
+      "limit": 4
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 15.0,
+     "earned": 15.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    },
+    {
+     "id": "length",
+     "weight": 25.0,
+     "earned": 22.92,
+     "ok": false,
+     "data": {
+      "picks": 11,
+      "need": 12
+     }
+    },
+    {
+     "id": "bound",
+     "weight": 25.0,
+     "earned": 25.0,
+     "ok": true,
+     "data": {
+      "loose": 0
+     }
+    }
+   ],
+   "report": {
+    "picks": 11,
+    "weftFloat": 2,
+    "warpFloat": 3,
+    "deadSheds": 0,
+    "looseEnds": 0,
+    "mirrorRows": false
+   }
+  },
+  {
+   "challenge": "free",
+   "name": "same-treadle",
+   "state": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     }
+    ]
+   },
+   "score": 40.0,
+   "passed": false,
+   "criteria": [
+    {
+     "id": "floats",
+     "weight": 35.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "longest": 12,
+      "limit": 4
+     }
+    },
+    {
+     "id": "sheds",
+     "weight": 15.0,
+     "earned": 15.0,
+     "ok": true,
+     "data": {
+      "dead": 0
+     }
+    },
+    {
+     "id": "length",
+     "weight": 25.0,
+     "earned": 25.0,
+     "ok": true,
+     "data": {
+      "picks": 12,
+      "need": 12
+     }
+    },
+    {
+     "id": "bound",
+     "weight": 25.0,
+     "earned": 0.0,
+     "ok": false,
+     "data": {
+      "loose": 20
+     }
+    }
+   ],
+   "report": {
+    "picks": 12,
+    "weftFloat": 2,
+    "warpFloat": 12,
+    "deadSheds": 0,
+    "looseEnds": 20,
+    "mirrorRows": true
+   }
+  }
+ ]
+}
