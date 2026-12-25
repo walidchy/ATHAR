@@ -76,9 +76,16 @@ def test_taking_rights_away_takes_the_lesson_down(admin, reviewer, visitor, vide
     approve(reviewer, studio["id"])
     slug = studio["course"]["slug"]
     assert visitor.get(f"{API}/courses/{slug}").status_code == 200
+    benches = {w["slug"] for w in visitor.get(f"{API}/workshops").json()}
     changed = admin.patch(f"{API}/admin/sources/{studio['id']}", json={"rights_status": "RESTRICTED"})
     assert changed.status_code == 200
     assert visitor.get(f"{API}/courses/{slug}").status_code == 404
+    # the bench cut from the same recording goes down with it, and cannot be switched back on
+    (bench,) = benches - {w["slug"] for w in visitor.get(f"{API}/workshops").json()}
+    assert visitor.get(f"{API}/workshops/{bench}").status_code == 404
+    assert visitor.post(f"{API}/workshops/{bench}/validate", json={"challenge_id": "order", "state": {"order": []}}).status_code == 404
+    assert admin.patch(f"{API}/admin/workshops/{bench}", json={"is_published": True}).status_code == 409
+    assert not [s for s in new_account()[0].get(f"{API}/skills").json() if s["slug"] == f"follow-{studio['id'][:8]}"]
     assert visitor.get(studio["playback"]["src"]).status_code == 404
     found = visitor.get(f"{API}/search", params={"q": "tourne le deuxième carré de 45 degrés", "lang": "fr"}).json()
     assert all("/recording" not in h["href"] or slug not in h["href"] for h in found["hits"])

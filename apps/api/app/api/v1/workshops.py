@@ -11,8 +11,9 @@ from app.core.clock import aware
 from app.core.deps import CurrentUser, Db, Lang, MaybeUser, limit
 from app.core.i18n import pick, pick_all
 from app.core.security import clean_text
-from app.models.entities import Craft, SimulationDefinition, SimulationSession, Skill, WorkshopProject
+from app.models.entities import Craft, SimulationDefinition, SimulationSession, Skill, Source, WorkshopProject
 from app.services import learning, library, worlds
+from app.services.publishing import usable
 from app.services.simulations import coach, registry
 
 router = APIRouter(tags=["Workshops"])
@@ -43,9 +44,14 @@ class ProjectEdit(BaseModel):
     is_public: bool | None = None
 
 
+def shown(db: Db, sim: SimulationDefinition) -> bool:
+    """A bench cut from a recording lives only as long as that recording may be shown."""
+    return sim.source_id is None or usable(db.get(Source, sim.source_id))
+
+
 def live(db: Db, slug: str) -> SimulationDefinition:
     sim = db.scalar(select(SimulationDefinition).where(SimulationDefinition.slug == slug, SimulationDefinition.is_published.is_(True)))
-    if sim is None:
+    if sim is None or not shown(db, sim):
         raise HTTPException(404, "Workshop not found.")
     return sim
 
@@ -69,6 +75,8 @@ def judge(sim: SimulationDefinition, challenge_id: str, state: dict[str, Any], h
 def workshops(db: Db, lang: Lang):
     out = []
     for sim in db.scalars(select(SimulationDefinition).where(SimulationDefinition.is_published.is_(True)).order_by(SimulationDefinition.display_order)):
+        if not shown(db, sim):
+            continue
         levels = [c.get("level", "beginner") for c in registry.definition(sim)["challenges"]]
         out.append(library.workshop_card(sim, lang) | {"challenge_count": len(levels), "levels": sorted(set(levels), key=levels.index)})
     return out

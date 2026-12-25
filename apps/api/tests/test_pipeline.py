@@ -180,7 +180,7 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
     assert {t["ref"] for t in board["tiles"]} == {"recording", f"{bench['slug']}/order", f"{bench['slug']}/tools"}
     mine = next(c for c in board["courses"] if c["slug"] == slug)
     assert mine["percent"] == 100 and mine["completed"] is True
-    skill = next(s for s in learner.get(f"{API}/skills").json() if s["slug"].startswith("follow-"))
+    skill = next(s for s in learner.get(f"{API}/skills").json() if s["slug"] == f"follow-{source_id[:8]}")
     assert skill["mastery"] > 0.8 and skill["state"] == "solid"
     assert "keeper" in [a["code"] for a in artisan.get(f"{API}/dashboard").json()["achievements"]] 
 

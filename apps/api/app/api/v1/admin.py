@@ -44,6 +44,7 @@ from app.services.graph import rebuild_graph
 from app.services.ingestion import pipeline
 from app.services.ingestion.worker import worker
 from app.services.media import speech
+from app.services.publishing import usable
 from app.services.retrieval.index import forget_source, index_course, index_status, reindex_all
 
 router = APIRouter(prefix="/admin", tags=["Administration"])
@@ -243,6 +244,9 @@ def set_rights(source_id: str, body: RightsIn, db: Db, admin: Admin, request: Re
         if course is not None and course.status == "published":
             course.status = "archived"
             index_course(db, course)
+        # the bench was cut from the same recording: its steps and stills go with the lesson
+        for bench in db.scalars(select(SimulationDefinition).where(SimulationDefinition.source_id == source.id)):
+            bench.is_published = False
     audit(db, "source.rights_changed", "source", source.id, admin, request, before=before, after=body.rights_status)
     db.commit()
     return {"id": source.id, "rights_status": source.rights_status, "review_status": source.review_status}
@@ -363,8 +367,8 @@ def publish_workshop(slug: str, body: PublishIn, db: Db, admin: Admin, request: 
     sim = db.scalar(select(SimulationDefinition).where(SimulationDefinition.slug == slug))
     if sim is None:
         raise HTTPException(404, "Workshop not found.")
-    if body.is_published and sim.source_id and (src := db.get(Source, sim.source_id)) and src.review_status != "approved":
-        raise HTTPException(409, "Its recording has not been approved.")
+    if body.is_published and sim.source_id and not usable(db.get(Source, sim.source_id)):
+        raise HTTPException(409, "Its recording is not approved, or may no longer be shown.")
     sim.is_published = body.is_published
     audit(db, "workshop.visibility", "workshop", sim.id, admin, request, is_published=body.is_published)
     db.commit()
