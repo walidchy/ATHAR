@@ -4,31 +4,57 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Box, Grid3X3, ShieldAlert } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
+
+interface WorkshopCatalogItem {
+  id: string;
+  workshop_type: string;
+  title: string;
+  description: string;
+  limitation_notice: string;
+  slug: string;
+}
 
 export default function WorkshopsPage() {
-  const [workshops, setWorkshops] = useState<any[]>([]);
+  const { t } = useI18n();
+  const [workshops, setWorkshops] = useState<WorkshopCatalogItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
-    apiFetch<any[]>("/workshops")
+    apiFetch<WorkshopCatalogItem[]>("/workshops")
       .then(setWorkshops)
-      .catch(() => setWorkshops([]));
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
       <div className="max-w-2xl space-y-2">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--athar-terracotta)]">
-          ATHAR Virtual Workshop
+          {t("workshops_label")}
         </p>
-        <h1 className="text-4xl font-bold">Interactive Practice Studios</h1>
+        <h1 className="text-4xl font-bold">{t("workshops_title")}</h1>
         <p className="text-sm text-[var(--athar-ink-muted)] leading-relaxed">
-          Deterministic simulation engines separate from rendering and AI. Practice geometry, radial symmetry,
-          spatial alignment, and measurement math with transparent scoring and honest real-world safety notices.
+          {t("workshops_description")}
         </p>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        {workshops.map((ws) => (
+      {loading ? (
+        <div role="status" aria-label={t("workshops_loading")} className="grid gap-6 md:grid-cols-2">
+          {[1, 2].map((i) => <div key={i} className="athar-card h-64 animate-pulse" />)}
+        </div>
+      ) : loadError ? (
+        <div role="alert" className="athar-card p-10 text-center text-sm text-[var(--athar-danger)]">
+          {t("workshops_load_error")}
+        </div>
+      ) : workshops.length === 0 ? (
+        <div className="athar-card p-10 text-center text-sm text-[var(--athar-ink-muted)]">
+          {t("workshops_empty")}
+        </div>
+      ) : (
+        <div className="grid gap-6 md:grid-cols-2">
+          {workshops.map((ws) => (
           <div key={ws.id} className="athar-card p-7 flex flex-col justify-between gap-5">
             <div className="space-y-3">
               <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--athar-surface-muted)] text-[var(--athar-atlas)]">
@@ -45,11 +71,12 @@ export default function WorkshopsPage() {
               href={`/workshops/${ws.slug}`}
               className="athar-btn-primary inline-flex w-fit items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold"
             >
-              Enter Studio <ArrowRight className="h-4 w-4" />
+              {t("workshops_enter")} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
