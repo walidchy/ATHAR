@@ -1,0 +1,2528 @@
+{
+ "version": "2026-12-25",
+ "programme": {
+  "name": {
+   "en": "Treasures of Moroccan Traditional Arts",
+   "fr": "Trésors des arts traditionnels marocains",
+   "ar": "كنوز الفنون التقليدية المغربية"
+  },
+  "operator": {
+   "en": "Moroccan State Secretariat for Crafts, with UNESCO",
+   "fr": "Secrétariat d'État chargé de l'Artisanat, avec l'UNESCO",
+   "ar": "كتابة الدولة المكلفة بالصناعة التقليدية بشراكة مع اليونسكو"
+  },
+  "as_of": "2026-06",
+  "crafts_covered": 42,
+  "crafts_preserved": 17,
+  "masters": 32,
+  "apprentices": 400,
+  "apprentices_completed": 150,
+  "training_months": 9,
+  "extended_to": 2031,
+  "sources": [
+   {
+    "title": "12 maîtres artisans distingués lors de la 4e édition",
+    "publisher": "Aujourd'hui Le Maroc",
+    "url": "https://aujourdhui.ma/economie/12-maitres-artisans-distingues-lors-de-la-4eme-edition-le-programme-tresors-des-arts-traditionnels-marocains-poursuit-sa-mission",
+    "date": "2026-06"
+   },
+   {
+    "title": "Artisanat : lancement de la 3e édition du programme",
+    "publisher": "La Vie éco",
+    "url": "https://www.lavieeco.com/influences/culture/artisanat-lancement-de-la-3e-edition-du-programme-les-tresors-des-arts-traditionnels-marocains/",
+    "date": "2025"
+   },
+   {
+    "title": "Préservation des métiers de l'artisanat marocain menacés de disparition",
+    "publisher": "Ministère du Tourisme, de l'Artisanat et de l'ESS",
+    "url": "https://mtaess.gov.ma/fr/artisanat/formation/preservation-des-metiers-de-lartisanat-marocain-menaces-de-disparition/",
+    "date": "2024"
+   }
+  ],
+  "note": {
+   "en": "ATHAR is independent. It is not affiliated with this programme and only cites its public record.",
+   "fr": "ATHAR est indépendant. Il n'est pas affilié à ce programme et cite seulement son bilan public.",
+   "ar": "أثر مشروع مستقل، لا ينتمي إلى هذا البرنامج ويكتفي بالاستشهاد بحصيلته العلنية."
+  }
+ },
+ "crafts": [
+  {
+   "slug": "zellige-fes",
+   "family": "clay",
+   "programme_year": null,
+   "risk": "living",
+   "name": {
+    "en": "Zellige of Fez",
+    "fr": "Zellige de Fès",
+    "ar": "الزليج الفاسي"
+   },
+   "summary": {
+    "en": "Glazed tiles cut by hand into small geometric pieces, set face down, then turned to the light as a finished wall.",
+    "fr": "Des carreaux émaillés taillés à la main en petites pièces géométriques, posés face contre terre, puis retournés vers la lumière.",
+    "ar": "بلاط مطلي يُقطع يدوياً إلى قطع هندسية صغيرة، يُركَّب ووجهه إلى الأسفل ثم يُقلب نحو الضوء جداراً مكتملاً."
+   },
+   "place": {
+    "en": "Fez",
+    "fr": "Fès",
+    "ar": "فاس"
+   },
+   "latitude": 34.0646,
+   "longitude": -4.973,
+   "place_precision": "town",
+   "facts": [
+    {
+     "text": {
+      "en": "The average apprenticeship in Fez lasts about ten years.",
+      "fr": "À Fès, l'apprentissage dure en moyenne une dizaine d'années.",
+      "ar": "يدوم التعلم في فاس نحو عشر سنوات في المتوسط."
+     },
+     "source": 0
+    },
+    {
+     "text": {
+      "en": "The earliest reliably dated example in Morocco is on the minaret of the Kutubiyya in Marrakesh, mid-12th century.",
+      "fr": "Le plus ancien exemple daté avec certitude au Maroc se trouve sur le minaret de la Koutoubia, milieu du XIIe siècle.",
+      "ar": "أقدم مثال مؤرَّخ بثقة في المغرب موجود على صومعة الكتبية بمراكش، منتصف القرن الثاني عشر."
+     },
+     "source": 0
+    },
+    {
+     "text": {
+      "en": "Pieces are assembled face down: the setter works from memory and sees the pattern only when the panel is lifted.",
+      "fr": "Les pièces sont assemblées face cachée : le poseur travaille de mémoire et ne voit le motif qu'une fois le panneau relevé.",
+      "ar": "تُجمع القطع ووجهها إلى الأسفل: يعمل الصانع من الذاكرة ولا يرى النقش إلا عند رفع اللوح."
+     },
+     "source": 0
+    }
+   ],
+   "open_questions": [],
+   "sources": [
+    {
+     "title": "Zellij",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Zellij",
+     "date": ""
+    }
+   ],
+   "tools": [
+    "menqach",
+    "anvil",
+    "template",
+    "compass"
+   ],
+   "materials": [
+    "clay",
+    "glaze",
+    "plaster"
+   ],
+   "is_flagship": true,
+   "origin": "editorial"
+  },
+  {
+   "slug": "cedar-woodwork",
+   "family": "wood",
+   "programme_year": null,
+   "risk": "living",
+   "name": {
+    "en": "Cedar joinery",
+    "fr": "Menuiserie du cèdre",
+    "ar": "نجارة الأرز"
+   },
+   "summary": {
+    "en": "Frames, doors and furniture held by joints cut to fit, in a wood that keeps moving after it is felled.",
+    "fr": "Cadres, portes et meubles tenus par des assemblages ajustés, dans un bois qui continue de bouger après l'abattage.",
+    "ar": "إطارات وأبواب وأثاث تمسكها وصلات مضبوطة، في خشب يواصل الحركة بعد قطعه."
+   },
+   "place": {
+    "en": "Middle Atlas cedar country",
+    "fr": "Pays du cèdre, Moyen Atlas",
+    "ar": "بلاد الأرز، الأطلس المتوسط"
+   },
+   "latitude": 33.43,
+   "longitude": -5.17,
+   "place_precision": "region",
+   "facts": [
+    {
+     "text": {
+      "en": "The Atlas cedar grows wild in the Rif and in the Middle and High Atlas.",
+      "fr": "Le cèdre de l'Atlas pousse naturellement dans le Rif, le Moyen et le Haut Atlas.",
+      "ar": "ينمو أرز الأطلس طبيعياً في الريف والأطلس المتوسط والكبير."
+     },
+     "source": 0
+    },
+    {
+     "text": {
+      "en": "A tenon is usually about one third of the thickness of the rail that carries it.",
+      "fr": "Un tenon fait en général un tiers de l'épaisseur de la traverse.",
+      "ar": "يكون سُمك اللسان عادةً ثلث سُمك العارضة تقريباً."
+     },
+     "source": 1
+    }
+   ],
+   "open_questions": [],
+   "sources": [
+    {
+     "title": "Cedrus atlantica",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cedrus_atlantica",
+     "date": ""
+    },
+    {
+     "title": "Mortise and tenon",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Mortise_and_tenon",
+     "date": ""
+    }
+   ],
+   "tools": [
+    "chisel",
+    "saw",
+    "plane",
+    "square",
+    "gauge",
+    "mallet"
+   ],
+   "materials": [
+    "cedar",
+    "glue"
+   ],
+   "is_flagship": true,
+   "origin": "editorial"
+  },
+  {
+   "slug": "hand-weaving",
+   "family": "textile",
+   "programme_year": null,
+   "risk": "living",
+   "name": {
+    "en": "Weaving on a treadle loom",
+    "fr": "Tissage au métier à pédales",
+    "ar": "النسيج على النول"
+   },
+   "summary": {
+    "en": "Two sets of threads crossing at right angles. Which ones pass above decides the cloth, its strength and its drawing.",
+    "fr": "Deux nappes de fils qui se croisent à angle droit. Ceux qui passent dessus décident de l'étoffe, de sa solidité et de son dessin.",
+    "ar": "مجموعتان من الخيوط تتقاطعان بزاوية قائمة. وما يمر منها فوق الآخر يقرر متانة النسيج ورسمه."
+   },
+   "place": {
+    "en": "Not located yet",
+    "fr": "Pas encore localisé",
+    "ar": "لم يُحدَّد مكانه بعد"
+   },
+   "latitude": null,
+   "longitude": null,
+   "place_precision": "unknown",
+   "facts": [
+    {
+     "text": {
+      "en": "Every woven cloth is built from a warp, held under tension, and a weft that passes over and under it.",
+      "fr": "Tout tissu repose sur une chaîne tendue et une trame qui passe dessus et dessous.",
+      "ar": "كل نسيج يقوم على سَدى مشدود ولُحمة تمر فوقه وتحته."
+     },
+     "source": 0
+    }
+   ],
+   "open_questions": [],
+   "sources": [
+    {
+     "title": "Weaving",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Weaving",
+     "date": ""
+    }
+   ],
+   "tools": [
+    "loom",
+    "shuttle",
+    "comb"
+   ],
+   "materials": [
+    "wool",
+    "silk"
+   ],
+   "is_flagship": true,
+   "origin": "editorial"
+  },
+  {
+   "slug": "brocade-fes",
+   "family": "textile",
+   "programme_year": 2022,
+   "risk": "safeguarded",
+   "name": {
+    "en": "Brocade of Fez",
+    "fr": "Brocart de Fès",
+    "ar": "البروكار الفاسي"
+   },
+   "summary": {
+    "en": "Silk cloth raised with gold and silver thread, woven on a large wooden drawloom for belts, caftans and ceremony.",
+    "fr": "Une étoffe de soie rehaussée de fils d'or et d'argent, tissée sur un grand métier à la tire pour les ceintures et les caftans.",
+    "ar": "قماش حريري مطعَّم بخيوط الذهب والفضة، يُنسج على نول خشبي كبير للأحزمة والقفاطين."
+   },
+   "place": {
+    "en": "Fez",
+    "fr": "Fès",
+    "ar": "فاس"
+   },
+   "latitude": 34.0646,
+   "longitude": -4.973,
+   "place_precision": "town",
+   "facts": [
+    {
+     "text": {
+      "en": "In 2019 the last master of the trade, aged 79, had repeated the same gestures for 63 years.",
+      "fr": "En 2019, le dernier maître du métier, 79 ans, répétait les mêmes gestes depuis 63 ans.",
+      "ar": "سنة 2019 كان آخر معلمي الحرفة، وعمره 79 سنة، يكرر الحركات نفسها منذ 63 سنة."
+     },
+     "source": 1
+    },
+    {
+     "text": {
+      "en": "A nine-month course for eight young weavers was organised in Fez to pass the craft on.",
+      "fr": "Une formation de neuf mois a été ouverte à Fès pour huit jeunes tisserands.",
+      "ar": "نُظِّم بفاس تكوين من تسعة أشهر لثمانية نساجين شباب لنقل الحرفة."
+     },
+     "source": 0
+    }
+   ],
+   "open_questions": [
+    {
+     "en": "How is the pattern memorised and passed to the person who pulls the cords?",
+     "fr": "Comment le motif est-il mémorisé et transmis à celui qui tire les cordes ?",
+     "ar": "كيف يُحفظ النقش ويُنقل إلى من يجر الحبال؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Tissage de brocart : à la rescousse d'un métier en voie de disparition",
+     "publisher": "Le Matin",
+     "url": "https://lematin.ma/journal/2021/tissage-brocart-a-rescousse-d-metier-disparition/358770.html",
+     "date": "2021"
+    },
+    {
+     "title": "Historical threads: Morocco's last brocade master",
+     "publisher": "AFP / FashionUnited",
+     "url": "https://fashionunited.uk/news/people/historical-threads-morocco-s-last-brocade-master/2019043042901",
+     "date": "2019-04-30"
+    }
+   ],
+   "tools": [
+    "drawloom",
+    "shuttle"
+   ],
+   "materials": [
+    "silk",
+    "gold_thread"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "zellige-tetouan",
+   "family": "clay",
+   "programme_year": 2023,
+   "risk": "safeguarded",
+   "name": {
+    "en": "Zellige of Tétouan",
+    "fr": "Zellige de Tétouan",
+    "ar": "الزليج التطواني"
+   },
+   "summary": {
+    "en": "The northern way: each piece is shaped in the raw clay and only then glazed and fired.",
+    "fr": "La manière du Nord : chaque pièce est découpée dans l'argile crue, puis émaillée et cuite.",
+    "ar": "طريقة الشمال: تُشكَّل كل قطعة في الطين النيء ثم تُطلى وتُطهى."
+   },
+   "place": {
+    "en": "Tétouan",
+    "fr": "Tétouan",
+    "ar": "تطوان"
+   },
+   "latitude": 35.5785,
+   "longitude": -5.3684,
+   "place_precision": "town",
+   "facts": [
+    {
+     "text": {
+      "en": "Cutting before firing gives a harder glaze, softer colours and slightly wider joints than in Fez.",
+      "fr": "Découper avant cuisson donne un émail plus dur, des couleurs plus douces et des joints un peu plus larges qu'à Fès.",
+      "ar": "القطع قبل الطهي يعطي طلاءً أصلب وألواناً أهدأ وفواصل أوسع قليلاً مما في فاس."
+     },
+     "source": 1
+    }
+   ],
+   "open_questions": [],
+   "sources": [
+    {
+     "title": "Préservation des métiers de l'artisanat marocain menacés de disparition",
+     "publisher": "Ministère du Tourisme, de l'Artisanat et de l'ESS",
+     "url": "https://mtaess.gov.ma/fr/artisanat/formation/preservation-des-metiers-de-lartisanat-marocain-menaces-de-disparition/",
+     "date": "2024"
+    },
+    {
+     "title": "Zellij",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Zellij",
+     "date": ""
+    }
+   ],
+   "tools": [
+    "knife",
+    "template"
+   ],
+   "materials": [
+    "clay",
+    "glaze"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "embroidered-saddles",
+   "family": "equestrian",
+   "programme_year": 2023,
+   "risk": "safeguarded",
+   "name": {
+    "en": "Embroidered saddles",
+    "fr": "Selles brodées",
+    "ar": "السروج المطرزة"
+   },
+   "summary": {
+    "en": "The saddle of the tbourida: wood, leather and gold-thread embroidery assembled by several trades.",
+    "fr": "La selle de la tbourida : bois, cuir et broderie au fil d'or, réunis par plusieurs métiers.",
+    "ar": "سرج التبوريدة: خشب وجلد وتطريز بخيط الذهب، تجتمع عليه حرف عدة."
+   },
+   "place": {
+    "en": "Fez",
+    "fr": "Fès",
+    "ar": "فاس"
+   },
+   "latitude": 34.0646,
+   "longitude": -4.973,
+   "place_precision": "town",
+   "facts": [
+    {
+     "text": {
+      "en": "A traditional saddle is made of 38 pieces, and every one of them has its own name.",
+      "fr": "Une selle traditionnelle compte 38 pièces, et chacune porte un nom.",
+      "ar": "يتكون السرج التقليدي من 38 قطعة، ولكل واحدة منها اسم."
+     },
+     "source": 1
+    },
+    {
+     "text": {
+      "en": "The work spreads over several months.",
+      "fr": "Sa fabrication s'étale sur plusieurs mois.",
+      "ar": "تمتد صناعته على عدة أشهر."
+     },
+     "source": 1
+    }
+   ],
+   "open_questions": [
+    {
+     "en": "What are the 38 names?",
+     "fr": "Quels sont ces 38 noms ?",
+     "ar": "ما هي الأسماء الثمانية والثلاثون؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Préservation des métiers de l'artisanat marocain menacés de disparition",
+     "publisher": "Ministère du Tourisme, de l'Artisanat et de l'ESS",
+     "url": "https://mtaess.gov.ma/fr/artisanat/formation/preservation-des-metiers-de-lartisanat-marocain-menaces-de-disparition/",
+     "date": "2024"
+    },
+    {
+     "title": "Dans un atelier de fabrication des selles de cheval à Fès",
+     "publisher": "Le360",
+     "url": "https://fr.le360.ma/societe/art-et-artisanat-ep-3-dans-un-atelier-de-fabrication-des-selles-de-cheval-a-fes_ZUDIHKMVBFCW7KXN4SNGWVTQVY/",
+     "date": ""
+    }
+   ],
+   "tools": [
+    "needle",
+    "awl"
+   ],
+   "materials": [
+    "leather",
+    "gold_thread",
+    "wood"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "blouza-oujdia",
+   "family": "textile",
+   "programme_year": 2023,
+   "risk": "safeguarded",
+   "name": {
+    "en": "Blouza of Oujda",
+    "fr": "Blouza oujdia",
+    "ar": "البلوزة الوجدية"
+   },
+   "summary": {
+    "en": "The festive dress of Oujda and the east.",
+    "fr": "La robe de fête d'Oujda et de l'Oriental.",
+    "ar": "لباس الأفراح في وجدة وجهة الشرق."
+   },
+   "place": {
+    "en": "Oujda",
+    "fr": "Oujda",
+    "ar": "وجدة"
+   },
+   "latitude": 34.6814,
+   "longitude": -1.9086,
+   "place_precision": "town",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "Which stitches and fabrics make a blouza different from a caftan?",
+     "fr": "Quels points et quelles étoffes distinguent la blouza du caftan ?",
+     "ar": "ما الغرز والأقمشة التي تميز البلوزة عن القفطان؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Préservation des métiers de l'artisanat marocain menacés de disparition",
+     "publisher": "Ministère du Tourisme, de l'Artisanat et de l'ESS",
+     "url": "https://mtaess.gov.ma/fr/artisanat/formation/preservation-des-metiers-de-lartisanat-marocain-menaces-de-disparition/",
+     "date": "2024"
+    }
+   ],
+   "tools": [
+    "needle"
+   ],
+   "materials": [
+    "silk"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "tent-weaving",
+   "family": "textile",
+   "programme_year": 2023,
+   "risk": "safeguarded",
+   "name": {
+    "en": "Tent weaving",
+    "fr": "Tissage des tentes",
+    "ar": "نسج الخيام"
+   },
+   "summary": {
+    "en": "Long bands woven for the nomad tent, the khaima, then sewn edge to edge into a roof.",
+    "fr": "De longues bandes tissées pour la tente nomade, la khaïma, puis cousues bord à bord pour former un toit.",
+    "ar": "أشرطة طويلة تُنسج للخيمة ثم تُخاط حافة إلى حافة لتصير سقفاً."
+   },
+   "place": {
+    "en": "Not located yet",
+    "fr": "Pas encore localisé",
+    "ar": "لم يُحدَّد مكانه بعد"
+   },
+   "latitude": null,
+   "longitude": null,
+   "place_precision": "unknown",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "Where is it still practised, and with which wool or goat hair?",
+     "fr": "Où se pratique-t-il encore, et avec quelle laine ou quel poil ?",
+     "ar": "أين ما زال يُمارس، وبأي صوف أو شعر؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Préservation des métiers de l'artisanat marocain menacés de disparition",
+     "publisher": "Ministère du Tourisme, de l'Artisanat et de l'ESS",
+     "url": "https://mtaess.gov.ma/fr/artisanat/formation/preservation-des-metiers-de-lartisanat-marocain-menaces-de-disparition/",
+     "date": "2024"
+    }
+   ],
+   "tools": [
+    "loom"
+   ],
+   "materials": [
+    "wool"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "instrument-making",
+   "family": "music",
+   "programme_year": 2023,
+   "risk": "safeguarded",
+   "name": {
+    "en": "Instrument making",
+    "fr": "Lutherie",
+    "ar": "صناعة الآلات الموسيقية"
+   },
+   "summary": {
+    "en": "Building the traditional instruments that Moroccan music is played on.",
+    "fr": "Fabriquer les instruments traditionnels sur lesquels se joue la musique marocaine.",
+    "ar": "صناعة الآلات التقليدية التي تُعزف عليها الموسيقى المغربية."
+   },
+   "place": {
+    "en": "Not located yet",
+    "fr": "Pas encore localisé",
+    "ar": "لم يُحدَّد مكانه بعد"
+   },
+   "latitude": null,
+   "longitude": null,
+   "place_precision": "unknown",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "Which instruments were taught in 2023, and which have no maker left?",
+     "fr": "Quels instruments ont été enseignés en 2023, et lesquels n'ont plus de luthier ?",
+     "ar": "أي الآلات دُرِّست سنة 2023، وأيها لم يبق له صانع؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Préservation des métiers de l'artisanat marocain menacés de disparition",
+     "publisher": "Ministère du Tourisme, de l'Artisanat et de l'ESS",
+     "url": "https://mtaess.gov.ma/fr/artisanat/formation/preservation-des-metiers-de-lartisanat-marocain-menaces-de-disparition/",
+     "date": "2024"
+    }
+   ],
+   "tools": [
+    "chisel",
+    "plane"
+   ],
+   "materials": [
+    "wood",
+    "leather"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "embroidery-sale",
+   "family": "textile",
+   "programme_year": 2023,
+   "risk": "safeguarded",
+   "name": {
+    "en": "Embroidery of Salé",
+    "fr": "Broderie de Salé",
+    "ar": "الطرز السلاوي"
+   },
+   "summary": {
+    "en": "The embroidery tradition of Salé, across the river from Rabat.",
+    "fr": "La tradition de broderie de Salé, en face de Rabat.",
+    "ar": "تقليد الطرز في سلا، قبالة الرباط."
+   },
+   "place": {
+    "en": "Salé",
+    "fr": "Salé",
+    "ar": "سلا"
+   },
+   "latitude": 34.0531,
+   "longitude": -6.7985,
+   "place_precision": "town",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "Which stitches and motifs belong to Salé alone?",
+     "fr": "Quels points et motifs n'appartiennent qu'à Salé ?",
+     "ar": "أي الغرز والزخارف تخص سلا وحدها؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Préservation des métiers de l'artisanat marocain menacés de disparition",
+     "publisher": "Ministère du Tourisme, de l'Artisanat et de l'ESS",
+     "url": "https://mtaess.gov.ma/fr/artisanat/formation/preservation-des-metiers-de-lartisanat-marocain-menaces-de-disparition/",
+     "date": "2024"
+    }
+   ],
+   "tools": [
+    "needle",
+    "frame"
+   ],
+   "materials": [
+    "silk"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "rammed-earth",
+   "family": "building",
+   "programme_year": 2024,
+   "risk": "safeguarded",
+   "name": {
+    "en": "Rammed earth",
+    "fr": "Pisé",
+    "ar": "التابوت (الطين المدكوك)"
+   },
+   "summary": {
+    "en": "Walls raised by ramming damp earth between two boards, one course on top of another.",
+    "fr": "Des murs montés en damant de la terre humide entre deux banches, une assise après l'autre.",
+    "ar": "جدران تُرفع بدكّ التراب الرطب بين لوحين، طبقة فوق طبقة."
+   },
+   "place": {
+    "en": "Southern oases",
+    "fr": "Oasis du Sud",
+    "ar": "واحات الجنوب"
+   },
+   "latitude": 30.75,
+   "longitude": -6.55,
+   "place_precision": "region",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "How does a master judge that the earth is damp enough?",
+     "fr": "Comment un maître juge-t-il que la terre est assez humide ?",
+     "ar": "كيف يعرف المعلم أن رطوبة التراب مناسبة؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Préservation des métiers de l'artisanat marocain menacés de disparition",
+     "publisher": "Ministère du Tourisme, de l'Artisanat et de l'ESS",
+     "url": "https://mtaess.gov.ma/fr/artisanat/formation/preservation-des-metiers-de-lartisanat-marocain-menaces-de-disparition/",
+     "date": "2024"
+    }
+   ],
+   "tools": [
+    "rammer",
+    "formwork"
+   ],
+   "materials": [
+    "earth"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "southern-basketry",
+   "family": "fibre",
+   "programme_year": 2024,
+   "risk": "safeguarded",
+   "name": {
+    "en": "Basketry of the South",
+    "fr": "Vannerie du Sud",
+    "ar": "سلالة الجنوب"
+   },
+   "summary": {
+    "en": "Baskets and containers built from the plant fibres of the oases.",
+    "fr": "Paniers et récipients construits avec les fibres végétales des oasis.",
+    "ar": "سلال وأوعية تُصنع من ألياف نباتات الواحات."
+   },
+   "place": {
+    "en": "Southern oases",
+    "fr": "Oasis du Sud",
+    "ar": "واحات الجنوب"
+   },
+   "latitude": 30.75,
+   "longitude": -6.55,
+   "place_precision": "region",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "Which plants are used and when are they gathered?",
+     "fr": "Quelles plantes utilise-t-on, et quand les récolte-t-on ?",
+     "ar": "ما النباتات المستعملة ومتى تُجمع؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Préservation des métiers de l'artisanat marocain menacés de disparition",
+     "publisher": "Ministère du Tourisme, de l'Artisanat et de l'ESS",
+     "url": "https://mtaess.gov.ma/fr/artisanat/formation/preservation-des-metiers-de-lartisanat-marocain-menaces-de-disparition/",
+     "date": "2024"
+    }
+   ],
+   "tools": [
+    "awl"
+   ],
+   "materials": [
+    "palm"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "caftan-rbati",
+   "family": "textile",
+   "programme_year": 2024,
+   "risk": "safeguarded",
+   "name": {
+    "en": "Caftan of Rabat",
+    "fr": "Caftan rbati",
+    "ar": "القفطان الرباطي"
+   },
+   "summary": {
+    "en": "The caftan as it is cut and sewn in Rabat.",
+    "fr": "Le caftan tel qu'on le coupe et le coud à Rabat.",
+    "ar": "القفطان كما يُفصَّل ويُخاط في الرباط."
+   },
+   "place": {
+    "en": "Rabat",
+    "fr": "Rabat",
+    "ar": "الرباط"
+   },
+   "latitude": 34.0209,
+   "longitude": -6.8416,
+   "place_precision": "town",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "What makes the Rabat cut recognisable?",
+     "fr": "À quoi reconnaît-on la coupe de Rabat ?",
+     "ar": "بماذا تُعرف الفصالة الرباطية؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Préservation des métiers de l'artisanat marocain menacés de disparition",
+     "publisher": "Ministère du Tourisme, de l'Artisanat et de l'ESS",
+     "url": "https://mtaess.gov.ma/fr/artisanat/formation/preservation-des-metiers-de-lartisanat-marocain-menaces-de-disparition/",
+     "date": "2024"
+    }
+   ],
+   "tools": [
+    "needle"
+   ],
+   "materials": [
+    "silk",
+    "gold_thread"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "tataoui",
+   "family": "building",
+   "programme_year": 2024,
+   "risk": "safeguarded",
+   "name": {
+    "en": "Tataoui",
+    "fr": "Tataoui",
+    "ar": "التاطاوي"
+   },
+   "summary": {
+    "en": "On the official list since 2024. Builders use the word for ceilings made of small painted laths; we have not yet found a source we can cite.",
+    "fr": "Sur la liste officielle depuis 2024. Le mot désigne chez les bâtisseurs des plafonds de fines lattes peintes ; nous n'avons pas encore trouvé de source à citer.",
+    "ar": "على اللائحة الرسمية منذ 2024. يستعمل البناؤون الكلمة لسقوف من عيدان دقيقة مصبوغة، ولم نجد بعد مصدراً نستشهد به."
+   },
+   "place": {
+    "en": "Not located yet",
+    "fr": "Pas encore localisé",
+    "ar": "لم يُحدَّد مكانه بعد"
+   },
+   "latitude": null,
+   "longitude": null,
+   "place_precision": "unknown",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "What is a tataoui ceiling made of, and how is it assembled?",
+     "fr": "De quoi est fait un plafond tataoui, et comment s'assemble-t-il ?",
+     "ar": "ممَّ يُصنع سقف التاطاوي وكيف يُركَّب؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Préservation des métiers de l'artisanat marocain menacés de disparition",
+     "publisher": "Ministère du Tourisme, de l'Artisanat et de l'ESS",
+     "url": "https://mtaess.gov.ma/fr/artisanat/formation/preservation-des-metiers-de-lartisanat-marocain-menaces-de-disparition/",
+     "date": "2024"
+    }
+   ],
+   "tools": [],
+   "materials": [
+    "wood"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "deg-souiri",
+   "family": "metal",
+   "programme_year": 2024,
+   "risk": "safeguarded",
+   "name": {
+    "en": "Deg of Essaouira",
+    "fr": "Deg essouiri",
+    "ar": "الدق الصويري"
+   },
+   "summary": {
+    "en": "A silver jewellery technique that carries the name of Essaouira.",
+    "fr": "Une technique de bijouterie qui porte le nom d'Essaouira.",
+    "ar": "تقنية في صياغة الحلي تحمل اسم الصويرة."
+   },
+   "place": {
+    "en": "Essaouira",
+    "fr": "Essaouira",
+    "ar": "الصويرة"
+   },
+   "latitude": 31.5085,
+   "longitude": -9.7595,
+   "place_precision": "town",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "How does deg differ from filigree?",
+     "fr": "En quoi le deg diffère-t-il du filigrane ?",
+     "ar": "بماذا يختلف الدق عن الفيليغران؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Préservation des métiers de l'artisanat marocain menacés de disparition",
+     "publisher": "Ministère du Tourisme, de l'Artisanat et de l'ESS",
+     "url": "https://mtaess.gov.ma/fr/artisanat/formation/preservation-des-metiers-de-lartisanat-marocain-menaces-de-disparition/",
+     "date": "2024"
+    }
+   ],
+   "tools": [
+    "hammer"
+   ],
+   "materials": [
+    "silver"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "bellows",
+   "family": "leather",
+   "programme_year": 2024,
+   "risk": "safeguarded",
+   "name": {
+    "en": "Bellows making",
+    "fr": "Soufflet",
+    "ar": "صناعة الرابوز"
+   },
+   "summary": {
+    "en": "The hand bellows that feed a fire: two boards, a leather lung and a nozzle.",
+    "fr": "Le soufflet qui nourrit le feu : deux planches, un poumon de cuir et une buse.",
+    "ar": "المنفاخ اليدوي الذي يغذي النار: لوحان ورئة من جلد وفوهة."
+   },
+   "place": {
+    "en": "Not located yet",
+    "fr": "Pas encore localisé",
+    "ar": "لم يُحدَّد مكانه بعد"
+   },
+   "latitude": null,
+   "longitude": null,
+   "place_precision": "unknown",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "Which towns still have a bellows maker?",
+     "fr": "Dans quelles villes reste-t-il un fabricant de soufflets ?",
+     "ar": "في أي المدن ما زال صانع رابوز؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Préservation des métiers de l'artisanat marocain menacés de disparition",
+     "publisher": "Ministère du Tourisme, de l'Artisanat et de l'ESS",
+     "url": "https://mtaess.gov.ma/fr/artisanat/formation/preservation-des-metiers-de-lartisanat-marocain-menaces-de-disparition/",
+     "date": "2024"
+    }
+   ],
+   "tools": [
+    "awl",
+    "hammer"
+   ],
+   "materials": [
+    "leather",
+    "wood"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "wool-felting",
+   "family": "textile",
+   "programme_year": 2024,
+   "risk": "safeguarded",
+   "name": {
+    "en": "Wool felting",
+    "fr": "Feutrage de laine",
+    "ar": "تلبيد الصوف"
+   },
+   "summary": {
+    "en": "Wool that becomes cloth without a loom: water, soap and pressure lock the fibres together.",
+    "fr": "De la laine qui devient étoffe sans métier à tisser : l'eau, le savon et la pression lient les fibres.",
+    "ar": "صوف يصير قماشاً دون نول: الماء والصابون والضغط تشبك الألياف."
+   },
+   "place": {
+    "en": "Marrakesh",
+    "fr": "Marrakech",
+    "ar": "مراكش"
+   },
+   "latitude": 31.6295,
+   "longitude": -7.9811,
+   "place_precision": "town",
+   "facts": [
+    {
+     "text": {
+      "en": "The wool is sheared in season, cleaned, combed with metal-toothed wooden tools, then worked with foam until it turns to felt.",
+      "fr": "La laine est tondue en saison, nettoyée, peignée avec des outils de bois à dents de métal, puis travaillée à la mousse jusqu'au feutre.",
+      "ar": "يُجَز الصوف في موسمه ويُنظف ويُمشط بأدوات خشبية ذات أسنان معدنية ثم يُعالج بالرغوة حتى يتلبد."
+     },
+     "source": 1
+    },
+    {
+     "text": {
+      "en": "Raw wool and demand are both becoming scarce.",
+      "fr": "La laine brute et la demande se raréfient toutes deux.",
+      "ar": "تقل المادة الخام ويقل الطلب معاً."
+     },
+     "source": 1
+    }
+   ],
+   "open_questions": [],
+   "sources": [
+    {
+     "title": "Préservation des métiers de l'artisanat marocain menacés de disparition",
+     "publisher": "Ministère du Tourisme, de l'Artisanat et de l'ESS",
+     "url": "https://mtaess.gov.ma/fr/artisanat/formation/preservation-des-metiers-de-lartisanat-marocain-menaces-de-disparition/",
+     "date": "2024"
+    },
+    {
+     "title": "Morocco's wool felt craft faces uncertain future",
+     "publisher": "Africanews",
+     "url": "https://www.africanews.com/2024/07/27/moroccos-wool-felt-craft-faces-uncertain-future-as-raw-materials-and-demand-dwindle/",
+     "date": "2024-07-27"
+    }
+   ],
+   "tools": [
+    "carder"
+   ],
+   "materials": [
+    "wool",
+    "soap"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "embroidered-pouf",
+   "family": "leather",
+   "programme_year": 2024,
+   "risk": "safeguarded",
+   "name": {
+    "en": "Embroidered leather pouf",
+    "fr": "Pouf en cuir brodé",
+    "ar": "البوف الجلدي المطرز"
+   },
+   "summary": {
+    "en": "Leather panels embroidered by hand, then sewn into a round seat.",
+    "fr": "Des panneaux de cuir brodés à la main, puis cousus en siège rond.",
+    "ar": "قطع جلدية تُطرز باليد ثم تُخاط مقعداً دائرياً."
+   },
+   "place": {
+    "en": "Not located yet",
+    "fr": "Pas encore localisé",
+    "ar": "لم يُحدَّد مكانه بعد"
+   },
+   "latitude": null,
+   "longitude": null,
+   "place_precision": "unknown",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "In which order are the panels embroidered and joined?",
+     "fr": "Dans quel ordre brode-t-on et assemble-t-on les panneaux ?",
+     "ar": "بأي ترتيب تُطرز القطع وتُجمع؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Préservation des métiers de l'artisanat marocain menacés de disparition",
+     "publisher": "Ministère du Tourisme, de l'Artisanat et de l'ESS",
+     "url": "https://mtaess.gov.ma/fr/artisanat/formation/preservation-des-metiers-de-lartisanat-marocain-menaces-de-disparition/",
+     "date": "2024"
+    }
+   ],
+   "tools": [
+    "needle",
+    "awl"
+   ],
+   "materials": [
+    "leather"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "ziouani-leather",
+   "family": "leather",
+   "programme_year": 2024,
+   "risk": "safeguarded",
+   "name": {
+    "en": "Ziouani leather",
+    "fr": "Cuir ziouani",
+    "ar": "الجلد الزيواني"
+   },
+   "summary": {
+    "en": "The fine leather associated with the yellow ziwani slipper of Fez.",
+    "fr": "Le cuir fin associé à la babouche ziwani jaune de Fès.",
+    "ar": "الجلد الرفيع المرتبط بالبلغة الزيوانية الصفراء في فاس."
+   },
+   "place": {
+    "en": "Fez",
+    "fr": "Fès",
+    "ar": "فاس"
+   },
+   "latitude": 34.0646,
+   "longitude": -4.973,
+   "place_precision": "town",
+   "facts": [
+    {
+     "text": {
+      "en": "The ziwani slipper takes 24 steps, all done in the same workshop, mostly from goatskin.",
+      "fr": "La babouche ziwani demande 24 étapes, toutes faites dans le même atelier, surtout en peau de chèvre.",
+      "ar": "تتطلب البلغة الزيوانية 24 مرحلة تُنجز كلها في الورشة نفسها، من جلد الماعز أساساً."
+     },
+     "source": 1
+    }
+   ],
+   "open_questions": [
+    {
+     "en": "What are the 24 steps, in order?",
+     "fr": "Quelles sont les 24 étapes, dans l'ordre ?",
+     "ar": "ما المراحل الأربع والعشرون بالترتيب؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Préservation des métiers de l'artisanat marocain menacés de disparition",
+     "publisher": "Ministère du Tourisme, de l'Artisanat et de l'ESS",
+     "url": "https://mtaess.gov.ma/fr/artisanat/formation/preservation-des-metiers-de-lartisanat-marocain-menaces-de-disparition/",
+     "date": "2024"
+    },
+    {
+     "title": "Dans l'atelier de fabrication de la babouche ziwani fassie",
+     "publisher": "Le360",
+     "url": "https://fr.le360.ma/societe/art-et-artisanat-ep-7-dans-latelier-de-fabrication-de-la-babouche-ziwani-fassie_WFQSYSL2XNE7RJYF6VJH7PA65I/",
+     "date": ""
+    }
+   ],
+   "tools": [
+    "awl",
+    "knife"
+   ],
+   "materials": [
+    "leather"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "meknes-ceramics",
+   "family": "clay",
+   "programme_year": 2024,
+   "risk": "safeguarded",
+   "name": {
+    "en": "Ceramics of Meknes",
+    "fr": "Céramique de Meknès",
+    "ar": "خزف مكناس"
+   },
+   "summary": {
+    "en": "The glazed pottery of Meknes.",
+    "fr": "La poterie émaillée de Meknès.",
+    "ar": "الفخار المطلي بمكناس."
+   },
+   "place": {
+    "en": "Meknes",
+    "fr": "Meknès",
+    "ar": "مكناس"
+   },
+   "latitude": 33.8935,
+   "longitude": -5.5473,
+   "place_precision": "town",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "What sets it apart from the ceramics of Fez and Safi?",
+     "fr": "Qu'est-ce qui la distingue de la céramique de Fès et de Safi ?",
+     "ar": "ما الذي يميزه عن خزف فاس وآسفي؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Préservation des métiers de l'artisanat marocain menacés de disparition",
+     "publisher": "Ministère du Tourisme, de l'Artisanat et de l'ESS",
+     "url": "https://mtaess.gov.ma/fr/artisanat/formation/preservation-des-metiers-de-lartisanat-marocain-menaces-de-disparition/",
+     "date": "2024"
+    }
+   ],
+   "tools": [
+    "wheel"
+   ],
+   "materials": [
+    "clay",
+    "glaze"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "mokahla",
+   "family": "equestrian",
+   "programme_year": 2025,
+   "risk": "in_training",
+   "name": {
+    "en": "Mokahla, the fantasia rifle",
+    "fr": "Mokahla, fusil de fantasia",
+    "ar": "المكحلة"
+   },
+   "summary": {
+    "en": "The long ceremonial rifle of the tbourida: wood, steel and inlay.",
+    "fr": "Le long fusil d'apparat de la tbourida : bois, acier et incrustations.",
+    "ar": "بندقية التبوريدة الطويلة: خشب وفولاذ وترصيع."
+   },
+   "place": {
+    "en": "Not located yet",
+    "fr": "Pas encore localisé",
+    "ar": "لم يُحدَّد مكانه بعد"
+   },
+   "latitude": null,
+   "longitude": null,
+   "place_precision": "unknown",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "Which trades work on one rifle, and in which order?",
+     "fr": "Quels métiers interviennent sur un fusil, et dans quel ordre ?",
+     "ar": "ما الحرف التي تتعاقب على بندقية واحدة؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Artisanat : lancement de la 3e édition du programme",
+     "publisher": "La Vie éco",
+     "url": "https://www.lavieeco.com/influences/culture/artisanat-lancement-de-la-3e-edition-du-programme-les-tresors-des-arts-traditionnels-marocains/",
+     "date": "2025"
+    }
+   ],
+   "tools": [
+    "hammer",
+    "file"
+   ],
+   "materials": [
+    "steel",
+    "wood",
+    "silver"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "riding-boots",
+   "family": "equestrian",
+   "programme_year": 2025,
+   "risk": "in_training",
+   "name": {
+    "en": "Riding boots, tmag",
+    "fr": "Bottes équestres, tmak",
+    "ar": "التماك"
+   },
+   "summary": {
+    "en": "The soft leather boots worn by the riders of the tbourida.",
+    "fr": "Les bottes de cuir souple des cavaliers de la tbourida.",
+    "ar": "أحذية جلدية لينة يلبسها فرسان التبوريدة."
+   },
+   "place": {
+    "en": "Not located yet",
+    "fr": "Pas encore localisé",
+    "ar": "لم يُحدَّد مكانه بعد"
+   },
+   "latitude": null,
+   "longitude": null,
+   "place_precision": "unknown",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "How is the boot shaped to the leg?",
+     "fr": "Comment met-on la botte en forme sur la jambe ?",
+     "ar": "كيف يُشكَّل الحذاء على الساق؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Artisanat : lancement de la 3e édition du programme",
+     "publisher": "La Vie éco",
+     "url": "https://www.lavieeco.com/influences/culture/artisanat-lancement-de-la-3e-edition-du-programme-les-tresors-des-arts-traditionnels-marocains/",
+     "date": "2025"
+    }
+   ],
+   "tools": [
+    "awl",
+    "needle"
+   ],
+   "materials": [
+    "leather"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "stirrups",
+   "family": "equestrian",
+   "programme_year": 2025,
+   "risk": "in_training",
+   "name": {
+    "en": "Stirrups",
+    "fr": "Étriers",
+    "ar": "الركابات"
+   },
+   "summary": {
+    "en": "The wide decorated stirrups of the Moroccan saddle.",
+    "fr": "Les larges étriers décorés de la selle marocaine.",
+    "ar": "الركابات العريضة المزخرفة للسرج المغربي."
+   },
+   "place": {
+    "en": "Not located yet",
+    "fr": "Pas encore localisé",
+    "ar": "لم يُحدَّد مكانه بعد"
+   },
+   "latitude": null,
+   "longitude": null,
+   "place_precision": "unknown",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "Are they forged, cast, or cut from sheet?",
+     "fr": "Sont-ils forgés, coulés ou découpés dans la tôle ?",
+     "ar": "هل تُطرق أم تُصب أم تُقطع من الصفائح؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Artisanat : lancement de la 3e édition du programme",
+     "publisher": "La Vie éco",
+     "url": "https://www.lavieeco.com/influences/culture/artisanat-lancement-de-la-3e-edition-du-programme-les-tresors-des-arts-traditionnels-marocains/",
+     "date": "2025"
+    }
+   ],
+   "tools": [
+    "hammer",
+    "file"
+   ],
+   "materials": [
+    "steel",
+    "silver"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "horse-bits",
+   "family": "equestrian",
+   "programme_year": 2025,
+   "risk": "in_training",
+   "name": {
+    "en": "Horse bits",
+    "fr": "Mors",
+    "ar": "اللجام"
+   },
+   "summary": {
+    "en": "The metal mouthpiece that links the rider's hand to the horse.",
+    "fr": "La pièce de métal qui relie la main du cavalier au cheval.",
+    "ar": "القطعة المعدنية التي تصل يد الفارس بالحصان."
+   },
+   "place": {
+    "en": "Not located yet",
+    "fr": "Pas encore localisé",
+    "ar": "لم يُحدَّد مكانه بعد"
+   },
+   "latitude": null,
+   "longitude": null,
+   "place_precision": "unknown",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "How does the maker fit a bit to one particular horse?",
+     "fr": "Comment le fabricant ajuste-t-il un mors à un cheval précis ?",
+     "ar": "كيف يضبط الصانع اللجام على حصان بعينه؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Artisanat : lancement de la 3e édition du programme",
+     "publisher": "La Vie éco",
+     "url": "https://www.lavieeco.com/influences/culture/artisanat-lancement-de-la-3e-edition-du-programme-les-tresors-des-arts-traditionnels-marocains/",
+     "date": "2025"
+    }
+   ],
+   "tools": [
+    "hammer",
+    "file"
+   ],
+   "materials": [
+    "steel"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "saddle-tree",
+   "family": "equestrian",
+   "programme_year": 2025,
+   "risk": "in_training",
+   "name": {
+    "en": "Saddle tree, l'adam",
+    "fr": "Structure de selle, l'adam",
+    "ar": "العظم، هيكل السرج"
+   },
+   "summary": {
+    "en": "The hidden wooden skeleton that every other part of the saddle rests on.",
+    "fr": "Le squelette de bois caché sur lequel repose tout le reste de la selle.",
+    "ar": "الهيكل الخشبي الخفي الذي تقوم عليه بقية أجزاء السرج."
+   },
+   "place": {
+    "en": "Not located yet",
+    "fr": "Pas encore localisé",
+    "ar": "لم يُحدَّد مكانه بعد"
+   },
+   "latitude": null,
+   "longitude": null,
+   "place_precision": "unknown",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "Which wood is used, and how is it kept from splitting?",
+     "fr": "Quel bois utilise-t-on, et comment évite-t-on qu'il se fende ?",
+     "ar": "أي خشب يُستعمل، وكيف يُحفظ من التشقق؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Artisanat : lancement de la 3e édition du programme",
+     "publisher": "La Vie éco",
+     "url": "https://www.lavieeco.com/influences/culture/artisanat-lancement-de-la-3e-edition-du-programme-les-tresors-des-arts-traditionnels-marocains/",
+     "date": "2025"
+    },
+    {
+     "title": "Dans un atelier de fabrication des selles de cheval à Fès",
+     "publisher": "Le360",
+     "url": "https://fr.le360.ma/societe/art-et-artisanat-ep-3-dans-un-atelier-de-fabrication-des-selles-de-cheval-a-fes_ZUDIHKMVBFCW7KXN4SNGWVTQVY/",
+     "date": ""
+    }
+   ],
+   "tools": [
+    "adze",
+    "chisel"
+   ],
+   "materials": [
+    "wood"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "southern-leather",
+   "family": "leather",
+   "programme_year": 2025,
+   "risk": "in_training",
+   "name": {
+    "en": "Leatherwork of the South",
+    "fr": "Artisanat du cuir du Sud",
+    "ar": "جلود الجنوب"
+   },
+   "summary": {
+    "en": "Painted and tooled leather made in the South for bags, cushions and tents.",
+    "fr": "Cuir peint et ciselé du Sud, pour les sacs, les coussins et les tentes.",
+    "ar": "جلد مصبوغ ومنقوش في الجنوب للحقائب والوسائد والخيام."
+   },
+   "place": {
+    "en": "Not located yet",
+    "fr": "Pas encore localisé",
+    "ar": "لم يُحدَّد مكانه بعد"
+   },
+   "latitude": null,
+   "longitude": null,
+   "place_precision": "unknown",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "Which pigments and tools are used for the painted geometry?",
+     "fr": "Quels pigments et outils servent à la géométrie peinte ?",
+     "ar": "ما الأصباغ والأدوات المستعملة في الزخرفة الهندسية؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Artisanat : lancement de la 3e édition du programme",
+     "publisher": "La Vie éco",
+     "url": "https://www.lavieeco.com/influences/culture/artisanat-lancement-de-la-3e-edition-du-programme-les-tresors-des-arts-traditionnels-marocains/",
+     "date": "2025"
+    }
+   ],
+   "tools": [
+    "awl",
+    "knife"
+   ],
+   "materials": [
+    "leather",
+    "pigment"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "thuya-marquetry",
+   "family": "wood",
+   "programme_year": 2025,
+   "risk": "in_training",
+   "name": {
+    "en": "Thuya marquetry",
+    "fr": "Marqueterie sur bois de thuya",
+    "ar": "ترصيع خشب العرعار"
+   },
+   "summary": {
+    "en": "Fine shapes of contrasting wood set flush into thuya, the scented wood of Essaouira.",
+    "fr": "De fines formes de bois contrasté incrustées à fleur dans le thuya, le bois parfumé d'Essaouira.",
+    "ar": "أشكال دقيقة من خشب مغاير تُنزَّل في العرعار، خشب الصويرة العطر."
+   },
+   "place": {
+    "en": "Essaouira",
+    "fr": "Essaouira",
+    "ar": "الصويرة"
+   },
+   "latitude": 31.5085,
+   "longitude": -9.7595,
+   "place_precision": "town",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "How is the bed for an inlay cut to such a tight fit?",
+     "fr": "Comment creuse-t-on le logement d'une incrustation aussi ajustée ?",
+     "ar": "كيف يُحفر موضع القطعة بهذه الدقة؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Artisanat : lancement de la 3e édition du programme",
+     "publisher": "La Vie éco",
+     "url": "https://www.lavieeco.com/influences/culture/artisanat-lancement-de-la-3e-edition-du-programme-les-tresors-des-arts-traditionnels-marocains/",
+     "date": "2025"
+    }
+   ],
+   "tools": [
+    "chisel",
+    "knife",
+    "saw"
+   ],
+   "materials": [
+    "thuya"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "beni-ouarain",
+   "family": "textile",
+   "programme_year": 2025,
+   "risk": "in_training",
+   "name": {
+    "en": "Beni Ouarain carpet",
+    "fr": "Tapis Beni Ouarain",
+    "ar": "زربية بني وراين"
+   },
+   "summary": {
+    "en": "Thick wool pile knotted by women of the Middle Atlas, with dark lozenges on a pale ground.",
+    "fr": "Un épais velours de laine noué par des femmes du Moyen Atlas, losanges sombres sur fond clair.",
+    "ar": "زربية صوفية كثيفة تعقدها نساء الأطلس المتوسط، بمعينات داكنة على أرضية فاتحة."
+   },
+   "place": {
+    "en": "Eastern Middle Atlas",
+    "fr": "Moyen Atlas oriental",
+    "ar": "الأطلس المتوسط الشرقي"
+   },
+   "latitude": 33.65,
+   "longitude": -4.15,
+   "place_precision": "region",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "How does a weaver plan the lozenges without a drawing?",
+     "fr": "Comment une tisseuse prévoit-elle les losanges sans dessin ?",
+     "ar": "كيف تخطط النساجة للمعينات دون رسم؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Artisanat : lancement de la 3e édition du programme",
+     "publisher": "La Vie éco",
+     "url": "https://www.lavieeco.com/influences/culture/artisanat-lancement-de-la-3e-edition-du-programme-les-tresors-des-arts-traditionnels-marocains/",
+     "date": "2025"
+    }
+   ],
+   "tools": [
+    "loom",
+    "comb"
+   ],
+   "materials": [
+    "wool"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "haik-souiri",
+   "family": "textile",
+   "programme_year": 2025,
+   "risk": "in_training",
+   "name": {
+    "en": "Haik of Essaouira",
+    "fr": "Haïk souiri",
+    "ar": "الحايك الصويري"
+   },
+   "summary": {
+    "en": "The great draped cloth once worn by the women of Essaouira.",
+    "fr": "La grande étoffe drapée que portaient les femmes d'Essaouira.",
+    "ar": "الثوب الكبير الملتف الذي كانت ترتديه نساء الصويرة."
+   },
+   "place": {
+    "en": "Essaouira",
+    "fr": "Essaouira",
+    "ar": "الصويرة"
+   },
+   "latitude": 31.5085,
+   "longitude": -9.7595,
+   "place_precision": "town",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "How wide is the loom, and how is the edge finished?",
+     "fr": "Quelle est la largeur du métier, et comment finit-on la lisière ?",
+     "ar": "كم عرض النول وكيف تُنهى الحاشية؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Artisanat : lancement de la 3e édition du programme",
+     "publisher": "La Vie éco",
+     "url": "https://www.lavieeco.com/influences/culture/artisanat-lancement-de-la-3e-edition-du-programme-les-tresors-des-arts-traditionnels-marocains/",
+     "date": "2025"
+    }
+   ],
+   "tools": [
+    "loom",
+    "shuttle"
+   ],
+   "materials": [
+    "wool",
+    "silk"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "burnous-figuig",
+   "family": "textile",
+   "programme_year": 2025,
+   "risk": "in_training",
+   "name": {
+    "en": "Burnous of Figuig",
+    "fr": "Bernous de Figuig",
+    "ar": "برنوس فجيج"
+   },
+   "summary": {
+    "en": "A hooded wool cloak from the oasis of Figuig.",
+    "fr": "Une cape de laine à capuche de l'oasis de Figuig.",
+    "ar": "رداء صوفي بقلنسوة من واحة فجيج."
+   },
+   "place": {
+    "en": "Figuig",
+    "fr": "Figuig",
+    "ar": "فجيج"
+   },
+   "latitude": 32.1092,
+   "longitude": -1.229,
+   "place_precision": "town",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "Is the hood woven in one piece with the cloak?",
+     "fr": "La capuche est-elle tissée d'une seule pièce avec la cape ?",
+     "ar": "هل تُنسج القلنسوة قطعة واحدة مع الرداء؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Artisanat : lancement de la 3e édition du programme",
+     "publisher": "La Vie éco",
+     "url": "https://www.lavieeco.com/influences/culture/artisanat-lancement-de-la-3e-edition-du-programme-les-tresors-des-arts-traditionnels-marocains/",
+     "date": "2025"
+    }
+   ],
+   "tools": [
+    "loom",
+    "comb"
+   ],
+   "materials": [
+    "wool"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "taouka",
+   "family": "textile",
+   "programme_year": 2025,
+   "risk": "in_training",
+   "name": {
+    "en": "Taouka (tazarzit)",
+    "fr": "Taouka (tazarzit)",
+    "ar": "التاوكة (تازرزيت)"
+   },
+   "summary": {
+    "en": "Listed among the textile crafts of the 2025 edition. We do not have a description we can cite yet.",
+    "fr": "Inscrite parmi les métiers du textile de l'édition 2025. Nous n'avons pas encore de description à citer.",
+    "ar": "مدرجة ضمن حرف النسيج في دورة 2025. لا نملك بعد وصفاً يمكن الاستشهاد به."
+   },
+   "place": {
+    "en": "Not located yet",
+    "fr": "Pas encore localisé",
+    "ar": "لم يُحدَّد مكانه بعد"
+   },
+   "latitude": null,
+   "longitude": null,
+   "place_precision": "unknown",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "What is taouka? If you know, this page is waiting for you.",
+     "fr": "Qu'est-ce que la taouka ? Si vous le savez, cette page vous attend.",
+     "ar": "ما هي التاوكة؟ إن كنت تعرف فهذه الصفحة في انتظارك."
+    }
+   ],
+   "sources": [
+    {
+     "title": "Artisanat : lancement de la 3e édition du programme",
+     "publisher": "La Vie éco",
+     "url": "https://www.lavieeco.com/influences/culture/artisanat-lancement-de-la-3e-edition-du-programme-les-tresors-des-arts-traditionnels-marocains/",
+     "date": "2025"
+    }
+   ],
+   "tools": [],
+   "materials": [],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "hssira",
+   "family": "fibre",
+   "programme_year": 2025,
+   "risk": "in_training",
+   "name": {
+    "en": "Hssira, the woven mat",
+    "fr": "Hssira, natte traditionnelle",
+    "ar": "الحصيرة"
+   },
+   "summary": {
+    "en": "Mats of dyed rush woven for mosques and homes.",
+    "fr": "Des nattes de jonc teint, tissées pour les mosquées et les maisons.",
+    "ar": "حصر من السمار المصبوغ تُنسج للمساجد والبيوت."
+   },
+   "place": {
+    "en": "Salé",
+    "fr": "Salé",
+    "ar": "سلا"
+   },
+   "latitude": 34.0531,
+   "longitude": -6.7985,
+   "place_precision": "town",
+   "facts": [
+    {
+     "text": {
+      "en": "Salé was once the capital of rush weaving.",
+      "fr": "Salé fut naguère la capitale du tressage de jonc.",
+      "ar": "كانت سلا عاصمة نسج السمار."
+     },
+     "source": 1
+    },
+    {
+     "text": {
+      "en": "In one Casablanca workshop ten people used to weave; a single man was left when it was visited.",
+      "fr": "Dans un atelier de Casablanca, dix personnes tissaient ; il ne restait qu'un homme lors de la visite.",
+      "ar": "في ورشة بالدار البيضاء كان عشرة ينسجون، ولم يبق وقت الزيارة سوى رجل واحد."
+     },
+     "source": 1
+    }
+   ],
+   "open_questions": [],
+   "sources": [
+    {
+     "title": "Artisanat : lancement de la 3e édition du programme",
+     "publisher": "La Vie éco",
+     "url": "https://www.lavieeco.com/influences/culture/artisanat-lancement-de-la-3e-edition-du-programme-les-tresors-des-arts-traditionnels-marocains/",
+     "date": "2025"
+    },
+    {
+     "title": "Art en perdition : les tresseurs de joncs",
+     "publisher": "Le Petit Journal Casablanca",
+     "url": "https://lepetitjournal.com/casablanca/actualites/art-en-perdition-les-tresseurs-de-joncs-72966",
+     "date": ""
+    }
+   ],
+   "tools": [
+    "loom"
+   ],
+   "materials": [
+    "rush",
+    "pigment"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "rabat-carpet",
+   "family": "textile",
+   "programme_year": 2025,
+   "risk": "in_training",
+   "name": {
+    "en": "Carpet of Rabat",
+    "fr": "Tapis rbati",
+    "ar": "الزربية الرباطية"
+   },
+   "summary": {
+    "en": "The city carpet: a central medallion, several borders and a scattered field.",
+    "fr": "Le tapis citadin : un médaillon central, plusieurs bordures et un champ semé.",
+    "ar": "الزربية الحضرية: رصيعة وسطى وعدة إطارات وحقل منثور."
+   },
+   "place": {
+    "en": "Rabat",
+    "fr": "Rabat",
+    "ar": "الرباط"
+   },
+   "latitude": 34.0209,
+   "longitude": -6.8416,
+   "place_precision": "town",
+   "facts": [
+    {
+     "text": {
+      "en": "The weavers of Rabat worked from Ottoman models and adapted them to local taste.",
+      "fr": "Les tisseuses de Rabat sont parties de modèles ottomans qu'elles ont adaptés au goût local.",
+      "ar": "انطلقت نساجات الرباط من نماذج عثمانية وكيّفنها مع الذوق المحلي."
+     },
+     "source": 1
+    }
+   ],
+   "open_questions": [],
+   "sources": [
+    {
+     "title": "Artisanat : lancement de la 3e édition du programme",
+     "publisher": "La Vie éco",
+     "url": "https://www.lavieeco.com/influences/culture/artisanat-lancement-de-la-3e-edition-du-programme-les-tresors-des-arts-traditionnels-marocains/",
+     "date": "2025"
+    },
+    {
+     "title": "Tapis marocain de Rabat, notice de collection",
+     "publisher": "The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/450571",
+     "date": ""
+    }
+   ],
+   "tools": [
+    "loom",
+    "comb"
+   ],
+   "materials": [
+    "wool"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "zouaq",
+   "family": "wood",
+   "programme_year": 2025,
+   "risk": "in_training",
+   "name": {
+    "en": "Zouaq, painted wood",
+    "fr": "Zouaq, bois peint",
+    "ar": "الزواق"
+   },
+   "summary": {
+    "en": "Geometry and flowers painted by hand on ceilings, doors and chests.",
+    "fr": "Géométrie et fleurs peintes à la main sur les plafonds, les portes et les coffres.",
+    "ar": "هندسة وزهور تُرسم باليد على السقوف والأبواب والصناديق."
+   },
+   "place": {
+    "en": "Not located yet",
+    "fr": "Pas encore localisé",
+    "ar": "لم يُحدَّد مكانه بعد"
+   },
+   "latitude": null,
+   "longitude": null,
+   "place_precision": "unknown",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "How are the brushes made, and from what hair?",
+     "fr": "Comment fabrique-t-on les pinceaux, et avec quel poil ?",
+     "ar": "كيف تُصنع الفرش ومن أي شعر؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Artisanat : lancement de la 3e édition du programme",
+     "publisher": "La Vie éco",
+     "url": "https://www.lavieeco.com/influences/culture/artisanat-lancement-de-la-3e-edition-du-programme-les-tresors-des-arts-traditionnels-marocains/",
+     "date": "2025"
+    }
+   ],
+   "tools": [
+    "brush",
+    "compass"
+   ],
+   "materials": [
+    "wood",
+    "pigment"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "plant-dyeing",
+   "family": "textile",
+   "programme_year": 2025,
+   "risk": "in_training",
+   "name": {
+    "en": "Plant dyeing",
+    "fr": "Teinture végétale",
+    "ar": "الصباغة النباتية"
+   },
+   "summary": {
+    "en": "Colour drawn from roots, leaves and bark, then fixed in the fibre.",
+    "fr": "La couleur tirée des racines, des feuilles et des écorces, puis fixée dans la fibre.",
+    "ar": "لون يُستخرج من الجذور والأوراق واللحاء ثم يُثبَّت في الألياف."
+   },
+   "place": {
+    "en": "Not located yet",
+    "fr": "Pas encore localisé",
+    "ar": "لم يُحدَّد مكانه بعد"
+   },
+   "latitude": null,
+   "longitude": null,
+   "place_precision": "unknown",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "Which plants give which colours, and with which mordant?",
+     "fr": "Quelles plantes donnent quelles couleurs, avec quel mordant ?",
+     "ar": "أي النباتات تعطي أي الألوان، وبأي مثبت؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Artisanat : lancement de la 3e édition du programme",
+     "publisher": "La Vie éco",
+     "url": "https://www.lavieeco.com/influences/culture/artisanat-lancement-de-la-3e-edition-du-programme-les-tresors-des-arts-traditionnels-marocains/",
+     "date": "2025"
+    }
+   ],
+   "tools": [
+    "vat"
+   ],
+   "materials": [
+    "wool",
+    "pigment"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "cherbil-khenifra",
+   "family": "leather",
+   "programme_year": 2026,
+   "risk": "in_training",
+   "name": {
+    "en": "Cherbil of the Middle Atlas",
+    "fr": "Cherbil du Moyen Atlas",
+    "ar": "شربيل الأطلس المتوسط"
+   },
+   "summary": {
+    "en": "Women's embroidered leather slippers, as made around Khenifra.",
+    "fr": "Babouches de femme en cuir brodé, telles qu'on les fait autour de Khénifra.",
+    "ar": "بلغة نسائية من الجلد المطرز كما تُصنع حول خنيفرة."
+   },
+   "place": {
+    "en": "Khenifra, Middle Atlas",
+    "fr": "Khénifra, Moyen Atlas",
+    "ar": "خنيفرة، الأطلس المتوسط"
+   },
+   "latitude": 32.9394,
+   "longitude": -5.6675,
+   "place_precision": "town",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "Which motifs belong to Khenifra?",
+     "fr": "Quels motifs sont propres à Khénifra ?",
+     "ar": "أي الزخارف تخص خنيفرة؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "12 maîtres artisans distingués lors de la 4e édition",
+     "publisher": "Aujourd'hui Le Maroc",
+     "url": "https://aujourdhui.ma/economie/12-maitres-artisans-distingues-lors-de-la-4eme-edition-le-programme-tresors-des-arts-traditionnels-marocains-poursuit-sa-mission",
+     "date": "2026-06"
+    }
+   ],
+   "tools": [
+    "needle",
+    "awl"
+   ],
+   "materials": [
+    "leather",
+    "silk"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "cherbil-ougnidif",
+   "family": "leather",
+   "programme_year": 2026,
+   "risk": "in_training",
+   "name": {
+    "en": "Cherbil of Ougnidif",
+    "fr": "Cherbil Ougnidif",
+    "ar": "شربيل أوكنيديف"
+   },
+   "summary": {
+    "en": "The embroidered slipper of Ougnidif, in the province of Chtouka Aït Baha.",
+    "fr": "La babouche brodée d'Ougnidif, dans la province de Chtouka Aït Baha.",
+    "ar": "البلغة المطرزة لأوكنيديف بإقليم اشتوكة آيت باها."
+   },
+   "place": {
+    "en": "Chtouka Aït Baha",
+    "fr": "Chtouka Aït Baha",
+    "ar": "اشتوكة آيت باها"
+   },
+   "latitude": 30.07,
+   "longitude": -9.15,
+   "place_precision": "region",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "How does it differ from the cherbil of Khenifra?",
+     "fr": "En quoi diffère-t-elle du cherbil de Khénifra ?",
+     "ar": "بماذا تختلف عن شربيل خنيفرة؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "12 maîtres artisans distingués lors de la 4e édition",
+     "publisher": "Aujourd'hui Le Maroc",
+     "url": "https://aujourdhui.ma/economie/12-maitres-artisans-distingues-lors-de-la-4eme-edition-le-programme-tresors-des-arts-traditionnels-marocains-poursuit-sa-mission",
+     "date": "2026-06"
+    }
+   ],
+   "tools": [
+    "needle",
+    "awl"
+   ],
+   "materials": [
+    "leather",
+    "silk"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "damascening",
+   "family": "metal",
+   "programme_year": 2026,
+   "risk": "in_training",
+   "name": {
+    "en": "Damascening",
+    "fr": "Fer damasquiné",
+    "ar": "الدمشقي"
+   },
+   "summary": {
+    "en": "Silver thread, thin as hair, hammered into blackened steel.",
+    "fr": "Un fil d'argent, fin comme un cheveu, martelé dans l'acier noirci.",
+    "ar": "خيط فضة رقيق كالشعرة يُطرق في الفولاذ المسود."
+   },
+   "place": {
+    "en": "Meknes",
+    "fr": "Meknès",
+    "ar": "مكناس"
+   },
+   "latitude": 33.8935,
+   "longitude": -5.5473,
+   "place_precision": "town",
+   "facts": [
+    {
+     "text": {
+      "en": "There are only nine master damasceners left in Meknes, one of them says.",
+      "fr": "Il ne reste que neuf maîtres damasquineurs à Meknès, selon l'un d'eux.",
+      "ar": "لم يبق بمكناس سوى تسعة معلمين في هذه الحرفة، حسب أحدهم."
+     },
+     "source": 1
+    },
+    {
+     "text": {
+      "en": "Only seven apprentices had completed the two-year course for women started in 2022.",
+      "fr": "Seules sept apprenties avaient terminé le cursus de deux ans ouvert aux femmes en 2022.",
+      "ar": "سبع متدربات فقط أتممن تكويناً من سنتين فُتح للنساء سنة 2022."
+     },
+     "source": 1
+    }
+   ],
+   "open_questions": [],
+   "sources": [
+    {
+     "title": "12 maîtres artisans distingués lors de la 4e édition",
+     "publisher": "Aujourd'hui Le Maroc",
+     "url": "https://aujourdhui.ma/economie/12-maitres-artisans-distingues-lors-de-la-4eme-edition-le-programme-tresors-des-arts-traditionnels-marocains-poursuit-sa-mission",
+     "date": "2026-06"
+    },
+    {
+     "title": "Hicham Essaidi, metalsmith in Meknes",
+     "publisher": "Homo Faber",
+     "url": "https://www.homofaber.com/en/artisans/hicham_essaidi-metalworking-mekn%C3%A8s",
+     "date": "2026"
+    }
+   ],
+   "tools": [
+    "hammer",
+    "chisel"
+   ],
+   "materials": [
+    "steel",
+    "silver"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "ighrem-copper",
+   "family": "metal",
+   "programme_year": 2026,
+   "risk": "in_training",
+   "name": {
+    "en": "Copperware of Ighrem",
+    "fr": "Dinanderie d'Ighrem",
+    "ar": "نحاسيات إيغرم"
+   },
+   "summary": {
+    "en": "Vessels raised from sheet copper with hammer and stake in the Anti-Atlas.",
+    "fr": "Des récipients montés au marteau dans la feuille de cuivre, dans l'Anti-Atlas.",
+    "ar": "أوانٍ تُرفع بالمطرقة من صفائح النحاس في الأطلس الصغير."
+   },
+   "place": {
+    "en": "Ighrem, Taroudant",
+    "fr": "Ighrem, Taroudant",
+    "ar": "إيغرم، تارودانت"
+   },
+   "latitude": 30.0858,
+   "longitude": -8.4583,
+   "place_precision": "town",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "How many times is the copper annealed before the shape is reached?",
+     "fr": "Combien de recuits avant d'obtenir la forme ?",
+     "ar": "كم مرة يُسخَّن النحاس قبل بلوغ الشكل؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "12 maîtres artisans distingués lors de la 4e édition",
+     "publisher": "Aujourd'hui Le Maroc",
+     "url": "https://aujourdhui.ma/economie/12-maitres-artisans-distingues-lors-de-la-4eme-edition-le-programme-tresors-des-arts-traditionnels-marocains-poursuit-sa-mission",
+     "date": "2026-06"
+    }
+   ],
+   "tools": [
+    "hammer",
+    "anvil"
+   ],
+   "materials": [
+    "copper"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "znassni-cloth",
+   "family": "textile",
+   "programme_year": 2026,
+   "risk": "in_training",
+   "name": {
+    "en": "Cloth of the Beni Znassen",
+    "fr": "Étoffe znassnie",
+    "ar": "الثوب الزناسني"
+   },
+   "summary": {
+    "en": "The woven cloth of the Beni Znassen, around Berkane.",
+    "fr": "L'étoffe tissée des Beni Znassen, autour de Berkane.",
+    "ar": "نسيج بني يزناسن حول بركان."
+   },
+   "place": {
+    "en": "Berkane",
+    "fr": "Berkane",
+    "ar": "بركان"
+   },
+   "latitude": 34.92,
+   "longitude": -2.32,
+   "place_precision": "town",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "What was it worn for, and by whom?",
+     "fr": "Pour quoi et par qui était-elle portée ?",
+     "ar": "لأي مناسبة كان يُلبس ومن كان يلبسه؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "12 maîtres artisans distingués lors de la 4e édition",
+     "publisher": "Aujourd'hui Le Maroc",
+     "url": "https://aujourdhui.ma/economie/12-maitres-artisans-distingues-lors-de-la-4eme-edition-le-programme-tresors-des-arts-traditionnels-marocains-poursuit-sa-mission",
+     "date": "2026-06"
+    }
+   ],
+   "tools": [
+    "loom"
+   ],
+   "materials": [
+    "wool"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "silk-buttons",
+   "family": "textile",
+   "programme_year": 2026,
+   "risk": "in_training",
+   "name": {
+    "en": "Aqqad, silk buttons",
+    "fr": "Aqqad, boutons de soie",
+    "ar": "العقاد"
+   },
+   "summary": {
+    "en": "The knotted silk buttons that close a djellaba, made one by one with a needle.",
+    "fr": "Les boutons de soie noués qui ferment une djellaba, faits un par un à l'aiguille.",
+    "ar": "أزرار الحرير المعقودة التي تُغلق الجلابة، تُصنع واحدة واحدة بالإبرة."
+   },
+   "place": {
+    "en": "Sefrou",
+    "fr": "Sefrou",
+    "ar": "صفرو"
+   },
+   "latitude": 33.8305,
+   "longitude": -4.8353,
+   "place_precision": "town",
+   "facts": [
+    {
+     "text": {
+      "en": "A single garment can carry up to 140 of them.",
+      "fr": "Un seul vêtement peut en porter jusqu'à 140.",
+      "ar": "قد يحمل الثوب الواحد ما يصل إلى 140 منها."
+     },
+     "source": 1
+    },
+    {
+     "text": {
+      "en": "The demanding samma technique is giving way to faster ones.",
+      "fr": "La technique exigeante de la samma cède la place à des méthodes plus rapides.",
+      "ar": "تتراجع تقنية «السمة» الدقيقة أمام طرق أسرع."
+     },
+     "source": 1
+    }
+   ],
+   "open_questions": [],
+   "sources": [
+    {
+     "title": "12 maîtres artisans distingués lors de la 4e édition",
+     "publisher": "Aujourd'hui Le Maroc",
+     "url": "https://aujourdhui.ma/economie/12-maitres-artisans-distingues-lors-de-la-4eme-edition-le-programme-tresors-des-arts-traditionnels-marocains-poursuit-sa-mission",
+     "date": "2026-06"
+    },
+    {
+     "title": "Amina Yabis, l'artisane de Sefrou qui a propulsé les boutons de soie marocains",
+     "publisher": "Infomédiaire",
+     "url": "https://www.infomediaire.net/amina-yabis-sefrou-boutons-soie-artisanat-maroc/",
+     "date": ""
+    }
+   ],
+   "tools": [
+    "needle"
+   ],
+   "materials": [
+    "silk"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "rif-pottery",
+   "family": "clay",
+   "programme_year": 2026,
+   "risk": "in_training",
+   "name": {
+    "en": "Women's pottery of the Rif",
+    "fr": "Poterie rurale féminine",
+    "ar": "فخار نساء الريف"
+   },
+   "summary": {
+    "en": "Pots built by hand, without a wheel, by women of the Rif, to carry water and keep olives and dried figs.",
+    "fr": "Des poteries montées à la main, sans tour, par des femmes du Rif, pour porter l'eau et garder les olives et les figues sèches.",
+    "ar": "أوانٍ تبنيها نساء الريف باليد دون دولاب، لنقل الماء وحفظ الزيتون والتين المجفف."
+   },
+   "place": {
+    "en": "Al Hoceima, Rif",
+    "fr": "Al Hoceïma, Rif",
+    "ar": "الحسيمة، الريف"
+   },
+   "latitude": 35.2517,
+   "longitude": -3.9372,
+   "place_precision": "region",
+   "facts": [
+    {
+     "text": {
+      "en": "The potter raises coils on a flat base, paints with a simple brush and fires in an open pit or a built kiln.",
+      "fr": "La potière monte des colombins sur un fond plat, peint avec un pinceau rudimentaire et cuit dans une fosse ou un four construit.",
+      "ar": "ترفع الخزّافة لفائف الطين على قاعدة مسطحة، وتزخرف بفرشاة بسيطة، وتطهو في حفرة مكشوفة أو فرن مبني."
+     },
+     "source": 1
+    },
+    {
+     "text": {
+      "en": "One association counted more than 120 potters in 25 villages in its first years, then about 60.",
+      "fr": "Une association comptait plus de 120 potières dans 25 villages à ses débuts, puis une soixantaine.",
+      "ar": "أحصت جمعية أكثر من 120 خزّافة في 25 قرية في بداياتها، ثم نحو ستين."
+     },
+     "source": 1
+    }
+   ],
+   "open_questions": [],
+   "sources": [
+    {
+     "title": "12 maîtres artisans distingués lors de la 4e édition",
+     "publisher": "Aujourd'hui Le Maroc",
+     "url": "https://aujourdhui.ma/economie/12-maitres-artisans-distingues-lors-de-la-4eme-edition-le-programme-tresors-des-arts-traditionnels-marocains-poursuit-sa-mission",
+     "date": "2026-06"
+    },
+    {
+     "title": "La poterie rurale féminine, un patrimoine à sauvegarder",
+     "publisher": "La Vie éco",
+     "url": "https://www.lavieeco.com/influences/societe/la-poterie-rurale-feminine-un-patrimoine-a-sauvegarder/",
+     "date": ""
+    }
+   ],
+   "tools": [
+    "brush"
+   ],
+   "materials": [
+    "clay",
+    "pigment"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "bookbinding",
+   "family": "paper",
+   "programme_year": 2026,
+   "risk": "in_training",
+   "name": {
+    "en": "Bookbinding and gilding",
+    "fr": "Reliure et dorure",
+    "ar": "التسفير والتذهيب"
+   },
+   "summary": {
+    "en": "Leather covers sewn, tooled and gilded for manuscripts and books.",
+    "fr": "Des couvertures de cuir cousues, estampées et dorées pour les manuscrits et les livres.",
+    "ar": "أغلفة جلدية تُخاط وتُنقش وتُذهَّب للمخطوطات والكتب."
+   },
+   "place": {
+    "en": "Rabat",
+    "fr": "Rabat",
+    "ar": "الرباط"
+   },
+   "latitude": 34.0209,
+   "longitude": -6.8416,
+   "place_precision": "town",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "How is the gold laid so that it stays?",
+     "fr": "Comment pose-t-on l'or pour qu'il tienne ?",
+     "ar": "كيف يوضع الذهب ليثبت؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "12 maîtres artisans distingués lors de la 4e édition",
+     "publisher": "Aujourd'hui Le Maroc",
+     "url": "https://aujourdhui.ma/economie/12-maitres-artisans-distingues-lors-de-la-4eme-edition-le-programme-tresors-des-arts-traditionnels-marocains-poursuit-sa-mission",
+     "date": "2026-06"
+    }
+   ],
+   "tools": [
+    "needle",
+    "awl"
+   ],
+   "materials": [
+    "leather",
+    "gold_leaf",
+    "paper"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "carved-plaster",
+   "family": "building",
+   "programme_year": 2026,
+   "risk": "in_training",
+   "name": {
+    "en": "Carved plaster",
+    "fr": "Sculpture de plâtre",
+    "ar": "نقش الجبص"
+   },
+   "summary": {
+    "en": "Lace cut by hand into fresh plaster before it hardens.",
+    "fr": "De la dentelle taillée à la main dans le plâtre frais, avant qu'il ne durcisse.",
+    "ar": "دانتيل يُنقش باليد في الجبص الطري قبل أن يتصلب."
+   },
+   "place": {
+    "en": "Marrakesh",
+    "fr": "Marrakech",
+    "ar": "مراكش"
+   },
+   "latitude": 31.6295,
+   "longitude": -7.9811,
+   "place_precision": "town",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "How long does the carver have before the plaster sets?",
+     "fr": "De combien de temps le sculpteur dispose-t-il avant la prise ?",
+     "ar": "كم من الوقت أمام النقاش قبل أن يتصلب الجبص؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "12 maîtres artisans distingués lors de la 4e édition",
+     "publisher": "Aujourd'hui Le Maroc",
+     "url": "https://aujourdhui.ma/economie/12-maitres-artisans-distingues-lors-de-la-4eme-edition-le-programme-tresors-des-arts-traditionnels-marocains-poursuit-sa-mission",
+     "date": "2026-06"
+    }
+   ],
+   "tools": [
+    "chisel",
+    "compass"
+   ],
+   "materials": [
+    "plaster"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "rahmania-carpet",
+   "family": "textile",
+   "programme_year": 2026,
+   "risk": "in_training",
+   "name": {
+    "en": "Rahmania carpet",
+    "fr": "Tapis rahmania",
+    "ar": "الزربية الرحمانية"
+   },
+   "summary": {
+    "en": "The carpet of the Rehamna plain, taught at El Kelâa des Sraghna.",
+    "fr": "Le tapis de la plaine des Rehamna, enseigné à El Kelâa des Sraghna.",
+    "ar": "زربية سهل الرحامنة، تُدرَّس بقلعة السراغنة."
+   },
+   "place": {
+    "en": "El Kelâa des Sraghna",
+    "fr": "El Kelâa des Sraghna",
+    "ar": "قلعة السراغنة"
+   },
+   "latitude": 32.0481,
+   "longitude": -7.4083,
+   "place_precision": "town",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "Which signs do the weavers use, and what do they call them?",
+     "fr": "Quels signes les tisseuses utilisent-elles, et comment les nomment-elles ?",
+     "ar": "ما الرموز التي تستعملها النساجات وما أسماؤها؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "12 maîtres artisans distingués lors de la 4e édition",
+     "publisher": "Aujourd'hui Le Maroc",
+     "url": "https://aujourdhui.ma/economie/12-maitres-artisans-distingues-lors-de-la-4eme-edition-le-programme-tresors-des-arts-traditionnels-marocains-poursuit-sa-mission",
+     "date": "2026-06"
+    }
+   ],
+   "tools": [
+    "loom",
+    "comb"
+   ],
+   "materials": [
+    "wool"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  },
+  {
+   "slug": "zemmour-carpet",
+   "family": "textile",
+   "programme_year": 2026,
+   "risk": "in_training",
+   "name": {
+    "en": "Zemmour carpet",
+    "fr": "Tapis zemmouri",
+    "ar": "الزربية الزمورية"
+   },
+   "summary": {
+    "en": "Bands of small geometric motifs on a deep red ground, from the Zemmour.",
+    "fr": "Des bandes de petits motifs géométriques sur fond rouge profond, chez les Zemmour.",
+    "ar": "أشرطة من زخارف هندسية دقيقة على أرضية حمراء عميقة، عند زمور."
+   },
+   "place": {
+    "en": "Khemisset",
+    "fr": "Khémisset",
+    "ar": "الخميسات"
+   },
+   "latitude": 33.824,
+   "longitude": -6.0663,
+   "place_precision": "town",
+   "facts": [],
+   "open_questions": [
+    {
+     "en": "How are the bands counted so that both edges match?",
+     "fr": "Comment compte-t-on les bandes pour que les deux bords se répondent ?",
+     "ar": "كيف تُعَد الأشرطة ليتطابق الطرفان؟"
+    }
+   ],
+   "sources": [
+    {
+     "title": "12 maîtres artisans distingués lors de la 4e édition",
+     "publisher": "Aujourd'hui Le Maroc",
+     "url": "https://aujourdhui.ma/economie/12-maitres-artisans-distingues-lors-de-la-4eme-edition-le-programme-tresors-des-arts-traditionnels-marocains-poursuit-sa-mission",
+     "date": "2026-06"
+    }
+   ],
+   "tools": [
+    "loom",
+    "comb"
+   ],
+   "materials": [
+    "wool"
+   ],
+   "is_flagship": false,
+   "origin": "programme"
+  }
+ ]
+}

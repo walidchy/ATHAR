@@ -1,0 +1,761 @@
+{
+ "slug": "a-joint-that-holds",
+ "craft": "cedar-woodwork",
+ "workshop": "woodworking",
+ "difficulty": "beginner",
+ "order": 2,
+ "title": {
+  "en": "A joint that holds",
+  "fr": "Un assemblage qui tient",
+  "ar": "وصلة تصمد"
+ },
+ "description": {
+  "en": "Four lessons on the reasoning behind a stool: why wood moves, how thick a tenon is, how to prove a frame is square, and in which order hands must work.",
+  "fr": "Quatre leçons sur le raisonnement derrière un tabouret : pourquoi le bois bouge, l'épaisseur d'un tenon, la preuve de l'équerrage, et l'ordre des gestes.",
+  "ar": "أربعة دروس في المنطق وراء كرسي: لماذا يتحرك الخشب، وما سُمك اللسان، وكيف نثبت استقامة الإطار، وبأي ترتيب تعمل اليدان."
+ },
+ "objectives": [
+  {
+   "en": "Estimate how much a board will swell",
+   "fr": "Estimer le gonflement d'une planche",
+   "ar": "تقدير مقدار انتفاخ لوح"
+  },
+  {
+   "en": "Size and centre a tenon",
+   "fr": "Dimensionner et centrer un tenon",
+   "ar": "تحديد سُمك اللسان وتوسيطه"
+  },
+  {
+   "en": "Prove a frame is square with a tape",
+   "fr": "Prouver l'équerrage avec un mètre",
+   "ar": "إثبات استقامة إطار بشريط قياس"
+  },
+  {
+   "en": "Plan a dry assembly without trapping a part",
+   "fr": "Prévoir un montage à blanc sans coincer une pièce",
+   "ar": "تخطيط تركيب جاف دون حبس قطعة"
+  }
+ ],
+ "safety": {
+  "en": "Nothing here teaches you to use a machine. Edges and blades are learned beside someone who knows them.",
+  "fr": "Rien ici n'enseigne l'usage d'une machine. Les tranchants s'apprennent à côté de quelqu'un qui les connaît.",
+  "ar": "لا شيء هنا يعلمك استعمال آلة. الحدود القاطعة تُتعلم بجانب من يعرفها."
+ },
+ "skills": [
+  {
+   "slug": "wood-movement",
+   "name": {
+    "en": "Wood movement",
+    "fr": "Mouvement du bois",
+    "ar": "حركة الخشب"
+   },
+   "difficulty": "intermediate",
+   "mistakes": [
+    {
+     "text": {
+      "en": "Gluing a wide panel into its frame",
+      "fr": "Coller un panneau large dans son cadre",
+      "ar": "لصق لوح عريض داخل إطاره"
+     },
+     "remedy": {
+      "en": "Leave a gap in the groove and let the panel float.",
+      "fr": "Laissez du jeu dans la rainure : le panneau doit flotter.",
+      "ar": "اترك فراغاً في المجرى ودع اللوح حراً."
+     }
+    }
+   ]
+  },
+  {
+   "slug": "tenon-sizing",
+   "name": {
+    "en": "Sizing a tenon",
+    "fr": "Dimensionner un tenon",
+    "ar": "تحديد سُمك اللسان"
+   },
+   "difficulty": "beginner",
+   "mistakes": [
+    {
+     "text": {
+      "en": "Making the tenon as thick as possible",
+      "fr": "Faire le tenon le plus épais possible",
+      "ar": "جعل اللسان أسمك ما يمكن"
+     },
+     "remedy": {
+      "en": "A thick tenon leaves thin walls around the mortise. One third for each.",
+      "fr": "Un tenon épais laisse des joues minces. Un tiers pour chacun.",
+      "ar": "اللسان السميك يترك جدارين رقيقين حول النقر. الثلث لكل واحد."
+     }
+    }
+   ]
+  },
+  {
+   "slug": "squareness",
+   "name": {
+    "en": "Proving square",
+    "fr": "Prouver l'équerrage",
+    "ar": "إثبات الاستقامة"
+   },
+   "difficulty": "beginner",
+   "mistakes": [
+    {
+     "text": {
+      "en": "Trusting four correct side lengths",
+      "fr": "Se fier à quatre longueurs justes",
+      "ar": "الثقة بأربعة أطوال صحيحة"
+     },
+     "remedy": {
+      "en": "Measure both diagonals. They must be equal.",
+      "fr": "Mesurez les deux diagonales. Elles doivent être égales.",
+      "ar": "قس القطرين. يجب أن يتساويا."
+     }
+    }
+   ]
+  },
+  {
+   "slug": "assembly-order",
+   "name": {
+    "en": "Assembly order",
+    "fr": "Ordre d'assemblage",
+    "ar": "ترتيب التركيب"
+   },
+   "difficulty": "advanced",
+   "mistakes": [
+    {
+     "text": {
+      "en": "Closing the frame before the last rail is in",
+      "fr": "Fermer le cadre avant la dernière traverse",
+      "ar": "إغلاق الإطار قبل إدخال آخر عارضة"
+     },
+     "remedy": {
+      "en": "Make flat frames first, then join them in one push.",
+      "fr": "Montez d'abord des cadres plats, puis réunissez-les d'une poussée.",
+      "ar": "ركّب الإطارات المسطحة أولاً ثم اجمعها بدفعة واحدة."
+     }
+    }
+   ]
+  }
+ ],
+ "lessons": [
+  {
+   "slug": "wood-keeps-moving",
+   "minutes": 7,
+   "title": {
+    "en": "Wood keeps moving",
+    "fr": "Le bois continue de bouger",
+    "ar": "الخشب لا يتوقف عن الحركة"
+   },
+   "summary": {
+    "en": "A board drinks and dries with the air. It changes width, hardly ever length.",
+    "fr": "Une planche boit et sèche avec l'air. Elle change de largeur, presque jamais de longueur.",
+    "ar": "يشرب اللوح ويجف مع الهواء. يتغير عرضه ولا يكاد يتغير طوله."
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "body": {
+      "en": "A tree is felled once but its wood never quite settles. When the air is humid the fibres take on water and the board widens. When it is dry the board narrows. Along the grain almost nothing happens.",
+      "fr": "On abat l'arbre une fois, mais son bois ne se fixe jamais tout à fait. Quand l'air est humide, les fibres prennent l'eau et la planche s'élargit. Quand il est sec, elle rétrécit. Dans le sens du fil, il ne se passe presque rien.",
+      "ar": "تُقطع الشجرة مرة واحدة لكن خشبها لا يستقر تماماً. حين يرطب الهواء تمتص الألياف الماء فيتسع اللوح، وحين يجف يضيق. أما على طول الألياف فلا يكاد يحدث شيء."
+     }
+    },
+    {
+     "type": "figure",
+     "figure": "moisture",
+     "caption": {
+      "en": "Change the season. Watch the two boards, cut from the same log.",
+      "fr": "Changez la saison. Observez les deux planches, tirées du même tronc.",
+      "ar": "غيّر الموسم وراقب اللوحين المقطوعين من الجذع نفسه."
+     }
+    },
+    {
+     "type": "text",
+     "body": {
+      "en": "How the board was cut out of the trunk matters. Along the growth rings the wood moves about twice as much as across them. A quarter-sawn board, whose rings stand upright at the end, is the calm one.",
+      "fr": "La façon dont la planche a été débitée compte. Le long des cernes, le bois bouge environ deux fois plus qu'en travers. Une planche sur quartier, dont les cernes sont debout en bout, est la plus calme.",
+      "ar": "طريقة شق اللوح من الجذع مهمة. فعلى امتداد الحلقات يتحرك الخشب نحو ضعف حركته عبرها. واللوح الربعي، الذي تقف حلقاته عند الطرف، هو الأهدأ."
+     }
+    },
+    {
+     "type": "text",
+     "body": {
+      "en": "The sum is short: movement = width × rate × change in moisture. For white oak the rate is about 0.35 % per point along the rings and 0.19 % across them.",
+      "fr": "Le calcul est court : mouvement = largeur × taux × variation d'humidité. Pour le chêne blanc, environ 0,35 % par point le long des cernes et 0,19 % en travers.",
+      "ar": "الحساب قصير: الحركة = العرض × المعدل × تغير الرطوبة. وفي البلوط الأبيض نحو 0.35% لكل نقطة على امتداد الحلقات و0.19% عبرها."
+     },
+     "heading": {
+      "en": "One sum worth knowing",
+      "fr": "Un calcul à connaître",
+      "ar": "حساب يستحق الحفظ"
+     }
+    },
+    {
+     "type": "workshop",
+     "slug": "woodworking",
+     "challenge": "panel-movement",
+     "body": {
+      "en": "Choose a board and leave it the room it needs.",
+      "fr": "Choisissez une planche et laissez-lui la place qu'il faut.",
+      "ar": "اختر لوحاً واترك له المكان الذي يحتاجه."
+     }
+    },
+    {
+     "type": "terms",
+     "ids": [
+      "wood",
+      "cedar"
+     ]
+    }
+   ],
+   "skills": [
+    "wood-movement"
+   ],
+   "sources": [
+    [
+     "shrinkage",
+     {
+      "en": "Moisture and shrinkage",
+      "fr": "Humidité et retrait",
+      "ar": "الرطوبة والانكماش"
+     }
+    ],
+    [
+     "cedar",
+     {
+      "en": "The Atlas cedar",
+      "fr": "Le cèdre de l'Atlas",
+      "ar": "أرز الأطلس"
+     }
+    ]
+   ],
+   "quiz": [
+    {
+     "type": "single",
+     "prompt": {
+      "en": "In which direction does a board move least?",
+      "fr": "Dans quel sens une planche bouge-t-elle le moins ?",
+      "ar": "في أي اتجاه يتحرك اللوح أقل؟"
+     },
+     "options": [
+      {
+       "key": "a",
+       "label": {
+        "en": "Along the grain",
+        "fr": "Dans le sens du fil",
+        "ar": "على طول الألياف"
+       }
+      },
+      {
+       "key": "b",
+       "label": {
+        "en": "Along the growth rings",
+        "fr": "Le long des cernes",
+        "ar": "على امتداد الحلقات"
+       }
+      },
+      {
+       "key": "c",
+       "label": {
+        "en": "Across the growth rings",
+        "fr": "En travers des cernes",
+        "ar": "عبر الحلقات"
+       }
+      }
+     ],
+     "answer": "a",
+     "explanation": {
+      "en": "Along the grain the change is close to nothing.",
+      "fr": "Dans le sens du fil, la variation est presque nulle.",
+      "ar": "على طول الألياف يكاد التغير ينعدم."
+     },
+     "skill": "wood-movement",
+     "tolerance": 0,
+     "unit": "",
+     "figure": "moisture"
+    },
+    {
+     "type": "number",
+     "prompt": {
+      "en": "A board 200 mm wide moves 0.35 % per point. Moisture rises by 4 points. How many millimetres wider?",
+      "fr": "Une planche de 200 mm bouge de 0,35 % par point. L'humidité monte de 4 points. Combien de millimètres en plus ?",
+      "ar": "لوح عرضه 200 مم يتحرك 0.35% لكل نقطة. ارتفعت الرطوبة 4 نقاط. كم مليمتراً يزيد؟"
+     },
+     "options": [],
+     "answer": 2.8,
+     "explanation": {
+      "en": "200 × 0.0035 × 4 = 2.8 mm.",
+      "fr": "200 × 0,0035 × 4 = 2,8 mm.",
+      "ar": "200 × 0.0035 × 4 = 2.8 مم."
+     },
+     "skill": "wood-movement",
+     "tolerance": 0.11,
+     "unit": "mm",
+     "figure": ""
+    }
+   ]
+  },
+  {
+   "slug": "one-third",
+   "minutes": 5,
+   "title": {
+    "en": "One third",
+    "fr": "Un tiers",
+    "ar": "الثلث"
+   },
+   "summary": {
+    "en": "Mortise and tenon: divide the thickness by three and nobody is the weak one.",
+    "fr": "Tenon et mortaise : divisez l'épaisseur par trois et personne n'est le point faible.",
+    "ar": "النقر واللسان: اقسم السُمك على ثلاثة فلا يكون أحدهما ضعيفاً."
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "body": {
+      "en": "A tenon is a tongue cut at the end of a rail. A mortise is the pocket that receives it. The pair is one of the oldest joints we know, and it holds because long grain touches long grain on both cheeks.",
+      "fr": "Un tenon est une langue taillée au bout d'une traverse. La mortaise est la poche qui la reçoit. C'est l'un des plus anciens assemblages connus ; il tient parce que le fil touche le fil sur les deux joues.",
+      "ar": "اللسان بروز يُقطع في طرف العارضة، والنقر هو الجيب الذي يستقبله. وهو من أقدم الوصلات المعروفة، ويصمد لأن الألياف الطولية تلامس الألياف الطولية على الخدين."
+     }
+    },
+    {
+     "type": "figure",
+     "figure": "tenon",
+     "caption": {
+      "en": "Move the two pins of the gauge. Watch the walls of the mortise.",
+      "fr": "Déplacez les deux pointes du trusquin. Observez les joues de la mortaise.",
+      "ar": "حرّك رأسي المخطط وراقب جداري النقر."
+     }
+    },
+    {
+     "type": "text",
+     "body": {
+      "en": "Too thin and the tongue snaps. Too thick and the pocket splits. A third for the tongue leaves a third on each side. Mark both faces from the same reference side, so that a small error repeats instead of adding up.",
+      "fr": "Trop mince, la langue casse. Trop épaisse, la poche fend. Un tiers pour la langue laisse un tiers de chaque côté. Tracez les deux faces depuis le même parement : une petite erreur se répète au lieu de s'ajouter.",
+      "ar": "إن كان رقيقاً انكسر اللسان، وإن كان سميكاً انشق الجيب. ثلث للسان يترك ثلثاً على كل جانب. وعلّم الوجهين انطلاقاً من الجانب المرجعي نفسه كي يتكرر الخطأ الصغير بدل أن يتراكم."
+     }
+    },
+    {
+     "type": "warning",
+     "body": {
+      "en": "When you do this for real, clamp the work and keep both hands behind the cutting edge.",
+      "fr": "Pour de vrai, serrez la pièce et gardez les deux mains derrière le tranchant.",
+      "ar": "في العمل الحقيقي ثبّت القطعة وأبقِ يديك خلف الحد القاطع."
+     }
+    },
+    {
+     "type": "workshop",
+     "slug": "woodworking",
+     "challenge": "mark-tenon",
+     "body": {
+      "en": "Set the marking gauge on a 24 mm rail.",
+      "fr": "Réglez le trusquin sur une traverse de 24 mm.",
+      "ar": "اضبط المخطط على عارضة سُمكها 24 مم."
+     }
+    },
+    {
+     "type": "terms",
+     "ids": [
+      "gauge",
+      "chisel",
+      "saw",
+      "mallet"
+     ]
+    }
+   ],
+   "skills": [
+    "tenon-sizing"
+   ],
+   "sources": [
+    [
+     "mortise",
+     {
+      "en": "Proportions of the joint",
+      "fr": "Proportions de l'assemblage",
+      "ar": "نسب الوصلة"
+     }
+    ]
+   ],
+   "quiz": [
+    {
+     "type": "number",
+     "prompt": {
+      "en": "A rail is 30 mm thick. How thick is a one-third tenon?",
+      "fr": "Une traverse fait 30 mm d'épaisseur. Quelle épaisseur pour un tenon au tiers ?",
+      "ar": "عارضة سُمكها 30 مم. ما سُمك لسان على قاعدة الثلث؟"
+     },
+     "options": [],
+     "answer": 10,
+     "explanation": {
+      "en": "30 ÷ 3 = 10 mm, with 10 mm left on each side.",
+      "fr": "30 ÷ 3 = 10 mm, avec 10 mm de chaque côté.",
+      "ar": "30 ÷ 3 = 10 مم، ويبقى 10 مم على كل جانب."
+     },
+     "skill": "tenon-sizing",
+     "tolerance": 0.1,
+     "unit": "mm",
+     "figure": "tenon"
+    },
+    {
+     "type": "single",
+     "prompt": {
+      "en": "What fails first when the tenon is far too thick?",
+      "fr": "Qu'est-ce qui lâche d'abord quand le tenon est bien trop épais ?",
+      "ar": "ما الذي ينهار أولاً حين يكون اللسان أسمك من اللازم؟"
+     },
+     "options": [
+      {
+       "key": "a",
+       "label": {
+        "en": "The tenon",
+        "fr": "Le tenon",
+        "ar": "اللسان"
+       }
+      },
+      {
+       "key": "b",
+       "label": {
+        "en": "The walls of the mortise",
+        "fr": "Les joues de la mortaise",
+        "ar": "جدارا النقر"
+       }
+      },
+      {
+       "key": "c",
+       "label": {
+        "en": "The glue",
+        "fr": "La colle",
+        "ar": "الغراء"
+       }
+      }
+     ],
+     "answer": "b",
+     "explanation": {
+      "en": "Its walls have become too thin.",
+      "fr": "Ses joues sont devenues trop minces.",
+      "ar": "لأن جداريه صارا رقيقين."
+     },
+     "skill": "tenon-sizing",
+     "tolerance": 0,
+     "unit": "",
+     "figure": ""
+    }
+   ]
+  },
+  {
+   "slug": "two-diagonals",
+   "minutes": 5,
+   "title": {
+    "en": "Two diagonals",
+    "fr": "Deux diagonales",
+    "ar": "القطران"
+   },
+   "summary": {
+    "en": "The oldest proof that a frame is square needs only a string.",
+    "fr": "La plus ancienne preuve d'équerrage ne demande qu'une ficelle.",
+    "ar": "أقدم برهان على استقامة الإطار لا يحتاج إلا خيطاً."
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "body": {
+      "en": "Four sides can have the right length and the frame can still lean, like a cardboard box with no lid. Measure corner to corner, then the other two corners. If the two numbers agree, every angle is 90°.",
+      "fr": "Les quatre côtés peuvent avoir la bonne longueur et le cadre pencher quand même, comme une boîte en carton sans couvercle. Mesurez d'un coin à l'autre, puis les deux autres coins. Si les deux nombres s'accordent, tous les angles font 90°.",
+      "ar": "قد تكون الأضلاع الأربعة بأطوالها الصحيحة والإطار مائل، كعلبة كرتون بلا غطاء. قس من ركن إلى ركن ثم الركنين الآخرين. إن اتفق العددان فكل الزوايا 90°."
+     }
+    },
+    {
+     "type": "figure",
+     "figure": "diagonals",
+     "caption": {
+      "en": "Push the top corner.",
+      "fr": "Poussez le coin du haut.",
+      "ar": "ادفع الركن العلوي."
+     }
+    },
+    {
+     "type": "text",
+     "body": {
+      "en": "If one diagonal is longer, press gently along it until they match. A frame of 300 by 400 mm gives diagonals of exactly 500, a triangle worth remembering.",
+      "fr": "Si une diagonale est plus longue, pressez doucement dans son sens jusqu'à l'égalité. Un cadre de 300 sur 400 mm donne des diagonales d'exactement 500 : un triangle à retenir.",
+      "ar": "إن كان أحد القطرين أطول فاضغط برفق على امتداده حتى يتساويا. وإطار 300 في 400 مم يعطي قطرين طولهما 500 بالضبط، مثلث يستحق الحفظ."
+     }
+    },
+    {
+     "type": "workshop",
+     "slug": "woodworking",
+     "challenge": "square-frame",
+     "body": {
+      "en": "Straighten a frame that was clamped in a hurry.",
+      "fr": "Redressez un cadre serré trop vite.",
+      "ar": "قوّم إطاراً شُدَّ على عجل."
+     }
+    },
+    {
+     "type": "terms",
+     "ids": [
+      "square",
+      "ruler",
+      "clamp"
+     ]
+    }
+   ],
+   "skills": [
+    "squareness"
+   ],
+   "sources": [
+    [
+     "diagonal",
+     {
+      "en": "Equal diagonals and right angles",
+      "fr": "Diagonales égales et angles droits",
+      "ar": "تساوي القطرين والزوايا القائمة"
+     }
+    ]
+   ],
+   "quiz": [
+    {
+     "type": "number",
+     "prompt": {
+      "en": "A square frame is 600 mm by 800 mm. How long is each diagonal?",
+      "fr": "Un cadre d'équerre fait 600 sur 800 mm. Quelle est la longueur de chaque diagonale ?",
+      "ar": "إطار مستقيم 600 في 800 مم. كم طول كل قطر؟"
+     },
+     "options": [],
+     "answer": 1000,
+     "explanation": {
+      "en": "Twice the 300, 400, 500 triangle.",
+      "fr": "Deux fois le triangle 300, 400, 500.",
+      "ar": "ضعف المثلث 300 و400 و500."
+     },
+     "skill": "squareness",
+     "tolerance": 2,
+     "unit": "mm",
+     "figure": "diagonals"
+    },
+    {
+     "type": "true_false",
+     "prompt": {
+      "en": "If all four sides have the right length, the frame is square.",
+      "fr": "Si les quatre côtés ont la bonne longueur, le cadre est d'équerre.",
+      "ar": "إذا صحت أطوال الأضلاع الأربعة فالإطار مستقيم."
+     },
+     "options": [
+      {
+       "key": "true",
+       "label": {
+        "en": "True",
+        "fr": "Vrai",
+        "ar": "صحيح"
+       }
+      },
+      {
+       "key": "false",
+       "label": {
+        "en": "False",
+        "fr": "Faux",
+        "ar": "خطأ"
+       }
+      }
+     ],
+     "answer": "false",
+     "explanation": {
+      "en": "It can lean. The diagonals decide.",
+      "fr": "Il peut pencher. Ce sont les diagonales qui décident.",
+      "ar": "قد يميل. القطران هما الفيصل."
+     },
+     "skill": "squareness",
+     "tolerance": 0,
+     "unit": "",
+     "figure": ""
+    }
+   ]
+  },
+  {
+   "slug": "order-of-hands",
+   "minutes": 8,
+   "title": {
+    "en": "The order of hands",
+    "fr": "L'ordre des mains",
+    "ar": "ترتيب اليدين"
+   },
+   "summary": {
+    "en": "A tenon needs room to enter. Plan the last push before the first joint.",
+    "fr": "Un tenon a besoin de place pour entrer. Prévoyez la dernière poussée avant le premier joint.",
+    "ar": "يحتاج اللسان إلى مجال ليدخل. خطط للدفعة الأخيرة قبل الوصلة الأولى."
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "body": {
+      "en": "Try to add the last rail to a frame that is already closed and you will find there is no way in: its two tenons need the legs to be apart. So nobody builds a stool all the way round. They build two flat ladders, then join them.",
+      "fr": "Essayez d'ajouter la dernière traverse à un cadre déjà fermé : impossible, ses deux tenons demandent que les pieds soient écartés. On ne monte donc pas un tabouret en tournant autour. On monte deux échelles plates, puis on les réunit.",
+      "ar": "حاول إضافة آخر عارضة إلى إطار مغلق فلن تجد مدخلاً: لساناها يحتاجان إلى تباعد الأرجل. لذلك لا يُبنى الكرسي بالدوران حوله، بل يُركَّب سلّمان مسطحان ثم يُجمعان."
+     }
+    },
+    {
+     "type": "figure",
+     "figure": "closing",
+     "caption": {
+      "en": "Try the wrong order first. It is more instructive.",
+      "fr": "Essayez d'abord le mauvais ordre. C'est plus instructif.",
+      "ar": "جرّب الترتيب الخاطئ أولاً، ففيه الدرس."
+     }
+    },
+    {
+     "type": "text",
+     "body": {
+      "en": "One push can only close joints that point the same way. In the last move all four side tenons lie along one line, so one steady squeeze closes them together. This is always tried dry first, without glue.",
+      "fr": "Une poussée ne ferme que des joints orientés dans le même sens. Au dernier geste, les quatre tenons latéraux sont alignés : une pression régulière les ferme ensemble. On l'essaie toujours à blanc, sans colle.",
+      "ar": "الدفعة الواحدة لا تغلق إلا الوصلات المتجهة في الاتجاه نفسه. في الحركة الأخيرة تكون ألسنة الجانبين الأربعة على خط واحد فتغلقها ضغطة ثابتة معاً. ويُجرَّب ذلك دائماً دون غراء أولاً."
+     }
+    },
+    {
+     "type": "workshop",
+     "slug": "woodworking",
+     "challenge": "stool",
+     "body": {
+      "en": "Build the stool. The bench refuses moves that hands could not make.",
+      "fr": "Montez le tabouret. L'établi refuse les gestes que des mains ne pourraient pas faire.",
+      "ar": "ركّب الكرسي. ترفض الطاولة الحركات التي لا تستطيعها اليدان."
+     }
+    },
+    {
+     "type": "terms",
+     "ids": [
+      "mallet",
+      "clamp",
+      "glue"
+     ]
+    }
+   ],
+   "skills": [
+    "assembly-order"
+   ],
+   "sources": [
+    [
+     "mortise",
+     {
+      "en": "Fitting and assembly",
+      "fr": "Ajustage et montage",
+      "ar": "الضبط والتركيب"
+     }
+    ]
+   ],
+   "quiz": [
+    {
+     "type": "order",
+     "prompt": {
+      "en": "Put the assembly in a workable order.",
+      "fr": "Remettez le montage dans un ordre possible.",
+      "ar": "رتّب التركيب بترتيب ممكن."
+     },
+     "options": [
+      {
+       "key": "close",
+       "label": {
+        "en": "Push the two frames together",
+        "fr": "Réunir les deux cadres d'une poussée",
+        "ar": "جمع الإطارين بدفعة"
+       }
+      },
+      {
+       "key": "front",
+       "label": {
+        "en": "Build the front frame flat",
+        "fr": "Monter le cadre avant à plat",
+        "ar": "تركيب الإطار الأمامي مسطحاً"
+       }
+      },
+      {
+       "key": "seat",
+       "label": {
+        "en": "Fit the seat",
+        "fr": "Poser l'assise",
+        "ar": "تركيب المقعد"
+       }
+      },
+      {
+       "key": "sides",
+       "label": {
+        "en": "Put the side rails into the front frame",
+        "fr": "Placer les traverses latérales dans le cadre avant",
+        "ar": "إدخال عارضتي الجانبين في الإطار الأمامي"
+       }
+      },
+      {
+       "key": "back",
+       "label": {
+        "en": "Build the back frame flat",
+        "fr": "Monter le cadre arrière à plat",
+        "ar": "تركيب الإطار الخلفي مسطحاً"
+       }
+      }
+     ],
+     "answer": [
+      "front",
+      "back",
+      "sides",
+      "close",
+      "seat"
+     ],
+     "explanation": {
+      "en": "Two flat frames, side rails into one of them, one push, then the seat.",
+      "fr": "Deux cadres plats, les traverses latérales dans l'un, une poussée, puis l'assise.",
+      "ar": "إطاران مسطحان، ثم عارضتا الجانبين في أحدهما، ثم دفعة واحدة، ثم المقعد."
+     },
+     "skill": "assembly-order",
+     "tolerance": 0,
+     "unit": "",
+     "figure": "closing"
+    },
+    {
+     "type": "single",
+     "prompt": {
+      "en": "Why assemble without glue first?",
+      "fr": "Pourquoi monter d'abord sans colle ?",
+      "ar": "لماذا نركب دون غراء أولاً؟"
+     },
+     "options": [
+      {
+       "key": "a",
+       "label": {
+        "en": "To find mistakes while they can still be undone",
+        "fr": "Pour trouver les erreurs tant qu'on peut les défaire",
+        "ar": "لاكتشاف الأخطاء ما دام إصلاحها ممكناً"
+       }
+      },
+      {
+       "key": "b",
+       "label": {
+        "en": "Because glue is expensive",
+        "fr": "Parce que la colle coûte cher",
+        "ar": "لأن الغراء غال"
+       }
+      },
+      {
+       "key": "c",
+       "label": {
+        "en": "To bend the wood",
+        "fr": "Pour courber le bois",
+        "ar": "لثني الخشب"
+       }
+      }
+     ],
+     "answer": "a",
+     "explanation": {
+      "en": "Glue leaves no time to discover a mistake.",
+      "fr": "La colle ne laisse pas le temps de découvrir une erreur.",
+      "ar": "لا يترك الغراء وقتاً لاكتشاف الخطأ."
+     },
+     "skill": "assembly-order",
+     "tolerance": 0,
+     "unit": "",
+     "figure": ""
+    }
+   ]
+  }
+ ],
+ "languages": [
+  "en",
+  "fr",
+  "ar"
+ ]
+}

@@ -1,0 +1,1505 @@
+{
+ "version": "2026-12-25",
+ "terms": [
+  {
+   "id": "menqach",
+   "kind": "tool",
+   "names": {
+    "en": "zellige hammer",
+    "fr": "marteau à zellige",
+    "ar": "المنقاش"
+   },
+   "forms": [
+    "zellige hammer",
+    "menqach",
+    "marteau à zellige",
+    "المنقاش",
+    "manqach",
+    "menkach",
+    "minqash",
+    "adze hammer",
+    "cutting hammer",
+    "tile hammer",
+    "منقاش"
+   ],
+   "caution": {
+    "en": "Chips fly when glaze is struck: protect your eyes.",
+    "fr": "Des éclats sautent quand on frappe l'émail : protégez vos yeux.",
+    "ar": "تتطاير الشظايا عند ضرب الطلاء: احمِ عينيك."
+   }
+  },
+  {
+   "id": "hammer",
+   "kind": "tool",
+   "names": {
+    "en": "hammer",
+    "fr": "marteau",
+    "ar": "المطرقة"
+   },
+   "forms": [
+    "hammer",
+    "hammers",
+    "marteau",
+    "marteaux",
+    "المطرقة",
+    "مطرقة",
+    "المرتيل",
+    "مرتيل",
+    "martil"
+   ]
+  },
+  {
+   "id": "anvil",
+   "kind": "tool",
+   "names": {
+    "en": "anvil",
+    "fr": "enclume",
+    "ar": "السندان"
+   },
+   "forms": [
+    "anvil",
+    "stake",
+    "enclume",
+    "السندان",
+    "سندان",
+    "زبرة"
+   ]
+  },
+  {
+   "id": "template",
+   "kind": "tool",
+   "names": {
+    "en": "template",
+    "fr": "gabarit",
+    "ar": "القالب"
+   },
+   "forms": [
+    "template",
+    "stencil",
+    "pattern piece",
+    "gabarit",
+    "patron",
+    "القالب",
+    "قالب",
+    "القالب الورقي"
+   ]
+  },
+  {
+   "id": "compass",
+   "kind": "tool",
+   "names": {
+    "en": "compass",
+    "fr": "compas",
+    "ar": "البركار"
+   },
+   "forms": [
+    "compass",
+    "compasses",
+    "pair of compasses",
+    "compas",
+    "البركار",
+    "بركار",
+    "الضابط",
+    "ضابط",
+    "dabet"
+   ]
+  },
+  {
+   "id": "ruler",
+   "kind": "tool",
+   "names": {
+    "en": "ruler",
+    "fr": "règle",
+    "ar": "المسطرة"
+   },
+   "forms": [
+    "ruler",
+    "straightedge",
+    "straight edge",
+    "règle",
+    "المسطرة",
+    "مسطرة"
+   ]
+  },
+  {
+   "id": "chisel",
+   "kind": "tool",
+   "names": {
+    "en": "chisel",
+    "fr": "ciseau à bois",
+    "ar": "الإزميل"
+   },
+   "forms": [
+    "chisel",
+    "chisels",
+    "ciseau à bois",
+    "ciseau",
+    "ciseaux à bois",
+    "bédane",
+    "الإزميل",
+    "إزميل",
+    "ازميل",
+    "منقار",
+    "mortise chisel"
+   ],
+   "caution": {
+    "en": "Keep the free hand behind the edge, never in front of it.",
+    "fr": "Gardez la main libre derrière le tranchant, jamais devant.",
+    "ar": "أبقِ اليد الحرة خلف الحد القاطع لا أمامه."
+   }
+  },
+  {
+   "id": "saw",
+   "kind": "tool",
+   "names": {
+    "en": "saw",
+    "fr": "scie",
+    "ar": "المنشار"
+   },
+   "forms": [
+    "saw",
+    "handsaw",
+    "tenon saw",
+    "scie",
+    "scie à main",
+    "scie à tenon",
+    "المنشار",
+    "منشار"
+   ],
+   "caution": {
+    "en": "Keep the free hand behind the edge, never in front of it.",
+    "fr": "Gardez la main libre derrière le tranchant, jamais devant.",
+    "ar": "أبقِ اليد الحرة خلف الحد القاطع لا أمامه."
+   }
+  },
+  {
+   "id": "plane",
+   "kind": "tool",
+   "names": {
+    "en": "plane",
+    "fr": "rabot",
+    "ar": "المسحاج"
+   },
+   "forms": [
+    "plane",
+    "hand plane",
+    "jack plane",
+    "rabot",
+    "المسحاج",
+    "مسحاج",
+    "الملاسة",
+    "رابو"
+   ],
+   "caution": {
+    "en": "Keep the free hand behind the edge, never in front of it.",
+    "fr": "Gardez la main libre derrière le tranchant, jamais devant.",
+    "ar": "أبقِ اليد الحرة خلف الحد القاطع لا أمامه."
+   }
+  },
+  {
+   "id": "square",
+   "kind": "tool",
+   "names": {
+    "en": "try square",
+    "fr": "équerre",
+    "ar": "الكوس"
+   },
+   "forms": [
+    "try square",
+    "set square",
+    "carpenter's square",
+    "framing square",
+    "équerre",
+    "الكوس",
+    "كوس",
+    "الزاوية القائمة"
+   ]
+  },
+  {
+   "id": "gauge",
+   "kind": "tool",
+   "names": {
+    "en": "marking gauge",
+    "fr": "trusquin",
+    "ar": "المخطط الموازي"
+   },
+   "forms": [
+    "marking gauge",
+    "gauge",
+    "trusquin",
+    "المخطط الموازي",
+    "trusquins",
+    "شنكار",
+    "الشنكار"
+   ]
+  },
+  {
+   "id": "mallet",
+   "kind": "tool",
+   "names": {
+    "en": "mallet",
+    "fr": "maillet",
+    "ar": "المدقة الخشبية"
+   },
+   "forms": [
+    "mallet",
+    "maillet",
+    "المدقة الخشبية",
+    "مدقة خشبية",
+    "دقماق"
+   ]
+  },
+  {
+   "id": "clamp",
+   "kind": "tool",
+   "names": {
+    "en": "clamp",
+    "fr": "serre-joint",
+    "ar": "المشبك"
+   },
+   "forms": [
+    "clamp",
+    "clamps",
+    "serre-joint",
+    "serre-joints",
+    "المشبك",
+    "ملزمة",
+    "الملزمة"
+   ]
+  },
+  {
+   "id": "adze",
+   "kind": "tool",
+   "names": {
+    "en": "adze",
+    "fr": "herminette",
+    "ar": "القدوم"
+   },
+   "forms": [
+    "adze",
+    "herminette",
+    "القدوم",
+    "قدوم",
+    "قادوم"
+   ],
+   "caution": {
+    "en": "Keep the free hand behind the edge, never in front of it.",
+    "fr": "Gardez la main libre derrière le tranchant, jamais devant.",
+    "ar": "أبقِ اليد الحرة خلف الحد القاطع لا أمامه."
+   }
+  },
+  {
+   "id": "file",
+   "kind": "tool",
+   "names": {
+    "en": "file",
+    "fr": "lime",
+    "ar": "المبرد"
+   },
+   "forms": [
+    "file",
+    "rasp",
+    "lime",
+    "râpe",
+    "المبرد",
+    "مبرد"
+   ]
+  },
+  {
+   "id": "knife",
+   "kind": "tool",
+   "names": {
+    "en": "knife",
+    "fr": "couteau",
+    "ar": "السكين"
+   },
+   "forms": [
+    "knife",
+    "marking knife",
+    "couteau",
+    "cutter",
+    "السكين",
+    "سكين",
+    "موس"
+   ],
+   "caution": {
+    "en": "Keep the free hand behind the edge, never in front of it.",
+    "fr": "Gardez la main libre derrière le tranchant, jamais devant.",
+    "ar": "أبقِ اليد الحرة خلف الحد القاطع لا أمامه."
+   }
+  },
+  {
+   "id": "needle",
+   "kind": "tool",
+   "names": {
+    "en": "needle",
+    "fr": "aiguille",
+    "ar": "الإبرة"
+   },
+   "forms": [
+    "needle",
+    "needles",
+    "aiguille",
+    "aiguilles",
+    "الإبرة",
+    "إبرة",
+    "ابرة",
+    "يبرة"
+   ]
+  },
+  {
+   "id": "awl",
+   "kind": "tool",
+   "names": {
+    "en": "awl",
+    "fr": "alêne",
+    "ar": "المخرز"
+   },
+   "forms": [
+    "awl",
+    "alêne",
+    "poinçon",
+    "المخرز",
+    "مخرز",
+    "إشفى",
+    "لشفة"
+   ]
+  },
+  {
+   "id": "frame",
+   "kind": "tool",
+   "names": {
+    "en": "embroidery frame",
+    "fr": "métier à broder",
+    "ar": "إطار الطرز"
+   },
+   "forms": [
+    "embroidery frame",
+    "métier à broder",
+    "إطار الطرز",
+    "مرمة الطرز"
+   ]
+  },
+  {
+   "id": "loom",
+   "kind": "tool",
+   "names": {
+    "en": "loom",
+    "fr": "métier à tisser",
+    "ar": "النول"
+   },
+   "forms": [
+    "loom",
+    "treadle loom",
+    "floor loom",
+    "métier à tisser",
+    "métier",
+    "النول",
+    "نول",
+    "المرمة",
+    "مرمة",
+    "المنسج",
+    "منسج"
+   ]
+  },
+  {
+   "id": "drawloom",
+   "kind": "tool",
+   "names": {
+    "en": "drawloom",
+    "fr": "métier à la tire",
+    "ar": "نول الجبّاد"
+   },
+   "forms": [
+    "drawloom",
+    "draw loom",
+    "métier à la tire",
+    "نول الجبّاد",
+    "مرمة بالجباد"
+   ]
+  },
+  {
+   "id": "shuttle",
+   "kind": "tool",
+   "names": {
+    "en": "shuttle",
+    "fr": "navette",
+    "ar": "المكوك"
+   },
+   "forms": [
+    "shuttle",
+    "navette",
+    "المكوك",
+    "مكوك",
+    "نزق"
+   ]
+  },
+  {
+   "id": "comb",
+   "kind": "tool",
+   "names": {
+    "en": "weaving comb",
+    "fr": "peigne à tisser",
+    "ar": "المشط"
+   },
+   "forms": [
+    "weaving comb",
+    "beater",
+    "comb",
+    "peigne à tisser",
+    "peigne",
+    "المشط",
+    "مشط",
+    "تازكا",
+    "taska"
+   ]
+  },
+  {
+   "id": "carder",
+   "kind": "tool",
+   "names": {
+    "en": "carder",
+    "fr": "carde",
+    "ar": "القرشال"
+   },
+   "forms": [
+    "carder",
+    "carding comb",
+    "wool comb",
+    "carde",
+    "peigne à carder",
+    "القرشال",
+    "قرشال",
+    "kerchal"
+   ]
+  },
+  {
+   "id": "spindle",
+   "kind": "tool",
+   "names": {
+    "en": "spindle",
+    "fr": "fuseau",
+    "ar": "المغزل"
+   },
+   "forms": [
+    "spindle",
+    "spinning wheel",
+    "fuseau",
+    "rouet",
+    "المغزل",
+    "مغزل",
+    "الناعورة"
+   ]
+  },
+  {
+   "id": "vat",
+   "kind": "tool",
+   "names": {
+    "en": "dye vat",
+    "fr": "cuve",
+    "ar": "الطنجرة"
+   },
+   "forms": [
+    "dye vat",
+    "vat",
+    "cauldron",
+    "cuve",
+    "chaudron",
+    "الطنجرة",
+    "قدر الصباغة",
+    "طنجرة"
+   ]
+  },
+  {
+   "id": "rammer",
+   "kind": "tool",
+   "names": {
+    "en": "rammer",
+    "fr": "pisoir",
+    "ar": "المدك"
+   },
+   "forms": [
+    "rammer",
+    "tamper",
+    "pisoir",
+    "dame",
+    "المدك",
+    "مدك",
+    "لمركز"
+   ]
+  },
+  {
+   "id": "formwork",
+   "kind": "tool",
+   "names": {
+    "en": "formwork",
+    "fr": "banche",
+    "ar": "اللوح"
+   },
+   "forms": [
+    "formwork",
+    "shuttering boards",
+    "banche",
+    "banches",
+    "coffrage",
+    "اللوح",
+    "التابوت الخشبي"
+   ]
+  },
+  {
+   "id": "wheel",
+   "kind": "tool",
+   "names": {
+    "en": "potter's wheel",
+    "fr": "tour de potier",
+    "ar": "الدولاب"
+   },
+   "forms": [
+    "potter's wheel",
+    "potters wheel",
+    "tour de potier",
+    "tour du potier",
+    "tour à pied",
+    "الدولاب",
+    "دولاب",
+    "لولب الخزاف"
+   ]
+  },
+  {
+   "id": "kiln",
+   "kind": "tool",
+   "names": {
+    "en": "kiln",
+    "fr": "four",
+    "ar": "الفرن"
+   },
+   "forms": [
+    "kiln",
+    "oven",
+    "four",
+    "four à bois",
+    "الفرن",
+    "فرن",
+    "الكوشة",
+    "كوشة",
+    "لكوشة"
+   ],
+   "caution": {
+    "en": "Hot metal looks like cold metal: check before you touch.",
+    "fr": "Le métal chaud ressemble au métal froid : vérifiez avant de toucher.",
+    "ar": "المعدن الساخن يشبه البارد: تحقق قبل اللمس."
+   }
+  },
+  {
+   "id": "brush",
+   "kind": "tool",
+   "names": {
+    "en": "brush",
+    "fr": "pinceau",
+    "ar": "الفرشاة"
+   },
+   "forms": [
+    "brush",
+    "brushes",
+    "pinceau",
+    "pinceaux",
+    "الفرشاة",
+    "فرشاة",
+    "شيتة"
+   ]
+  },
+  {
+   "id": "pencil",
+   "kind": "tool",
+   "names": {
+    "en": "pencil",
+    "fr": "crayon",
+    "ar": "قلم الرصاص"
+   },
+   "forms": [
+    "pencil",
+    "chalk",
+    "crayon",
+    "craie",
+    "قلم الرصاص",
+    "قلم",
+    "طباشير"
+   ]
+  },
+  {
+   "id": "trowel",
+   "kind": "tool",
+   "names": {
+    "en": "trowel",
+    "fr": "truelle",
+    "ar": "المالج"
+   },
+   "forms": [
+    "trowel",
+    "truelle",
+    "taloche",
+    "المالج",
+    "مالج",
+    "طالوشة"
+   ]
+  },
+  {
+   "id": "clay",
+   "kind": "material",
+   "names": {
+    "en": "clay",
+    "fr": "argile",
+    "ar": "الطين"
+   },
+   "forms": [
+    "clay",
+    "terracotta",
+    "bisque tile",
+    "argile",
+    "terre cuite",
+    "terre à zellige",
+    "الطين",
+    "طين",
+    "الفخار",
+    "الصلصال"
+   ]
+  },
+  {
+   "id": "glaze",
+   "kind": "material",
+   "names": {
+    "en": "glaze",
+    "fr": "émail",
+    "ar": "الطلاء الزجاجي"
+   },
+   "forms": [
+    "glaze",
+    "enamel",
+    "glazed tile",
+    "émail",
+    "glaçure",
+    "الطلاء الزجاجي",
+    "طلاء",
+    "المينا"
+   ]
+  },
+  {
+   "id": "plaster",
+   "kind": "material",
+   "names": {
+    "en": "plaster",
+    "fr": "plâtre",
+    "ar": "الجبص"
+   },
+   "forms": [
+    "plaster",
+    "gypsum",
+    "plâtre",
+    "الجبص",
+    "جبص",
+    "الجبس",
+    "جبس"
+   ],
+   "caution": {
+    "en": "Dust from dry clay, plaster and glaze harms the lungs: work damp or wear a mask.",
+    "fr": "La poussière d'argile, de plâtre et d'émail abîme les poumons : travaillez humide ou portez un masque.",
+    "ar": "غبار الطين والجبص والطلاء يضر الرئتين: اعمل على الرطب أو ضع قناعاً."
+   }
+  },
+  {
+   "id": "mortar",
+   "kind": "material",
+   "names": {
+    "en": "mortar",
+    "fr": "mortier",
+    "ar": "الملاط"
+   },
+   "forms": [
+    "mortar",
+    "lime",
+    "mortier",
+    "chaux",
+    "الملاط",
+    "ملاط",
+    "الجير",
+    "البغلي"
+   ]
+  },
+  {
+   "id": "earth",
+   "kind": "material",
+   "names": {
+    "en": "earth",
+    "fr": "terre crue",
+    "ar": "التراب"
+   },
+   "forms": [
+    "earth",
+    "soil",
+    "terre crue",
+    "التراب",
+    "تراب",
+    "الطابية"
+   ]
+  },
+  {
+   "id": "water",
+   "kind": "material",
+   "names": {
+    "en": "water",
+    "fr": "eau",
+    "ar": "الماء"
+   },
+   "forms": [
+    "water",
+    "eau",
+    "الماء",
+    "ماء",
+    "الما"
+   ]
+  },
+  {
+   "id": "wood",
+   "kind": "material",
+   "names": {
+    "en": "wood",
+    "fr": "bois",
+    "ar": "الخشب"
+   },
+   "forms": [
+    "wood",
+    "timber",
+    "board",
+    "bois",
+    "planche",
+    "الخشب",
+    "خشب",
+    "لوح",
+    "العود"
+   ]
+  },
+  {
+   "id": "cedar",
+   "kind": "material",
+   "names": {
+    "en": "cedar",
+    "fr": "cèdre",
+    "ar": "الأرز"
+   },
+   "forms": [
+    "cedar",
+    "cedarwood",
+    "cèdre",
+    "bois de cèdre",
+    "الأرز",
+    "أرز",
+    "الارز",
+    "لرز"
+   ]
+  },
+  {
+   "id": "thuya",
+   "kind": "material",
+   "names": {
+    "en": "thuya",
+    "fr": "thuya",
+    "ar": "العرعار"
+   },
+   "forms": [
+    "thuya",
+    "thuja",
+    "thuya burl",
+    "loupe de thuya",
+    "العرعار",
+    "عرعار"
+   ]
+  },
+  {
+   "id": "glue",
+   "kind": "material",
+   "names": {
+    "en": "glue",
+    "fr": "colle",
+    "ar": "الغراء"
+   },
+   "forms": [
+    "glue",
+    "adhesive",
+    "colle",
+    "الغراء",
+    "غراء",
+    "لصاق"
+   ]
+  },
+  {
+   "id": "wool",
+   "kind": "material",
+   "names": {
+    "en": "wool",
+    "fr": "laine",
+    "ar": "الصوف"
+   },
+   "forms": [
+    "wool",
+    "fleece",
+    "laine",
+    "الصوف",
+    "صوف",
+    "الصوفة"
+   ]
+  },
+  {
+   "id": "silk",
+   "kind": "material",
+   "names": {
+    "en": "silk",
+    "fr": "soie",
+    "ar": "الحرير"
+   },
+   "forms": [
+    "silk",
+    "soie",
+    "الحرير",
+    "حرير",
+    "الصابرة",
+    "صابرة",
+    "sabra"
+   ]
+  },
+  {
+   "id": "cotton",
+   "kind": "material",
+   "names": {
+    "en": "cotton",
+    "fr": "coton",
+    "ar": "القطن"
+   },
+   "forms": [
+    "cotton",
+    "coton",
+    "القطن",
+    "قطن"
+   ]
+  },
+  {
+   "id": "gold_thread",
+   "kind": "material",
+   "names": {
+    "en": "gold thread",
+    "fr": "fil d'or",
+    "ar": "الصقلي"
+   },
+   "forms": [
+    "gold thread",
+    "metallic thread",
+    "fil d'or",
+    "sqalli",
+    "الصقلي",
+    "صقلي",
+    "خيط الذهب"
+   ]
+  },
+  {
+   "id": "leather",
+   "kind": "material",
+   "names": {
+    "en": "leather",
+    "fr": "cuir",
+    "ar": "الجلد"
+   },
+   "forms": [
+    "leather",
+    "hide",
+    "goatskin",
+    "cuir",
+    "peau",
+    "peau de chèvre",
+    "الجلد",
+    "جلد",
+    "الجلدة"
+   ]
+  },
+  {
+   "id": "silver",
+   "kind": "material",
+   "names": {
+    "en": "silver",
+    "fr": "argent",
+    "ar": "الفضة"
+   },
+   "forms": [
+    "silver",
+    "silver wire",
+    "argent",
+    "fil d'argent",
+    "الفضة",
+    "فضة",
+    "النقرة",
+    "نقرة"
+   ]
+  },
+  {
+   "id": "copper",
+   "kind": "material",
+   "names": {
+    "en": "copper",
+    "fr": "cuivre",
+    "ar": "النحاس"
+   },
+   "forms": [
+    "copper",
+    "brass",
+    "cuivre",
+    "laiton",
+    "النحاس",
+    "نحاس"
+   ],
+   "caution": {
+    "en": "Hot metal looks like cold metal: check before you touch.",
+    "fr": "Le métal chaud ressemble au métal froid : vérifiez avant de toucher.",
+    "ar": "المعدن الساخن يشبه البارد: تحقق قبل اللمس."
+   }
+  },
+  {
+   "id": "steel",
+   "kind": "material",
+   "names": {
+    "en": "steel",
+    "fr": "acier",
+    "ar": "الفولاذ"
+   },
+   "forms": [
+    "steel",
+    "iron",
+    "acier",
+    "fer",
+    "الفولاذ",
+    "فولاذ",
+    "الحديد",
+    "حديد"
+   ],
+   "caution": {
+    "en": "Hot metal looks like cold metal: check before you touch.",
+    "fr": "Le métal chaud ressemble au métal froid : vérifiez avant de toucher.",
+    "ar": "المعدن الساخن يشبه البارد: تحقق قبل اللمس."
+   }
+  },
+  {
+   "id": "palm",
+   "kind": "material",
+   "names": {
+    "en": "palm leaf",
+    "fr": "palmier",
+    "ar": "سعف النخيل"
+   },
+   "forms": [
+    "palm leaf",
+    "palm frond",
+    "palmier",
+    "feuille de palmier",
+    "doum",
+    "سعف النخيل",
+    "سعف",
+    "الدوم",
+    "دوم"
+   ]
+  },
+  {
+   "id": "rush",
+   "kind": "material",
+   "names": {
+    "en": "rush",
+    "fr": "jonc",
+    "ar": "السمار"
+   },
+   "forms": [
+    "rush",
+    "reed",
+    "jonc",
+    "roseau",
+    "السمار",
+    "سمار",
+    "القصب",
+    "قصب"
+   ]
+  },
+  {
+   "id": "pigment",
+   "kind": "material",
+   "names": {
+    "en": "pigment",
+    "fr": "pigment",
+    "ar": "الصباغ"
+   },
+   "forms": [
+    "pigment",
+    "dye",
+    "teinture",
+    "الصباغ",
+    "صباغ",
+    "الصباغة",
+    "صباغة"
+   ]
+  },
+  {
+   "id": "soap",
+   "kind": "material",
+   "names": {
+    "en": "soap",
+    "fr": "savon",
+    "ar": "الصابون"
+   },
+   "forms": [
+    "soap",
+    "black soap",
+    "savon",
+    "savon noir",
+    "الصابون",
+    "صابون",
+    "الصابون البلدي"
+   ]
+  },
+  {
+   "id": "gold_leaf",
+   "kind": "material",
+   "names": {
+    "en": "gold leaf",
+    "fr": "feuille d'or",
+    "ar": "ورق الذهب"
+   },
+   "forms": [
+    "gold leaf",
+    "feuille d'or",
+    "ورق الذهب",
+    "ورق ذهب"
+   ]
+  },
+  {
+   "id": "paper",
+   "kind": "material",
+   "names": {
+    "en": "paper",
+    "fr": "papier",
+    "ar": "الورق"
+   },
+   "forms": [
+    "paper",
+    "cardboard",
+    "papier",
+    "carton",
+    "الورق",
+    "ورق",
+    "كاغيط"
+   ]
+  }
+ ],
+ "sequence": {
+  "en": [
+   "first",
+   "first of all",
+   "to begin",
+   "begin by",
+   "start by",
+   "then",
+   "next",
+   "after that",
+   "afterwards",
+   "now",
+   "once",
+   "when that is done",
+   "finally",
+   "lastly",
+   "last",
+   "to finish"
+  ],
+  "fr": [
+   "d'abord",
+   "tout d'abord",
+   "premièrement",
+   "pour commencer",
+   "on commence",
+   "ensuite",
+   "puis",
+   "après",
+   "après ça",
+   "maintenant",
+   "une fois",
+   "enfin",
+   "finalement",
+   "pour finir",
+   "à la fin"
+  ],
+  "ar": [
+   "أولا",
+   "أولاً",
+   "في البداية",
+   "نبدأ",
+   "كنبداو",
+   "ثم",
+   "بعد ذلك",
+   "من بعد",
+   "ومن بعد",
+   "دابا",
+   "الآن",
+   "عاد",
+   "ملي",
+   "أخيرا",
+   "أخيراً",
+   "في النهاية",
+   "فالأخير"
+  ]
+ },
+ "actions": {
+  "en": [
+   "draw",
+   "mark",
+   "cut",
+   "turn",
+   "rotate",
+   "place",
+   "set",
+   "lay",
+   "press",
+   "tie",
+   "pull",
+   "push",
+   "strike",
+   "hit",
+   "smooth",
+   "wash",
+   "dry",
+   "fire",
+   "glaze",
+   "weave",
+   "throw",
+   "beat",
+   "sew",
+   "fold",
+   "glue",
+   "measure",
+   "check",
+   "mix",
+   "pour",
+   "heat",
+   "cool",
+   "polish",
+   "lift",
+   "fit",
+   "join",
+   "repeat",
+   "connect",
+   "open",
+   "walk",
+   "clean",
+   "choose",
+   "hold",
+   "trace",
+   "carve",
+   "embroider",
+   "knot",
+   "soak",
+   "dye",
+   "comb",
+   "spin",
+   "hammer",
+   "chisel",
+   "saw",
+   "plane",
+   "assemble",
+   "tap"
+  ],
+  "fr": [
+   "tracez",
+   "trace",
+   "tracer",
+   "dessinez",
+   "dessine",
+   "coupez",
+   "coupe",
+   "couper",
+   "tournez",
+   "tourne",
+   "tourner",
+   "placez",
+   "place",
+   "placer",
+   "posez",
+   "pose",
+   "poser",
+   "pressez",
+   "serrez",
+   "nouez",
+   "noue",
+   "tirez",
+   "tire",
+   "poussez",
+   "frappez",
+   "frappe",
+   "frapper",
+   "lissez",
+   "lavez",
+   "lave",
+   "séchez",
+   "sèche",
+   "cuisez",
+   "émaillez",
+   "tissez",
+   "tisse",
+   "passez",
+   "passe",
+   "tassez",
+   "tasse",
+   "cousez",
+   "coud",
+   "pliez",
+   "collez",
+   "mesurez",
+   "mesure",
+   "vérifiez",
+   "vérifie",
+   "mélangez",
+   "mélange",
+   "versez",
+   "chauffez",
+   "polissez",
+   "levez",
+   "assemblez",
+   "assemble",
+   "répétez",
+   "reliez",
+   "relie",
+   "ouvrez",
+   "nettoyez",
+   "choisissez",
+   "tenez",
+   "sculptez",
+   "brodez",
+   "trempez",
+   "teignez",
+   "peignez",
+   "filez",
+   "martelez",
+   "sciez",
+   "rabotez"
+  ],
+  "ar": [
+   "ارسم",
+   "نرسم",
+   "كنرسمو",
+   "اقطع",
+   "نقطع",
+   "كنقطعو",
+   "أدر",
+   "ندور",
+   "كندورو",
+   "ضع",
+   "نضع",
+   "كنحطو",
+   "نحط",
+   "اضغط",
+   "اربط",
+   "كنربطو",
+   "اجذب",
+   "كنجبدو",
+   "اضرب",
+   "كنضربو",
+   "اغسل",
+   "كنغسلو",
+   "جفف",
+   "كنشفو",
+   "اطه",
+   "كنطيبو",
+   "انسج",
+   "كننسجو",
+   "خيط",
+   "كنخيطو",
+   "اطو",
+   "ألصق",
+   "كنلصقو",
+   "قس",
+   "كنقيسو",
+   "تحقق",
+   "اخلط",
+   "كنخلطو",
+   "سخن",
+   "كنسخنو",
+   "اجمع",
+   "كنجمعو",
+   "كرر",
+   "كنعاودو",
+   "صل",
+   "افتح",
+   "كنفتحو",
+   "نظف",
+   "كننقيو",
+   "اختر",
+   "انقش",
+   "كننقشو",
+   "اطرز",
+   "كنطرزو",
+   "اغمس",
+   "كنديرو",
+   "ندير"
+  ]
+ },
+ "safety": {
+  "en": [
+   "careful",
+   "danger",
+   "dangerous",
+   "never",
+   "burn",
+   "sharp",
+   "mask",
+   "gloves",
+   "goggles",
+   "eyes",
+   "fingers",
+   "dust",
+   "fumes",
+   "toxic",
+   "protect"
+  ],
+  "fr": [
+   "attention",
+   "danger",
+   "dangereux",
+   "jamais",
+   "brûle",
+   "brûler",
+   "coupant",
+   "masque",
+   "gants",
+   "lunettes",
+   "yeux",
+   "doigts",
+   "poussière",
+   "fumée",
+   "toxique",
+   "protégez",
+   "protéger"
+  ],
+  "ar": [
+   "حذار",
+   "انتبه",
+   "خطر",
+   "خطير",
+   "أبدا",
+   "لا تلمس",
+   "يحرق",
+   "كيحرق",
+   "حاد",
+   "قناع",
+   "كمامة",
+   "قفازات",
+   "نظارات",
+   "عينيك",
+   "أصابعك",
+   "صبعك",
+   "الغبار",
+   "الدخان",
+   "سام",
+   "رد بالك",
+   "ردو بالكم"
+  ]
+ },
+ "units": [
+  {
+   "id": "mm",
+   "forms": [
+    "mm",
+    "millimetre",
+    "millimetres",
+    "millimeter",
+    "millimeters",
+    "millimètre",
+    "millimètres",
+    "ميليمتر",
+    "مليمتر",
+    "ميلي"
+   ]
+  },
+  {
+   "id": "cm",
+   "forms": [
+    "cm",
+    "centimetre",
+    "centimetres",
+    "centimeter",
+    "centimeters",
+    "centimètre",
+    "centimètres",
+    "سنتيمتر",
+    "سنتيم",
+    "صانتيم"
+   ]
+  },
+  {
+   "id": "m",
+   "forms": [
+    "metre",
+    "metres",
+    "meter",
+    "meters",
+    "mètre",
+    "mètres",
+    "متر"
+   ]
+  },
+  {
+   "id": "°",
+   "forms": [
+    "°",
+    "degree",
+    "degrees",
+    "degré",
+    "degrés",
+    "درجة",
+    "درجات"
+   ]
+  },
+  {
+   "id": "°C",
+   "forms": [
+    "°c",
+    "degrees celsius",
+    "degrés celsius",
+    "درجة مئوية"
+   ]
+  },
+  {
+   "id": "min",
+   "forms": [
+    "minute",
+    "minutes",
+    "دقيقة",
+    "دقائق",
+    "دقايق"
+   ]
+  },
+  {
+   "id": "h",
+   "forms": [
+    "hour",
+    "hours",
+    "heure",
+    "heures",
+    "ساعة",
+    "ساعات",
+    "سوايع"
+   ]
+  },
+  {
+   "id": "day",
+   "forms": [
+    "day",
+    "days",
+    "jour",
+    "jours",
+    "يوم",
+    "أيام",
+    "ايام"
+   ]
+  }
+ ]
+}

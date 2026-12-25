@@ -1,0 +1,1027 @@
+{
+ "version": "1.0.0",
+ "shafts": 4,
+ "yarns": {
+  "ivory": {
+   "hex": "#EDE4D0",
+   "names": {
+    "en": "Undyed wool",
+    "fr": "Laine écrue",
+    "ar": "صوف طبيعي"
+   }
+  },
+  "madder": {
+   "hex": "#A33A28",
+   "names": {
+    "en": "Madder red",
+    "fr": "Rouge garance",
+    "ar": "أحمر الفوة"
+   }
+  },
+  "indigo": {
+   "hex": "#27457A",
+   "names": {
+    "en": "Indigo",
+    "fr": "Indigo",
+    "ar": "نيلي"
+   }
+  },
+  "saffron": {
+   "hex": "#D6992F",
+   "names": {
+    "en": "Saffron",
+    "fr": "Safran",
+    "ar": "زعفراني"
+   }
+  },
+  "walnut": {
+   "hex": "#3A2A22",
+   "names": {
+    "en": "Walnut brown",
+    "fr": "Brou de noix",
+    "ar": "بني الجوز"
+   }
+  },
+  "mint": {
+   "hex": "#3F7F66",
+   "names": {
+    "en": "Mint green",
+    "fr": "Vert menthe",
+    "ar": "أخضر نعناعي"
+   }
+  }
+ },
+ "challenges": [
+  {
+   "id": "plain-weave",
+   "level": "beginner",
+   "minutes": 3,
+   "title": {
+    "en": "One over, one under",
+    "fr": "Un dessus, un dessous",
+    "ar": "واحد فوق وواحد تحت"
+   },
+   "story": {
+    "en": "Two treadles, two sheds. Alternate them for eight picks and you have made cloth.",
+    "fr": "Deux pédales, deux foules. Alternez-les pendant huit passages : vous avez fait une étoffe.",
+    "ar": "دواستان وفتحتان. بدّل بينهما ثماني مرات فتكون قد صنعت قماشاً."
+   },
+   "learn": {
+    "en": "Every thread is held at every crossing. No weave binds more tightly.",
+    "fr": "Chaque fil est tenu à chaque croisement. Aucune armure ne lie davantage.",
+    "ar": "كل خيط ممسوك عند كل تقاطع. لا نسج أشد ترابطاً منه."
+   },
+   "hints": [
+    {
+     "en": "Never press the same treadle twice in a row.",
+     "fr": "N'appuyez jamais deux fois de suite sur la même pédale.",
+     "ar": "لا تضغط الدواسة نفسها مرتين متتاليتين."
+    }
+   ],
+   "threading": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3
+   ],
+   "tieup": [
+    5,
+    10
+   ],
+   "goal": {
+    "target": [
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     }
+    ],
+    "maxFloat": 1
+   },
+   "rubric": {
+    "pattern": 60,
+    "yarn": 10,
+    "floats": 20,
+    "sheds": 10
+   },
+   "mustPass": [
+    "pattern"
+   ],
+   "passScore": 80,
+   "solution": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     }
+    ]
+   }
+  },
+  {
+   "id": "twill",
+   "level": "beginner",
+   "minutes": 4,
+   "title": {
+    "en": "Make the cloth walk",
+    "fr": "Faire marcher l'étoffe",
+    "ar": "اجعل القماش يمشي"
+   },
+   "story": {
+    "en": "Four treadles, each lifting two neighbouring shafts. Press them in order and a diagonal appears.",
+    "fr": "Quatre pédales, chacune lève deux lames voisines. Dans l'ordre, une diagonale apparaît.",
+    "ar": "أربع دواسات ترفع كل منها إطارين متجاورين. اضغطها بالترتيب فيظهر خط مائل."
+   },
+   "learn": {
+    "en": "Shifting the shed by one thread on every pick draws the diagonal of a twill.",
+    "fr": "Décaler la foule d'un fil à chaque passage dessine la diagonale du sergé.",
+    "ar": "إزاحة الفتحة بخيط واحد في كل تمريرة ترسم قطر المبرد."
+   },
+   "hints": [
+    {
+     "en": "1, 2, 3, 4 and again 1, 2, 3, 4.",
+     "fr": "1, 2, 3, 4 puis encore 1, 2, 3, 4.",
+     "ar": "1، 2، 3، 4 ثم 1، 2، 3، 4 من جديد."
+    }
+   ],
+   "threading": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3
+   ],
+   "tieup": [
+    3,
+    6,
+    12,
+    9
+   ],
+   "goal": {
+    "target": [
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     }
+    ],
+    "maxFloat": 2
+   },
+   "rubric": {
+    "pattern": 60,
+    "yarn": 10,
+    "floats": 20,
+    "sheds": 10
+   },
+   "mustPass": [
+    "pattern"
+   ],
+   "passScore": 80,
+   "solution": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     }
+    ]
+   }
+  },
+  {
+   "id": "broken-twill",
+   "level": "intermediate",
+   "minutes": 4,
+   "title": {
+    "en": "Find the two wrong picks",
+    "fr": "Trouver les deux passages faux",
+    "ar": "اعثر على التمريرتين الخاطئتين"
+   },
+   "story": {
+    "en": "Someone lost count while weaving. Unpick as little as possible and mend the diagonal.",
+    "fr": "Quelqu'un a perdu le compte. Défaites le moins possible et réparez la diagonale.",
+    "ar": "فقد أحدهم العدّ أثناء النسج. فك أقل ما يمكن وأصلح الخط المائل."
+   },
+   "learn": {
+    "en": "A counting mistake shows up as a thread that floats too long: the cloth itself tells you where to look.",
+    "fr": "Une erreur de compte se voit à un fil qui flotte trop longtemps : l'étoffe montre où regarder.",
+    "ar": "خطأ العد يظهر في خيط يطفو أطول من اللازم: القماش نفسه يدلك أين تنظر."
+   },
+   "hints": [
+    {
+     "en": "Follow the diagonal with your finger. It stumbles twice.",
+     "fr": "Suivez la diagonale du doigt. Elle trébuche deux fois.",
+     "ar": "تتبع القطر بإصبعك. يتعثر مرتين."
+    },
+    {
+     "en": "Look at rows 6 and 9.",
+     "fr": "Regardez les rangs 6 et 9.",
+     "ar": "انظر إلى الصفين 6 و9."
+    }
+   ],
+   "threading": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3
+   ],
+   "tieup": [
+    3,
+    6,
+    12,
+    9
+   ],
+   "start": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     }
+    ]
+   },
+   "goal": {
+    "target": [
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     }
+    ],
+    "maxFloat": 2
+   },
+   "rubric": {
+    "pattern": 65,
+    "yarn": 5,
+    "floats": 20,
+    "sheds": 10
+   },
+   "mustPass": [
+    "pattern",
+    "floats"
+   ],
+   "passScore": 85,
+   "solution": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 2,
+      "y": "indigo"
+     },
+     {
+      "t": 3,
+      "y": "indigo"
+     }
+    ]
+   }
+  },
+  {
+   "id": "lozenge",
+   "level": "intermediate",
+   "minutes": 6,
+   "title": {
+    "en": "The lozenge",
+    "fr": "Le losange",
+    "ar": "المعين"
+   },
+   "story": {
+    "en": "The warp is threaded there and back. Now walk the treadles there and back too.",
+    "fr": "La chaîne est enfilée aller et retour. Faites aussi l'aller et retour avec les pédales.",
+    "ar": "السدى ممرر ذهاباً وإياباً. اجعل الدواسات تذهب وتعود أيضاً."
+   },
+   "learn": {
+    "en": "Reversing the order of the treadles reverses the diagonal. Two reversals close a lozenge.",
+    "fr": "Inverser l'ordre des pédales inverse la diagonale. Deux inversions ferment un losange.",
+    "ar": "عكس ترتيب الدواسات يعكس القطر. وعكسان يغلقان معيناً."
+   },
+   "hints": [
+    {
+     "en": "1, 2, 3, 4, 3, 2, then start again.",
+     "fr": "1, 2, 3, 4, 3, 2, puis recommencez.",
+     "ar": "1، 2، 3، 4، 3، 2 ثم أعد."
+    }
+   ],
+   "threading": [
+    0,
+    1,
+    2,
+    3,
+    2,
+    1,
+    0,
+    1,
+    2,
+    3,
+    2,
+    1,
+    0,
+    1,
+    2,
+    3,
+    2,
+    1,
+    0
+   ],
+   "tieup": [
+    3,
+    6,
+    12,
+    9
+   ],
+   "goal": {
+    "target": [
+     {
+      "t": 0,
+      "y": "walnut"
+     },
+     {
+      "t": 1,
+      "y": "walnut"
+     },
+     {
+      "t": 2,
+      "y": "walnut"
+     },
+     {
+      "t": 3,
+      "y": "walnut"
+     },
+     {
+      "t": 2,
+      "y": "walnut"
+     },
+     {
+      "t": 1,
+      "y": "walnut"
+     },
+     {
+      "t": 0,
+      "y": "walnut"
+     },
+     {
+      "t": 1,
+      "y": "walnut"
+     },
+     {
+      "t": 2,
+      "y": "walnut"
+     },
+     {
+      "t": 3,
+      "y": "walnut"
+     },
+     {
+      "t": 2,
+      "y": "walnut"
+     },
+     {
+      "t": 1,
+      "y": "walnut"
+     },
+     {
+      "t": 0,
+      "y": "walnut"
+     }
+    ],
+    "maxFloat": 3
+   },
+   "rubric": {
+    "pattern": 65,
+    "yarn": 5,
+    "floats": 20,
+    "sheds": 10
+   },
+   "mustPass": [
+    "pattern"
+   ],
+   "passScore": 80,
+   "solution": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "walnut"
+     },
+     {
+      "t": 1,
+      "y": "walnut"
+     },
+     {
+      "t": 2,
+      "y": "walnut"
+     },
+     {
+      "t": 3,
+      "y": "walnut"
+     },
+     {
+      "t": 2,
+      "y": "walnut"
+     },
+     {
+      "t": 1,
+      "y": "walnut"
+     },
+     {
+      "t": 0,
+      "y": "walnut"
+     },
+     {
+      "t": 1,
+      "y": "walnut"
+     },
+     {
+      "t": 2,
+      "y": "walnut"
+     },
+     {
+      "t": 3,
+      "y": "walnut"
+     },
+     {
+      "t": 2,
+      "y": "walnut"
+     },
+     {
+      "t": 1,
+      "y": "walnut"
+     },
+     {
+      "t": 0,
+      "y": "walnut"
+     }
+    ]
+   }
+  },
+  {
+   "id": "mirrored-bands",
+   "level": "advanced",
+   "minutes": 7,
+   "title": {
+    "en": "Bands that answer each other",
+    "fr": "Des bandes qui se répondent",
+    "ar": "أشرطة يجيب بعضها بعضاً"
+   },
+   "story": {
+    "en": "Compose at least 17 picks in three colours so that the cloth reads the same from both ends.",
+    "fr": "Composez au moins 17 passages en trois couleurs pour que l'étoffe se lise pareil des deux bouts.",
+    "ar": "ألّف 17 تمريرة على الأقل بثلاثة ألوان بحيث يُقرأ القماش بالشكل نفسه من الطرفين."
+   },
+   "learn": {
+    "en": "In plain weave a mirror needs an odd number of picks: the middle one is shared.",
+    "fr": "En toile, un miroir demande un nombre impair de passages : celui du milieu est partagé.",
+    "ar": "في النسج البسيط يحتاج الانعكاس إلى عدد فردي من التمريرات: الوسطى مشتركة."
+   },
+   "hints": [
+    {
+     "en": "Weave the first half, one middle pick, then read your colours backwards.",
+     "fr": "Tissez la première moitié, un passage central, puis relisez vos couleurs à l'envers.",
+     "ar": "انسج النصف الأول ثم تمريرة وسطى ثم اقرأ ألوانك بالعكس."
+    }
+   ],
+   "threading": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3
+   ],
+   "tieup": [
+    5,
+    10
+   ],
+   "goal": {
+    "mirror": true,
+    "minPicks": 17,
+    "minYarns": 3,
+    "maxFloat": 1
+   },
+   "rubric": {
+    "mirror": 45,
+    "length": 15,
+    "yarns": 15,
+    "floats": 15,
+    "sheds": 10
+   },
+   "mustPass": [
+    "mirror",
+    "yarns"
+   ],
+   "passScore": 85,
+   "solution": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 1,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "saffron"
+     },
+     {
+      "t": 1,
+      "y": "indigo"
+     },
+     {
+      "t": 0,
+      "y": "indigo"
+     },
+     {
+      "t": 1,
+      "y": "ivory"
+     },
+     {
+      "t": 0,
+      "y": "ivory"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     },
+     {
+      "t": 1,
+      "y": "madder"
+     },
+     {
+      "t": 0,
+      "y": "madder"
+     }
+    ]
+   }
+  },
+  {
+   "id": "free",
+   "level": "creative",
+   "minutes": 0,
+   "editable": true,
+   "title": {
+    "en": "Open loom",
+    "fr": "Métier libre",
+    "ar": "نول حر"
+   },
+   "story": {
+    "en": "Thread it, tie it, weave it. The loom only checks that your cloth would hold together.",
+    "fr": "Enfilez, attachez, tissez. Le métier vérifie seulement que l'étoffe tiendrait.",
+    "ar": "مرّر واربط وانسج. لا يتحقق النول إلا من أن القماش سيتماسك."
+   },
+   "learn": {
+    "en": "Threading, tie-up and treadling are three small choices. Together they hold every pattern four shafts can make.",
+    "fr": "Enfilage, attachage, pédalage : trois petits choix qui contiennent tous les motifs possibles sur quatre lames.",
+    "ar": "التمرير والربط وترتيب الدواسات: ثلاثة اختيارات صغيرة تحوي كل ما تنتجه أربعة إطارات."
+   },
+   "hints": [],
+   "threading": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3
+   ],
+   "tieup": [
+    3,
+    6,
+    12,
+    9
+   ],
+   "goal": {
+    "minPicks": 12,
+    "maxFloat": 4,
+    "bound": true
+   },
+   "rubric": {
+    "length": 25,
+    "floats": 35,
+    "bound": 25,
+    "sheds": 15
+   },
+   "mustPass": [
+    "bound"
+   ],
+   "passScore": 80,
+   "solution": {
+    "picks": [
+     {
+      "t": 0,
+      "y": "mint"
+     },
+     {
+      "t": 1,
+      "y": "mint"
+     },
+     {
+      "t": 2,
+      "y": "mint"
+     },
+     {
+      "t": 3,
+      "y": "mint"
+     },
+     {
+      "t": 2,
+      "y": "mint"
+     },
+     {
+      "t": 1,
+      "y": "mint"
+     },
+     {
+      "t": 0,
+      "y": "mint"
+     },
+     {
+      "t": 1,
+      "y": "mint"
+     },
+     {
+      "t": 2,
+      "y": "mint"
+     },
+     {
+      "t": 3,
+      "y": "mint"
+     },
+     {
+      "t": 2,
+      "y": "mint"
+     },
+     {
+      "t": 1,
+      "y": "mint"
+     }
+    ]
+   }
+  }
+ ]
+}

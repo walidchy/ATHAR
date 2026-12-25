@@ -1,0 +1,67 @@
+{
+ "version": "2026-12-25",
+ "note": "The workshop a craft is shown in: its colours, the surface it works on and the pattern drawn behind it. One per family; a craft may override any key. Nothing here is a claim about the craft: it is how the page is dressed.",
+ "families": {
+  "clay": {
+   "label": {"en": "Clay and fire", "fr": "Terre et feu", "ar": "الطين والنار"},
+   "bench": {"en": "the wheel and the kiln", "fr": "le tour et le four", "ar": "الدولاب والفرن"},
+   "accent": "#A65C39", "accent2": "#1C4F9C", "surface": "#F3E4D6", "deep": "#3A2118", "ink": "#2B1A12", "pattern": "rings"
+  },
+  "wood": {
+   "label": {"en": "Wood", "fr": "Bois", "ar": "الخشب"},
+   "bench": {"en": "the joiner's bench", "fr": "l'établi du menuisier", "ar": "طاولة النجار"},
+   "accent": "#8A5A2B", "accent2": "#C89B5A", "surface": "#F0E2CC", "deep": "#2A1B10", "ink": "#2A1B10", "pattern": "grain"
+  },
+  "textile": {
+   "label": {"en": "Thread and cloth", "fr": "Fil et étoffe", "ar": "الخيط والنسيج"},
+   "bench": {"en": "the loom and the needle", "fr": "le métier et l'aiguille", "ar": "النول والإبرة"},
+   "accent": "#7A2E3A", "accent2": "#2F4A7A", "surface": "#F3E8E0", "deep": "#2A1620", "ink": "#2A1620", "pattern": "weave"
+  },
+  "leather": {
+   "label": {"en": "Leather", "fr": "Cuir", "ar": "الجلد"},
+   "bench": {"en": "the cutting board and the awl", "fr": "la planche à découper et l'alêne", "ar": "لوح القطع والمخرز"},
+   "accent": "#9A5B2E", "accent2": "#C7A35A", "surface": "#F2E3D0", "deep": "#2B1A12", "ink": "#2B1A12", "pattern": "stitch"
+  },
+  "metal": {
+   "label": {"en": "Metal", "fr": "Métal", "ar": "المعدن"},
+   "bench": {"en": "the anvil and the hammer", "fr": "l'enclume et le marteau", "ar": "السندان والمطرقة"},
+   "accent": "#B0792C", "accent2": "#7C8A8E", "surface": "#ECE7DC", "deep": "#1D2022", "ink": "#1D2022", "pattern": "hammer"
+  },
+  "building": {
+   "label": {"en": "Earth, lime and plaster", "fr": "Terre, chaux et plâtre", "ar": "التراب والجير والجبص"},
+   "bench": {"en": "the wall itself", "fr": "le mur lui-même", "ar": "الجدار نفسه"},
+   "accent": "#B26E4A", "accent2": "#6F7F5A", "surface": "#EFE4D3", "deep": "#2B211B", "ink": "#2B211B", "pattern": "courses"
+  },
+  "fibre": {
+   "label": {"en": "Reed, palm and straw", "fr": "Jonc, palmier et paille", "ar": "السمار والدوم والتبن"},
+   "bench": {"en": "the mat on the ground", "fr": "la natte au sol", "ar": "الحصير على الأرض"},
+   "accent": "#7C7D33", "accent2": "#C9A85A", "surface": "#F1EBD3", "deep": "#23240F", "ink": "#23240F", "pattern": "plait"
+  },
+  "equestrian": {
+   "label": {"en": "Horse and rider", "fr": "Cheval et cavalier", "ar": "الفرس والفارس"},
+   "bench": {"en": "the saddler's trestle", "fr": "le chevalet du sellier", "ar": "حامل السرّاج"},
+   "accent": "#7B2D26", "accent2": "#B58B50", "surface": "#F2E4DA", "deep": "#241312", "ink": "#241312", "pattern": "arc"
+  },
+  "paper": {
+   "label": {"en": "Paper and book", "fr": "Papier et livre", "ar": "الورق والكتاب"},
+   "bench": {"en": "the sewing frame and the press", "fr": "le cousoir et la presse", "ar": "إطار الخياطة والمكبس"},
+   "accent": "#7A3B2E", "accent2": "#B58B50", "surface": "#F4EEDF", "deep": "#1F1A17", "ink": "#1F1A17", "pattern": "pages"
+  },
+  "music": {
+   "label": {"en": "Sound", "fr": "Son", "ar": "الصوت"},
+   "bench": {"en": "the luthier's bench", "fr": "l'établi du luthier", "ar": "طاولة صانع الآلات"},
+   "accent": "#6B4226", "accent2": "#C2A15A", "surface": "#F1E6D2", "deep": "#1F1611", "ink": "#1F1611", "pattern": "strings"
+  }
+ },
+ "crafts": {
+  "zellige-fes": {"accent": "#1B6A54", "accent2": "#D48E27", "surface": "#F1E9DA", "deep": "#16332B", "ink": "#12241F", "pattern": "khatam",
+                  "bench": {"en": "the cutter's stone and the setter's floor", "fr": "la pierre du tailleur et le sol du poseur", "ar": "حجر النقّاش وأرضية الفرّاش"}},
+  "zellige-tetouan": {"accent": "#1C4F9C", "accent2": "#D48E27", "surface": "#EEF0EA", "deep": "#14233B", "ink": "#14233B", "pattern": "khatam"},
+  "cedar-woodwork": {"accent": "#8A4B2A", "accent2": "#C89B5A", "surface": "#F0E2CC", "deep": "#2A170E", "pattern": "grain"},
+  "hand-weaving": {"accent": "#2F4A7A", "accent2": "#B5532F", "surface": "#F1EAE0", "deep": "#161F33", "ink": "#161F33", "pattern": "weave"},
+  "carved-plaster": {"pattern": "khatam"},
+  "zouaq": {"pattern": "khatam", "accent": "#A8402E", "accent2": "#2F6B5A"},
+  "damascening": {"pattern": "spiral"},
+  "ighrem-copper": {"accent": "#B0623A", "accent2": "#7C8A8E"}
+ }
+}

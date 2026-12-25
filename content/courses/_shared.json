@@ -1,0 +1,370 @@
+{
+ "sources": {
+  "zellij": {
+   "title": "Zellij",
+   "creator": "Wikipedia contributors",
+   "url": "https://en.wikipedia.org/wiki/Zellij",
+   "license": "CC BY-SA 4.0",
+   "language": "en"
+  },
+  "mortise": {
+   "title": "Mortise and tenon",
+   "creator": "Wikipedia contributors",
+   "url": "https://en.wikipedia.org/wiki/Mortise_and_tenon",
+   "license": "CC BY-SA 4.0",
+   "language": "en"
+  },
+  "shrinkage": {
+   "title": "Wood drying: shrinkage and swelling",
+   "creator": "Wikipedia contributors",
+   "url": "https://en.wikipedia.org/wiki/Wood_drying",
+   "license": "CC BY-SA 4.0",
+   "language": "en"
+  },
+  "cedar": {
+   "title": "Cedrus atlantica",
+   "creator": "Wikipedia contributors",
+   "url": "https://en.wikipedia.org/wiki/Cedrus_atlantica",
+   "license": "CC BY-SA 4.0",
+   "language": "en"
+  },
+  "diagonal": {
+   "title": "Rectangle: equal diagonals",
+   "creator": "Wikipedia contributors",
+   "url": "https://en.wikipedia.org/wiki/Rectangle",
+   "license": "CC BY-SA 4.0",
+   "language": "en"
+  },
+  "weave": {
+   "title": "Weaving",
+   "creator": "Wikipedia contributors",
+   "url": "https://en.wikipedia.org/wiki/Weaving",
+   "license": "CC BY-SA 4.0",
+   "language": "en"
+  },
+  "twill": {
+   "title": "Twill",
+   "creator": "Wikipedia contributors",
+   "url": "https://en.wikipedia.org/wiki/Twill",
+   "license": "CC BY-SA 4.0",
+   "language": "en"
+  },
+  "rbati": {
+   "title": "Carpet, Rabat",
+   "creator": "The Metropolitan Museum of Art",
+   "url": "https://www.metmuseum.org/art/collection/search/450571",
+   "license": "Link only",
+   "language": "en"
+  }
+ },
+ "paths": [
+  {
+   "slug": "discover-zellige",
+   "craft": "zellige-fes",
+   "difficulty": "beginner",
+   "title": {
+    "en": "Discover zellige in half an hour",
+    "fr": "Découvrir le zellige en une demi-heure",
+    "ar": "اكتشف الزليج في نصف ساعة"
+   },
+   "description": {
+    "en": "One star, one ring of almonds, one repaired seal.",
+    "fr": "Une étoile, un anneau d'amandes, un sceau reconstruit.",
+    "ar": "نجمة وحلقة لوز وخاتم أعيد بناؤه."
+   },
+   "items": [
+    {
+     "type": "lesson",
+     "course": "geometry-of-a-wall",
+     "ref": "two-squares"
+    },
+    {
+     "type": "challenge",
+     "course": "zellige",
+     "ref": "almond-ring"
+    },
+    {
+     "type": "lesson",
+     "course": "geometry-of-a-wall",
+     "ref": "one-measure"
+    },
+    {
+     "type": "challenge",
+     "course": "zellige",
+     "ref": "open-khatam"
+    }
+   ]
+  },
+  {
+   "slug": "compose-a-panel",
+   "craft": "zellige-fes",
+   "difficulty": "advanced",
+   "title": {
+    "en": "Compose a panel",
+    "fr": "Composer un panneau",
+    "ar": "تأليف لوح"
+   },
+   "description": {
+    "en": "Closure, symmetry, the blind laying, then a panel of your own.",
+    "fr": "Fermeture, symétrie, pose à l'aveugle, puis votre propre panneau.",
+    "ar": "الإغلاق والتناظر والتركيب المقلوب ثم لوحك الخاص."
+   },
+   "items": [
+    {
+     "type": "lesson",
+     "course": "geometry-of-a-wall",
+     "ref": "three-hundred-and-sixty"
+    },
+    {
+     "type": "challenge",
+     "course": "zellige",
+     "ref": "four-safts"
+    },
+    {
+     "type": "lesson",
+     "course": "geometry-of-a-wall",
+     "ref": "mirror-or-turn"
+    },
+    {
+     "type": "challenge",
+     "course": "zellige",
+     "ref": "repair-panel"
+    },
+    {
+     "type": "lesson",
+     "course": "geometry-of-a-wall",
+     "ref": "your-panel"
+    },
+    {
+     "type": "challenge",
+     "course": "zellige",
+     "ref": "star-field"
+    }
+   ]
+  },
+  {
+   "slug": "first-stool",
+   "craft": "cedar-woodwork",
+   "difficulty": "intermediate",
+   "title": {
+    "en": "Towards a first stool",
+    "fr": "Vers un premier tabouret",
+    "ar": "نحو كرسي أول"
+   },
+   "description": {
+    "en": "Measure, mark, prove square, assemble.",
+    "fr": "Mesurer, tracer, prouver l'équerrage, assembler.",
+    "ar": "القياس والتعليم وإثبات الاستقامة والتركيب."
+   },
+   "items": [
+    {
+     "type": "lesson",
+     "course": "a-joint-that-holds",
+     "ref": "wood-keeps-moving"
+    },
+    {
+     "type": "challenge",
+     "course": "woodworking",
+     "ref": "panel-movement"
+    },
+    {
+     "type": "lesson",
+     "course": "a-joint-that-holds",
+     "ref": "one-third"
+    },
+    {
+     "type": "challenge",
+     "course": "woodworking",
+     "ref": "mark-tenon"
+    },
+    {
+     "type": "challenge",
+     "course": "woodworking",
+     "ref": "square-frame"
+    },
+    {
+     "type": "lesson",
+     "course": "a-joint-that-holds",
+     "ref": "order-of-hands"
+    },
+    {
+     "type": "challenge",
+     "course": "woodworking",
+     "ref": "stool"
+    }
+   ]
+  },
+  {
+   "slug": "first-cloth",
+   "craft": "hand-weaving",
+   "difficulty": "beginner",
+   "title": {
+    "en": "A first cloth",
+    "fr": "Une première étoffe",
+    "ar": "قماش أول"
+   },
+   "description": {
+    "en": "From one over, one under to a closed lozenge.",
+    "fr": "D'un dessus, un dessous, jusqu'au losange fermé.",
+    "ar": "من فوق وتحت إلى معين مغلق."
+   },
+   "items": [
+    {
+     "type": "lesson",
+     "course": "reading-a-cloth",
+     "ref": "over-under"
+    },
+    {
+     "type": "challenge",
+     "course": "loom",
+     "ref": "plain-weave"
+    },
+    {
+     "type": "lesson",
+     "course": "reading-a-cloth",
+     "ref": "the-walking-line"
+    },
+    {
+     "type": "challenge",
+     "course": "loom",
+     "ref": "twill"
+    },
+    {
+     "type": "lesson",
+     "course": "reading-a-cloth",
+     "ref": "there-and-back"
+    },
+    {
+     "type": "challenge",
+     "course": "loom",
+     "ref": "lozenge"
+    }
+   ]
+  }
+ ],
+ "workshops": [
+  {
+   "slug": "zellige",
+   "kind": "zellige",
+   "craft": "zellige-fes",
+   "order": 1,
+   "title": {
+    "en": "Zellige Studio",
+    "fr": "Atelier zellige",
+    "ar": "ورشة الزليج"
+   },
+   "description": {
+    "en": "Cut-tile geometry on an exact grid. Pieces snap where they would really touch.",
+    "fr": "La géométrie des tesselles sur une grille exacte. Les pièces s'aimantent là où elles se toucheraient vraiment.",
+    "ar": "هندسة القطع على شبكة دقيقة. تلتصق القطع حيث تتلامس في الواقع."
+   },
+   "limitation": {
+    "en": "It teaches geometry and order. It cannot teach the hammer.",
+    "fr": "Il enseigne la géométrie et l'ordre. Il ne peut pas enseigner le marteau.",
+    "ar": "تعلم الهندسة والترتيب، ولا تعلم المطرقة."
+   },
+   "skills": {
+    "almond-ring": [
+     "star-construction",
+     "tile-fitting"
+    ],
+    "open-khatam": [
+     "tile-fitting"
+    ],
+    "four-safts": [
+     "angle-closure"
+    ],
+    "repair-panel": [
+     "symmetry-reading"
+    ],
+    "swirl": [
+     "symmetry-reading"
+    ],
+    "star-field": [
+     "tile-fitting",
+     "symmetry-reading"
+    ],
+    "free": [
+     "symmetry-reading"
+    ]
+   }
+  },
+  {
+   "slug": "loom",
+   "kind": "loom",
+   "craft": "hand-weaving",
+   "order": 2,
+   "title": {
+    "en": "Loom Studio",
+    "fr": "Atelier du métier",
+    "ar": "ورشة النول"
+   },
+   "description": {
+    "en": "Four shafts, real treadles, cloth that grows as you press.",
+    "fr": "Quatre lames, de vraies pédales, une étoffe qui pousse sous vos pieds.",
+    "ar": "أربعة إطارات ودواسات حقيقية وقماش ينمو كلما ضغطت."
+   },
+   "limitation": {
+    "en": "It shows structure, not tension or the weight of the beat.",
+    "fr": "Il montre la structure, pas la tension ni la force du tassage.",
+    "ar": "تُظهر البنية لا الشد ولا قوة الضغط."
+   },
+   "skills": {
+    "plain-weave": [
+     "interlacing"
+    ],
+    "twill": [
+     "twill-reading"
+    ],
+    "broken-twill": [
+     "float-control",
+     "twill-reading"
+    ],
+    "lozenge": [
+     "mirrored-draft"
+    ],
+    "mirrored-bands": [
+     "mirrored-draft"
+    ],
+    "free": [
+     "float-control"
+    ]
+   }
+  },
+  {
+   "slug": "woodworking",
+   "kind": "woodworking",
+   "craft": "cedar-woodwork",
+   "order": 3,
+   "title": {
+    "en": "Joinery Studio",
+    "fr": "Atelier d'assemblage",
+    "ar": "ورشة الوصلات"
+   },
+   "description": {
+    "en": "Measure, square and assemble a stool in three dimensions. Impossible moves are refused, with the reason.",
+    "fr": "Mesurez, équerrez et montez un tabouret en trois dimensions. Les gestes impossibles sont refusés, avec la raison.",
+    "ar": "قس وقوّم وركّب كرسياً بثلاثة أبعاد. تُرفض الحركات المستحيلة مع بيان السبب."
+   },
+   "limitation": {
+    "en": "No blade is ever simulated. Cutting is learned beside a joiner.",
+    "fr": "Aucune lame n'est simulée. La coupe s'apprend auprès d'un menuisier.",
+    "ar": "لا تُحاكى أي شفرة. يُتعلم القطع بجانب نجار."
+   },
+   "skills": {
+    "mark-tenon": [
+     "tenon-sizing"
+    ],
+    "square-frame": [
+     "squareness"
+    ],
+    "panel-movement": [
+     "wood-movement"
+    ],
+    "stool": [
+     "assembly-order"
+    ]
+   }
+  }
+ ]
+}

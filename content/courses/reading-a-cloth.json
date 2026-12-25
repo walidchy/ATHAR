@@ -1,0 +1,822 @@
+{
+ "slug": "reading-a-cloth",
+ "craft": "hand-weaving",
+ "workshop": "loom",
+ "difficulty": "beginner",
+ "order": 3,
+ "title": {
+  "en": "Reading a cloth",
+  "fr": "Lire une étoffe",
+  "ar": "قراءة نسيج"
+ },
+ "description": {
+  "en": "Four lessons at a small loom with four shafts. By the end you can look at a cloth and say how it was made.",
+  "fr": "Quatre leçons sur un petit métier à quatre lames. À la fin, vous regardez une étoffe et vous dites comment elle a été faite.",
+  "ar": "أربعة دروس على نول صغير بأربعة إطارات. وفي النهاية تنظر إلى قماش فتقول كيف صُنع."
+ },
+ "objectives": [
+  {
+   "en": "Tell warp from weft",
+   "fr": "Distinguer chaîne et trame",
+   "ar": "التمييز بين السدى واللحمة"
+  },
+  {
+   "en": "Weave plain cloth and twill",
+   "fr": "Tisser toile et sergé",
+   "ar": "نسج القماش البسيط والمبرد"
+  },
+  {
+   "en": "Find a counting mistake by its float",
+   "fr": "Trouver une erreur de compte à son flotté",
+   "ar": "كشف خطأ العد من خيطه الطافي"
+  },
+  {
+   "en": "Draw a lozenge by reversing the treadles",
+   "fr": "Former un losange en inversant les pédales",
+   "ar": "رسم معين بعكس الدواسات"
+  }
+ ],
+ "safety": {
+  "en": "A digital loom cannot show you tension. Your hands will learn that on a real one.",
+  "fr": "Un métier numérique ne montre pas la tension. Vos mains l'apprendront sur un vrai.",
+  "ar": "النول الرقمي لا يريك الشد. يداك ستتعلمانه على نول حقيقي."
+ },
+ "skills": [
+  {
+   "slug": "interlacing",
+   "name": {
+    "en": "Interlacing",
+    "fr": "Croisement des fils",
+    "ar": "تقاطع الخيوط"
+   },
+   "difficulty": "beginner",
+   "mistakes": [
+    {
+     "text": {
+      "en": "Pressing the same treadle twice",
+      "fr": "Appuyer deux fois sur la même pédale",
+      "ar": "ضغط الدواسة نفسها مرتين"
+     },
+     "remedy": {
+      "en": "The second thread slides in beside the first and nothing holds it.",
+      "fr": "Le second fil glisse à côté du premier et rien ne le tient.",
+      "ar": "ينزلق الخيط الثاني بجانب الأول ولا يمسكه شيء."
+     }
+    }
+   ]
+  },
+  {
+   "slug": "twill-reading",
+   "name": {
+    "en": "Reading a twill",
+    "fr": "Lecture du sergé",
+    "ar": "قراءة المبرد"
+   },
+   "difficulty": "beginner",
+   "mistakes": [
+    {
+     "text": {
+      "en": "Losing count in the middle of a repeat",
+      "fr": "Perdre le compte au milieu d'un rapport",
+      "ar": "فقدان العد وسط التكرار"
+     },
+     "remedy": {
+      "en": "Look at the last diagonal step before each pick.",
+      "fr": "Regardez la dernière marche de la diagonale avant chaque passage.",
+      "ar": "انظر إلى آخر درجة في القطر قبل كل تمريرة."
+     }
+    }
+   ]
+  },
+  {
+   "slug": "float-control",
+   "name": {
+    "en": "Controlling floats",
+    "fr": "Maîtrise des flottés",
+    "ar": "ضبط الخيوط الطافية"
+   },
+   "difficulty": "intermediate",
+   "mistakes": [
+    {
+     "text": {
+      "en": "Ignoring a long loose thread",
+      "fr": "Ignorer un long fil lâche",
+      "ar": "تجاهل خيط طويل مرتخ"
+     },
+     "remedy": {
+      "en": "Unpick to it. It will catch and break.",
+      "fr": "Défaites jusqu'à lui. Il accrochera et cassera.",
+      "ar": "فك النسيج حتى تصل إليه. سيعلق وينقطع."
+     }
+    }
+   ]
+  },
+  {
+   "slug": "mirrored-draft",
+   "name": {
+    "en": "Mirroring a draft",
+    "fr": "Mettre un motif en miroir",
+    "ar": "عكس الرسم"
+   },
+   "difficulty": "advanced",
+   "mistakes": [
+    {
+     "text": {
+      "en": "Repeating the turning pick",
+      "fr": "Répéter le passage du retour",
+      "ar": "تكرار تمريرة الانعطاف"
+     },
+     "remedy": {
+      "en": "The pick at the point is woven once.",
+      "fr": "Le passage de la pointe se tisse une seule fois.",
+      "ar": "تمريرة الرأس تُنسج مرة واحدة."
+     }
+    }
+   ]
+  }
+ ],
+ "lessons": [
+  {
+   "slug": "over-under",
+   "minutes": 5,
+   "title": {
+    "en": "Over, under",
+    "fr": "Dessus, dessous",
+    "ar": "فوق وتحت"
+   },
+   "summary": {
+    "en": "Warp waits under tension. Weft travels. Cloth is the record of who went over.",
+    "fr": "La chaîne attend, tendue. La trame voyage. L'étoffe garde la trace de qui est passé dessus.",
+    "ar": "السدى مشدود ينتظر، واللحمة تسافر. والقماش سجل لمن مر فوق."
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "body": {
+      "en": "The threads stretched on the loom are the warp. The thread that travels from side to side is the weft. When a treadle goes down, some shafts rise and open a gap, the shed. The shuttle flies through it and a comb beats the thread into place.",
+      "fr": "Les fils tendus sur le métier sont la chaîne. Celui qui va d'un bord à l'autre est la trame. Quand une pédale descend, des lames se lèvent et ouvrent un passage, la foule. La navette y file et le peigne tasse le fil.",
+      "ar": "الخيوط المشدودة على النول هي السدى، والخيط المسافر من جانب إلى جانب هو اللحمة. حين تنزل دواسة ترتفع بعض الإطارات فتنفتح فتحة تمر فيها المكوك، ثم يضغط المشط الخيط في مكانه."
+     }
+    },
+    {
+     "type": "figure",
+     "figure": "crossing",
+     "caption": {
+      "en": "Tap a crossing to send the warp over or under.",
+      "fr": "Touchez un croisement pour faire passer la chaîne dessus ou dessous.",
+      "ar": "المس تقاطعاً لتمرر السدى فوق أو تحت."
+     }
+    },
+    {
+     "type": "text",
+     "body": {
+      "en": "Plain weave is the simplest agreement: over one, under one, and the opposite on the next row. Every crossing is held, so no other weave binds its threads more tightly.",
+      "fr": "La toile est l'accord le plus simple : un dessus, un dessous, et l'inverse au rang suivant. Chaque croisement est tenu : aucune autre armure ne lie davantage ses fils.",
+      "ar": "النسج البسيط هو أبسط اتفاق: فوق واحد وتحت واحد، والعكس في الصف التالي. كل تقاطع ممسوك، فلا نسج آخر أشد ترابطاً."
+     }
+    },
+    {
+     "type": "workshop",
+     "slug": "loom",
+     "challenge": "plain-weave",
+     "body": {
+      "en": "Two treadles, eight picks.",
+      "fr": "Deux pédales, huit passages.",
+      "ar": "دواستان وثماني تمريرات."
+     }
+    },
+    {
+     "type": "terms",
+     "ids": [
+      "loom",
+      "shuttle",
+      "comb",
+      "wool"
+     ]
+    }
+   ],
+   "skills": [
+    "interlacing"
+   ],
+   "sources": [
+    [
+     "weave",
+     {
+      "en": "Warp, weft and shed",
+      "fr": "Chaîne, trame et foule",
+      "ar": "السدى واللحمة والفتحة"
+     }
+    ]
+   ],
+   "quiz": [
+    {
+     "type": "single",
+     "prompt": {
+      "en": "Which threads are under tension on the loom?",
+      "fr": "Quels fils sont tendus sur le métier ?",
+      "ar": "أي الخيوط مشدودة على النول؟"
+     },
+     "options": [
+      {
+       "key": "a",
+       "label": {
+        "en": "The warp",
+        "fr": "La chaîne",
+        "ar": "السدى"
+       }
+      },
+      {
+       "key": "b",
+       "label": {
+        "en": "The weft",
+        "fr": "La trame",
+        "ar": "اللحمة"
+       }
+      },
+      {
+       "key": "c",
+       "label": {
+        "en": "Both, equally",
+        "fr": "Les deux, autant",
+        "ar": "كلاهما بالتساوي"
+       }
+      }
+     ],
+     "answer": "a",
+     "explanation": {
+      "en": "The warp is stretched first. The weft is passed through it.",
+      "fr": "On tend d'abord la chaîne, puis on y passe la trame.",
+      "ar": "يُشد السدى أولاً ثم تمر اللحمة خلاله."
+     },
+     "skill": "interlacing",
+     "tolerance": 0,
+     "unit": "",
+     "figure": "crossing"
+    },
+    {
+     "type": "match",
+     "prompt": {
+      "en": "Match the word with what it does.",
+      "fr": "Associez le mot à son rôle.",
+      "ar": "صل الكلمة بدورها."
+     },
+     "options": [
+      {
+       "key": "shed",
+       "label": {
+        "en": "Shed",
+        "fr": "Foule",
+        "ar": "الفتحة"
+       },
+       "match": {
+        "en": "the gap that opens",
+        "fr": "le passage qui s'ouvre",
+        "ar": "الفراغ الذي ينفتح"
+       }
+      },
+      {
+       "key": "shuttle",
+       "label": {
+        "en": "Shuttle",
+        "fr": "Navette",
+        "ar": "المكوك"
+       },
+       "match": {
+        "en": "carries the weft across",
+        "fr": "fait traverser la trame",
+        "ar": "تحمل اللحمة عبره"
+       }
+      },
+      {
+       "key": "comb",
+       "label": {
+        "en": "Comb",
+        "fr": "Peigne",
+        "ar": "المشط"
+       },
+       "match": {
+        "en": "beats the thread into place",
+        "fr": "tasse le fil",
+        "ar": "يضغط الخيط في مكانه"
+       }
+      }
+     ],
+     "answer": {
+      "shed": "gap",
+      "shuttle": "carry",
+      "comb": "beat"
+     },
+     "explanation": {
+      "en": "The shed opens, the shuttle crosses, the comb beats.",
+      "fr": "La foule s'ouvre, la navette traverse, le peigne tasse.",
+      "ar": "تنفتح الفتحة وتعبر المكوك ويضغط المشط."
+     },
+     "skill": "interlacing",
+     "tolerance": 0,
+     "unit": "",
+     "figure": ""
+    }
+   ]
+  },
+  {
+   "slug": "the-walking-line",
+   "minutes": 5,
+   "title": {
+    "en": "The walking line",
+    "fr": "La ligne qui marche",
+    "ar": "الخط الماشي"
+   },
+   "summary": {
+    "en": "Move the crossing one thread at every pick and the cloth draws a diagonal.",
+    "fr": "Décalez le croisement d'un fil à chaque passage : l'étoffe dessine une diagonale.",
+    "ar": "أزح التقاطع خيطاً واحداً مع كل تمريرة فيرسم القماش خطاً مائلاً."
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "body": {
+      "en": "Now lift two neighbouring shafts instead of one in two. On the next pick lift the pair one step further. The pairs climb like stairs, and what you see is a slanting line. This is twill.",
+      "fr": "Levez maintenant deux lames voisines au lieu d'une sur deux. Au passage suivant, levez la paire d'un cran plus loin. Les paires montent comme un escalier et l'on voit une ligne oblique : c'est le sergé.",
+      "ar": "ارفع الآن إطارين متجاورين بدل إطار من كل اثنين. وفي التمريرة التالية ارفع الزوج الذي يليه. تصعد الأزواج كالدرج فيظهر خط مائل. هذا هو المبرد."
+     }
+    },
+    {
+     "type": "figure",
+     "figure": "walking",
+     "caption": {
+      "en": "Slide the step: 0 gives stripes, 1 gives a diagonal.",
+      "fr": "Réglez le décalage : 0 donne des rayures, 1 donne une diagonale.",
+      "ar": "غيّر الإزاحة: 0 يعطي خطوطاً مستقيمة و1 يعطي قطراً."
+     }
+    },
+    {
+     "type": "text",
+     "body": {
+      "en": "Each thread now passes over two others before going down. That short free stretch is called a float. Fewer crossings let the yarns move, so twill is softer than plain weave and drapes better. A float that grows too long will snag.",
+      "fr": "Chaque fil passe maintenant au-dessus de deux autres avant de redescendre. Ce court trajet libre s'appelle un flotté. Moins de croisements, donc des fils plus libres : le sergé est plus souple que la toile et tombe mieux. Un flotté trop long, lui, s'accroche.",
+      "ar": "يمر كل خيط الآن فوق خيطين قبل أن ينزل. هذا الامتداد الحر القصير يسمى طفواً. تقاطعات أقل تعني خيوطاً أكثر حرية، فالمبرد ألين من النسج البسيط وأجمل انسدالاً. أما الطفو الطويل فيعلق وينقطع."
+     }
+    },
+    {
+     "type": "workshop",
+     "slug": "loom",
+     "challenge": "twill",
+     "body": {
+      "en": "Twelve picks, one long diagonal.",
+      "fr": "Douze passages, une longue diagonale.",
+      "ar": "اثنتا عشرة تمريرة وقطر طويل واحد."
+     }
+    }
+   ],
+   "skills": [
+    "twill-reading"
+   ],
+   "sources": [
+    [
+     "twill",
+     {
+      "en": "Structure of twill",
+      "fr": "Structure du sergé",
+      "ar": "بنية المبرد"
+     }
+    ]
+   ],
+   "quiz": [
+    {
+     "type": "single",
+     "prompt": {
+      "en": "What makes the diagonal of a twill?",
+      "fr": "Qu'est-ce qui forme la diagonale d'un sergé ?",
+      "ar": "ما الذي يصنع قطر المبرد؟"
+     },
+     "options": [
+      {
+       "key": "a",
+       "label": {
+        "en": "A thicker weft",
+        "fr": "Une trame plus épaisse",
+        "ar": "لحمة أسمك"
+       }
+      },
+      {
+       "key": "b",
+       "label": {
+        "en": "Shifting the shed by one thread each pick",
+        "fr": "Décaler la foule d'un fil à chaque passage",
+        "ar": "إزاحة الفتحة خيطاً واحداً في كل تمريرة"
+       }
+      },
+      {
+       "key": "c",
+       "label": {
+        "en": "Turning the loom",
+        "fr": "Tourner le métier",
+        "ar": "تدوير النول"
+       }
+      }
+     ],
+     "answer": "b",
+     "explanation": {
+      "en": "The shed moves over by one thread on each pick.",
+      "fr": "La foule se décale d'un fil à chaque passage.",
+      "ar": "تنزاح الفتحة خيطاً واحداً في كل تمريرة."
+     },
+     "skill": "twill-reading",
+     "tolerance": 0,
+     "unit": "",
+     "figure": "walking"
+    },
+    {
+     "type": "true_false",
+     "prompt": {
+      "en": "A float is a stretch of thread that nothing holds down.",
+      "fr": "Un flotté est une portion de fil que rien ne retient.",
+      "ar": "الطفو جزء من الخيط لا يمسكه شيء."
+     },
+     "options": [
+      {
+       "key": "true",
+       "label": {
+        "en": "True",
+        "fr": "Vrai",
+        "ar": "صحيح"
+       }
+      },
+      {
+       "key": "false",
+       "label": {
+        "en": "False",
+        "fr": "Faux",
+        "ar": "خطأ"
+       }
+      }
+     ],
+     "answer": "true",
+     "explanation": {
+      "en": "Yes. The longer it is, the more easily it snags.",
+      "fr": "Oui. Plus il est long, plus il accroche.",
+      "ar": "نعم. وكلما طال سهل تعلقه."
+     },
+     "skill": "float-control",
+     "tolerance": 0,
+     "unit": "",
+     "figure": ""
+    }
+   ]
+  },
+  {
+   "slug": "the-cloth-tells",
+   "minutes": 5,
+   "title": {
+    "en": "The cloth tells on you",
+    "fr": "L'étoffe vous dénonce",
+    "ar": "القماش يفضحك"
+   },
+   "summary": {
+    "en": "Everyone loses count. A trained eye finds the exact row.",
+    "fr": "Tout le monde perd le compte. Un œil exercé trouve le rang exact.",
+    "ar": "الجميع يفقد العد. والعين المدربة تجد الصف بعينه."
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "body": {
+      "en": "A wrong pick does not stay hidden. The diagonal stumbles, or a thread floats over three or four neighbours instead of two. Follow the line with your eyes from the bottom. The row where it hesitates is the row to unpick.",
+      "fr": "Un passage faux ne reste pas caché. La diagonale trébuche, ou un fil flotte par-dessus trois ou quatre voisins au lieu de deux. Suivez la ligne des yeux depuis le bas. Le rang où elle hésite est celui qu'il faut défaire.",
+      "ar": "التمريرة الخاطئة لا تبقى مخفية. يتعثر القطر أو يطفو خيط فوق ثلاثة أو أربعة بدل اثنين. تتبع الخط بعينيك من الأسفل. الصف الذي يتردد فيه هو الصف الذي يجب فكه."
+     }
+    },
+    {
+     "type": "figure",
+     "figure": "stumble",
+     "caption": {
+      "en": "One row is wrong. Find it before the loom does.",
+      "fr": "Un rang est faux. Trouvez-le avant le métier.",
+      "ar": "صف واحد خاطئ. اعثر عليه قبل النول."
+     }
+    },
+    {
+     "type": "text",
+     "body": {
+      "en": "Unpicking costs more the longer you wait: every row woven above the mistake has to come out too. Weavers look back often, and early.",
+      "fr": "Plus on attend, plus défaire coûte cher : il faut aussi enlever tous les rangs tissés au-dessus. Les tisserands regardent en arrière souvent, et tôt.",
+      "ar": "كلما تأخرت زادت كلفة الفك: يجب إزالة كل صف نُسج فوق الخطأ أيضاً. لذلك يلتفت النساجون كثيراً ومبكراً."
+     }
+    },
+    {
+     "type": "workshop",
+     "slug": "loom",
+     "challenge": "broken-twill",
+     "body": {
+      "en": "Two picks are wrong. Mend only those.",
+      "fr": "Deux passages sont faux. Ne réparez que ceux-là.",
+      "ar": "تمريرتان خاطئتان. أصلحهما وحدهما."
+     }
+    }
+   ],
+   "skills": [
+    "float-control",
+    "twill-reading"
+   ],
+   "sources": [
+    [
+     "twill",
+     {
+      "en": "Floats",
+      "fr": "Flottés",
+      "ar": "الطفو"
+     }
+    ]
+   ],
+   "quiz": [
+    {
+     "type": "single",
+     "prompt": {
+      "en": "In a two-over-two twill, one thread floats over four others. What happened?",
+      "fr": "Dans un sergé deux-deux, un fil flotte sur quatre autres. Que s'est-il passé ?",
+      "ar": "في مبرد اثنان على اثنين يطفو خيط فوق أربعة. ماذا حدث؟"
+     },
+     "options": [
+      {
+       "key": "a",
+       "label": {
+        "en": "A pick was repeated or skipped",
+        "fr": "Un passage a été répété ou sauté",
+        "ar": "تكررت تمريرة أو سقطت"
+       }
+      },
+      {
+       "key": "b",
+       "label": {
+        "en": "The wool was too thick",
+        "fr": "La laine était trop épaisse",
+        "ar": "كان الصوف سميكاً"
+       }
+      },
+      {
+       "key": "c",
+       "label": {
+        "en": "Nothing, this is normal",
+        "fr": "Rien, c'est normal",
+        "ar": "لا شيء، هذا طبيعي"
+       }
+      }
+     ],
+     "answer": "a",
+     "explanation": {
+      "en": "Two overs met because a pick was repeated or skipped.",
+      "fr": "Deux dessus se sont rejoints : un passage répété ou sauté.",
+      "ar": "التقى مروران فوق بعضهما لأن تمريرة تكررت أو سقطت."
+     },
+     "skill": "float-control",
+     "tolerance": 0,
+     "unit": "",
+     "figure": "stumble"
+    },
+    {
+     "type": "true_false",
+     "prompt": {
+      "en": "It is cheaper to unpick a mistake as soon as it appears.",
+      "fr": "Il coûte moins de défaire une erreur dès qu'elle apparaît.",
+      "ar": "فك الخطأ فور ظهوره أقل كلفة."
+     },
+     "options": [
+      {
+       "key": "true",
+       "label": {
+        "en": "True",
+        "fr": "Vrai",
+        "ar": "صحيح"
+       }
+      },
+      {
+       "key": "false",
+       "label": {
+        "en": "False",
+        "fr": "Faux",
+        "ar": "خطأ"
+       }
+      }
+     ],
+     "answer": "true",
+     "explanation": {
+      "en": "Every later row would have to come out as well.",
+      "fr": "Chaque rang suivant devrait aussi être défait.",
+      "ar": "لأن كل صف لاحق سيُفك أيضاً."
+     },
+     "skill": "float-control",
+     "tolerance": 0,
+     "unit": "",
+     "figure": ""
+    }
+   ]
+  },
+  {
+   "slug": "there-and-back",
+   "minutes": 8,
+   "title": {
+    "en": "There and back",
+    "fr": "Aller et retour",
+    "ar": "ذهاب وإياب"
+   },
+   "summary": {
+    "en": "Reverse a diagonal and it becomes a point. Two points make a lozenge.",
+    "fr": "Inversez une diagonale, elle devient une pointe. Deux pointes font un losange.",
+    "ar": "اعكس القطر يصير رأساً. ورأسان يصنعان معيناً."
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "body": {
+      "en": "Thread the shafts 1, 2, 3, 4 and then come back 3, 2, 1. Treadle the same way, there and back. The diagonal climbs, turns and climbs again in the other direction. A lozenge appears, the figure you meet again and again on Moroccan carpets.",
+      "fr": "Enfilez les lames 1, 2, 3, 4 puis revenez 3, 2, 1. Pédalez de même, aller et retour. La diagonale monte, tourne et remonte dans l'autre sens. Un losange apparaît, la figure que l'on retrouve sans cesse sur les tapis marocains.",
+      "ar": "مرّر الإطارات 1، 2، 3، 4 ثم عد 3، 2، 1. واضغط الدواسات بالطريقة نفسها ذهاباً وإياباً. يصعد القطر ثم ينعطف ويصعد في الاتجاه الآخر. فيظهر المعين، الشكل الذي تلقاه كثيراً في الزرابي المغربية."
+     }
+    },
+    {
+     "type": "figure",
+     "figure": "point",
+     "caption": {
+      "en": "Move the turning point. Two reversals close the lozenge.",
+      "fr": "Déplacez le point de retour. Deux inversions ferment le losange.",
+      "ar": "حرّك نقطة الانعطاف. عكسان يغلقان المعين."
+     }
+    },
+    {
+     "type": "text",
+     "body": {
+      "en": "The pick at the turning point belongs to both halves, so it is woven once. Weave it twice and the tip becomes flat. The same rule holds for bands of colour that answer each other: one middle, shared.",
+      "fr": "Le passage du retour appartient aux deux moitiés : on le tisse une seule fois. Tissez-le deux fois et la pointe s'aplatit. La règle vaut aussi pour des bandes de couleur qui se répondent : un seul milieu, partagé.",
+      "ar": "تمريرة الانعطاف تنتمي إلى النصفين فتُنسج مرة واحدة. وإن نُسجت مرتين تسطح الرأس. والقاعدة نفسها لأشرطة الألوان المتجاوبة: وسط واحد مشترك."
+     }
+    },
+    {
+     "type": "workshop",
+     "slug": "loom",
+     "challenge": "lozenge",
+     "body": {
+      "en": "Close two lozenges, then try the mirrored bands.",
+      "fr": "Fermez deux losanges, puis essayez les bandes en miroir.",
+      "ar": "أغلق معينين ثم جرّب الأشرطة المتناظرة."
+     }
+    }
+   ],
+   "skills": [
+    "mirrored-draft"
+   ],
+   "sources": [
+    [
+     "weave",
+     {
+      "en": "Drafting a pattern",
+      "fr": "Mise en carte",
+      "ar": "رسم النقش"
+     }
+    ],
+    [
+     "rbati",
+     {
+      "en": "A Rabat carpet",
+      "fr": "Un tapis de Rabat",
+      "ar": "زربية رباطية"
+     }
+    ]
+   ],
+   "quiz": [
+    {
+     "type": "single",
+     "prompt": {
+      "en": "How many times is the pick at the turning point woven?",
+      "fr": "Combien de fois tisse-t-on le passage du retour ?",
+      "ar": "كم مرة تُنسج تمريرة الانعطاف؟"
+     },
+     "options": [
+      {
+       "key": "a",
+       "label": {
+        "en": "Once",
+        "fr": "Une fois",
+        "ar": "مرة"
+       }
+      },
+      {
+       "key": "b",
+       "label": {
+        "en": "Twice",
+        "fr": "Deux fois",
+        "ar": "مرتين"
+       }
+      },
+      {
+       "key": "c",
+       "label": {
+        "en": "Never",
+        "fr": "Jamais",
+        "ar": "أبداً"
+       }
+      }
+     ],
+     "answer": "a",
+     "explanation": {
+      "en": "Once: both halves share it.",
+      "fr": "Une seule fois : les deux moitiés la partagent.",
+      "ar": "مرة واحدة: يتشاركها النصفان."
+     },
+     "skill": "mirrored-draft",
+     "tolerance": 0,
+     "unit": "",
+     "figure": "point"
+    },
+    {
+     "type": "order",
+     "prompt": {
+      "en": "Treadle one full lozenge with four shafts.",
+      "fr": "Pédalez un losange entier avec quatre lames.",
+      "ar": "اضغط دواسات معين كامل بأربعة إطارات."
+     },
+     "options": [
+      {
+       "key": "d4",
+       "label": {
+        "en": "4",
+        "fr": "4",
+        "ar": "4"
+       }
+      },
+      {
+       "key": "b2",
+       "label": {
+        "en": "2 ↑",
+        "fr": "2 ↑",
+        "ar": "2 ↑"
+       }
+      },
+      {
+       "key": "g1",
+       "label": {
+        "en": "1 ↓",
+        "fr": "1 ↓",
+        "ar": "1 ↓"
+       }
+      },
+      {
+       "key": "a1",
+       "label": {
+        "en": "1 ↑",
+        "fr": "1 ↑",
+        "ar": "1 ↑"
+       }
+      },
+      {
+       "key": "e3",
+       "label": {
+        "en": "3 ↓",
+        "fr": "3 ↓",
+        "ar": "3 ↓"
+       }
+      },
+      {
+       "key": "c3",
+       "label": {
+        "en": "3 ↑",
+        "fr": "3 ↑",
+        "ar": "3 ↑"
+       }
+      },
+      {
+       "key": "f2",
+       "label": {
+        "en": "2 ↓",
+        "fr": "2 ↓",
+        "ar": "2 ↓"
+       }
+      }
+     ],
+     "answer": [
+      "a1",
+      "b2",
+      "c3",
+      "d4",
+      "e3",
+      "f2",
+      "g1"
+     ],
+     "explanation": {
+      "en": "1, 2, 3, 4, then back 3, 2, 1.",
+      "fr": "1, 2, 3, 4, puis retour 3, 2, 1.",
+      "ar": "1، 2، 3، 4 ثم العودة 3، 2، 1."
+     },
+     "skill": "mirrored-draft",
+     "tolerance": 0,
+     "unit": "",
+     "figure": ""
+    }
+   ]
+  }
+ ],
+ "languages": [
+  "en",
+  "fr",
+  "ar"
+ ]
+}

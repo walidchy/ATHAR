@@ -1,0 +1,520 @@
+{
+ "version": "1.0.0",
+ "unit": "mm",
+ "stool": {
+  "parts": {
+   "leg": {
+    "size": [
+     36,
+     420,
+     36
+    ],
+    "count": 4,
+    "names": {
+     "en": "Leg",
+     "fr": "Pied",
+     "ar": "رِجل"
+    }
+   },
+   "rail": {
+    "size": [
+     224,
+     60,
+     20
+    ],
+    "tenon": 24,
+    "count": 4,
+    "names": {
+     "en": "Rail",
+     "fr": "Traverse",
+     "ar": "عارضة"
+    }
+   },
+   "stretcher": {
+    "size": [
+     224,
+     28,
+     20
+    ],
+    "tenon": 24,
+    "count": 2,
+    "names": {
+     "en": "Stretcher",
+     "fr": "Entretoise",
+     "ar": "دعامة"
+    }
+   },
+   "seat": {
+    "size": [
+     330,
+     28,
+     330
+    ],
+    "count": 1,
+    "names": {
+     "en": "Seat",
+     "fr": "Assise",
+     "ar": "مقعد"
+    }
+   }
+  },
+  "slots": [
+   {
+    "id": "leg-fl",
+    "part": "leg",
+    "turn": 0,
+    "at": [
+     -130,
+     210,
+     130
+    ]
+   },
+   {
+    "id": "leg-fr",
+    "part": "leg",
+    "turn": 1,
+    "at": [
+     130,
+     210,
+     130
+    ]
+   },
+   {
+    "id": "leg-br",
+    "part": "leg",
+    "turn": 2,
+    "at": [
+     130,
+     210,
+     -130
+    ]
+   },
+   {
+    "id": "leg-bl",
+    "part": "leg",
+    "turn": 3,
+    "at": [
+     -130,
+     210,
+     -130
+    ]
+   },
+   {
+    "id": "rail-f",
+    "part": "rail",
+    "axis": "x",
+    "at": [
+     0,
+     382,
+     130
+    ]
+   },
+   {
+    "id": "rail-b",
+    "part": "rail",
+    "axis": "x",
+    "at": [
+     0,
+     382,
+     -130
+    ]
+   },
+   {
+    "id": "rail-l",
+    "part": "rail",
+    "axis": "z",
+    "at": [
+     -130,
+     382,
+     0
+    ]
+   },
+   {
+    "id": "rail-r",
+    "part": "rail",
+    "axis": "z",
+    "at": [
+     130,
+     382,
+     0
+    ]
+   },
+   {
+    "id": "str-f",
+    "part": "stretcher",
+    "axis": "x",
+    "at": [
+     0,
+     140,
+     130
+    ]
+   },
+   {
+    "id": "str-b",
+    "part": "stretcher",
+    "axis": "x",
+    "at": [
+     0,
+     140,
+     -130
+    ]
+   },
+   {
+    "id": "seat",
+    "part": "seat",
+    "at": [
+     0,
+     434,
+     0
+    ]
+   }
+  ],
+  "joints": [
+   {
+    "a": "rail-f",
+    "b": "leg-fl",
+    "axis": "x"
+   },
+   {
+    "a": "rail-f",
+    "b": "leg-fr",
+    "axis": "x"
+   },
+   {
+    "a": "rail-b",
+    "b": "leg-bl",
+    "axis": "x"
+   },
+   {
+    "a": "rail-b",
+    "b": "leg-br",
+    "axis": "x"
+   },
+   {
+    "a": "str-f",
+    "b": "leg-fl",
+    "axis": "x"
+   },
+   {
+    "a": "str-f",
+    "b": "leg-fr",
+    "axis": "x"
+   },
+   {
+    "a": "str-b",
+    "b": "leg-bl",
+    "axis": "x"
+   },
+   {
+    "a": "str-b",
+    "b": "leg-br",
+    "axis": "x"
+   },
+   {
+    "a": "rail-l",
+    "b": "leg-fl",
+    "axis": "z"
+   },
+   {
+    "a": "rail-l",
+    "b": "leg-bl",
+    "axis": "z"
+   },
+   {
+    "a": "rail-r",
+    "b": "leg-fr",
+    "axis": "z"
+   },
+   {
+    "a": "rail-r",
+    "b": "leg-br",
+    "axis": "z"
+   },
+   {
+    "a": "seat",
+    "b": "leg-fl",
+    "axis": "y"
+   },
+   {
+    "a": "seat",
+    "b": "leg-fr",
+    "axis": "y"
+   },
+   {
+    "a": "seat",
+    "b": "leg-bl",
+    "axis": "y"
+   },
+   {
+    "a": "seat",
+    "b": "leg-br",
+    "axis": "y"
+   }
+  ],
+  "seatNeeds": 4
+ },
+ "challenges": [
+  {
+   "id": "mark-tenon",
+   "level": "beginner",
+   "minutes": 2,
+   "title": {
+    "en": "One third",
+    "fr": "Un tiers",
+    "ar": "الثلث"
+   },
+   "story": {
+    "en": "The rail is 24 mm thick. Set both pins of the marking gauge so the tenon takes the middle third.",
+    "fr": "La traverse fait 24 mm d'épaisseur. Réglez les deux pointes du trusquin pour que le tenon prenne le tiers central.",
+    "ar": "سُمك العارضة 24 مم. اضبط رأسي المخطط ليأخذ اللسان الثلث الأوسط."
+   },
+   "learn": {
+    "en": "One third for the tenon leaves one third of wood on each side of the mortise. Neither part is the weak one.",
+    "fr": "Un tiers pour le tenon laisse un tiers de bois de chaque côté de la mortaise. Aucune des deux pièces n'est le point faible.",
+    "ar": "ثلث للسان يترك ثلثاً من الخشب على كل جانب من النقر. فلا تكون أي قطعة هي الأضعف."
+   },
+   "hints": [
+    {
+     "en": "24 divided by 3.",
+     "fr": "24 divisé par 3.",
+     "ar": "24 مقسومة على 3."
+    }
+   ],
+   "goal": {
+    "thickness": 24,
+    "tolerance": 0.5
+   },
+   "rubric": {
+    "thickness": 55,
+    "centred": 45
+   },
+   "mustPass": [],
+   "passScore": 85,
+   "solution": {
+    "near": 8,
+    "far": 16
+   }
+  },
+  {
+   "id": "square-frame",
+   "level": "beginner",
+   "minutes": 3,
+   "title": {
+    "en": "Two diagonals",
+    "fr": "Deux diagonales",
+    "ar": "القطران"
+   },
+   "story": {
+    "en": "This frame was clamped in a hurry and it leans. Push the corner until both diagonals agree, then read their length.",
+    "fr": "Ce cadre a été serré trop vite et il penche. Poussez l'angle jusqu'à ce que les deux diagonales s'accordent, puis lisez leur longueur.",
+    "ar": "شُدَّ هذا الإطار على عجل فمال. ادفع الزاوية حتى يتساوى القطران ثم اقرأ طولهما."
+   },
+   "learn": {
+    "en": "A frame can have four right lengths and still lean. Equal diagonals prove it is square, without any set square.",
+    "fr": "Un cadre peut avoir ses quatre longueurs justes et pencher quand même. Des diagonales égales prouvent l'équerrage, sans équerre.",
+    "ar": "قد تكون أطوال الإطار الأربعة صحيحة وهو مائل. تساوي القطرين يثبت الاستقامة دون كوس."
+   },
+   "hints": [
+    {
+     "en": "300 and 400 make a famous right triangle.",
+     "fr": "300 et 400 forment un triangle rectangle célèbre.",
+     "ar": "300 و400 يصنعان مثلثاً قائماً مشهوراً."
+    }
+   ],
+   "goal": {
+    "width": 300,
+    "height": 400,
+    "startLean": 28,
+    "tolerance": 1.0,
+    "readTolerance": 2.0
+   },
+   "rubric": {
+    "diagonals": 65,
+    "reading": 35
+   },
+   "mustPass": [
+    "diagonals"
+   ],
+   "passScore": 85,
+   "solution": {
+    "lean": 0,
+    "diagonal": 500
+   }
+  },
+  {
+   "id": "panel-movement",
+   "level": "intermediate",
+   "minutes": 4,
+   "title": {
+    "en": "Leave room for the season",
+    "fr": "Laisser la place à la saison",
+    "ar": "اترك مكاناً للموسم"
+   },
+   "story": {
+    "en": "An oak panel 300 mm wide will take on 6 points of moisture before summer ends. Choose the board that moves least and the gap it needs in its groove.",
+    "fr": "Un panneau de chêne de 300 mm prendra 6 points d'humidité avant la fin de l'été. Choisissez la planche qui bouge le moins et le jeu à prévoir dans la rainure.",
+    "ar": "لوح بلوط عرضه 300 مم سيكتسب 6 نقاط من الرطوبة قبل نهاية الصيف. اختر اللوح الأقل حركة والفراغ اللازم في مجراه."
+   },
+   "learn": {
+    "en": "Wood moves about twice as much along the rings as across them. A panel that cannot move will split.",
+    "fr": "Le bois bouge environ deux fois plus le long des cernes qu'en travers. Un panneau bloqué finit par fendre.",
+    "ar": "يتحرك الخشب على امتداد الحلقات نحو ضعف حركته عبرها. واللوح المحبوس يتشقق."
+   },
+   "hints": [
+    {
+     "en": "Movement = width × rate × change in moisture.",
+     "fr": "Mouvement = largeur × taux × variation d'humidité.",
+     "ar": "الحركة = العرض × المعدل × تغير الرطوبة."
+    },
+    {
+     "en": "Quarter-sawn boards show rings standing upright on their end.",
+     "fr": "Une planche sur quartier montre des cernes debout en bout.",
+     "ar": "اللوح الربعي تظهر حلقاته قائمة عند طرفه."
+    }
+   ],
+   "goal": {
+    "width": 300,
+    "points": 6,
+    "rates": {
+     "tangential": 0.35,
+     "radial": 0.187
+    },
+    "bestCut": "radial",
+    "tolerance": 0.8,
+    "species": "white oak"
+   },
+   "rubric": {
+    "cut": 40,
+    "gap": 60
+   },
+   "mustPass": [
+    "gap"
+   ],
+   "passScore": 85,
+   "solution": {
+    "cut": "radial",
+    "gap": 3.4
+   }
+  },
+  {
+   "id": "stool",
+   "level": "advanced",
+   "minutes": 10,
+   "title": {
+    "en": "Eleven parts, one closing move",
+    "fr": "Onze pièces, un seul geste de fermeture",
+    "ar": "إحدى عشرة قطعة وحركة إغلاق واحدة"
+   },
+   "story": {
+    "en": "Build the stool dry. The order matters: a tenon needs room to enter, and one push can only close joints that point the same way.",
+    "fr": "Montez le tabouret à blanc. L'ordre compte : un tenon a besoin de place pour entrer, et une poussée ne ferme que des joints parallèles.",
+    "ar": "ركّب الكرسي دون غراء. الترتيب مهم: يحتاج اللسان إلى مجال ليدخل، والدفعة الواحدة لا تغلق إلا الوصلات المتوازية."
+   },
+   "learn": {
+    "en": "Two ladders first, then the sides, then one push. Every frame, door and table follows the same reasoning.",
+    "fr": "Deux échelles d'abord, puis les côtés, puis une seule poussée. Cadres, portes et tables suivent le même raisonnement.",
+    "ar": "سلّمان أولاً ثم الجانبان ثم دفعة واحدة. كل إطار وباب وطاولة يتبع المنطق نفسه."
+   },
+   "hints": [
+    {
+     "en": "Build the back pair of legs on the side bench.",
+     "fr": "Montez la paire de pieds arrière sur l'établi d'à côté.",
+     "ar": "ركّب زوج الأرجل الخلفي على الطاولة الجانبية."
+    },
+    {
+     "en": "Put both side rails into the front frame before you close.",
+     "fr": "Mettez les deux traverses latérales dans le cadre avant avant de fermer.",
+     "ar": "ضع العارضتين الجانبيتين في الإطار الأمامي قبل الإغلاق."
+    }
+   ],
+   "goal": {},
+   "rubric": {
+    "joints": 50,
+    "parts": 20,
+    "clean": 30
+   },
+   "mustPass": [
+    "joints",
+    "parts"
+   ],
+   "passScore": 80,
+   "solution": {
+    "ops": [
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-fl",
+      "turn": 0,
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "rail",
+      "slot": "rail-f",
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "stretcher",
+      "slot": "str-f",
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-fr",
+      "turn": 1,
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-bl",
+      "turn": 3,
+      "bench": "B"
+     },
+     {
+      "op": "place",
+      "part": "rail",
+      "slot": "rail-b",
+      "bench": "B"
+     },
+     {
+      "op": "place",
+      "part": "stretcher",
+      "slot": "str-b",
+      "bench": "B"
+     },
+     {
+      "op": "place",
+      "part": "leg",
+      "slot": "leg-br",
+      "turn": 2,
+      "bench": "B"
+     },
+     {
+      "op": "place",
+      "part": "rail",
+      "slot": "rail-l",
+      "bench": "A"
+     },
+     {
+      "op": "place",
+      "part": "rail",
+      "slot": "rail-r",
+      "bench": "A"
+     },
+     {
+      "op": "close"
+     },
+     {
+      "op": "place",
+      "part": "seat",
+      "slot": "seat",
+      "bench": "A"
+     }
+    ]
+   }
+  }
+ ]
+}

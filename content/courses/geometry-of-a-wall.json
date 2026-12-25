@@ -1,0 +1,1342 @@
+{
+ "slug": "geometry-of-a-wall",
+ "craft": "zellige-fes",
+ "workshop": "zellige",
+ "difficulty": "beginner",
+ "order": 1,
+ "title": {
+  "en": "The geometry of a wall",
+  "fr": "La géométrie d'un mur",
+  "ar": "هندسة جدار"
+ },
+ "description": {
+  "en": "Six short lessons, from one square to a panel you compose yourself. Every rule is one you can test on the bench a minute later.",
+  "fr": "Six leçons courtes, d'un simple carré à un panneau que vous composez. Chaque règle se vérifie sur l'établi une minute plus tard.",
+  "ar": "ستة دروس قصيرة، من مربع واحد إلى لوح تؤلفه بنفسك. وكل قاعدة تختبرها على الطاولة بعد دقيقة."
+ },
+ "objectives": [
+  {
+   "en": "Draw an eight-point star from two squares",
+   "fr": "Tracer une étoile à huit branches avec deux carrés",
+   "ar": "رسم نجمة ثمانية من مربعين"
+  },
+  {
+   "en": "Predict whether pieces will close around a point",
+   "fr": "Prévoir si des pièces se ferment autour d'un point",
+   "ar": "توقّع انغلاق القطع حول نقطة"
+  },
+  {
+   "en": "Tell rotation from reflection in a pattern",
+   "fr": "Distinguer rotation et réflexion dans un motif",
+   "ar": "التمييز بين الدوران والانعكاس في نقش"
+  },
+  {
+   "en": "Describe how a panel is cut, set face down and turned",
+   "fr": "Décrire la taille, la pose face cachée et le retournement d'un panneau",
+   "ar": "وصف قطع اللوح وتركيبه مقلوباً ثم قلبه"
+  }
+ ],
+ "safety": {
+  "en": "The digital bench has no dust and no blades. Real cutting has both: learn it beside a craftsperson.",
+  "fr": "L'établi numérique n'a ni poussière ni lame. La vraie taille a les deux : apprenez-la auprès d'un artisan.",
+  "ar": "لا غبار ولا شفرة على الطاولة الرقمية. أما القطع الحقيقي ففيه الاثنان: تعلمه بجانب صانع."
+ },
+ "skills": [
+  {
+   "slug": "star-construction",
+   "name": {
+    "en": "Star construction",
+    "fr": "Construction de l'étoile",
+    "ar": "إنشاء النجمة"
+   },
+   "difficulty": "beginner",
+   "mistakes": [
+    {
+     "text": {
+      "en": "Turning the second square by 30° or 60°",
+      "fr": "Tourner le second carré de 30° ou 60°",
+      "ar": "تدوير المربع الثاني 30° أو 60°"
+     },
+     "remedy": {
+      "en": "Half of a quarter turn: 45°. Eight tips, 360 ÷ 8.",
+      "fr": "La moitié d'un quart de tour : 45°. Huit pointes, 360 ÷ 8.",
+      "ar": "نصف ربع دورة: 45°. ثماني رؤوس، 360 ÷ 8."
+     }
+    }
+   ]
+  },
+  {
+   "slug": "angle-closure",
+   "name": {
+    "en": "Closing angles",
+    "fr": "Fermeture des angles",
+    "ar": "إغلاق الزوايا"
+   },
+   "difficulty": "beginner",
+   "mistakes": [
+    {
+     "text": {
+      "en": "Filling a hole by eye",
+      "fr": "Remplir un trou à l'œil",
+      "ar": "ملء الفراغ بالعين"
+     },
+     "remedy": {
+      "en": "Add up the angles already there and subtract from 360°.",
+      "fr": "Additionnez les angles déjà présents et soustrayez de 360°.",
+      "ar": "اجمع الزوايا الموجودة واطرحها من 360°."
+     }
+    }
+   ]
+  },
+  {
+   "slug": "tile-fitting",
+   "name": {
+    "en": "Fitting without gaps",
+    "fr": "Ajustage sans vide",
+    "ar": "التركيب دون فراغ"
+   },
+   "difficulty": "beginner",
+   "mistakes": [
+    {
+     "text": {
+      "en": "Forcing a piece that overlaps its neighbour",
+      "fr": "Forcer une pièce qui chevauche sa voisine",
+      "ar": "إقحام قطعة فوق جارتها"
+     },
+     "remedy": {
+      "en": "If it overlaps, the piece is the wrong one, or it is turned by one notch.",
+      "fr": "Si elle chevauche, ce n'est pas la bonne pièce, ou elle est tournée d'un cran.",
+      "ar": "إن تراكبت فهي ليست القطعة المناسبة أو أنها مدارة بدرجة واحدة."
+     }
+    }
+   ]
+  },
+  {
+   "slug": "symmetry-reading",
+   "name": {
+    "en": "Reading symmetry",
+    "fr": "Lecture des symétries",
+    "ar": "قراءة التناظر"
+   },
+   "difficulty": "intermediate",
+   "mistakes": [
+    {
+     "text": {
+      "en": "Calling every repeating pattern a mirror",
+      "fr": "Appeler miroir tout motif qui se répète",
+      "ar": "تسمية كل نقش متكرر انعكاساً"
+     },
+     "remedy": {
+      "en": "Turn it, then flip it. Only a flip proves a mirror.",
+      "fr": "Tournez-le, puis retournez-le. Seul le retournement prouve un miroir.",
+      "ar": "أدره ثم اقلبه. القلب وحده يثبت الانعكاس."
+     }
+    }
+   ]
+  },
+  {
+   "slug": "setting-process",
+   "name": {
+    "en": "Setting a panel",
+    "fr": "Pose d'un panneau",
+    "ar": "تركيب لوح"
+   },
+   "difficulty": "intermediate",
+   "mistakes": [
+    {
+     "text": {
+      "en": "Expecting to see the colours while setting",
+      "fr": "Croire que l'on voit les couleurs en posant",
+      "ar": "توقع رؤية الألوان أثناء التركيب"
+     },
+     "remedy": {
+      "en": "The glaze faces the floor until the plaster has set.",
+      "fr": "L'émail regarde le sol jusqu'à la prise du plâtre.",
+      "ar": "الطلاء يواجه الأرض حتى يتصلب الجبص."
+     }
+    }
+   ]
+  }
+ ],
+ "lessons": [
+  {
+   "slug": "two-squares",
+   "minutes": 6,
+   "title": {
+    "en": "One square, turned once",
+    "fr": "Un carré, tourné une fois",
+    "ar": "مربع واحد، دورة واحدة"
+   },
+   "summary": {
+    "en": "Two equal squares share a centre. Turn one by 45° and the star appears.",
+    "fr": "Deux carrés égaux partagent un centre. Tournez-en un de 45° : l'étoile apparaît.",
+    "ar": "مربعان متساويان لهما المركز نفسه. أدر أحدهما 45° فتظهر النجمة."
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "body": {
+      "en": "The khatam, the seal, is the piece everything else gathers around. It looks complicated and it is not. Take a square. Lay a second one, exactly the same size, on the same centre. Turn it by half of a quarter turn.",
+      "fr": "Le khatam, le sceau, est la pièce autour de laquelle tout se rassemble. Il paraît compliqué et ne l'est pas. Prenez un carré. Posez-en un second, de même taille, sur le même centre. Tournez-le de la moitié d'un quart de tour.",
+      "ar": "الخاتم هو القطعة التي يجتمع حولها كل شيء. يبدو معقداً وليس كذلك. خذ مربعاً، وضع فوقه مربعاً ثانياً بالحجم نفسه وعلى المركز نفسه، ثم أدره نصف ربع دورة."
+     }
+    },
+    {
+     "type": "figure",
+     "figure": "khatam",
+     "caption": {
+      "en": "Drag the ring. The outline only becomes a regular star at 45°.",
+      "fr": "Faites tourner l'anneau. Le contour ne devient une étoile régulière qu'à 45°.",
+      "ar": "أدر الحلقة. لا يصير المحيط نجمة منتظمة إلا عند 45°."
+     }
+    },
+    {
+     "type": "text",
+     "body": {
+      "en": "Each tip is still the corner of a square, so each tip measures 90°. Between two tips the outline folds back in at 225°. All sixteen edges come out the same length. That single length is the measure of the whole wall.",
+      "fr": "Chaque pointe est toujours le coin d'un carré : elle mesure donc 90°. Entre deux pointes, le contour rentre à 225°. Les seize côtés ont tous la même longueur. Cette longueur unique est la mesure de tout le mur.",
+      "ar": "كل رأس ما زال زاوية مربع، فقياسه 90°. وبين كل رأسين ينثني المحيط إلى الداخل بزاوية 225°. والأضلاع الستة عشر متساوية الطول. وهذا الطول الواحد هو مقياس الجدار كله."
+     },
+     "heading": {
+      "en": "What to notice",
+      "fr": "Ce qu'il faut voir",
+      "ar": "ما يجب ملاحظته"
+     }
+    },
+    {
+     "type": "check",
+     "prompt": {
+      "en": "Why 45° and not 60°?",
+      "fr": "Pourquoi 45° et pas 60° ?",
+      "ar": "لماذا 45° وليس 60°؟"
+     },
+     "options": [
+      {
+       "key": "a",
+       "label": {
+        "en": "Because a square repeats every 90°, and 45° is halfway",
+        "fr": "Parce qu'un carré se répète tous les 90° et que 45° est à mi-chemin",
+        "ar": "لأن المربع يتكرر كل 90° و45° في المنتصف"
+       }
+      },
+      {
+       "key": "b",
+       "label": {
+        "en": "Because 45° looks better",
+        "fr": "Parce que 45° est plus joli",
+        "ar": "لأن 45° أجمل"
+       }
+      }
+     ],
+     "answer": "a",
+     "explain": {
+      "en": "Any other angle gives tips of unequal spacing.",
+      "fr": "Tout autre angle espace les pointes de façon inégale.",
+      "ar": "أي زاوية أخرى تعطي رؤوساً غير متساوية التباعد."
+     }
+    },
+    {
+     "type": "workshop",
+     "slug": "zellige",
+     "challenge": "almond-ring",
+     "body": {
+      "en": "Set eight almonds around the seal. The tips will show you where they go.",
+      "fr": "Posez huit amandes autour du sceau. Les pointes vous montrent où.",
+      "ar": "ركّب ثماني لوزات حول الخاتم. الرؤوس تدلك على المواضع."
+     }
+    },
+    {
+     "type": "terms",
+     "ids": [
+      "compass",
+      "ruler",
+      "template"
+     ]
+    }
+   ],
+   "skills": [
+    "star-construction",
+    "tile-fitting"
+   ],
+   "sources": [
+    [
+     "zellij",
+     {
+      "en": "Eight-point star and khatam motifs",
+      "fr": "Étoile à huit branches et khatam",
+      "ar": "النجمة الثمانية والخاتم"
+     }
+    ]
+   ],
+   "quiz": [
+    {
+     "type": "number",
+     "prompt": {
+      "en": "By how many degrees is the second square turned?",
+      "fr": "De combien de degrés tourne-t-on le second carré ?",
+      "ar": "بكم درجة يُدار المربع الثاني؟"
+     },
+     "options": [],
+     "answer": 45,
+     "explanation": {
+      "en": "A square repeats every 90°. Halfway is 45°, which spaces the eight tips evenly.",
+      "fr": "Un carré se répète tous les 90°. La moitié, 45°, espace les huit pointes régulièrement.",
+      "ar": "يتكرر المربع كل 90°. والنصف 45° يوزع الرؤوس الثمانية بالتساوي."
+     },
+     "skill": "star-construction",
+     "tolerance": 0.5,
+     "unit": "°",
+     "figure": "khatam"
+    },
+    {
+     "type": "single",
+     "prompt": {
+      "en": "What does each tip of the khatam measure?",
+      "fr": "Combien mesure chaque pointe du khatam ?",
+      "ar": "كم قياس كل رأس من رؤوس الخاتم؟"
+     },
+     "options": [
+      {
+       "key": "a",
+       "label": {
+        "en": "45°",
+        "fr": "45°",
+        "ar": "45°"
+       }
+      },
+      {
+       "key": "b",
+       "label": {
+        "en": "90°",
+        "fr": "90°",
+        "ar": "90°"
+       }
+      },
+      {
+       "key": "c",
+       "label": {
+        "en": "135°",
+        "fr": "135°",
+        "ar": "135°"
+       }
+      }
+     ],
+     "answer": "b",
+     "explanation": {
+      "en": "Each tip is still the corner of one of the two squares.",
+      "fr": "Chaque pointe reste le coin d'un des deux carrés.",
+      "ar": "كل رأس يبقى زاوية أحد المربعين."
+     },
+     "skill": "star-construction",
+     "tolerance": 0,
+     "unit": "",
+     "figure": ""
+    },
+    {
+     "type": "true_false",
+     "prompt": {
+      "en": "All sixteen edges of the star have the same length.",
+      "fr": "Les seize côtés de l'étoile ont la même longueur.",
+      "ar": "أضلاع النجمة الستة عشر متساوية الطول."
+     },
+     "options": [
+      {
+       "key": "true",
+       "label": {
+        "en": "True",
+        "fr": "Vrai",
+        "ar": "صحيح"
+       }
+      },
+      {
+       "key": "false",
+       "label": {
+        "en": "False",
+        "fr": "Faux",
+        "ar": "خطأ"
+       }
+      }
+     ],
+     "answer": "true",
+     "explanation": {
+      "en": "Yes, and that shared length is what lets other pieces sit against it.",
+      "fr": "Oui, et c'est cette longueur commune qui permet aux autres pièces de s'y appuyer.",
+      "ar": "نعم، وهذا الطول المشترك هو ما يسمح لبقية القطع بأن تلتصق بها."
+     },
+     "skill": "star-construction",
+     "tolerance": 0,
+     "unit": "",
+     "figure": ""
+    }
+   ]
+  },
+  {
+   "slug": "one-measure",
+   "minutes": 6,
+   "title": {
+    "en": "A family that shares one measure",
+    "fr": "Une famille, une seule mesure",
+    "ar": "عائلة بمقياس واحد"
+   },
+   "summary": {
+    "en": "Star, almond, long hexagon, square: different shapes, one edge.",
+    "fr": "Étoile, amande, hexagone allongé, carré : des formes différentes, un seul côté.",
+    "ar": "نجمة ولوزة وسداسي طويل ومربع: أشكال مختلفة وضلع واحد."
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "body": {
+      "en": "A cutter does not invent a new size for every piece. The pieces of an eight-fold wall share one edge length, so any of them can lean against any other. What changes is the angle.",
+      "fr": "Le tailleur n'invente pas une taille pour chaque pièce. Les pièces d'un mur à huit partagent une même longueur de côté : chacune peut s'appuyer contre n'importe quelle autre. Ce qui change, c'est l'angle.",
+      "ar": "لا يبتكر القاطع مقاساً لكل قطعة. قطع الجدار الثماني تشترك في طول ضلع واحد، فيمكن لأي منها أن تستند إلى الأخرى. ما يتغير هو الزاوية."
+     }
+    },
+    {
+     "type": "figure",
+     "figure": "family",
+     "caption": {
+      "en": "Touch a piece to read its angles.",
+      "fr": "Touchez une pièce pour lire ses angles.",
+      "ar": "المس قطعة لتقرأ زواياها."
+     }
+    },
+    {
+     "type": "text",
+     "body": {
+      "en": "The almond is narrow: 45° at two ends, 135° at the sides. The long hexagon has two right angles and four of 135°. The square has four right angles. Keep these three numbers in mind, 45, 90 and 135. They are enough for the whole course.",
+      "fr": "L'amande est étroite : 45° aux deux bouts, 135° sur les côtés. L'hexagone allongé a deux angles droits et quatre de 135°. Le carré, quatre angles droits. Retenez ces trois nombres, 45, 90 et 135. Ils suffisent pour tout le cours.",
+      "ar": "اللوزة ضيقة: 45° عند الطرفين و135° على الجانبين. والسداسي الطويل فيه زاويتان قائمتان وأربع زوايا 135°. والمربع أربع زوايا قائمة. احفظ هذه الأعداد الثلاثة: 45 و90 و135. فهي تكفي لهذه الدورة كلها."
+     }
+    },
+    {
+     "type": "text",
+     "body": {
+      "en": "The names saft and louza are used in the trade, but spellings and exact shapes vary from one workshop to another. If you know a different name, tell us: this page is meant to be corrected by people who cut.",
+      "fr": "Les noms saft et louza sont ceux du métier, mais l'orthographe et la forme exacte varient d'un atelier à l'autre. Si vous connaissez un autre nom, dites-le-nous : cette page est faite pour être corrigée par ceux qui taillent.",
+      "ar": "السفط واللوزة اسمان متداولان في الحرفة، لكن الكتابة والشكل الدقيق يختلفان من ورشة إلى أخرى. إن كنت تعرف اسماً آخر فأخبرنا: هذه الصفحة تنتظر تصحيح أهل القطع."
+     },
+     "heading": {
+      "en": "About the names",
+      "fr": "À propos des noms",
+      "ar": "عن الأسماء"
+     }
+    },
+    {
+     "type": "workshop",
+     "slug": "zellige",
+     "challenge": "open-khatam",
+     "body": {
+      "en": "Rebuild the seal from an octagon and eight half squares.",
+      "fr": "Reconstruisez le sceau avec un octogone et huit demi-carrés.",
+      "ar": "أعد بناء الخاتم من مثمن وثمانية أنصاف مربعات."
+     }
+    },
+    {
+     "type": "terms",
+     "ids": [
+      "template",
+      "clay",
+      "glaze"
+     ]
+    }
+   ],
+   "skills": [
+    "tile-fitting",
+    "angle-closure"
+   ],
+   "sources": [
+    [
+     "zellij",
+     {
+      "en": "Pieces and motifs",
+      "fr": "Pièces et motifs",
+      "ar": "القطع والزخارف"
+     }
+    ]
+   ],
+   "quiz": [
+    {
+     "type": "match",
+     "prompt": {
+      "en": "Match each piece with its sharpest angle.",
+      "fr": "Associez chaque pièce à son angle le plus aigu.",
+      "ar": "صل كل قطعة بأحدّ زواياها."
+     },
+     "options": [
+      {
+       "key": "louza",
+       "label": {
+        "en": "Almond",
+        "fr": "Amande",
+        "ar": "اللوزة"
+       },
+       "match": {
+        "en": "45°",
+        "fr": "45°",
+        "ar": "45°"
+       }
+      },
+      {
+       "key": "saft",
+       "label": {
+        "en": "Long hexagon",
+        "fr": "Hexagone allongé",
+        "ar": "السداسي الطويل"
+       },
+       "match": {
+        "en": "90°",
+        "fr": "90°",
+        "ar": "90°"
+       }
+      },
+      {
+       "key": "octagon",
+       "label": {
+        "en": "Octagon",
+        "fr": "Octogone",
+        "ar": "المثمن"
+       },
+       "match": {
+        "en": "135°",
+        "fr": "135°",
+        "ar": "135°"
+       }
+      }
+     ],
+     "answer": {
+      "louza": "45",
+      "saft": "90",
+      "octagon": "135"
+     },
+     "explanation": {
+      "en": "Almond 45°, long hexagon 90°, octagon 135°.",
+      "fr": "Amande 45°, hexagone allongé 90°, octogone 135°.",
+      "ar": "اللوزة 45°، السداسي الطويل 90°، المثمن 135°."
+     },
+     "skill": "angle-closure",
+     "tolerance": 0,
+     "unit": "",
+     "figure": "family"
+    },
+    {
+     "type": "single",
+     "prompt": {
+      "en": "Why can an almond sit against a star?",
+      "fr": "Pourquoi une amande peut-elle s'appuyer contre une étoile ?",
+      "ar": "لماذا تستند اللوزة إلى النجمة؟"
+     },
+     "options": [
+      {
+       "key": "a",
+       "label": {
+        "en": "They share the same edge length",
+        "fr": "Elles ont la même longueur de côté",
+        "ar": "لهما طول الضلع نفسه"
+       }
+      },
+      {
+       "key": "b",
+       "label": {
+        "en": "They have the same area",
+        "fr": "Elles ont la même surface",
+        "ar": "لهما المساحة نفسها"
+       }
+      },
+      {
+       "key": "c",
+       "label": {
+        "en": "They have the same colour",
+        "fr": "Elles ont la même couleur",
+        "ar": "لهما اللون نفسه"
+       }
+      }
+     ],
+     "answer": "a",
+     "explanation": {
+      "en": "They were cut on the same edge length.",
+      "fr": "Elles sont taillées sur la même longueur de côté.",
+      "ar": "لأنهما قُطعتا على طول الضلع نفسه."
+     },
+     "skill": "tile-fitting",
+     "tolerance": 0,
+     "unit": "",
+     "figure": ""
+    }
+   ]
+  },
+  {
+   "slug": "three-hundred-and-sixty",
+   "minutes": 6,
+   "title": {
+    "en": "Around every point, 360°",
+    "fr": "Autour de chaque point, 360°",
+    "ar": "حول كل نقطة 360°"
+   },
+   "summary": {
+    "en": "Add the angles that meet at a point. If they reach 360°, the wall closes.",
+    "fr": "Additionnez les angles qui se rencontrent. S'ils font 360°, le mur se ferme.",
+    "ar": "اجمع الزوايا الملتقية عند نقطة. إن بلغت 360° انغلق الجدار."
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "body": {
+      "en": "Look at any point where corners meet. The pieces around it make one full turn, never more, never less. Less leaves a hole. More means two pieces want the same place.",
+      "fr": "Regardez n'importe quel point où des coins se rencontrent. Les pièces autour font un tour complet, jamais plus, jamais moins. Moins laisse un trou. Plus signifie que deux pièces veulent la même place.",
+      "ar": "انظر إلى أي نقطة تلتقي فيها الزوايا. القطع حولها تصنع دورة كاملة، لا أكثر ولا أقل. الأقل يترك ثقباً، والأكثر يعني أن قطعتين تريدان المكان نفسه."
+     }
+    },
+    {
+     "type": "figure",
+     "figure": "vertex",
+     "caption": {
+      "en": "Add corners until the ring closes exactly.",
+      "fr": "Ajoutez des coins jusqu'à fermer l'anneau exactement.",
+      "ar": "أضف زوايا حتى تنغلق الحلقة تماماً."
+     }
+    },
+    {
+     "type": "text",
+     "body": {
+      "en": "At the notch of a star the outline already takes 225°. That leaves 135°, which is why one long hexagon, or an almond and a square together, always fits there: 45 + 90 = 135.",
+      "fr": "Dans le creux d'une étoile, le contour occupe déjà 225°. Il reste 135°. C'est pourquoi un hexagone allongé, ou une amande avec un carré, y entre toujours : 45 + 90 = 135.",
+      "ar": "عند تجويف النجمة يشغل المحيط 225°. فيبقى 135°، ولهذا يدخل فيه دائماً سداسي طويل أو لوزة مع مربع: 45 + 90 = 135."
+     }
+    },
+    {
+     "type": "check",
+     "prompt": {
+      "en": "Two almond points of 45° and one corner of 90° meet at a point. How much is left to fill?",
+      "fr": "Deux pointes d'amande de 45° et un coin de 90° se rencontrent. Que reste-t-il à remplir ?",
+      "ar": "يلتقي رأسا لوزة 45° وزاوية 90° عند نقطة. كم بقي للملء؟"
+     },
+     "options": [
+      {
+       "key": "a",
+       "label": {
+        "en": "90°",
+        "fr": "90°",
+        "ar": "90°"
+       }
+      },
+      {
+       "key": "b",
+       "label": {
+        "en": "180°",
+        "fr": "180°",
+        "ar": "180°"
+       }
+      },
+      {
+       "key": "c",
+       "label": {
+        "en": "225°",
+        "fr": "225°",
+        "ar": "225°"
+       }
+      }
+     ],
+     "answer": "b",
+     "explain": {
+      "en": "45 + 45 + 90 = 180, and 360 − 180 = 180.",
+      "fr": "45 + 45 + 90 = 180, et 360 − 180 = 180.",
+      "ar": "45 + 45 + 90 = 180، و360 − 180 = 180."
+     }
+    },
+    {
+     "type": "workshop",
+     "slug": "zellige",
+     "challenge": "four-safts",
+     "body": {
+      "en": "Fill the space that four stars leave between them.",
+      "fr": "Remplissez l'espace que quatre étoiles laissent entre elles.",
+      "ar": "املأ الفراغ الذي تتركه أربع نجوم بينها."
+     }
+    }
+   ],
+   "skills": [
+    "angle-closure",
+    "tile-fitting"
+   ],
+   "sources": [
+    [
+     "zellij",
+     {
+      "en": "Geometric construction",
+      "fr": "Construction géométrique",
+      "ar": "الإنشاء الهندسي"
+     }
+    ]
+   ],
+   "quiz": [
+    {
+     "type": "number",
+     "prompt": {
+      "en": "A star's notch takes 225°. How many degrees remain?",
+      "fr": "Le creux d'une étoile prend 225°. Combien de degrés reste-t-il ?",
+      "ar": "يأخذ تجويف النجمة 225°. كم درجة تبقى؟"
+     },
+     "options": [],
+     "answer": 135,
+     "explanation": {
+      "en": "360 − 225 = 135.",
+      "fr": "360 − 225 = 135.",
+      "ar": "360 − 225 = 135."
+     },
+     "skill": "angle-closure",
+     "tolerance": 0.5,
+     "unit": "°",
+     "figure": "vertex"
+    },
+    {
+     "type": "multiple",
+     "prompt": {
+      "en": "Which sets of corners close a point exactly?",
+      "fr": "Quels ensembles de coins ferment un point exactement ?",
+      "ar": "أي مجموعات الزوايا تغلق النقطة تماماً؟"
+     },
+     "options": [
+      {
+       "key": "a",
+       "label": {
+        "en": "90 + 90 + 90 + 90",
+        "fr": "90 + 90 + 90 + 90",
+        "ar": "90 + 90 + 90 + 90"
+       }
+      },
+      {
+       "key": "b",
+       "label": {
+        "en": "135 + 135 + 45",
+        "fr": "135 + 135 + 45",
+        "ar": "135 + 135 + 45"
+       }
+      },
+      {
+       "key": "c",
+       "label": {
+        "en": "135 + 135 + 90",
+        "fr": "135 + 135 + 90",
+        "ar": "135 + 135 + 90"
+       }
+      }
+     ],
+     "answer": [
+      "a",
+      "c"
+     ],
+     "explanation": {
+      "en": "90 × 4 = 360 and 135 + 135 + 90 = 360. The other set only reaches 315°.",
+      "fr": "90 × 4 = 360 et 135 + 135 + 90 = 360. L'autre n'atteint que 315°.",
+      "ar": "90 × 4 = 360 و135 + 135 + 90 = 360. أما الأخرى فتبلغ 315° فقط."
+     },
+     "skill": "angle-closure",
+     "tolerance": 0,
+     "unit": "",
+     "figure": ""
+    },
+    {
+     "type": "single",
+     "prompt": {
+      "en": "The corners around a point add up to 370°. What will you see?",
+      "fr": "Les coins autour d'un point totalisent 370°. Que verrez-vous ?",
+      "ar": "مجموع الزوايا حول نقطة 370°. ماذا سترى؟"
+     },
+     "options": [
+      {
+       "key": "a",
+       "label": {
+        "en": "A thin gap",
+        "fr": "Un vide fin",
+        "ar": "فراغ رقيق"
+       }
+      },
+      {
+       "key": "b",
+       "label": {
+        "en": "Two pieces overlapping",
+        "fr": "Deux pièces qui se chevauchent",
+        "ar": "قطعتان متراكبتان"
+       }
+      },
+      {
+       "key": "c",
+       "label": {
+        "en": "A perfect joint",
+        "fr": "Un joint parfait",
+        "ar": "وصلة مثالية"
+       }
+      }
+     ],
+     "answer": "b",
+     "explanation": {
+      "en": "More than a full turn: something overlaps.",
+      "fr": "Plus d'un tour complet : quelque chose se chevauche.",
+      "ar": "أكثر من دورة كاملة: هناك تراكب."
+     },
+     "skill": "tile-fitting",
+     "tolerance": 0,
+     "unit": "",
+     "figure": ""
+    }
+   ]
+  },
+  {
+   "slug": "mirror-or-turn",
+   "minutes": 5,
+   "title": {
+    "en": "Mirror or turn",
+    "fr": "Miroir ou rotation",
+    "ar": "انعكاس أم دوران"
+   },
+   "summary": {
+    "en": "Two different symmetries, often confused, both useful for finding mistakes.",
+    "fr": "Deux symétries différentes, souvent confondues, toutes deux utiles pour trouver les erreurs.",
+    "ar": "تناظران مختلفان كثيراً ما يختلطان، وكلاهما يكشف الأخطاء."
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "body": {
+      "en": "Turn a panel by an eighth of a turn. If it lands on itself, it has rotation. Now hold it to a mirror. If the reflection matches, it has reflection as well. A plain star has both. A swirling one keeps the turn and loses the mirror.",
+      "fr": "Tournez un panneau d'un huitième de tour. S'il retombe sur lui-même, il a une rotation. Présentez-le à un miroir. Si le reflet correspond, il a aussi une réflexion. Une étoile simple a les deux. Une étoile tourbillonnante garde la rotation et perd le miroir.",
+      "ar": "أدر لوحاً ثُمن دورة. إن انطبق على نفسه ففيه دوران. ثم ضعه أمام مرآة. إن طابق انعكاسه ففيه انعكاس أيضاً. النجمة البسيطة فيها الاثنان، والدوّامة تحتفظ بالدوران وتفقد الانعكاس."
+     }
+    },
+    {
+     "type": "figure",
+     "figure": "symmetry",
+     "caption": {
+      "en": "Turn it, then flip it. Watch which test fails.",
+      "fr": "Tournez-le, puis retournez-le. Voyez quel test échoue.",
+      "ar": "أدره ثم اقلبه. لاحظ أي الاختبارين يفشل."
+     }
+    },
+    {
+     "type": "text",
+     "body": {
+      "en": "Symmetry is also a proofreader. When a panel should repeat every half turn, compare each piece with its partner on the far side. Anything that disagrees is the mistake.",
+      "fr": "La symétrie est aussi un correcteur. Quand un panneau doit se répéter à chaque demi-tour, comparez chaque pièce à sa jumelle d'en face. Celle qui ne correspond pas est l'erreur.",
+      "ar": "والتناظر مدقق أيضاً. حين يجب أن يتكرر اللوح كل نصف دورة، قارن كل قطعة بنظيرتها في الجهة المقابلة. والمختلفة هي الخطأ."
+     },
+     "heading": {
+      "en": "A tool for checking",
+      "fr": "Un outil de contrôle",
+      "ar": "أداة للمراجعة"
+     }
+    },
+    {
+     "type": "workshop",
+     "slug": "zellige",
+     "challenge": "repair-panel",
+     "body": {
+      "en": "Two pieces of this panel are wrong. Let the half turn point at them.",
+      "fr": "Deux pièces de ce panneau sont fausses. Laissez le demi-tour vous les montrer.",
+      "ar": "في هذا اللوح قطعتان خاطئتان. دع نصف الدورة يدلك عليهما."
+     }
+    }
+   ],
+   "skills": [
+    "symmetry-reading"
+   ],
+   "sources": [
+    [
+     "zellij",
+     {
+      "en": "Symmetry in zellij",
+      "fr": "Symétrie dans le zellij",
+      "ar": "التناظر في الزليج"
+     }
+    ]
+   ],
+   "quiz": [
+    {
+     "type": "single",
+     "prompt": {
+      "en": "A pattern matches itself every 45° but not in a mirror. What does it have?",
+      "fr": "Un motif se répète tous les 45° mais pas dans un miroir. Qu'a-t-il ?",
+      "ar": "نقش يتكرر كل 45° ولا يطابق صورته في المرآة. ماذا فيه؟"
+     },
+     "options": [
+      {
+       "key": "a",
+       "label": {
+        "en": "Rotation of order 8, no reflection",
+        "fr": "Rotation d'ordre 8, pas de réflexion",
+        "ar": "دوران من الرتبة 8 دون انعكاس"
+       }
+      },
+      {
+       "key": "b",
+       "label": {
+        "en": "Reflection only",
+        "fr": "Réflexion seule",
+        "ar": "انعكاس فقط"
+       }
+      },
+      {
+       "key": "c",
+       "label": {
+        "en": "Neither",
+        "fr": "Aucune des deux",
+        "ar": "لا هذا ولا ذاك"
+       }
+      }
+     ],
+     "answer": "a",
+     "explanation": {
+      "en": "Eight positions per turn, no reflection.",
+      "fr": "Huit positions par tour, aucune réflexion.",
+      "ar": "ثمانية مواضع في الدورة، دون انعكاس."
+     },
+     "skill": "symmetry-reading",
+     "tolerance": 0,
+     "unit": "",
+     "figure": "symmetry"
+    },
+    {
+     "type": "true_false",
+     "prompt": {
+      "en": "Every pattern that turns onto itself also has a mirror line.",
+      "fr": "Tout motif invariant par rotation a aussi un axe de miroir.",
+      "ar": "كل نقش ينطبق على نفسه بالدوران له محور انعكاس."
+     },
+     "options": [
+      {
+       "key": "true",
+       "label": {
+        "en": "True",
+        "fr": "Vrai",
+        "ar": "صحيح"
+       }
+      },
+      {
+       "key": "false",
+       "label": {
+        "en": "False",
+        "fr": "Faux",
+        "ar": "خطأ"
+       }
+      }
+     ],
+     "answer": "false",
+     "explanation": {
+      "en": "A swirl is the counter-example.",
+      "fr": "Un tourbillon est le contre-exemple.",
+      "ar": "الدوّامة مثال مضاد."
+     },
+     "skill": "symmetry-reading",
+     "tolerance": 0,
+     "unit": "",
+     "figure": ""
+    }
+   ]
+  },
+  {
+   "slug": "face-down",
+   "minutes": 7,
+   "title": {
+    "en": "Laid blind, seen last",
+    "fr": "Posé à l'aveugle, vu à la fin",
+    "ar": "يُركَّب دون أن يُرى"
+   },
+   "summary": {
+    "en": "Cut, sorted, set with the glaze to the floor, backed with plaster, then turned.",
+    "fr": "Taillé, trié, posé émail contre le sol, doublé de plâtre, puis retourné.",
+    "ar": "يُقطع ويُفرز ويوضع وجهه إلى الأرض ثم يُسند بالجبص ويُقلب."
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "body": {
+      "en": "In Fez the clay is glazed and fired as a square tile first. The cutter then draws the shape on the glaze and chips it out with a heavy hammer whose edge is sharpened like an adze, the menqach. The shapes are few and fixed, and cutters learn them by heart.",
+      "fr": "À Fès, l'argile est d'abord émaillée et cuite en carreau. Le tailleur trace ensuite la forme sur l'émail et la dégage avec un marteau lourd au tranchant d'herminette, le menqach. Les formes sont peu nombreuses et fixées, et les tailleurs les apprennent par cœur.",
+      "ar": "في فاس يُطلى الطين ويُطهى أولاً في بلاطة مربعة. ثم يرسم القاطع الشكل على الطلاء ويستخرجه بمطرقة ثقيلة حدها كحد القدوم، هي المنقاش. والأشكال قليلة وثابتة يحفظها القاطعون عن ظهر قلب."
+     }
+    },
+    {
+     "type": "figure",
+     "figure": "layers",
+     "caption": {
+      "en": "Step through the panel, from the floor up.",
+      "fr": "Parcourez le panneau, du sol vers le haut.",
+      "ar": "تتبع اللوح طبقة طبقة من الأرض إلى أعلى."
+     }
+    },
+    {
+     "type": "text",
+     "body": {
+      "en": "The setter works face down. The colours look at the floor and the setter sees only bare clay, so the pattern has to be known by heart. Plaster is spread over the back. Once it has set, the panel is lifted, turned and fixed to the wall. Only then does anyone see it.",
+      "fr": "Le poseur travaille face cachée. Les couleurs regardent le sol, il ne voit que la terre nue : il faut connaître le motif par cœur. On étale du plâtre au dos. Quand il a pris, on lève le panneau, on le retourne et on le fixe au mur. C'est seulement là qu'on le voit.",
+      "ar": "يعمل الواضع والوجوه إلى الأسفل. الألوان تنظر إلى الأرض ولا يرى هو إلا الطين العاري، فعليه أن يحفظ النقش عن ظهر قلب. يُبسط الجبص على الظهر، وحين يتصلب يُرفع اللوح ويُقلب ويُثبت على الجدار. عندها فقط يراه الناس."
+     }
+    },
+    {
+     "type": "text",
+     "body": {
+      "en": "Tétouan does it the other way round: the pieces are cut from soft clay, then glazed and fired. The enamel is harder and lasts longer; the colours are less bright and the joints a little wider.",
+      "fr": "Tétouan fait l'inverse : les pièces sont découpées dans l'argile tendre, puis émaillées et cuites. L'émail est plus dur et dure plus longtemps ; les couleurs sont moins vives et les joints un peu plus larges.",
+      "ar": "وفي تطوان يجري العكس: تُقطع القطع من الطين الطري ثم تُطلى وتُطهى. فيكون الطلاء أصلب وأدوم، والألوان أقل بريقاً والفواصل أوسع قليلاً."
+     },
+     "heading": {
+      "en": "Another way, in Tétouan",
+      "fr": "Une autre voie, à Tétouan",
+      "ar": "طريقة أخرى في تطوان"
+     }
+    },
+    {
+     "type": "warning",
+     "body": {
+      "en": "Striking glaze throws sharp chips, and dry clay, glaze and plaster dust is harmful to breathe. Eye protection, a mask and a craftsperson beside you are not optional.",
+      "fr": "Frapper l'émail projette des éclats coupants, et la poussière d'argile, d'émail et de plâtre est nocive. Lunettes, masque et présence d'un artisan ne sont pas facultatifs.",
+      "ar": "ضرب الطلاء يطيّر شظايا حادة، واستنشاق غبار الطين والطلاء والجبص مضر. النظارات والقناع ووجود صانع بجانبك ليست أموراً اختيارية."
+     }
+    },
+    {
+     "type": "workshop",
+     "slug": "zellige",
+     "challenge": "swirl",
+     "body": {
+      "en": "Build the wheel that turns eight times and has no mirror.",
+      "fr": "Construisez la roue qui tourne huit fois et n'a pas de miroir.",
+      "ar": "ابنِ العجلة التي تدور ثماني مرات ولا انعكاس لها."
+     }
+    },
+    {
+     "type": "terms",
+     "ids": [
+      "menqach",
+      "anvil",
+      "template",
+      "plaster",
+      "glaze"
+     ]
+    }
+   ],
+   "skills": [
+    "setting-process",
+    "symmetry-reading"
+   ],
+   "sources": [
+    [
+     "zellij",
+     {
+      "en": "Fabrication in Fez and Tétouan",
+      "fr": "Fabrication à Fès et à Tétouan",
+      "ar": "الصناعة في فاس وتطوان"
+     }
+    ]
+   ],
+   "quiz": [
+    {
+     "type": "order",
+     "prompt": {
+      "en": "Put the work in order, the Fez way.",
+      "fr": "Remettez le travail dans l'ordre, à la manière de Fès.",
+      "ar": "رتّب العمل على طريقة فاس."
+     },
+     "options": [
+      {
+       "key": "cut",
+       "label": {
+        "en": "Chip out the piece",
+        "fr": "Dégager la pièce",
+        "ar": "استخراج القطعة"
+       }
+      },
+      {
+       "key": "turn",
+       "label": {
+        "en": "Lift and turn the panel",
+        "fr": "Lever et retourner le panneau",
+        "ar": "رفع اللوح وقلبه"
+       }
+      },
+      {
+       "key": "glaze",
+       "label": {
+        "en": "Glaze and fire the tile",
+        "fr": "Émailler et cuire le carreau",
+        "ar": "طلاء البلاطة وطهيها"
+       }
+      },
+      {
+       "key": "plaster",
+       "label": {
+        "en": "Spread plaster on the back",
+        "fr": "Étaler le plâtre au dos",
+        "ar": "بسط الجبص على الظهر"
+       }
+      },
+      {
+       "key": "draw",
+       "label": {
+        "en": "Draw the shape on the glaze",
+        "fr": "Tracer la forme sur l'émail",
+        "ar": "رسم الشكل على الطلاء"
+       }
+      },
+      {
+       "key": "set",
+       "label": {
+        "en": "Set the pieces face down",
+        "fr": "Poser les pièces face cachée",
+        "ar": "تركيب القطع مقلوبة"
+       }
+      }
+     ],
+     "answer": [
+      "glaze",
+      "draw",
+      "cut",
+      "set",
+      "plaster",
+      "turn"
+     ],
+     "explanation": {
+      "en": "Glazed and fired, drawn, cut, set face down, backed with plaster, turned.",
+      "fr": "Émaillé et cuit, tracé, taillé, posé face cachée, doublé de plâtre, retourné.",
+      "ar": "يُطلى ويُطهى، يُرسم، يُقطع، يُركَّب مقلوباً، يُسند بالجبص، ثم يُقلب."
+     },
+     "skill": "setting-process",
+     "tolerance": 0,
+     "unit": "",
+     "figure": ""
+    },
+    {
+     "type": "single",
+     "prompt": {
+      "en": "Why must the setter know the pattern by heart?",
+      "fr": "Pourquoi le poseur doit-il connaître le motif par cœur ?",
+      "ar": "لماذا يجب أن يحفظ الواضع النقش؟"
+     },
+     "options": [
+      {
+       "key": "a",
+       "label": {
+        "en": "Drawings are forbidden",
+        "fr": "Les dessins sont interdits",
+        "ar": "الرسوم ممنوعة"
+       }
+      },
+      {
+       "key": "b",
+       "label": {
+        "en": "The pieces are all alike",
+        "fr": "Les pièces sont toutes pareilles",
+        "ar": "القطع كلها متشابهة"
+       }
+      },
+      {
+       "key": "c",
+       "label": {
+        "en": "The colours cannot be seen while setting",
+        "fr": "On ne voit pas les couleurs en posant",
+        "ar": "لا تُرى الألوان أثناء التركيب"
+       }
+      }
+     ],
+     "answer": "c",
+     "explanation": {
+      "en": "The glazed side faces the floor until the plaster has set.",
+      "fr": "La face émaillée regarde le sol jusqu'à la prise du plâtre.",
+      "ar": "الوجه المطلي نحو الأرض حتى يتصلب الجبص."
+     },
+     "skill": "setting-process",
+     "tolerance": 0,
+     "unit": "",
+     "figure": "layers"
+    },
+    {
+     "type": "true_false",
+     "prompt": {
+      "en": "In Tétouan the pieces are cut after firing.",
+      "fr": "À Tétouan, on taille les pièces après cuisson.",
+      "ar": "في تطوان تُقطع القطع بعد الطهي."
+     },
+     "options": [
+      {
+       "key": "true",
+       "label": {
+        "en": "True",
+        "fr": "Vrai",
+        "ar": "صحيح"
+       }
+      },
+      {
+       "key": "false",
+       "label": {
+        "en": "False",
+        "fr": "Faux",
+        "ar": "خطأ"
+       }
+      }
+     ],
+     "answer": "false",
+     "explanation": {
+      "en": "They are cut from soft clay, then glazed and fired.",
+      "fr": "On les découpe dans l'argile tendre, puis on émaille et on cuit.",
+      "ar": "تُقطع من الطين الطري ثم تُطلى وتُطهى."
+     },
+     "skill": "setting-process",
+     "tolerance": 0,
+     "unit": "",
+     "figure": ""
+    }
+   ]
+  },
+  {
+   "slug": "your-panel",
+   "minutes": 10,
+   "title": {
+    "en": "From one cell to a wall",
+    "fr": "D'une cellule à un mur",
+    "ar": "من خلية إلى جدار"
+   },
+   "summary": {
+    "en": "Draw one cell well. Repeat it. Then break the rules on purpose.",
+    "fr": "Dessinez bien une cellule. Répétez-la. Puis enfreignez les règles exprès.",
+    "ar": "ارسم خلية واحدة بإتقان، كررها، ثم خالف القواعد عن قصد."
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "body": {
+      "en": "Nobody draws a whole wall. You draw a cell, the smallest part that can be repeated, and make its edges agree with one another. If the left edge matches the right and the top matches the bottom, the cell can cover any surface.",
+      "fr": "Personne ne dessine un mur entier. On dessine une cellule, la plus petite partie qui se répète, et on accorde ses bords. Si le bord gauche répond au droit et le haut au bas, la cellule peut couvrir n'importe quelle surface.",
+      "ar": "لا أحد يرسم جداراً كاملاً. تُرسم خلية، وهي أصغر جزء يتكرر، وتُوفَّق حوافها. فإذا طابق اليسار اليمين والأعلى الأسفل غطت الخلية أي مساحة."
+     }
+    },
+    {
+     "type": "figure",
+     "figure": "cell",
+     "caption": {
+      "en": "Drag across the wall to repeat the cell.",
+      "fr": "Glissez sur le mur pour répéter la cellule.",
+      "ar": "اسحب فوق الجدار لتكرر الخلية."
+     }
+    },
+    {
+     "type": "text",
+     "body": {
+      "en": "Colour has its own rhythm. Three to five glazes are enough. Give the stars one, the joints another, and keep the rare one for the hearts, so the eye has somewhere to rest.",
+      "fr": "La couleur a son propre rythme. Trois à cinq émaux suffisent. Donnez-en un aux étoiles, un autre aux liaisons, et gardez le plus rare pour les cœurs : l'œil a besoin d'un repos.",
+      "ar": "للون إيقاعه أيضاً. تكفي ثلاثة إلى خمسة ألوان. أعط النجوم لوناً والوصلات آخر، واحتفظ بالنادر للقلوب كي تجد العين موضع راحة."
+     }
+    },
+    {
+     "type": "workshop",
+     "slug": "zellige",
+     "challenge": "star-field",
+     "body": {
+      "en": "Lay one full cell, then open the free bench and make a panel that is yours.",
+      "fr": "Posez une cellule entière, puis ouvrez l'établi libre et faites un panneau à vous.",
+      "ar": "ركّب خلية كاملة ثم افتح الطاولة الحرة واصنع لوحاً لك."
+     }
+    }
+   ],
+   "skills": [
+    "symmetry-reading",
+    "tile-fitting"
+   ],
+   "sources": [
+    [
+     "zellij",
+     {
+      "en": "Panels and repetition",
+      "fr": "Panneaux et répétition",
+      "ar": "الألواح والتكرار"
+     }
+    ]
+   ],
+   "quiz": [
+    {
+     "type": "single",
+     "prompt": {
+      "en": "What must be true of a cell that can cover a wall?",
+      "fr": "Que faut-il pour qu'une cellule couvre un mur ?",
+      "ar": "ما شرط الخلية التي تغطي جداراً؟"
+     },
+     "options": [
+      {
+       "key": "a",
+       "label": {
+        "en": "Its opposite edges match",
+        "fr": "Ses bords opposés correspondent",
+        "ar": "حوافها المتقابلة متطابقة"
+       }
+      },
+      {
+       "key": "b",
+       "label": {
+        "en": "It contains every colour",
+        "fr": "Elle contient toutes les couleurs",
+        "ar": "تحوي كل الألوان"
+       }
+      },
+      {
+       "key": "c",
+       "label": {
+        "en": "It is a perfect circle",
+        "fr": "C'est un cercle parfait",
+        "ar": "هي دائرة كاملة"
+       }
+      }
+     ],
+     "answer": "a",
+     "explanation": {
+      "en": "Opposite edges must agree.",
+      "fr": "Les bords opposés doivent s'accorder.",
+      "ar": "يجب أن تتطابق الحواف المتقابلة."
+     },
+     "skill": "symmetry-reading",
+     "tolerance": 0,
+     "unit": "",
+     "figure": "cell"
+    },
+    {
+     "type": "true_false",
+     "prompt": {
+      "en": "A larger number of glazes always makes a better panel.",
+      "fr": "Plus il y a d'émaux, meilleur est le panneau.",
+      "ar": "كلما زادت الألوان كان اللوح أفضل."
+     },
+     "options": [
+      {
+       "key": "true",
+       "label": {
+        "en": "True",
+        "fr": "Vrai",
+        "ar": "صحيح"
+       }
+      },
+      {
+       "key": "false",
+       "label": {
+        "en": "False",
+        "fr": "Faux",
+        "ar": "خطأ"
+       }
+      }
+     ],
+     "answer": "false",
+     "explanation": {
+      "en": "Rhythm needs contrast and rest. Three to five are enough here.",
+      "fr": "Le rythme demande du contraste et du repos. Trois à cinq suffisent ici.",
+      "ar": "الإيقاع يحتاج إلى تباين وراحة. ثلاثة إلى خمسة تكفي هنا."
+     },
+     "skill": "symmetry-reading",
+     "tolerance": 0,
+     "unit": "",
+     "figure": ""
+    }
+   ]
+  }
+ ],
+ "languages": [
+  "en",
+  "fr",
+  "ar"
+ ]
+}
