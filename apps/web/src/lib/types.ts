@@ -1,0 +1,209 @@
+/** Shapes of what the API returns. Kept by hand, next to the pages that read them. */
+
+export type Level = "named" | "sourced" | "recorded" | "taught";
+export type PatternId = "rings" | "grain" | "weave" | "stitch" | "hammer" | "courses" | "plait" | "arc" | "pages" | "strings" | "khatam" | "spiral";
+
+export interface Environment {
+  key: string;
+  label: string;
+  bench: string;
+  accent: string;
+  accent2: string;
+  surface: string;
+  deep: string;
+  ink: string;
+  pattern: PatternId;
+}
+
+export interface CraftCard {
+  id: string;
+  slug: string;
+  name: string;
+  native_name: string;
+  summary: string;
+  family: string;
+  risk: string;
+  level: Level;
+  place: string;
+  latitude: number | null;
+  longitude: number | null;
+  programme_year: number | null;
+  is_flagship: boolean;
+  origin: string;
+  environment: Environment;
+}
+
+export interface PublicSource {
+  title: string;
+  publisher: string;
+  url: string;
+  date: string;
+}
+
+export interface Programme {
+  name: string;
+  operator: string;
+  as_of: string;
+  crafts_covered: number;
+  crafts_preserved: number;
+  masters: number;
+  apprentices: number;
+  apprentices_completed: number;
+  training_months: number;
+  extended_to: number;
+  sources: PublicSource[];
+  note: string;
+}
+
+export interface Atlas {
+  crafts: CraftCard[];
+  counts: { total: number; by_level: Record<Level, number>; by_family: Record<string, number>; by_risk: Record<string, number> };
+  programme: Programme | null;
+}
+
+export interface CourseCard {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  difficulty: string;
+  minutes: number;
+  lesson_count: number;
+  languages: string[];
+  origin: string;
+  version: number;
+  workshop_slug: string | null;
+  craft_id: string;
+  progress?: number | null;
+}
+
+export interface WorkshopCard {
+  id: string;
+  slug: string;
+  kind: "zellige" | "loom" | "woodworking" | "process";
+  title: string;
+  description: string;
+  limitation: string;
+  craft_id: string;
+  challenge_count?: number;
+  levels?: string[];
+}
+
+export interface SourceCard {
+  id: string;
+  kind: string;
+  title: string;
+  creator: string;
+  url: string;
+  license: string;
+  language: string;
+  rights_status: string;
+  duration_seconds: number;
+  external_id: string;
+  is_fixture: boolean;
+  attribution: string;
+}
+
+export interface PathItem {
+  type: "lesson" | "challenge";
+  title: string;
+  minutes: number;
+  href: string;
+  done: boolean;
+  level?: string;
+  workshop?: string;
+  challenge?: string;
+}
+
+export interface WorldChallenge {
+  id: string;
+  title: string;
+  story: string;
+  level: string;
+  minutes: number;
+  passed: boolean;
+  best_score: number | null;
+  attempts: number;
+  lesson: { title: string; href: string } | null;
+}
+
+export interface WorldProject {
+  slug: string;
+  difficulty: string;
+  minutes: number;
+  title: string;
+  brief: string;
+  objectives: string[];
+  materials: string[];
+  result: string;
+  workshop: string;
+  challenge: string;
+  steps: number;
+  href: string;
+  prerequisites: PathItem[];
+  kept: number;
+  passed: boolean;
+}
+
+export interface WorldSkill {
+  id: string;
+  slug: string;
+  name: string;
+  difficulty: string;
+  mastery?: number;
+  state?: "solid" | "growing" | "untouched";
+  exercises?: number;
+  proven?: number;
+  tried?: number;
+}
+
+export type CycleStep = "discover" | "understand" | "watch" | "explore" | "ask" | "practise" | "feedback" | "challenge" | "project" | "track";
+
+export interface World extends CraftCard {
+  facts: { text: string; source: number | null }[];
+  open_questions: string[];
+  sources: PublicSource[];
+  tools: { id: string; name: string }[];
+  materials: { id: string; name: string }[];
+  safety_notice: string;
+  courses: (CourseCard & { done: number; resume: string | null; figures: number })[];
+  workshops: (WorkshopCard & { challenges: WorldChallenge[] })[];
+  recordings: SourceCard[];
+  skills: WorldSkill[];
+  siblings: CraftCard[];
+  paths: { slug: string; title: string; description: string; difficulty: string; items: PathItem[]; done: number; minutes: number }[];
+  projects: WorldProject[];
+  cycle: { step: CycleStep; count: number; open: boolean; href: string | null }[];
+  open_steps: number;
+  mentor: { passages: number; open: boolean };
+  next: { reason: string; title: string; type: string; href: string | null; path?: string; position?: number; of?: number } | null;
+  signed_in: boolean;
+}
+
+export interface User {
+  id: string;
+  email: string;
+  full_name: string;
+  language: "en" | "fr" | "ar";
+  roles: string[];
+  email_verified: boolean;
+  is_demo: boolean;
+}
+
+export interface Citation {
+  n: number;
+  kind: "lesson" | "transcript" | "craft";
+  title: string;
+  quote: string;
+  relevance: number;
+  href?: string | null;
+  context?: string;
+  start_seconds?: number | null;
+}
+
+export interface SearchResult {
+  query: string;
+  grounded: boolean;
+  related: boolean;
+  hits: Citation[];
+}

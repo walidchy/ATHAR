@@ -1,0 +1,132 @@
+import Link from "next/link";
+import type { CSSProperties, ReactNode } from "react";
+import { Star, STAR_POINTS } from "@/components/Logo";
+import { Pattern } from "@/components/Pattern";
+import { cx } from "@/lib/format";
+import type { Environment, Level } from "@/lib/types";
+
+/** Colours of the four levels. Checked for colour-blind separation on both themes; see globals.css. */
+export const GLAZE: Record<Level, string> = {
+  named: "var(--level-named)", sourced: "var(--level-sourced)", recorded: "var(--level-recorded)", taught: "var(--level-taught)",
+};
+
+/**
+ * The star of a level. A craft nobody has recorded is an empty outline: the difference is a shape,
+ * so it does not depend on telling colours apart.
+ */
+export function LevelStar({ level, size = 14, ring, onDark = false, className, style }: {
+  level: Level; size?: number; ring?: string; onDark?: boolean; className?: string; style?: CSSProperties;
+}) {
+  const hollow = level === "named";
+  return (
+    <svg width={size} height={size} viewBox="-6 -6 60 60" aria-hidden="true" className={cx("inline-block shrink-0", className)} style={style}>
+      {ring && <polygon points={STAR_POINTS} fill={ring} stroke={ring} strokeWidth="11" strokeLinejoin="round" />}
+      <polygon points={STAR_POINTS} fill={hollow ? "none" : GLAZE[level]} stroke={hollow ? (onDark ? "#cdbfa9" : "var(--level-named)") : "none"} strokeWidth={hollow ? 6 : 0} strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** A craft's place on the wall: raw clay until someone records it. */
+export function LevelMark({ level, label, size = 14, onDark = false }: { level: Level; label: string; size?: number; onDark?: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-[0.8rem] font-semibold">
+      <LevelStar level={level} size={size} onDark={onDark} />
+      {label}
+    </span>
+  );
+}
+
+/** Everything inside takes the colours of one craft's workshop. */
+export function EnvScope({ env, className, style, children, as: Tag = "div" }: {
+  env: Environment; className?: string; style?: CSSProperties; children: ReactNode; as?: "div" | "section" | "article" | "main";
+}) {
+  const vars = {
+    "--env-accent": env.accent, "--env-accent2": env.accent2, "--env-surface-light": env.surface, "--env-deep": env.deep, "--env-ink": env.ink,
+  } as CSSProperties;
+  return <Tag className={cx("env", className)} style={{ ...vars, ...style }}>{children}</Tag>;
+}
+
+/** The dark face of a workshop: its deep colour with its surface drawn on it. */
+export function EnvPanel({ env, className, children, strength = 0.2, scale = 1 }: {
+  env: Environment; className?: string; children: ReactNode; strength?: number; scale?: number;
+}) {
+  return (
+    <div className={cx("relative isolate overflow-hidden text-[#F5EFE4]", className)} style={{ background: env.deep }}>
+      <div className="pointer-events-none absolute inset-0 -z-10" style={{ color: env.accent2, opacity: strength }}>
+        <Pattern id={env.pattern} scale={scale} />
+      </div>
+      <div className="pointer-events-none absolute inset-0 -z-10" style={{ background: `linear-gradient(100deg, ${env.deep} 18%, transparent 72%)` }} />
+      {children}
+    </div>
+  );
+}
+
+export function Meter({ value, label, className }: { value: number; label?: string; className?: string }) {
+  const percent = Math.max(0, Math.min(100, Math.round(value)));
+  return (
+    <div className={cx("h-1.5 w-full", className)} style={{ background: "color-mix(in srgb, var(--env-accent) 22%, transparent)" }} role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
+      <div className="h-full bg-[var(--env-accent)] transition-[width] duration-500" style={{ width: `${percent}%` }} />
+    </div>
+  );
+}
+
+export function Spinner({ label }: { label: string }) {
+  return (
+    <span role="status" className="inline-flex items-center gap-2 text-sm text-muted">
+      <Star size={16} className="animate-spin text-[var(--env-accent)] [animation-duration:1.6s]" />
+      {label}
+    </span>
+  );
+}
+
+export function Notice({ tone = "info", title, children, action }: { tone?: "info" | "warn" | "ok"; title?: string; children?: ReactNode; action?: ReactNode }) {
+  const edge = tone === "warn" ? "var(--warn)" : tone === "ok" ? "var(--ok)" : "var(--env-accent2)";
+  return (
+    <div className="panel flex flex-wrap items-start gap-x-4 gap-y-2 p-4" style={{ borderInlineStartWidth: 4, borderInlineStartColor: edge }} role={tone === "warn" ? "alert" : "note"}>
+      <div className="min-w-0 flex-1">
+        {title && <p className="font-semibold">{title}</p>}
+        {children && <div className="text-[0.95rem] text-muted">{children}</div>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export function Empty({ title, body, action }: { title: string; body?: string; action?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-3 border border-dashed border-line px-6 py-12 text-center">
+      <Star size={30} className="text-[var(--line)]" />
+      <p className="display text-xl">{title}</p>
+      {body && <p className="max-w-md text-muted">{body}</p>}
+      {action}
+    </div>
+  );
+}
+
+export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={cx("eyebrow flex items-center gap-2", className)}>
+      <span className="inline-block h-px w-8 bg-current opacity-60" />
+      {children}
+    </p>
+  );
+}
+
+export function Crumbs({ items }: { items: { href?: string; label: string }[] }) {
+  return (
+    <nav aria-label="Breadcrumb" className="text-sm text-muted">
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        {items.map((item, i) => (
+          <li key={i} className="flex items-center gap-2">
+            {i > 0 && <span aria-hidden="true">/</span>}
+            {item.href ? <Link href={item.href} className="underline-offset-4 hover:underline">{item.label}</Link> : <span aria-current="page" className="text-fg">{item.label}</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+export function Skeleton({ className }: { className?: string }) {
+  return <div className={cx("skeleton", className)} aria-hidden="true" />;
+}

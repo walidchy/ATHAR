@@ -1,0 +1,68 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+
+export class ApiError extends Error {
+  constructor(public status: number, public detail: unknown) {
+    super(typeof detail === "string" ? detail : (detail as { message?: string } | null)?.message ?? `Request failed (${status})`);
+  }
+}
+
+const lang = () => (typeof document === "undefined" ? "en" : document.documentElement.lang || "en");
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const raw = typeof Blob !== "undefined" && body instanceof Blob;
+  const response = await fetch(`/api/v1${path}`, {
+    method,
+    credentials: "same-origin",
+    headers: { "x-athar-lang": lang(), ...(body !== undefined && !raw ? { "content-type": "application/json" } : {}) },
+    body: body === undefined ? undefined : raw ? (body as Blob) : JSON.stringify(body),
+  });
+  if (response.status === 204) return undefined as T;
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw new ApiError(response.status, data?.detail ?? data);
+  return data as T;
+}
+
+export const api = {
+  get: <T,>(path: string) => request<T>("GET", path),
+  post: <T,>(path: string, body?: unknown) => request<T>("POST", path, body ?? {}),
+  put: <T,>(path: string, body?: unknown) => request<T>("PUT", path, body ?? {}),
+  patch: <T,>(path: string, body?: unknown) => request<T>("PATCH", path, body ?? {}),
+  del: <T,>(path: string, body?: unknown) => request<T>("DELETE", path, body),
+};
+
+/** Load a resource, reload it on demand, and keep the last value while reloading. */
+export function useApi<T>(path: string | null, initial?: T) {
+  const [data, setData] = useState<T | undefined>(initial);
+  const [error, setError] = useState<ApiError | null>(null);
+  const [loading, setLoading] = useState(path !== null && initial === undefined);
+  const latest = useRef(0);
+  const reload = useCallback(async () => {
+    if (path === null) return;
+    const ticket = ++latest.current;
+    setLoading(true);
+    try {
+      const value = await api.get<T>(path);
+      if (ticket === latest.current) {
+        setData(value);
+        setError(null);
+      }
+    } catch (e) {
+      if (ticket === latest.current) setError(e instanceof ApiError ? e : new ApiError(0, "The server cannot be reached."));
+    } finally {
+      if (ticket === latest.current) setLoading(false);
+    }
+  }, [path]);
+  const first = useRef(true);
+  useEffect(() => {
+    // data rendered by the server is kept; everything else is fetched here
+    if (first.current && initial !== undefined) {
+      first.current = false;
+      return;
+    }
+    first.current = false;
+    void reload();
+  }, [reload]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { data, error, loading, reload, setData };
+}
