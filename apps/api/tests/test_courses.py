@@ -1,0 +1,196 @@
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from app.core.config import content_root
+from tests.conftest import API, new_account
+
+FIGURES = {"khatam", "family", "vertex", "symmetry", "layers", "cell", "moisture", "tenon", "diagonals", "closing", "crossing", "walking", "stumble", "point"}
+
+
+def content(course: str) -> dict:
+    return json.loads((content_root() / "courses" / f"{course}.json").read_text(encoding="utf-8"))
+
+
+def right_answers(course: str, lesson: str) -> list:
+    return [q["answer"] for l in content(course)["lessons"] if l["slug"] == lesson for q in l["quiz"]]
+
+
+def pass_quiz(client, course: str, lesson: str) -> dict:
+    page = client.get(f"{API}/courses/{course}/lessons/{lesson}").json()
+    quiz = client.get(f"{API}/quizzes/{page['quiz_id']}").json()
+    answers = dict(zip([q["id"] for q in quiz["questions"]], right_answers(course, lesson), strict=True))
+    done = client.post(f"{API}/quizzes/{page['quiz_id']}/submit", json={"answers": answers})
+    assert done.status_code == 200, done.text
+    return done.json()
+
+
+def keys(value) -> set[str]:
+    """Every key used anywhere inside a JSON value."""
+    if isinstance(value, dict):
+        return set(value) | {k for v in value.values() for k in keys(v)}
+    if isinstance(value, list):
+        return {k for v in value for k in keys(v)}
+    return set()
+
+
+def test_the_catalogue_is_what_the_content_folder_published(visitor):
+    courses = visitor.get(f"{API}/courses").json()
+    assert [c["slug"] for c in courses] == ["geometry-of-a-wall", "a-joint-that-holds", "reading-a-cloth"]
+    assert [c["lesson_count"] for c in courses] == [6, 4, 4]
+    assert all(c["languages"] == ["en", "fr", "ar"] and c["version"] == 1 and c["progress"] is None for c in courses)
+
+
+def test_a_course_page_lists_objectives_safety_and_lessons(visitor):
+    course = visitor.get(f"{API}/courses/a-joint-that-holds?lang=fr").json()
+    assert course["objectives"] and course["safety_notice"]
+    assert course["craft"]["slug"] == "cedar-woodwork"
+    assert [l["slug"] for m in course["modules"] for l in m["lessons"]] == ["wood-keeps-moving", "one-third", "two-diagonals", "order-of-hands"]
+    assert visitor.get(f"{API}/courses/not-a-course").status_code == 404
+
+
+def test_every_lesson_is_complete_in_three_languages(visitor):
+    seen = set()
+    for course in visitor.get(f"{API}/courses").json():
+        detail = visitor.get(f"{API}/courses/{course['slug']}").json()
+        for lesson in (l for m in detail["modules"] for l in m["lessons"]):
+            pages = {lang: visitor.get(f"{API}/courses/{course['slug']}/lessons/{lesson['slug']}?lang={lang}").json() for lang in ("en", "fr", "ar")}
+            assert len({p["title"] for p in pages.values()}) == 3, lesson["slug"]
+            for lang, page in pages.items():
+                assert page["served_language"] == lang and page["citations"], (lesson["slug"], lang)
+                for block in page["blocks"]:
+                    text = block.get("body") or block.get("caption") or block.get("prompt")
+                    assert block["type"] == "terms" or (isinstance(text, str) and text), (lesson["slug"], lang, block["type"])
+                seen |= {b["figure"] for b in page["blocks"] if b["type"] == "figure"}
+            assert pages["en"]["quiz_id"]
+    # the web app has to draw exactly these
+    assert seen == FIGURES
+
+
+def test_a_lesson_page_knows_its_neighbours_and_its_studio(visitor):
+    page = visitor.get(f"{API}/courses/geometry-of-a-wall/lessons/one-measure").json()
+    assert (page["position"], page["total"]) == (2, 6)
+    assert page["previous"]["slug"] == "two-squares" and page["next"]["slug"] == "three-hundred-and-sixty"
+    assert page["progress"] is None and page["video"] is None
+    shop = next(b for b in page["blocks"] if b["type"] == "workshop")
+    assert shop["slug"] == "zellige" and shop["challenge"]
+    assert visitor.get(f"{API}/courses/geometry-of-a-wall/lessons/nope").status_code == 404
+
+
+def test_a_quiz_never_sends_its_answers(visitor):
+    for course, lesson in (("geometry-of-a-wall", "one-measure"), ("geometry-of-a-wall", "face-down"), ("a-joint-that-holds", "one-third")):
+        page = visitor.get(f"{API}/courses/{course}/lessons/{lesson}").json()
+        quiz = visitor.get(f"{API}/quizzes/{page['quiz_id']}")
+        assert not {"answer", "explanation", "solution", "match", "tolerance"} & keys(quiz.json())
+        for question in quiz.json()["questions"]:
+            assert set(question) <= {"id", "type", "prompt", "options", "unit", "figure", "targets"}
+    # the order question is not handed over already sorted
+    page = visitor.get(f"{API}/courses/geometry-of-a-wall/lessons/face-down").json()
+    order = next(q for q in visitor.get(f"{API}/quizzes/{page['quiz_id']}").json()["questions"] if q["type"] == "order")
+    assert [o["key"] for o in order["options"]] != right_answers("geometry-of-a-wall", "face-down")[0]
+
+
+def test_marking_happens_on_the_server_for_every_kind_of_question():
+    client, _ = new_account()
+    assert client.post(f"{API}/courses/geometry-of-a-wall/enroll").status_code == 200
+    # number, single, true/false
+    first = pass_quiz(client, "geometry-of-a-wall", "two-squares")
+    assert first["score"] == 100 and first["passed"] and all(r["correct"] and r["explanation"] for r in first["results"])
+    # match + single; multiple; order
+    for lesson in ("one-measure", "three-hundred-and-sixty", "face-down"):
+        assert pass_quiz(client, "geometry-of-a-wall", lesson)["score"] == 100
+    assert client.get(f"{API}/enrollments/geometry-of-a-wall").json()["percent"] == pytest.approx(66.7, abs=0.1)
+
+
+@pytest.mark.parametrize("given,correct", [
+    (45, True), ("45", True), ("45,4", True), (45.5, True), (46, False), ("forty-five", False), (None, False), (True, False), ([45], False), (float("1e400"), False),
+])
+def test_a_number_is_marked_within_its_tolerance(learner, given, correct):
+    page = learner.get(f"{API}/courses/geometry-of-a-wall/lessons/two-squares").json()
+    question = learner.get(f"{API}/quizzes/{page['quiz_id']}").json()["questions"][0]
+    body = json.dumps({"answer": given}) if given == given and given not in (float("inf"),) else '{"answer": 1e400}'
+    answer = learner.post(f"{API}/quizzes/questions/{question['id']}/check", content=body, headers={"content-type": "application/json"})
+    assert answer.status_code in (200, 422)
+    if answer.status_code == 200:
+        assert answer.json()["correct"] is correct and answer.json()["solution"] == ["45 °"]
+
+
+def test_wrong_answers_fail_and_show_the_explanation():
+    client, _ = new_account()
+    page = client.get(f"{API}/courses/geometry-of-a-wall/lessons/one-measure").json()
+    quiz = client.get(f"{API}/quizzes/{page['quiz_id']}").json()
+    match = next(q for q in quiz["questions"] if q["type"] == "match")
+    swapped = {"louza": "90", "saft": "45", "octagon": "135"}
+    done = client.post(f"{API}/quizzes/{page['quiz_id']}/submit", json={"answers": {match["id"]: swapped}}).json()
+    assert done["passed"] is False and done["score"] == 0
+    assert all(r["explanation"] and r["solution"] for r in done["results"])
+    assert client.get(f"{API}/courses/geometry-of-a-wall/lessons/one-measure").json()["progress"] == {
+        "completed": False, "playback_seconds": 0, "quiz_passed": False}
+
+
+def test_a_lesson_with_a_quiz_is_finished_by_passing_it_not_by_a_click():
+    client, _ = new_account()
+    page = client.get(f"{API}/courses/reading-a-cloth/lessons/over-under").json()
+    assert client.post(f"{API}/lessons/{page['id']}/progress", json={"completed": True}).status_code == 409
+    saved = client.post(f"{API}/lessons/{page['id']}/progress", json={"playback_seconds": 12.5})
+    assert saved.status_code == 200 and saved.json()["completed"] is False
+    result = pass_quiz(client, "reading-a-cloth", "over-under")
+    assert result["course_percent"] == 25.0
+    after = client.get(f"{API}/courses/reading-a-cloth/lessons/over-under").json()["progress"]
+    assert after == {"completed": True, "playback_seconds": 12.5, "quiz_passed": True}
+    assert client.post(f"{API}/lessons/not-a-lesson/progress", json={"completed": True}).status_code == 404
+
+
+def test_finishing_a_course_shows_on_the_dashboard_and_in_the_skills():
+    client, _ = new_account()
+    empty = client.get(f"{API}/dashboard").json()
+    assert empty["courses"] == [] and empty["tiles"] == [] and all(a["earned_at"] is None for a in empty["achievements"])
+    assert empty["recommendations"], "a newcomer is offered somewhere to start"
+    earned = []
+    for lesson in ("over-under", "the-walking-line", "the-cloth-tells", "there-and-back"):
+        earned += pass_quiz(client, "reading-a-cloth", lesson)["earned"]
+    assert "course_finished" in earned
+    board = client.get(f"{API}/dashboard").json()
+    course = next(c for c in board["courses"] if c["slug"] == "reading-a-cloth")
+    assert course["percent"] == 100 and course["completed"] is True
+    assert sorted(t["ref"] for t in board["tiles"]) == sorted(["over-under", "the-walking-line", "the-cloth-tells", "there-and-back"])
+    skills = [s for s in client.get(f"{API}/skills").json() if s["craft_slug"] == "hand-weaving"]
+    assert skills and all(0 <= s["mastery"] <= 1 and s["proven"] <= s["tried"] <= s["exercises"] for s in skills)
+    assert any(s["proven"] > 0 for s in skills) and all(s["state"] in ("solid", "growing", "untouched") for s in skills)
+    # the public list shows the same course as done for this learner only
+    mine = next(c for c in client.get(f"{API}/courses").json() if c["slug"] == "reading-a-cloth")
+    assert mine["progress"]["percent"] == 100 and len(mine["progress"]["completed_lessons"]) == 4
+
+
+def test_notes_and_bookmarks_belong_to_their_owner():
+    a, _ = new_account()
+    b, _ = new_account()
+    lesson = a.get(f"{API}/courses/geometry-of-a-wall/lessons/two-squares").json()
+    note = a.post(f"{API}/notes", json={"lesson_id": lesson["id"], "content": "Turn by 45°, not 90°.", "at_seconds": None}).json()
+    assert a.get(f"{API}/notes?lesson_id={lesson['id']}").json()[0]["content"] == "Turn by 45°, not 90°."
+    assert a.get(f"{API}/notes").json()[0]["href"] == "/learn/geometry-of-a-wall/two-squares"
+    assert b.get(f"{API}/notes").json() == []
+    assert b.patch(f"{API}/notes/{note['id']}", json={"content": "mine now"}).status_code == 404
+    assert b.delete(f"{API}/notes/{note['id']}").status_code == 404
+    assert a.patch(f"{API}/notes/{note['id']}", json={"content": "Turn by 45°."}).json()["content"] == "Turn by 45°."
+    assert a.post(f"{API}/bookmarks", json={"item_type": "craft", "item_id": "zellige-fes"}).json() == {"saved": True}
+    assert a.post(f"{API}/bookmarks", json={"item_type": "lesson", "item_id": lesson["id"]}).json() == {"saved": True}
+    assert {x["href"] for x in a.get(f"{API}/bookmarks").json()} == {"/crafts/zellige-fes", "/learn/geometry-of-a-wall/two-squares"}
+    assert a.post(f"{API}/bookmarks", json={"item_type": "craft", "item_id": "zellige-fes"}).json() == {"saved": False}
+    assert a.delete(f"{API}/notes/{note['id']}").status_code == 204 and a.get(f"{API}/notes").json() == []
+
+
+def test_learning_paths_point_at_real_lessons_and_challenges(visitor):
+    paths = visitor.get(f"{API}/paths").json()
+    assert [p["slug"] for p in paths] == ["discover-zellige", "compose-a-panel", "first-stool", "first-cloth"]
+    for path in paths:
+        for item in path["items"]:
+            if item["type"] == "lesson":
+                _, _, course, lesson = item["href"].split("/")
+                assert visitor.get(f"{API}/courses/{course}/lessons/{lesson}").status_code == 200, item
+                assert item["minutes"] > 0
+            else:
+                shop = visitor.get(f"{API}/workshops/{item['workshop']}").json()
+                assert item["title"] in [c["id"] for c in shop["definition"]["challenges"]], item
