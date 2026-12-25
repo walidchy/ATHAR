@@ -1,0 +1,175 @@
+{
+  "note": "A project is a piece a learner makes alone, kept in their portfolio. Each step names the line of the engine's verdict that proves it, so progress is observed, never declared.",
+  "projects": [
+    {
+      "slug": "a-panel-of-your-own",
+      "craft": "zellige-fes",
+      "workshop": "zellige",
+      "challenge": "free",
+      "difficulty": "intermediate",
+      "minutes": 25,
+      "title": {"en": "A panel of your own", "fr": "Un panneau à vous", "ar": "لوحٌ من تأليفك"},
+      "brief": {
+        "en": "Compose a panel that would hold on a wall: joined, without holes or overlaps, with a symmetry you chose on purpose. Keep it with the list of pieces a cutter would need.",
+        "fr": "Composez un panneau qui tiendrait au mur : jointif, sans trou ni chevauchement, avec une symétrie choisie. Gardez-le avec la liste des pièces qu'un tailleur devrait couper.",
+        "ar": "ألّف لوحاً يثبت على الجدار: متصلاً بلا ثقوب ولا تراكب، بتماثل اخترته عن قصد. احتفظ به مع قائمة القطع التي يحتاج القاطع إلى قطعها."
+      },
+      "objectives": [
+        {"en": "Build from one cell that repeats, instead of placing tiles one by one.", "fr": "Construire à partir d'une cellule qui se répète, plutôt que carreau par carreau.", "ar": "البناء انطلاقاً من خلية تتكرر بدل وضع القطع واحدة واحدة."},
+        {"en": "Use symmetry as a tool to check your own work.", "fr": "Utiliser la symétrie comme outil de contrôle de son propre travail.", "ar": "استعمال التماثل أداةً لمراقبة عملك."},
+        {"en": "Read the cutting list of a panel: how many pieces of each shape and glaze.", "fr": "Lire la liste de coupe d'un panneau : combien de pièces de chaque forme et de chaque émail.", "ar": "قراءة قائمة قطع اللوح: كم قطعة من كل شكل ومن كل لون."}
+      ],
+      "prerequisites": [
+        {"type": "lesson", "course": "geometry-of-a-wall", "ref": "two-squares"},
+        {"type": "lesson", "course": "geometry-of-a-wall", "ref": "mirror-or-turn"},
+        {"type": "challenge", "course": "zellige", "ref": "four-safts"}
+      ],
+      "materials": [
+        {"en": "The seven shapes of the family, all cut from one edge length", "fr": "Les sept formes de la famille, toutes taillées sur une même longueur de côté", "ar": "الأشكال السبعة للعائلة، كلها مقطوعة على طول ضلع واحد"},
+        {"en": "Two to five glazes", "fr": "Deux à cinq émaux", "ar": "من لونين إلى خمسة ألوان"},
+        {"en": "No frame: the edge of the panel is yours to decide", "fr": "Aucun cadre : le bord du panneau est votre décision", "ar": "بلا إطار: حدّ اللوح قرارك أنت"}
+      ],
+      "steps": [
+        {
+          "criterion": "ambition",
+          "title": {"en": "Lay a first cell", "fr": "Poser une première cellule", "ar": "ضع خلية أولى"},
+          "body": {"en": "Start with a khatam and surround it. Twelve pieces is where a panel begins.", "fr": "Commencez par un khatam et entourez-le. Un panneau commence à douze pièces.", "ar": "ابدأ بخاتم وأحِطه بالقطع. اللوح يبدأ من اثنتي عشرة قطعة."}
+        },
+        {
+          "criterion": "fit",
+          "title": {"en": "Let edges meet, never overlap", "fr": "Des côtés qui se touchent, jamais qui se chevauchent", "ar": "أضلاع تتلامس ولا تتراكب"},
+          "body": {"en": "Pieces snap edge to edge. Two tiles cannot share one place.", "fr": "Les pièces s'aimantent côté contre côté. Deux carreaux ne peuvent pas occuper la même place.", "ar": "تلتصق القطع ضلعاً بضلع. لا تشغل قطعتان المكان نفسه."}
+        },
+        {
+          "criterion": "joined",
+          "title": {"en": "Close every joint", "fr": "Fermer tous les joints", "ar": "أغلق كل الفواصل"},
+          "body": {"en": "One single panel, with no hole enclosed inside it.", "fr": "Un seul panneau, sans aucun trou enfermé.", "ar": "لوح واحد لا ثقب محصوراً داخله."}
+        },
+        {
+          "criterion": "symmetry",
+          "title": {"en": "Choose a symmetry", "fr": "Choisir une symétrie", "ar": "اختر تماثلاً"},
+          "body": {"en": "Half a turn at least: turn the panel in your mind and nothing should change, glazes included.", "fr": "Un demi-tour au moins : faites tourner le panneau en pensée, rien ne doit changer, émaux compris.", "ar": "نصف دورة على الأقل: أدر اللوح ذهنياً ولا ينبغي أن يتغير شيء، حتى الألوان."}
+        },
+        {
+          "criterion": "palette",
+          "title": {"en": "Hold your palette", "fr": "Tenir sa palette", "ar": "اضبط ألوانك"},
+          "body": {"en": "Two to five glazes. Restraint is what lets a wall be read from far away.", "fr": "Deux à cinq émaux. La retenue est ce qui rend un mur lisible de loin.", "ar": "من لونين إلى خمسة. الاقتصاد في اللون هو ما يجعل الجدار مقروءاً من بعيد."}
+        }
+      ],
+      "result": {
+        "en": "A saved panel with its score, its symmetry and its cutting list. You decide whether it is public.",
+        "fr": "Un panneau enregistré avec son score, sa symétrie et sa liste de coupe. Vous décidez s'il est public.",
+        "ar": "لوح محفوظ مع نتيجته وتماثله وقائمة قطعه. أنت من يقرر إن كان علنياً."
+      }
+    },
+    {
+      "slug": "a-stool-assembled-dry",
+      "craft": "cedar-woodwork",
+      "workshop": "woodworking",
+      "challenge": "stool",
+      "difficulty": "advanced",
+      "minutes": 30,
+      "title": {"en": "A stool, assembled dry", "fr": "Un tabouret, monté à blanc", "ar": "كرسي مركّب دون غراء"},
+      "brief": {
+        "en": "Eleven parts and sixteen joints. Plan the order, assemble without a single refused move, and leave with the cutting list.",
+        "fr": "Onze pièces et seize assemblages. Prévoyez l'ordre, montez sans un seul geste refusé, et repartez avec la liste de débit.",
+        "ar": "إحدى عشرة قطعة وست عشرة وصلة. خطّط للترتيب وركّب دون أي حركة مرفوضة، واخرج بقائمة القطع."
+      },
+      "objectives": [
+        {"en": "Plan an assembly before touching a part.", "fr": "Prévoir un montage avant de toucher une pièce.", "ar": "التخطيط للتركيب قبل لمس أي قطعة."},
+        {"en": "Explain why one push can only close parallel joints.", "fr": "Expliquer pourquoi une poussée ne ferme que des assemblages parallèles.", "ar": "شرح لماذا لا تغلق الدفعة الواحدة إلا وصلات متوازية."},
+        {"en": "Read a cutting list: part, number, length, width, thickness.", "fr": "Lire une liste de débit : pièce, nombre, longueur, largeur, épaisseur.", "ar": "قراءة قائمة القطع: القطعة والعدد والطول والعرض والسُّمك."}
+      ],
+      "prerequisites": [
+        {"type": "lesson", "course": "a-joint-that-holds", "ref": "one-third"},
+        {"type": "challenge", "course": "woodworking", "ref": "mark-tenon"},
+        {"type": "challenge", "course": "woodworking", "ref": "square-frame"},
+        {"type": "lesson", "course": "a-joint-that-holds", "ref": "order-of-hands"}
+      ],
+      "materials": [
+        {"en": "4 legs, 36 × 36 mm, 420 mm long", "fr": "4 pieds, 36 × 36 mm, longueur 420 mm", "ar": "4 أرجل، 36 × 36 مم، طولها 420 مم"},
+        {"en": "4 rails, 60 × 20 mm, 224 mm between shoulders and a 24 mm tenon at each end", "fr": "4 traverses, 60 × 20 mm, 224 mm entre épaulements et un tenon de 24 mm à chaque bout", "ar": "4 عوارض، 60 × 20 مم، 224 مم بين الكتفين ولسان من 24 مم في كل طرف"},
+        {"en": "2 stretchers, 28 × 20 mm, same length as the rails", "fr": "2 entretoises, 28 × 20 mm, même longueur que les traverses", "ar": "دعامتان، 28 × 20 مم، بطول العوارض نفسه"},
+        {"en": "1 seat, 330 × 330 mm, 28 mm thick", "fr": "1 assise, 330 × 330 mm, épaisseur 28 mm", "ar": "مقعد واحد، 330 × 330 مم، سُمكه 28 مم"}
+      ],
+      "steps": [
+        {
+          "criterion": "parts",
+          "title": {"en": "Two ladders first", "fr": "Deux échelles d'abord", "ar": "سُلّمان أولاً"},
+          "body": {"en": "Front: two legs with a rail and a stretcher between them. Back: the same, on the second bench.", "fr": "Devant : deux pieds avec une traverse et une entretoise entre eux. Derrière : la même chose, sur le second établi.", "ar": "الأمام: رِجلان بينهما عارضة ودعامة. الخلف: الشيء نفسه على الطاولة الثانية."}
+        },
+        {
+          "criterion": "joints",
+          "title": {"en": "The sides, then one push", "fr": "Les côtés, puis une seule poussée", "ar": "الجانبان ثم دفعة واحدة"},
+          "body": {"en": "Fit the side rails into one ladder, then bring the other ladder over in a single closing move.", "fr": "Placez les traverses de côté dans une échelle, puis rapprochez l'autre échelle en un seul geste de fermeture.", "ar": "ضع العارضتين الجانبيتين في سُلّم ثم قرّب السُّلّم الآخر بحركة إغلاق واحدة."}
+        },
+        {
+          "criterion": "clean",
+          "title": {"en": "No refused move", "fr": "Aucun geste refusé", "ar": "بلا حركة مرفوضة"},
+          "body": {"en": "Each refused move is a joint that would have broken or a part with no room to enter. Plan until there are none.", "fr": "Chaque geste refusé est un assemblage qui aurait cassé ou une pièce sans place pour entrer. Prévoyez jusqu'à ce qu'il n'en reste aucun.", "ar": "كل حركة مرفوضة هي وصلة كانت ستنكسر أو قطعة لا مجال لدخولها. خطّط حتى لا يبقى منها شيء."}
+        }
+      ],
+      "result": {
+        "en": "The assembled stool with its order of assembly and its cutting list, kept in your portfolio.",
+        "fr": "Le tabouret monté avec son ordre de montage et sa liste de débit, conservé dans votre portfolio.",
+        "ar": "الكرسي المركّب مع ترتيب تركيبه وقائمة قطعه، محفوظاً في ملف أعمالك."
+      }
+    },
+    {
+      "slug": "a-cloth-that-holds",
+      "craft": "hand-weaving",
+      "workshop": "loom",
+      "challenge": "free",
+      "difficulty": "intermediate",
+      "minutes": 20,
+      "title": {"en": "A cloth that holds", "fr": "Une étoffe qui tient", "ar": "قماش متماسك"},
+      "brief": {
+        "en": "Thread, tie up and weave a cloth of your own design. The loom checks only what a weaver checks: no thread left loose, no float too long.",
+        "fr": "Enfilez, attachez et tissez une étoffe de votre dessin. Le métier ne vérifie que ce que vérifie une tisserande : aucun fil libre, aucun flotté trop long.",
+        "ar": "مرّر واربط وانسج قماشاً من تصميمك. لا يتحقق النول إلا مما يتحقق منه النسّاج: لا خيط سائب ولا خيط طافٍ أطول من اللازم."
+      },
+      "objectives": [
+        {"en": "Choose a threading, a tie-up and a treadling that work together.", "fr": "Choisir un enfilage, un attachage et un pédalage qui fonctionnent ensemble.", "ar": "اختيار تمرير وربط وترتيب دواسات تعمل معاً."},
+        {"en": "Predict a float before weaving it.", "fr": "Prévoir un flotté avant de le tisser.", "ar": "توقّع الخيط الطافي قبل نسجه."},
+        {"en": "Read your own draft back as a pattern.", "fr": "Relire son propre dessin comme un motif.", "ar": "قراءة مخططك من جديد على أنه نمط."}
+      ],
+      "prerequisites": [
+        {"type": "lesson", "course": "reading-a-cloth", "ref": "over-under"},
+        {"type": "challenge", "course": "loom", "ref": "twill"},
+        {"type": "lesson", "course": "reading-a-cloth", "ref": "the-cloth-tells"}
+      ],
+      "materials": [
+        {"en": "Four shafts and up to eight treadles", "fr": "Quatre lames et jusqu'à huit pédales", "ar": "أربعة إطارات وحتى ثماني دواسات"},
+        {"en": "Twenty warp threads", "fr": "Vingt fils de chaîne", "ar": "عشرون خيط سدى"},
+        {"en": "Six dyed yarns", "fr": "Six fils teints", "ar": "ستة خيوط مصبوغة"}
+      ],
+      "steps": [
+        {
+          "criterion": "length",
+          "title": {"en": "Weave at least twelve picks", "fr": "Tisser au moins douze passages", "ar": "انسج اثنتي عشرة تمريرة على الأقل"},
+          "body": {"en": "A pattern needs room to repeat before you can judge it.", "fr": "Un motif a besoin de place pour se répéter avant d'être jugé.", "ar": "يحتاج النمط إلى مجال ليتكرر قبل أن يُحكم عليه."}
+        },
+        {
+          "criterion": "sheds",
+          "title": {"en": "Open a real shed every time", "fr": "Ouvrir une vraie foule à chaque fois", "ar": "افتح فتحة حقيقية في كل مرة"},
+          "body": {"en": "A treadle that lifts everything, or nothing, holds no weft.", "fr": "Une pédale qui lève tout, ou rien, ne tient aucune trame.", "ar": "الدواسة التي ترفع كل شيء أو لا ترفع شيئاً لا تمسك أي لحمة."}
+        },
+        {
+          "criterion": "floats",
+          "title": {"en": "Keep floats short", "fr": "Garder des flottés courts", "ar": "أبقِ الخيوط الطافية قصيرة"},
+          "body": {"en": "No thread may pass over more than four crossings: a long float catches and pulls.", "fr": "Aucun fil ne doit passer sur plus de quatre croisements : un long flotté s'accroche et tire.", "ar": "لا يمرّ أي خيط فوق أكثر من أربعة تقاطعات: الخيط الطافي الطويل يعلق وينسحب."}
+        },
+        {
+          "criterion": "bound",
+          "title": {"en": "Hold every warp thread", "fr": "Tenir chaque fil de chaîne", "ar": "أمسِك كل خيط سدى"},
+          "body": {"en": "Each warp thread must pass both over and under the weft somewhere in the cloth.", "fr": "Chaque fil de chaîne doit passer à la fois dessus et dessous la trame quelque part dans l'étoffe.", "ar": "يجب أن يمرّ كل خيط سدى فوق اللحمة وتحتها في موضع ما من القماش."}
+        }
+      ],
+      "result": {
+        "en": "Your cloth with its draft, so that it can be woven again on a real loom.",
+        "fr": "Votre étoffe avec son dessin, pour qu'elle puisse être retissée sur un vrai métier.",
+        "ar": "قماشك مع مخططه ليمكن نسجه من جديد على نول حقيقي."
+      }
+    }
+  ]
+}

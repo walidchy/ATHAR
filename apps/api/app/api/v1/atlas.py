@@ -9,7 +9,7 @@ from sqlalchemy import select
 from app.core.deps import Db, Lang, MaybeUser, audit, limit
 from app.core.security import clean_text, validate_external_url
 from app.models.entities import Craft, CraftNomination
-from app.services import library
+from app.services import library, worlds
 
 router = APIRouter(tags=["Atlas"])
 
@@ -38,6 +38,12 @@ def atlas(db: Db, lang: Lang):
 @router.get("/crafts/{slug}")
 def craft(slug: str, db: Db, lang: Lang):
     return library.craft_detail(db, published_craft(db, slug), lang)
+
+
+@router.get("/crafts/{slug}/world")
+def world(slug: str, db: Db, lang: Lang, user: MaybeUser):
+    """The craft as a place to learn, with this learner's standing in it when signed in."""
+    return worlds.world(db, published_craft(db, slug), lang, user)
 
 
 @router.get("/crafts/{slug}/graph")

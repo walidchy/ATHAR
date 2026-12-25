@@ -35,6 +35,7 @@ from app.services.ai.llm import LLMError, ask_llm
 from app.services.publishing import current_snapshot
 from app.services.retrieval.search import Hit, search
 from app.services.retrieval.text import fold, is_arabic, sentences, stem, tokens
+from app.services.simulations import coach, registry
 
 log = logging.getLogger("athar.tutor")
 MODES = ("explain", "example", "guide", "quiz", "mistake", "source")
@@ -261,11 +262,18 @@ def _mistake(db: Session, user: User, lang: Lang) -> Reply:
     wrong = next((a for a in (attempt.answers if attempt else []) if not a.get("correct")), None)
     if session and (wrong is None or (attempt and session.updated_at > attempt.submitted_at)):
         sim = db.get(SimulationDefinition, session.simulation_id)
-        failed = [c["id"] for c in (session.last_verdict or {}).get("criteria", []) if not c.get("ok")]
-        return Reply(
-            say("mistake_shop", lang), "info",
-            payload={"verdict": session.last_verdict, "failed": failed, "href": f"/workshops/{sim.slug}?challenge={session.challenge_id}" if sim else None},
-        )
+        verdict = session.last_verdict or {}
+        failed = [c["id"] for c in verdict.get("criteria", []) if not c.get("ok")]
+        payload: dict[str, Any] = {"verdict": verdict, "failed": failed, "href": f"/workshops/{sim.slug}?challenge={session.challenge_id}" if sim else None}
+        body = say("mistake_shop", lang)
+        challenge = next((c for c in registry.definition(sim)["challenges"] if c["id"] == session.challenge_id), None) if sim else None
+        if challenge and verdict.get("criteria"):
+            # the engine saw it; the coach only puts it into words
+            read = coach.read(sim.kind, challenge, verdict, lang)
+            payload["findings"] = read["findings"]
+            lines = [f"• {f['text']}" + (f" {f['fix']}" if f.get("fix") else "") for f in read["findings"][:4]]
+            body = "\n".join([body, *lines])
+        return Reply(body, "info", payload=payload)
     if wrong is None:
         return Reply(say("mistake_none", lang), "info")
     question = db.get(Question, wrong["question_id"])

@@ -9,11 +9,11 @@ from sqlalchemy import func, select
 
 from app.core.clock import aware
 from app.core.deps import CurrentUser, Db, Lang, MaybeUser, limit
-from app.core.i18n import pick_all
+from app.core.i18n import pick, pick_all
 from app.core.security import clean_text
-from app.models.entities import SimulationDefinition, SimulationSession, Skill, WorkshopProject
-from app.services import learning, library
-from app.services.simulations import registry
+from app.models.entities import Craft, SimulationDefinition, SimulationSession, Skill, WorkshopProject
+from app.services import learning, library, worlds
+from app.services.simulations import coach, registry
 
 router = APIRouter(tags=["Workshops"])
 
@@ -87,7 +87,21 @@ def workshop(slug: str, db: Db, lang: Lang, user: MaybeUser):
         "definition": pick_all(data, lang), "sessions": sessions,
         "challenge_skills": {ch: [pick_all(skills[s].name, lang) for s in slugs if s in skills] for ch, slugs in (sim.challenge_skills or {}).items()},
         "source_id": sim.source_id,
+        "labels": coach.labels(sim.kind, lang),
+        "projects": worlds.brief_for(sim.slug, lang),
+        "craft": library.craft_card(craft, library.craft_levels(db)[craft.id], lang) if (craft := db.get(Craft, sim.craft_id)) else None,
+        "lessons": taught_in(db, sim, lang),
     }
+
+
+def taught_in(db: Db, sim: SimulationDefinition, lang: str) -> dict[str, dict[str, str]]:
+    """For each challenge, the lesson that teaches it."""
+    found: dict[str, dict[str, str]] = {}
+    for course, snap in library.published_courses(db, sim.craft_id):
+        for lesson in (l for m in snap["modules"] for l in m["lessons"]):
+            if lesson.get("workshop_slug") == sim.slug and lesson.get("challenge_id"):
+                found.setdefault(lesson["challenge_id"], {"title": pick(lesson["title"], lang), "href": f"/learn/{course.slug}/{lesson['slug']}"})
+    return found
 
 
 def _session(db: Db, user_id: str, sim: SimulationDefinition, challenge_id: str) -> SimulationSession:
@@ -134,6 +148,20 @@ def validate(slug: str, body: AttemptIn, db: Db, user: MaybeUser, request: Reque
     earned = learning.award(db, user)
     db.commit()
     return verdict | {"saved": True, "best_score": row.best_score, "earned": earned}
+
+
+@router.post("/workshops/{slug}/coach")
+def coach_me(slug: str, body: AttemptIn, db: Db, lang: Lang, user: MaybeUser, request: Request):
+    """The engine's verdict on this exact work, put into words. Nothing is recorded: asking is free."""
+    limit(request, "coach", 120, 60, subject=user.id if user else None)
+    sim = live(db, slug)
+    state = bounded(body.state)
+    verdict = judge(sim, body.challenge_id, state, body.hints_used)
+    challenge = next(c for c in registry.definition(sim)["challenges"] if c["id"] == body.challenge_id)
+    return coach.read(sim.kind, challenge, verdict, lang, state) | {
+        "verdict": verdict, "lesson": taught_in(db, sim, lang).get(body.challenge_id),
+        "learn": pick(challenge.get("learn"), lang) if verdict["passed"] else "",
+    }
 
 
 # ------------------------------------------------------------------ projects

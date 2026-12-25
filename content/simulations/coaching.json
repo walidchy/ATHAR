@@ -1,0 +1,243 @@
+{
+  "note": "Words for what the engines observe. The engine decides; these sentences only read its verdict aloud. Placeholders are filled with numbers from the verdict.",
+  "labels": {
+    "zellige": {
+      "coverage": {"en": "Frame covered", "fr": "Cadre couvert", "ar": "تغطية الإطار"},
+      "inside": {"en": "Inside the frame", "fr": "Dans le cadre", "ar": "داخل الإطار"},
+      "fit": {"en": "No overlap", "fr": "Sans chevauchement", "ar": "بلا تراكب"},
+      "symmetry": {"en": "Symmetry", "fr": "Symétrie", "ar": "التماثل"},
+      "palette": {"en": "Palette", "fr": "Palette", "ar": "الألوان"},
+      "contrast": {"en": "Contrast", "fr": "Contraste", "ar": "التباين"},
+      "ambition": {"en": "Size", "fr": "Ampleur", "ar": "الحجم"},
+      "joined": {"en": "Joined, no holes", "fr": "Jointif, sans trou", "ar": "متصل بلا ثقوب"}
+    },
+    "loom": {
+      "pattern": {"en": "Pattern", "fr": "Motif", "ar": "النمط"},
+      "yarn": {"en": "Yarn", "fr": "Fil", "ar": "الخيط"},
+      "floats": {"en": "Floats", "fr": "Flottés", "ar": "الخيوط الطافية"},
+      "sheds": {"en": "Sheds", "fr": "Foules", "ar": "فتحات النسج"},
+      "length": {"en": "Length", "fr": "Longueur", "ar": "الطول"},
+      "mirror": {"en": "Mirror", "fr": "Miroir", "ar": "الانعكاس"},
+      "yarns": {"en": "Colours", "fr": "Couleurs", "ar": "عدد الألوان"},
+      "bound": {"en": "Every thread held", "fr": "Tous les fils tenus", "ar": "كل الخيوط ممسوكة"}
+    },
+    "woodworking": {
+      "thickness": {"en": "Tenon thickness", "fr": "Épaisseur du tenon", "ar": "سُمك اللسان"},
+      "centred": {"en": "Centred", "fr": "Centrage", "ar": "التوسيط"},
+      "diagonals": {"en": "Equal diagonals", "fr": "Diagonales égales", "ar": "تساوي القطرين"},
+      "reading": {"en": "Reading", "fr": "Lecture", "ar": "القراءة"},
+      "cut": {"en": "Choice of board", "fr": "Choix de la planche", "ar": "اختيار اللوح"},
+      "gap": {"en": "Gap in the groove", "fr": "Jeu dans la rainure", "ar": "الفراغ في المجرى"},
+      "joints": {"en": "Joints closed", "fr": "Assemblages fermés", "ar": "الوصلات المغلقة"},
+      "parts": {"en": "Parts in place", "fr": "Pièces en place", "ar": "القطع في مكانها"},
+      "clean": {"en": "No refused move", "fr": "Aucun geste refusé", "ar": "بلا حركة مرفوضة"}
+    },
+    "process": {
+      "order": {"en": "Order of gestures", "fr": "Ordre des gestes", "ar": "ترتيب الحركات"},
+      "ends": {"en": "First and last gesture", "fr": "Premier et dernier geste", "ar": "الحركة الأولى والأخيرة"},
+      "tools": {"en": "Tools", "fr": "Outils", "ar": "الأدوات"}
+    }
+  },
+  "summary": {
+    "passed": {
+      "en": "This piece passes: {score} out of 100.",
+      "fr": "Cette pièce est validée : {score} sur 100.",
+      "ar": "هذه القطعة ناجحة: {score} من 100."
+    },
+    "failed": {
+      "en": "Not yet: {score} out of 100, and {passScore} are needed.",
+      "fr": "Pas encore : {score} sur 100, il en faut {passScore}.",
+      "ar": "ليس بعد: {score} من 100، والمطلوب {passScore}."
+    },
+    "blocked": {
+      "en": "The score is high enough ({score}), but one requirement of this piece is not met.",
+      "fr": "Le score suffit ({score}), mais une exigence de cette pièce n'est pas remplie.",
+      "ar": "النتيجة كافية ({score})، لكن شرطاً من شروط هذه القطعة لم يتحقق."
+    },
+    "hints": {
+      "en": "Hints used cost {hintPenalty} points.",
+      "fr": "Les indices utilisés coûtent {hintPenalty} points.",
+      "ar": "التلميحات المستعملة كلّفت {hintPenalty} نقطة."
+    }
+  },
+  "messages": {
+    "zellige.empty": {
+      "text": {"en": "The bench is empty. Drag a piece from the tray onto it.", "fr": "L'établi est vide. Faites glisser une pièce du plateau.", "ar": "الطاولة فارغة. اسحب قطعة من الصينية إليها."}
+    },
+    "zellige.coverage.gap": {
+      "text": {"en": "Part of the frame is still bare: {percent}% of it is covered.", "fr": "Une partie du cadre est encore nue : {percent} % est couvert.", "ar": "جزء من الإطار ما زال عارياً: المغطى منه {percent}٪."},
+      "fix": {"en": "Look for bare plaster inside the outline and slide a piece into it. A piece snaps when one of its edges meets a neighbour's.", "fr": "Cherchez le plâtre nu à l'intérieur du tracé et glissez-y une pièce. Elle s'aimante quand un de ses côtés rencontre celui d'une voisine.", "ar": "ابحث عن الجبس العاري داخل الخط وأدخل فيه قطعة. تلتصق القطعة حين يلاقي أحد أضلاعها ضلع جارتها."}
+    },
+    "zellige.inside.spill": {
+      "text": {"en": "Pieces reaching outside the frame: {outside}.", "fr": "Pièces qui dépassent du cadre : {outside}.", "ar": "قطع تتجاوز الإطار: {outside}."},
+      "fix": {"en": "Drag them back until they sit entirely inside the outline.", "fr": "Ramenez-les jusqu'à ce qu'elles tiennent entièrement dans le tracé.", "ar": "أعدها حتى تستقر كلها داخل الخط."}
+    },
+    "zellige.fit.overlap": {
+      "text": {"en": "Overlapping pairs: {overlaps}. On a wall, two tiles cannot share one place.", "fr": "Paires qui se chevauchent : {overlaps}. Sur un mur, deux carreaux ne peuvent pas occuper la même place.", "ar": "أزواج متراكبة: {overlaps}. على الجدار لا يمكن لقطعتين أن تشغلا المكان نفسه."},
+      "fix": {"en": "Move one piece of each pair until their edges only touch.", "fr": "Déplacez une pièce de chaque paire jusqu'à ce que leurs côtés se touchent seulement.", "ar": "حرّك قطعة من كل زوج حتى يتلامس الضلعان فقط."}
+    },
+    "zellige.symmetry.shape": {
+      "text": {"en": "The panel should look the same {want} times in a full turn. Its shapes repeat {shape} times.", "fr": "Le panneau doit se retrouver identique {want} fois par tour. Ses formes se répètent {shape} fois.", "ar": "يجب أن يعود اللوح إلى شكله {want} مرات في الدورة الكاملة. أشكاله تتكرر {shape} مرة."},
+      "fix": {"en": "Turn the panel in your mind by one part in {want} of a turn: the piece that does not land on a twin is the one to move.", "fr": "Faites tourner le panneau en pensée d'une part sur {want} de tour : la pièce qui ne retombe pas sur une jumelle est celle à déplacer.", "ar": "أدر اللوح ذهنياً بجزء من {want} من الدورة: القطعة التي لا تقع على توأمها هي التي يجب تحريكها."}
+    },
+    "zellige.symmetry.colour": {
+      "text": {"en": "The shapes turn as they should, but the glazes do not follow: with colours the panel repeats {got} times in a turn, and {want} are asked.", "fr": "Les formes tournent comme il faut, mais les émaux ne suivent pas : avec les couleurs, le panneau se répète {got} fois par tour, et il en faut {want}.", "ar": "الأشكال تدور كما يجب لكن الألوان لا تتبعها: مع الألوان يتكرر اللوح {got} مرة في الدورة والمطلوب {want}."},
+      "fix": {"en": "Compare each piece with the one it lands on after the turn, and give both the same glaze.", "fr": "Comparez chaque pièce à celle sur laquelle elle retombe après la rotation, et donnez-leur le même émail.", "ar": "قارن كل قطعة بالتي تقع عليها بعد الدوران وأعطهما اللون نفسه."}
+    },
+    "zellige.palette.few": {
+      "text": {"en": "Glazes used: {used}. This piece asks for at least {min}.", "fr": "Émaux utilisés : {used}. Cette pièce en demande au moins {min}.", "ar": "الألوان المستعملة: {used}. هذه القطعة تطلب {min} على الأقل."},
+      "fix": {"en": "Recolour some pieces while keeping the symmetry.", "fr": "Changez l'émail de quelques pièces en gardant la symétrie.", "ar": "غيّر لون بعض القطع مع الحفاظ على التماثل."}
+    },
+    "zellige.palette.many": {
+      "text": {"en": "Glazes used: {used}. This piece asks for {max} at most.", "fr": "Émaux utilisés : {used}. Cette pièce en demande {max} au plus.", "ar": "الألوان المستعملة: {used}. هذه القطعة تطلب {max} على الأكثر."},
+      "fix": {"en": "Bring some pieces back to a glaze already on the panel.", "fr": "Ramenez quelques pièces à un émail déjà présent sur le panneau.", "ar": "أعد بعض القطع إلى لون موجود في اللوح."}
+    },
+    "zellige.contrast.clash": {
+      "text": {"en": "Neighbours sharing a glaze: {clashes}.", "fr": "Voisines du même émail : {clashes}.", "ar": "قطع متجاورة باللون نفسه: {clashes}."},
+      "fix": {"en": "Change the glaze of one piece in each pair.", "fr": "Changez l'émail d'une pièce dans chaque paire.", "ar": "غيّر لون قطعة في كل زوج."}
+    },
+    "zellige.ambition.small": {
+      "text": {"en": "Pieces placed: {placed}. A panel starts at {need}.", "fr": "Pièces posées : {placed}. Un panneau commence à {need}.", "ar": "القطع الموضوعة: {placed}. اللوح يبدأ من {need}."}
+    },
+    "zellige.joined.apart": {
+      "text": {"en": "The panel is in {components} separate parts.", "fr": "Le panneau est en {components} parties séparées.", "ar": "اللوح مقسوم إلى {components} أجزاء منفصلة."},
+      "fix": {"en": "Every piece must touch another along a whole edge. Bring the parts together or bridge them.", "fr": "Chaque pièce doit en toucher une autre sur tout un côté. Rapprochez les parties ou reliez-les.", "ar": "يجب أن تلامس كل قطعة أخرى على ضلع كامل. قرّب الأجزاء أو صِل بينها."}
+    },
+    "zellige.joined.holes": {
+      "text": {"en": "Holes enclosed in the panel: {holes}.", "fr": "Trous enfermés dans le panneau : {holes}.", "ar": "ثقوب محصورة داخل اللوح: {holes}."},
+      "fix": {"en": "Fill each hole with the piece whose angles close it.", "fr": "Comblez chaque trou avec la pièce dont les angles le ferment.", "ar": "املأ كل ثقب بالقطعة التي تغلقه زواياها."}
+    },
+    "loom.empty": {
+      "text": {"en": "Nothing is woven yet. Press a treadle to throw the first pick.", "fr": "Rien n'est encore tissé. Appuyez sur une pédale pour lancer le premier passage.", "ar": "لم يُنسج شيء بعد. اضغط دواسة لتمرير الخيط الأول."}
+    },
+    "loom.pattern.rows": {
+      "text": {"en": "Picks that differ from the draft, counted from the first: {rows}.", "fr": "Passages qui diffèrent du modèle, comptés depuis le premier : {rows}.", "ar": "تمريرات تخالف النموذج، عدّاً من الأولى: {rows}."},
+      "fix": {"en": "Select a pick in the cloth, then press the treadle it should have had.", "fr": "Sélectionnez un passage dans l'étoffe, puis appuyez sur la pédale qu'il aurait dû avoir.", "ar": "اختر تمريرة في القماش ثم اضغط الدواسة التي كان يجب استعمالها."}
+    },
+    "loom.pattern.short": {
+      "text": {"en": "The cloth stops at pick {have}. The draft has {rows}.", "fr": "L'étoffe s'arrête au passage {have}. Le modèle en compte {rows}.", "ar": "القماش يتوقف عند التمريرة {have}. النموذج فيه {rows}."}
+    },
+    "loom.pattern.extra": {
+      "text": {"en": "Picks beyond the end of the draft: {extra}.", "fr": "Passages au-delà de la fin du modèle : {extra}.", "ar": "تمريرات زائدة بعد نهاية النموذج: {extra}."},
+      "fix": {"en": "Unpick the last ones.", "fr": "Défaites les derniers.", "ar": "فكّ التمريرات الأخيرة."}
+    },
+    "loom.yarn.wrong": {
+      "text": {"en": "Picks woven with another yarn than the draft: {wrong}.", "fr": "Passages tissés avec un autre fil que le modèle : {wrong}.", "ar": "تمريرات نُسجت بخيط غير خيط النموذج: {wrong}."}
+    },
+    "loom.floats.long": {
+      "text": {"en": "A thread passes over {longest} crossings without being held. The limit here is {limit}.", "fr": "Un fil passe sur {longest} croisements sans être tenu. La limite ici est {limit}.", "ar": "خيط يمرّ فوق {longest} تقاطعات دون أن يُمسك. الحد هنا {limit}."},
+      "fix": {"en": "A float appears where the same shed repeats or where the order of the treadles breaks. Change the treadle of one pick inside it.", "fr": "Un flotté apparaît là où la même foule se répète ou quand l'ordre des pédales se rompt. Changez la pédale d'un passage à cet endroit.", "ar": "يظهر الخيط الطافي حيث تتكرر الفتحة نفسها أو ينكسر ترتيب الدواسات. غيّر دواسة تمريرة في ذلك الموضع."}
+    },
+    "loom.sheds.dead": {
+      "text": {"en": "Picks where every thread is lifted, or none: {dead}. The weft passes without being held.", "fr": "Passages où tous les fils sont levés, ou aucun : {dead}. La trame passe sans être tenue.", "ar": "تمريرات رُفعت فيها كل الخيوط أو لم يُرفع أي خيط: {dead}. تمرّ اللحمة دون أن تُمسك."}
+    },
+    "loom.length.short": {
+      "text": {"en": "Picks woven: {picks}. This cloth needs {need}.", "fr": "Passages tissés : {picks}. Cette étoffe en demande {need}.", "ar": "التمريرات المنسوجة: {picks}. هذا القماش يحتاج {need}."}
+    },
+    "loom.mirror.no": {
+      "text": {"en": "Read from the last pick to the first, the cloth is not the same as from the first to the last.", "fr": "Lue du dernier passage au premier, l'étoffe n'est pas la même que du premier au dernier.", "ar": "إذا قُرئ القماش من آخر تمريرة إلى أولها لم يكن كما هو من أولها إلى آخرها."},
+      "fix": {"en": "Weave the first half, one middle pick, then repeat your treadles and colours in reverse order.", "fr": "Tissez la première moitié, un passage central, puis reprenez pédales et couleurs dans l'ordre inverse.", "ar": "انسج النصف الأول ثم تمريرة وسطى، ثم أعد الدواسات والألوان بترتيب معكوس."}
+    },
+    "loom.yarns.few": {
+      "text": {"en": "Colours used: {used}. {need} are asked.", "fr": "Couleurs utilisées : {used}. Il en faut {need}.", "ar": "الألوان المستعملة: {used}. المطلوب {need}."}
+    },
+    "loom.bound.loose": {
+      "text": {"en": "Warp threads the weft never crosses both ways: {loose}. They would slide out of the cloth.", "fr": "Fils de chaîne que la trame ne croise jamais dans les deux sens : {loose}. Ils glisseraient hors de l'étoffe.", "ar": "خيوط سدى لا تعبرها اللحمة من الجهتين أبداً: {loose}. ستنزلق خارج القماش."},
+      "fix": {"en": "Every shaft must be lifted by some of the treadles you use and left down by others.", "fr": "Chaque lame doit être levée par certaines des pédales que vous utilisez et laissée en bas par d'autres.", "ar": "يجب أن يُرفع كل إطار ببعض الدواسات التي تستعملها وأن يبقى منخفضاً مع غيرها."}
+    },
+    "woodworking.thickness.missing": {
+      "text": {"en": "Set both pins of the gauge first.", "fr": "Réglez d'abord les deux pointes du trusquin.", "ar": "اضبط رأسي المخطط أولاً."}
+    },
+    "woodworking.thickness.thick": {
+      "text": {"en": "The tenon is {got} mm thick: more than a third of the rail. The walls of the mortise would be thinner than the tenon and would break first.", "fr": "Le tenon fait {got} mm : plus du tiers de la traverse. Les joues de la mortaise seraient plus minces que le tenon et casseraient les premières.", "ar": "سُمك اللسان {got} مم: أكثر من ثلث العارضة. ستكون جدران النقر أرقّ من اللسان فتنكسر أولاً."},
+      "fix": {"en": "Divide the thickness of the rail by three.", "fr": "Divisez l'épaisseur de la traverse par trois.", "ar": "اقسم سُمك العارضة على ثلاثة."}
+    },
+    "woodworking.thickness.thin": {
+      "text": {"en": "The tenon is {got} mm thick: less than a third of the rail. The tenon itself would be the weak part.", "fr": "Le tenon fait {got} mm : moins du tiers de la traverse. C'est le tenon lui-même qui serait le point faible.", "ar": "سُمك اللسان {got} مم: أقل من ثلث العارضة. سيكون اللسان نفسه هو الجزء الأضعف."},
+      "fix": {"en": "Divide the thickness of the rail by three.", "fr": "Divisez l'épaisseur de la traverse par trois.", "ar": "اقسم سُمك العارضة على ثلاثة."}
+    },
+    "woodworking.centred.off": {
+      "text": {"en": "The tenon sits {off} mm away from the middle of the rail.", "fr": "Le tenon est décalé de {off} mm par rapport au milieu de la traverse.", "ar": "اللسان منحرف {off} مم عن وسط العارضة."},
+      "fix": {"en": "Leave the same shoulder on both faces.", "fr": "Laissez le même épaulement sur les deux faces.", "ar": "اترك الكتف نفسه على الوجهين."}
+    },
+    "woodworking.diagonals.unequal": {
+      "text": {"en": "The two diagonals differ by {difference} mm. The frame still leans.", "fr": "Les deux diagonales diffèrent de {difference} mm. Le cadre penche encore.", "ar": "الفرق بين القطرين {difference} مم. الإطار ما زال مائلاً."},
+      "fix": {"en": "Move the corner until both tapes read the same.", "fr": "Déplacez l'angle jusqu'à ce que les deux mètres indiquent la même longueur.", "ar": "حرّك الزاوية حتى يقرأ الشريطان الطول نفسه."}
+    },
+    "woodworking.reading.missing": {
+      "text": {"en": "Once both diagonals agree, type the length they show.", "fr": "Quand les deux diagonales s'accordent, saisissez la longueur qu'elles indiquent.", "ar": "حين يتساوى القطران اكتب الطول الذي يظهرانه."}
+    },
+    "woodworking.reading.wrong": {
+      "text": {"en": "The length you typed is not the one both tapes show when the frame is square.", "fr": "La longueur saisie n'est pas celle qu'indiquent les deux mètres quand le cadre est d'équerre.", "ar": "الطول الذي كتبته ليس ما يظهره الشريطان حين يستقيم الإطار."}
+    },
+    "woodworking.cut.missing": {
+      "text": {"en": "Choose a board first.", "fr": "Choisissez d'abord une planche.", "ar": "اختر لوحاً أولاً."}
+    },
+    "woodworking.cut.wrong": {
+      "text": {"en": "This board is the one that moves most. Wood swells about twice as much along its growth rings as across them.", "fr": "Cette planche est celle qui bouge le plus. Le bois gonfle environ deux fois plus le long des cernes qu'en travers.", "ar": "هذا اللوح هو الأكثر حركة. ينتفخ الخشب على امتداد حلقات النمو نحو ضعف انتفاخه عبرها."},
+      "fix": {"en": "Look at the end grain: choose the board whose rings stand upright across its thickness.", "fr": "Regardez le bois de bout : choisissez la planche dont les cernes sont debout dans l'épaisseur.", "ar": "انظر إلى مقطع اللوح: اختر الذي تقف حلقاته قائمة في السُّمك."}
+    },
+    "woodworking.gap.missing": {
+      "text": {"en": "Set the gap left in the groove.", "fr": "Réglez le jeu laissé dans la rainure.", "ar": "اضبط الفراغ المتروك في المجرى."}
+    },
+    "woodworking.gap.tight": {
+      "text": {"en": "The gap is smaller than the movement of the panel. In a damp summer the panel would push the frame apart.", "fr": "Le jeu est plus petit que le mouvement du panneau. Par un été humide, le panneau écarterait le cadre.", "ar": "الفراغ أصغر من حركة اللوح. في صيف رطب سيدفع اللوح الإطار ويفتحه."},
+      "fix": {"en": "Movement = width × rate for one point of moisture × number of points.", "fr": "Mouvement = largeur × taux pour un point d'humidité × nombre de points.", "ar": "الحركة = العرض × المعدل لكل نقطة رطوبة × عدد النقاط."}
+    },
+    "woodworking.gap.loose": {
+      "text": {"en": "The gap is larger than the panel needs. In a dry winter the panel could leave its groove.", "fr": "Le jeu est plus grand que nécessaire. Par un hiver sec, le panneau pourrait sortir de sa rainure.", "ar": "الفراغ أكبر مما يحتاجه اللوح. في شتاء جاف قد يخرج اللوح من مجراه."},
+      "fix": {"en": "Movement = width × rate for one point of moisture × number of points.", "fr": "Mouvement = largeur × taux pour un point d'humidité × nombre de points.", "ar": "الحركة = العرض × المعدل لكل نقطة رطوبة × عدد النقاط."}
+    },
+    "woodworking.joints.open": {
+      "text": {"en": "Joints closed: {closed} of {total}.", "fr": "Assemblages fermés : {closed} sur {total}.", "ar": "الوصلات المغلقة: {closed} من {total}."}
+    },
+    "woodworking.parts.missing": {
+      "text": {"en": "Parts in place: {placed} of {total}.", "fr": "Pièces en place : {placed} sur {total}.", "ar": "القطع في مكانها: {placed} من {total}."}
+    },
+    "woodworking.fault.wrong_part": {
+      "text": {"en": "Move {move}: that part does not fit that place.", "fr": "Geste {move} : cette pièce ne va pas à cet endroit.", "ar": "الحركة {move}: هذه القطعة لا تناسب هذا الموضع."}
+    },
+    "woodworking.fault.taken": {
+      "text": {"en": "Move {move}: that place is already filled.", "fr": "Geste {move} : cet emplacement est déjà occupé.", "ar": "الحركة {move}: هذا الموضع مشغول."}
+    },
+    "woodworking.fault.mortise_outside": {
+      "text": {"en": "Move {move}: the leg is turned with its mortises facing outwards.", "fr": "Geste {move} : le pied est tourné, mortaises vers l'extérieur.", "ar": "الحركة {move}: الرِّجل مدارة ونقورها متجهة إلى الخارج."},
+      "fix": {"en": "Turn the leg until both mortises face the rails they receive.", "fr": "Tournez le pied jusqu'à ce que ses deux mortaises regardent les traverses qu'elles reçoivent.", "ar": "أدر الرِّجل حتى يقابل النقران العارضتين اللتين يستقبلانهما."}
+    },
+    "woodworking.fault.crossed_tenons": {
+      "text": {"en": "Move {move}: this would close joints along two directions at once.", "fr": "Geste {move} : cela fermerait des assemblages dans deux directions à la fois.", "ar": "الحركة {move}: هذا سيغلق وصلات في اتجاهين في آن واحد."},
+      "fix": {"en": "A tenon enters along one axis only. Close the joints of one direction, then the others.", "fr": "Un tenon n'entre que selon un axe. Fermez les assemblages d'une direction, puis les autres.", "ar": "اللسان يدخل على محور واحد فقط. أغلق وصلات اتجاه واحد ثم الأخرى."}
+    },
+    "woodworking.fault.no_room": {
+      "text": {"en": "Move {move}: the two legs are already held apart, so this tenon has no room to enter.", "fr": "Geste {move} : les deux pieds sont déjà tenus écartés, ce tenon n'a plus la place d'entrer.", "ar": "الحركة {move}: الرِّجلان مثبتتان على مسافتهما، فلا مجال لدخول هذا اللسان."},
+      "fix": {"en": "A rail goes between its two legs before those legs are joined by anything else.", "fr": "Une traverse se place entre ses deux pieds avant que ceux-ci soient reliés par autre chose.", "ar": "توضع العارضة بين رِجليها قبل أن يربط بينهما شيء آخر."}
+    },
+    "woodworking.fault.seat_too_early": {
+      "text": {"en": "Move {move}: the seat rests on four legs. It comes last.", "fr": "Geste {move} : l'assise repose sur quatre pieds. Elle vient en dernier.", "ar": "الحركة {move}: المقعد يستند إلى أربع أرجل. يأتي في الآخر."}
+    },
+    "woodworking.fault.nothing_to_close": {
+      "text": {"en": "Move {move}: there is nothing on the second bench to bring over.", "fr": "Geste {move} : il n'y a rien sur le second établi à rapprocher.", "ar": "الحركة {move}: لا شيء على الطاولة الثانية لتقريبه."}
+    },
+    "woodworking.fault.no_shared_joint": {
+      "text": {"en": "Move {move}: the two assemblies have no joint in common yet.", "fr": "Geste {move} : les deux ensembles n'ont encore aucun assemblage en commun.", "ar": "الحركة {move}: لا توجد بعد وصلة مشتركة بين المجموعتين."},
+      "fix": {"en": "Fit the side rails into one of them first.", "fr": "Placez d'abord les traverses de côté dans l'un des deux.", "ar": "ضع العارضتين الجانبيتين في إحداهما أولاً."}
+    },
+    "process.order.incomplete": {
+      "text": {"en": "Gestures placed: {placed} of {total}. Place them all before checking.", "fr": "Gestes placés : {placed} sur {total}. Placez-les tous avant de vérifier.", "ar": "الحركات الموضوعة: {placed} من {total}. ضعها كلها قبل التحقق."}
+    },
+    "process.order.wrong": {
+      "text": {"en": "Gestures that follow each other in the right order: {inOrder} of {total}.", "fr": "Gestes qui se suivent dans le bon ordre : {inOrder} sur {total}.", "ar": "الحركات المتتابعة بالترتيب الصحيح: {inOrder} من {total}."},
+      "fix": {"en": "Watch the recording again: each chapter is one gesture.", "fr": "Regardez de nouveau l'enregistrement : chaque chapitre est un geste.", "ar": "شاهد التسجيل من جديد: كل فصل حركة واحدة."}
+    },
+    "process.ends.first": {
+      "text": {"en": "The first gesture is not the one the recording begins with.", "fr": "Le premier geste n'est pas celui par lequel l'enregistrement commence.", "ar": "الحركة الأولى ليست التي يبدأ بها التسجيل."}
+    },
+    "process.ends.last": {
+      "text": {"en": "The last gesture is not the one the recording ends with.", "fr": "Le dernier geste n'est pas celui par lequel l'enregistrement se termine.", "ar": "الحركة الأخيرة ليست التي ينتهي بها التسجيل."}
+    },
+    "process.tools.wrong": {
+      "text": {"en": "Gestures given their right tool: {right} of {total}.", "fr": "Gestes associés au bon outil : {right} sur {total}.", "ar": "الحركات المقرونة بأداتها الصحيحة: {right} من {total}."},
+      "fix": {"en": "The tool is named when the gesture is shown. Watch that chapter again.", "fr": "L'outil est nommé au moment où le geste est montré. Revoyez ce chapitre.", "ar": "تُذكر الأداة حين تُعرض الحركة. أعد مشاهدة ذلك الفصل."}
+    }
+  }
+}
