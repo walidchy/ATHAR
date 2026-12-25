@@ -106,11 +106,16 @@ def feedback(message_id: str, body: FeedbackIn, user: CurrentUser, db: Db):
 
 
 @router.get("/search")
-def search_all(q: str, db: Db, lang: Lang, request: Request, user: MaybeUser):
-    """Public search over crafts, lessons and approved recordings."""
+def search_all(q: str, db: Db, lang: Lang, request: Request, user: MaybeUser, craft: str | None = None):
+    """Public search over crafts, lessons and approved recordings. `craft` keeps it inside one craft."""
     limit(request, "search", 60, 60, subject=user.id if user else None)
     query = clean_text(q, 200)
-    result = search(db, query, lang=lang, k=12)
+    craft_id = None
+    if craft:
+        craft_id = db.scalar(select(Craft.id).where(Craft.slug == craft, Craft.is_published.is_(True)))
+        if craft_id is None:
+            raise HTTPException(404, "Craft not found.")
+    result = search(db, query, lang=lang, craft_id=craft_id, k=12)
     hits = tutor.cite(db, result.hits, lang)
     seen: set[str] = set()
     unique = [h for h in hits if h.get("href") and not (h["href"] in seen or seen.add(h["href"]))]

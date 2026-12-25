@@ -115,6 +115,15 @@ def test_public_search_finds_crafts_and_lessons(visitor):
     assert nothing["hits"] == [] and nothing["grounded"] is False
 
 
+def test_search_can_stay_inside_one_craft(visitor):
+    question = {"q": "eight-pointed star two squares", "lang": "en"}
+    inside = visitor.get(f"{API}/search", params={**question, "craft": "zellige-fes"}).json()
+    assert inside["hits"] and all(h["href"].startswith(("/learn/geometry-of-a-wall/", "/crafts/zellige-fes")) for h in inside["hits"])
+    elsewhere = visitor.get(f"{API}/search", params={**question, "craft": "cedar-woodwork"}).json()
+    assert not any(h["href"].startswith("/learn/geometry-of-a-wall/") for h in elsewhere["hits"])
+    assert visitor.get(f"{API}/search", params={**question, "craft": "no-such-craft"}).status_code == 404
+
+
 def test_questions_without_an_answer_become_a_list_of_what_to_record(admin):
     client, _ = new_account()
     for _ in range(2):
