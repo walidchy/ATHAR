@@ -1,0 +1,143 @@
+from __future__ import annotations
+
+from sqlalchemy import func, select
+
+from app.models.entities import Course, Enrollment, KnowledgeChunk, User
+from tests.conftest import API, DATABASE, new_account, run_jobs
+from tests.test_pipeline import approve, send, verify_and_submit
+
+
+def test_overview_numbers_are_counted_from_the_database(admin, db):
+    before = admin.get(f"{API}/admin/overview").json()
+    assert before["people"]["accounts"] == db.scalar(select(func.count()).select_from(User))
+    assert before["content"]["courses_published"] == db.scalar(select(func.count()).select_from(Course).where(Course.status == "published"))
+    assert before["learning"]["enrollments"] == db.scalar(select(func.count()).select_from(Enrollment))
+    assert sum(before["atlas"]["by_level"].values()) == before["atlas"]["crafts"]
+    client, _ = new_account()
+    client.post(f"{API}/courses/reading-a-cloth/enroll")
+    client.post(f"{API}/tutor/ask", json={"question": "What is the capital of France?"})
+    after = admin.get(f"{API}/admin/overview").json()
+    assert after["people"]["accounts"] == before["people"]["accounts"] + 1
+    assert after["people"]["new_this_week"] == before["people"]["new_this_week"] + 1
+    assert after["learning"]["enrollments"] == before["learning"]["enrollments"] + 1
+    assert after["tutor"]["questions"] == before["tutor"]["questions"] + 1
+    assert after["tutor"]["not_in_sources"] == before["tutor"]["not_in_sources"] + 1
+
+
+def test_an_admin_gives_and_takes_roles_and_it_is_written_down(admin):
+    client, user = new_account("Future Reviewer")
+    assert client.get(f"{API}/review/queue").status_code == 403
+    found = admin.get(f"{API}/admin/users", params={"q": user["email"]}).json()
+    assert [u["email"] for u in found] == [user["email"]]
+    changed = admin.patch(f"{API}/admin/users/{user['id']}", json={"roles": ["reviewer"]}).json()
+    assert changed["roles"] == ["learner", "reviewer"]
+    assert client.get(f"{API}/review/queue").status_code == 200
+    entry = admin.get(f"{API}/admin/audit", params={"action": "user.updated"}).json()[0]
+    assert entry["entity_id"] == user["id"] and entry["actor"] == "admin@athar.example" and entry["details"]["roles"] == ["reviewer"]
+    # switching an account off ends its sessions at once
+    admin.patch(f"{API}/admin/users/{user['id']}", json={"is_active": False})
+    assert client.get(f"{API}/auth/me").json() == {"user": None}
+    me = next(u for u in admin.get(f"{API}/admin/users", params={"q": "admin@athar.example"}).json())
+    assert admin.patch(f"{API}/admin/users/{me['id']}", json={"roles": ["learner"]}).status_code == 409
+    assert admin.patch(f"{API}/admin/users/{me['id']}", json={"is_active": False}).status_code == 409
+
+
+def test_a_video_link_is_embedded_never_copied(admin, visitor):
+    made = admin.post(f"{API}/admin/sources", json={
+        "craft_slug": "zellige-fes", "title": "Morocco In Motion - L'art du zellige", "creator": "NOW Maroc",
+        "url": "https://www.youtube.com/watch?v=rWCMDGdGcFI", "language": "fr"})
+    assert made.status_code == 201
+    source = made.json()
+    assert source["kind"] == "youtube" and source["external_id"] == "rWCMDGdGcFI" and source["rights_status"] == "EMBED_ONLY"
+    assert source["embeddable_verified"] is None, "no API key here, so nothing was checked and nothing is claimed"
+    shown = visitor.get(f"{API}/crafts/zellige-fes").json()["recordings"]
+    assert [r["external_id"] for r in shown if r["kind"] == "youtube"] == ["rWCMDGdGcFI"]
+    # it cannot be given processing rights, by any road
+    assert admin.patch(f"{API}/admin/sources/{source['id']}", json={"rights_status": "AUTHORIZED_PROCESSING"}).status_code == 422
+    assert admin.post(f"{API}/admin/sources", json={
+        "craft_slug": "zellige-fes", "title": "Same", "creator": "Someone", "url": "https://youtu.be/rWCMDGdGcFI",
+        "rights_status": "AUTHORIZED_TRANSCRIPT"}).status_code == 422
+    assert admin.post(f"{API}/admin/sources", json={
+        "craft_slug": "zellige-fes", "title": "Inside", "creator": "Someone", "url": "http://192.168.1.10/film.mp4"}).status_code == 422
+    assert admin.delete(f"{API}/admin/sources/{source['id']}").status_code == 204
+    assert visitor.get(f"{API}/crafts/zellige-fes").json()["recordings"] == []
+
+
+def test_content_file_sources_are_changed_in_the_files_not_here(admin):
+    reference = next(s for s in admin.get(f"{API}/admin/sources").json() if s["external_id"].startswith("ref:"))
+    assert admin.delete(f"{API}/admin/sources/{reference['id']}").status_code == 409
+
+
+def test_taking_rights_away_takes_the_lesson_down(admin, reviewer, visitor, video_file):
+    artisan, _ = new_account(artisan=True)
+    studio = send(artisan, video_file, craft_slug="rabat-carpet")
+    run_jobs()
+    studio = verify_and_submit(artisan, artisan.get(f"{API}/contributions/{studio['id']}").json())
+    approve(reviewer, studio["id"])
+    slug = studio["course"]["slug"]
+    assert visitor.get(f"{API}/courses/{slug}").status_code == 200
+    changed = admin.patch(f"{API}/admin/sources/{studio['id']}", json={"rights_status": "RESTRICTED"})
+    assert changed.status_code == 200
+    assert visitor.get(f"{API}/courses/{slug}").status_code == 404
+    assert visitor.get(studio["playback"]["src"]).status_code == 404
+    found = visitor.get(f"{API}/search", params={"q": "tourne le deuxième carré de 45 degrés", "lang": "fr"}).json()
+    assert all("/recording" not in h["href"] or slug not in h["href"] for h in found["hits"])
+    log = admin.get(f"{API}/admin/audit", params={"action": "source.rights_changed"}).json()[0]
+    assert log["details"] == {"before": "AUTHORIZED_PROCESSING", "after": "RESTRICTED"}
+
+
+def test_jobs_are_listed_and_can_be_retried(admin, video_file):
+    artisan, _ = new_account(artisan=True)
+    studio = send(artisan, video_file)
+    jobs = admin.get(f"{API}/admin/jobs").json()
+    job = next(j for j in jobs if j["source_id"] == studio["id"])
+    assert job["status"] == "queued" and job["source_title"] == studio["title"]
+    assert admin.post(f"{API}/admin/jobs/{job['id']}/retry").status_code == 409
+    assert admin.post(f"{API}/admin/jobs/{job['id']}/cancel").json()["status"] == "cancelled"
+    assert admin.post(f"{API}/admin/jobs/{job['id']}/retry").json()["status"] == "queued"
+    run_jobs()
+    assert next(j for j in admin.get(f"{API}/admin/jobs").json() if j["id"] == job["id"])["status"] == "completed"
+    assert admin.get(f"{API}/admin/overview").json()["jobs"]["completed"] >= 1
+
+
+def test_search_quality_is_measured_and_stored(admin, db):
+    report = admin.post(f"{API}/admin/knowledge/evaluate").json()
+    assert report["embedder"] == "local-hash-512" and report["overall"]["answerable"] == 33 and report["overall"]["unanswerable"] == 16
+    outcomes = report["overall"]["answerable_outcomes"]
+    assert abs(sum(outcomes.values()) - 1) < 0.01
+    # The bar the built-in embedder has to clear on the lessons that ship with ATHAR. Recordings
+    # published by other tests change the corpus, so the bar is only checked without them.
+    if db.scalar(select(KnowledgeChunk.id).where(KnowledgeChunk.kind == "transcript")) is None:
+        assert report["overall"]["retrieval"]["hit_at_3"] >= 0.9
+        assert report["overall"]["unanswerable_outcomes"]["wrongly_answered"] == 0
+        assert outcomes["answered_wrong_passage"] == 0
+    stored = admin.get(f"{API}/admin/knowledge").json()
+    assert stored["evaluation"]["ran_at"] == report["ran_at"] and stored["index"]["chunks"] > 200
+
+
+def test_reindexing_gives_the_same_index(admin):
+    before = admin.get(f"{API}/admin/knowledge").json()["index"]
+    after = admin.post(f"{API}/admin/knowledge/reindex").json()
+    assert after["chunks"] == before["chunks"] and after["embedded"] == after["chunks"]
+
+
+def test_system_page_tells_the_truth_about_what_is_installed(admin):
+    system = admin.get(f"{API}/admin/system").json()
+    assert system["database"] == DATABASE.split(":")[0].split("+")[0] and system["schema_revision"] == "0001"
+    assert system["engines"]["answers"] == "quotes" and system["engines"]["embeddings"] == "local-hash-512"
+    assert system["worker"] == {"enabled": False, "alive": False, "concurrency": 1}
+    assert system["mail"] == "outbox only"
+    usage = admin.get(f"{API}/admin/ai-usage").json()
+    assert usage["budget_usd_per_day"] == 2.0 and usage["spent_last_24h_usd"] == 0, "the built-in engines cost nothing"
+
+
+def test_catalogue_switches(admin, visitor):
+    assert len(admin.get(f"{API}/admin/crafts").json()) >= 46
+    assert admin.patch(f"{API}/admin/crafts/bellows", json={"is_published": False}).json() == {"slug": "bellows", "is_published": False}
+    assert visitor.get(f"{API}/crafts/bellows").status_code == 404
+    admin.patch(f"{API}/admin/crafts/bellows", json={"is_published": True})
+    assert visitor.get(f"{API}/crafts/bellows").status_code == 200
+    shops = admin.get(f"{API}/admin/workshops").json()
+    assert {s["slug"] for s in shops} >= {"zellige", "loom", "woodworking"} and all("sessions" in s for s in shops)
+    courses = admin.get(f"{API}/admin/courses").json()
+    assert {c["slug"] for c in courses} >= {"geometry-of-a-wall", "a-joint-that-holds", "reading-a-cloth"}
