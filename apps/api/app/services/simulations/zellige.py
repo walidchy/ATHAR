@@ -18,8 +18,10 @@ import json
 import math
 from dataclasses import dataclass, field
 from functools import lru_cache
-from pathlib import Path
 from typing import Any, Iterable, Sequence
+
+from app.core.config import content_root
+from app.services.simulations.verdict import round_half_up
 
 Vec = tuple[float, float]
 Poly = list[Vec]
@@ -27,14 +29,6 @@ Poly = list[Vec]
 SQRT2 = math.sqrt(2.0)
 MAX_TILES = 400
 WORLD_LIMIT = 200.0
-
-
-def _content_root() -> Path:
-    for parent in Path(__file__).resolve().parents:
-        candidate = parent / "content" / "simulations"
-        if candidate.is_dir():
-            return candidate
-    raise FileNotFoundError("content/simulations was not found next to the application.")
 
 
 # ---------------------------------------------------------------- definitions
@@ -70,7 +64,7 @@ class Tile:
 
 @lru_cache(maxsize=1)
 def load_definition() -> dict[str, Any]:
-    return json.loads((_content_root() / "zellige.json").read_text(encoding="utf-8"))
+    return json.loads((content_root() / "simulations" / "zellige.json").read_text(encoding="utf-8"))
 
 
 def _exact(pair: Sequence[Sequence[float]]) -> Vec:
@@ -554,12 +548,6 @@ def adjacency(tiles: Sequence[Tile]) -> list[tuple[int, int]]:
 
 
 # --------------------------------------------------------------- score a panel
-
-
-def round_half_up(value: float, digits: int) -> float:
-    """Same rounding as JavaScript's Math.round, so both engines print one score."""
-    scale = 10**digits
-    return math.floor(value * scale + 0.5) / scale
 
 
 def challenge(challenge_id: str) -> dict[str, Any] | None:

@@ -1,0 +1,10 @@
+.git
+.venv
+**/node_modules
+**/.next
+**/__pycache__
+apps/api/storage
+apps/api/*.db*
+apps/api/tests
+**/.env
+**/.env.local

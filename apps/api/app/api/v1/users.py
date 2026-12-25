@@ -1,122 +1,175 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Response
-from sqlalchemy.orm import Session
+import re
+import secrets
+import unicodedata
+from typing import Annotated, Literal
 
+from fastapi import APIRouter, HTTPException, Request, Response, status
+from pydantic import BaseModel, Field, StringConstraints
+from sqlalchemy import select
+
+from app.core.clock import aware
 from app.core.config import get_settings
-from app.core.database import get_db
-from app.core.deps import get_current_user, log_audit
+from app.core.deps import CurrentUser, Db, Lang, audit
+from app.core.i18n import pick
+from app.core.security import clean_text, verify_password
 from app.models.entities import (
     Achievement,
     Bookmark,
+    Course,
     Enrollment,
     LearnerNote,
-    LearnerSkill,
     LessonProgress,
+    QuizAttempt,
+    SimulationSession,
+    Source,
+    TutorConversation,
+    TutorMessage,
     User,
     UserProfile,
     WorkshopProject,
 )
-from app.schemas.api_schemas import ProfileUpdateRequest
+from app.services.contributions import delete_recording
+from app.services.publishing import current_snapshot
 
-router = APIRouter(prefix="/users", tags=["users"])
+router = APIRouter(tags=["People"])
+Short = Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)]
 
 
-@router.get("/me/profile")
-def get_my_profile(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    profile = db.query(UserProfile).filter(UserProfile.user_id == user.id).first()
-    if not profile:
-        profile = UserProfile(user_id=user.id)
-        db.add(profile)
-        db.commit()
-        db.refresh(profile)
+class ProfileIn(BaseModel):
+    full_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)] | None = None
+    language: Literal["en", "fr", "ar"] | None = None
+    bio: str | None = Field(default=None, max_length=600)
+    region: Short | None = None
+    interests: list[Short] | None = Field(default=None, max_length=12)
+    portfolio_public: bool | None = None
+    consent_ai_processing: bool | None = None
+    consent_training_data: bool | None = None
+
+
+class DeleteIn(BaseModel):
+    password: str = Field(max_length=128)
+
+
+def _profile(user: User) -> UserProfile:
+    if user.profile is None:
+        user.profile = UserProfile()
+    return user.profile
+
+
+def _payload(user: User) -> dict:
+    p = _profile(user)
     return {
-        "id": user.id,
-        "email": user.email,
-        "full_name": user.full_name,
-        "preferred_language": user.preferred_language,
-        "roles": [r.name for r in user.roles],
-        "bio": profile.bio,
-        "region": profile.region,
-        "interests": profile.interests or [],
-        "learning_goals": profile.learning_goals or [],
-        "portfolio_public": profile.portfolio_public,
-        "consent_ai_processing": profile.consent_ai_processing,
-        "consent_training_data": profile.consent_training_data,
+        "full_name": user.full_name, "email": user.email, "language": user.preferred_language, "bio": p.bio, "region": p.region,
+        "interests": p.interests, "portfolio_public": p.portfolio_public, "portfolio_slug": p.portfolio_slug if p.portfolio_public else None,
+        "consent_ai_processing": p.consent_ai_processing, "consent_training_data": p.consent_training_data,
+        "email_verified": user.email_verified, "is_demo": user.is_demo, "created_at": aware(user.created_at),
     }
 
 
-@router.patch("/me/profile")
-def update_my_profile(
-    payload: ProfileUpdateRequest,
-    user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
-):
-    profile = db.query(UserProfile).filter(UserProfile.user_id == user.id).first()
-    if not profile:
-        profile = UserProfile(user_id=user.id)
-        db.add(profile)
+def _slug(name: str) -> str:
+    base = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    base = re.sub(r"[^a-z0-9]+", "-", base).strip("-")[:40]
+    return f"{base or 'hands'}-{secrets.token_hex(3)}"
 
-    if payload.full_name is not None:
-        user.full_name = payload.full_name.strip()
-    if payload.preferred_language is not None:
-        user.preferred_language = payload.preferred_language
-    if payload.bio is not None:
-        profile.bio = payload.bio
-    if payload.region is not None:
-        profile.region = payload.region
-    if payload.interests is not None:
-        profile.interests = payload.interests
-    if payload.learning_goals is not None:
-        profile.learning_goals = payload.learning_goals
-    if payload.portfolio_public is not None:
-        profile.portfolio_public = payload.portfolio_public
-    if payload.consent_training_data is not None:
-        profile.consent_training_data = payload.consent_training_data
 
+@router.get("/users/me/profile")
+def get_profile(user: CurrentUser, db: Db):
+    payload = _payload(user)
     db.commit()
-    return {"status": "updated"}
+    return payload
 
 
-@router.get("/me/export")
-def export_my_data(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Privacy data portability export (Law 09-08 awareness)."""
-    enrollments = db.query(Enrollment).filter(Enrollment.user_id == user.id).all()
-    progress = db.query(LessonProgress).filter(LessonProgress.user_id == user.id).all()
-    skills = db.query(LearnerSkill).filter(LearnerSkill.user_id == user.id).all()
-    notes = db.query(LearnerNote).filter(LearnerNote.user_id == user.id).all()
-    bookmarks = db.query(Bookmark).filter(Bookmark.user_id == user.id).all()
-    projects = db.query(WorkshopProject).filter(WorkshopProject.user_id == user.id).all()
-    achievements = db.query(Achievement).filter(Achievement.user_id == user.id).all()
+@router.patch("/users/me/profile")
+def update_profile(body: ProfileIn, user: CurrentUser, db: Db, request: Request):
+    p = _profile(user)
+    data = body.model_dump(exclude_unset=True, exclude_none=True)
+    if "full_name" in data:
+        user.full_name = clean_text(data.pop("full_name"), 120)
+    if "language" in data:
+        user.preferred_language = data.pop("language")
+    for key, value in data.items():
+        setattr(p, key, clean_text(value, 600) if isinstance(value, str) else value)
+    if p.portfolio_public and not p.portfolio_slug:
+        p.portfolio_slug = _slug(user.full_name)
+    if {"consent_ai_processing", "consent_training_data", "portfolio_public"} & data.keys():
+        audit(db, "user.consent_changed", "user", user.id, user, request, **{k: data[k] for k in data if k.startswith(("consent", "portfolio"))})
+    db.commit()
+    return _payload(user)
+
+
+@router.get("/users/me/export")
+def export_data(user: CurrentUser, db: Db):
+    """Everything ATHAR keeps about this person, in one file."""
+
+    def rows(model, *cols):
+        return [
+            {c: (v.isoformat() if hasattr(v := getattr(r, c), "isoformat") else v) for c in cols}
+            for r in db.scalars(select(model).where(model.user_id == user.id))
+        ]
+
+    conversations = [
+        {"title": c.title, "created_at": c.created_at.isoformat(), "messages": [
+            {"role": m.role, "content": m.content, "created_at": m.created_at.isoformat()}
+            for m in db.scalars(select(TutorMessage).where(TutorMessage.conversation_id == c.id).order_by(TutorMessage.created_at))
+        ]}
+        for c in db.scalars(select(TutorConversation).where(TutorConversation.user_id == user.id))
+    ]
+    profile = _payload(user) | {"created_at": aware(user.created_at).isoformat()}
     return {
-        "user": {
-            "id": user.id,
-            "email": user.email,
-            "full_name": user.full_name,
-            "preferred_language": user.preferred_language,
-            "created_at": user.created_at.isoformat(),
-        },
-        "enrollments": [{"course_id": e.course_id, "progress_percent": e.progress_percent} for e in enrollments],
-        "lesson_progress": [{"lesson_id": p.lesson_id, "completed": p.completed} for p in progress],
-        "skills": [{"skill_id": s.skill_id, "status": s.status, "mastery_score": s.mastery_score} for s in skills],
-        "notes": [{"lesson_id": n.lesson_id, "content": n.content} for n in notes],
-        "bookmarks": [{"item_type": b.item_type, "item_id": b.item_id, "title": b.title} for b in bookmarks],
-        "projects": [{"id": pr.id, "title": pr.title, "simulation_slug": pr.simulation_slug} for pr in projects],
-        "achievements": [{"code": a.code, "title": a.title} for a in achievements],
+        "format": "athar-export-1", "profile": profile,
+        "enrollments": rows(Enrollment, "course_id", "progress_percent", "enrolled_at", "completed_at"),
+        "lessons": rows(LessonProgress, "lesson_id", "completed", "playback_seconds", "updated_at"),
+        "quiz_attempts": rows(QuizAttempt, "quiz_id", "score_percent", "answers", "submitted_at"),
+        "workshops": rows(SimulationSession, "challenge_id", "state", "best_score", "passed", "attempts", "updated_at"),
+        "projects": rows(WorkshopProject, "title", "simulation_slug", "state", "score", "created_at"),
+        "notes": rows(LearnerNote, "lesson_id", "content", "at_seconds", "created_at"),
+        "bookmarks": rows(Bookmark, "item_type", "item_id", "created_at"),
+        "achievements": rows(Achievement, "code", "earned_at"),
+        "tutor": conversations,
+        "recordings": [
+            {"title": s.title, "rights_status": s.rights_status, "review_status": s.review_status, "created_at": s.created_at.isoformat()}
+            for s in db.scalars(select(Source).where(Source.created_by_id == user.id))
+        ],
     }
 
 
-@router.delete("/me")
-def delete_my_account(
-    response: Response,
-    user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
-):
-    settings = get_settings()
-    if any(r.name == "admin" for r in user.roles):
-        raise HTTPException(status_code=400, detail="Admin accounts cannot self-delete through this endpoint.")
-    log_audit(db, "user.self_delete", "user", user.id, actor=user)
+@router.delete("/users/me", status_code=status.HTTP_204_NO_CONTENT)
+def delete_account(body: DeleteIn, user: CurrentUser, db: Db, response: Response, request: Request):
+    if user.is_demo:
+        raise HTTPException(403, "Demo accounts cannot be deleted.")
+    if not verify_password(body.password, user.password_hash):
+        raise HTTPException(400, "The password is wrong.")
+    # Recordings leave with their owner, files included.
+    for source in db.scalars(select(Source).where(Source.created_by_id == user.id)):
+        delete_recording(db, source)
+    audit(db, "user.deleted", "user", user.id, None, request)
     db.delete(user)
     db.commit()
-    response.delete_cookie(key=settings.session_cookie_name, path="/")
-    return {"status": "deleted"}
+    response.delete_cookie(get_settings().session_cookie_name, path="/")
+
+
+@router.get("/portfolios/{slug}")
+def public_portfolio(slug: str, db: Db, lang: Lang):
+    profile = db.scalar(select(UserProfile).where(UserProfile.portfolio_slug == slug, UserProfile.portfolio_public.is_(True)))
+    if profile is None or not profile.user.is_active:
+        raise HTTPException(404, "This portfolio is private or does not exist.")
+    user = profile.user
+    projects = db.scalars(
+        select(WorkshopProject).where(WorkshopProject.user_id == user.id, WorkshopProject.is_public.is_(True)).order_by(WorkshopProject.updated_at.desc())
+    )
+    finished = []
+    for enrollment in db.scalars(select(Enrollment).where(Enrollment.user_id == user.id, Enrollment.completed_at.is_not(None))):
+        course = db.get(Course, enrollment.course_id)
+        snap = current_snapshot(db, course) if course else None
+        if snap:
+            finished.append({"slug": course.slug, "title": pick(snap["title"], lang), "completed_at": aware(enrollment.completed_at)})
+    return {
+        "name": user.full_name, "bio": profile.bio, "region": profile.region, "courses": finished,
+        "projects": [
+            {"id": p.id, "title": p.title, "workshop": p.simulation_slug, "challenge_id": p.challenge_id, "state": p.state,
+             "score": p.score, "passed": p.passed, "updated_at": aware(p.updated_at)}
+            for p in projects
+        ],
+    }
