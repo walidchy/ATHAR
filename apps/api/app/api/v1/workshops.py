@@ -1,161 +1,195 @@
 from __future__ import annotations
 
-from typing import Optional
+import json
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, HTTPException, Request, status
+from pydantic import BaseModel, Field, StringConstraints
+from sqlalchemy import func, select
 
-from app.core.database import get_db
-from app.core.deps import get_current_user, get_current_user_optional
-from app.core.security import utcnow
-from app.models.entities import (
-    Achievement,
-    SimulationDefinition,
-    SimulationSession,
-    User,
-    WorkshopProject,
-)
-from app.schemas.api_schemas import ProjectSaveRequest, SimulationValidateRequest
-from app.services.simulations.engine import validate_woodworking_state, validate_zellige_state
+from app.core.clock import aware
+from app.core.deps import CurrentUser, Db, Lang, MaybeUser, limit
+from app.core.i18n import pick_all
+from app.core.security import clean_text
+from app.models.entities import SimulationDefinition, SimulationSession, Skill, WorkshopProject
+from app.services import learning, library
+from app.services.simulations import registry
 
-router = APIRouter(tags=["workshops"])
+router = APIRouter(tags=["Workshops"])
+
+
+class AttemptIn(BaseModel):
+    challenge_id: Annotated[str, StringConstraints(min_length=1, max_length=80)]
+    state: dict[str, Any]
+    hints_used: int = Field(default=0, ge=0, le=20)
+
+
+class DraftIn(BaseModel):
+    challenge_id: Annotated[str, StringConstraints(min_length=1, max_length=80)]
+    state: dict[str, Any]
+
+
+class ProjectIn(BaseModel):
+    workshop: Annotated[str, StringConstraints(min_length=1, max_length=80)]
+    challenge_id: Annotated[str, StringConstraints(min_length=1, max_length=80)] = "free"
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+    state: dict[str, Any]
+    is_public: bool = False
+
+
+class ProjectEdit(BaseModel):
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)] | None = None
+    state: dict[str, Any] | None = None
+    is_public: bool | None = None
+
+
+def live(db: Db, slug: str) -> SimulationDefinition:
+    sim = db.scalar(select(SimulationDefinition).where(SimulationDefinition.slug == slug, SimulationDefinition.is_published.is_(True)))
+    if sim is None:
+        raise HTTPException(404, "Workshop not found.")
+    return sim
+
+
+def bounded(state: dict[str, Any]) -> dict[str, Any]:
+    if len(json.dumps(state, separators=(",", ":"))) > registry.MAX_STATE_BYTES:
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "This piece of work is too large to save.")
+    return state
+
+
+def judge(sim: SimulationDefinition, challenge_id: str, state: dict[str, Any], hints: int = 0) -> dict[str, Any]:
+    if challenge_id not in registry.challenge_ids(sim):
+        raise HTTPException(404, "Challenge not found.")
+    try:
+        return registry.validate(sim, challenge_id, state, hints)
+    except (ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(422, f"This piece of work cannot be read: {exc}") from exc
 
 
 @router.get("/workshops")
-def list_workshops(db: Session = Depends(get_db)):
-    sims = db.query(SimulationDefinition).filter(SimulationDefinition.is_public.is_(True)).all()
-    return [
-        {
-            "id": s.id,
-            "slug": s.slug,
-            "title": s.title,
-            "workshop_type": s.workshop_type,
-            "description": s.description,
-            "limitation_notice": s.limitation_notice,
-            "challenges": s.challenges,
-            "version": s.version,
-        }
-        for s in sims
-    ]
+def workshops(db: Db, lang: Lang):
+    out = []
+    for sim in db.scalars(select(SimulationDefinition).where(SimulationDefinition.is_published.is_(True)).order_by(SimulationDefinition.display_order)):
+        levels = [c.get("level", "beginner") for c in registry.definition(sim)["challenges"]]
+        out.append(library.workshop_card(sim, lang) | {"challenge_count": len(levels), "levels": sorted(set(levels), key=levels.index)})
+    return out
 
 
 @router.get("/workshops/{slug}")
-def get_workshop(slug: str, db: Session = Depends(get_db)):
-    sim = db.query(SimulationDefinition).filter(SimulationDefinition.slug == slug).first()
-    if not sim:
-        raise HTTPException(status_code=404, detail="Workshop not found.")
-    return {
-        "id": sim.id,
-        "slug": sim.slug,
-        "title": sim.title,
-        "workshop_type": sim.workshop_type,
-        "description": sim.description,
-        "limitation_notice": sim.limitation_notice,
-        "challenges": sim.challenges,
-        "version": sim.version,
+def workshop(slug: str, db: Db, lang: Lang, user: MaybeUser):
+    sim = live(db, slug)
+    data = registry.definition(sim)
+    sessions = {}
+    if user:
+        for s in db.scalars(select(SimulationSession).where(SimulationSession.user_id == user.id, SimulationSession.simulation_id == sim.id)):
+            sessions[s.challenge_id] = {"state": s.state, "best_score": s.best_score, "passed": s.passed, "attempts": s.attempts, "hints_used": s.hints_used}
+    skills = {s.slug: s for s in db.scalars(select(Skill).where(Skill.craft_id == sim.craft_id))}
+    return library.workshop_card(sim, lang) | {
+        "definition": pick_all(data, lang), "sessions": sessions,
+        "challenge_skills": {ch: [pick_all(skills[s].name, lang) for s in slugs if s in skills] for ch, slugs in (sim.challenge_skills or {}).items()},
+        "source_id": sim.source_id,
     }
 
 
+def _session(db: Db, user_id: str, sim: SimulationDefinition, challenge_id: str) -> SimulationSession:
+    row = db.scalar(select(SimulationSession).where(
+        SimulationSession.user_id == user_id, SimulationSession.simulation_id == sim.id, SimulationSession.challenge_id == challenge_id))
+    if row is None:
+        row = SimulationSession(user_id=user_id, simulation_id=sim.id, challenge_id=challenge_id, attempts=0, best_score=0.0, hints_used=0, passed=False)
+        db.add(row)
+    return row
+
+
+@router.put("/workshops/{slug}/draft")
+def save_draft(slug: str, body: DraftIn, user: CurrentUser, db: Db):
+    """Autosave, so work can be picked up on another device."""
+    sim = live(db, slug)
+    if body.challenge_id not in registry.challenge_ids(sim):
+        raise HTTPException(404, "Challenge not found.")
+    row = _session(db, user.id, sim, body.challenge_id)
+    row.state = bounded(body.state)
+    db.commit()
+    return {"saved": True}
+
+
 @router.post("/workshops/{slug}/validate")
-def validate_workshop(
-    slug: str,
-    payload: SimulationValidateRequest,
-    user: Optional[User] = Depends(get_current_user_optional),
-    db: Session = Depends(get_db),
-):
-    sim = db.query(SimulationDefinition).filter(SimulationDefinition.slug == slug).first()
-    if not sim:
-        raise HTTPException(status_code=404, detail="Workshop not found.")
+def validate(slug: str, body: AttemptIn, db: Db, user: MaybeUser, request: Request):
+    """Anyone can have their work checked. Only a signed-in learner keeps the result."""
+    limit(request, "validate", 120, 60, subject=user.id if user else None)
+    sim = live(db, slug)
+    state = bounded(body.state)
+    if user is None:
+        return judge(sim, body.challenge_id, state, body.hints_used) | {"saved": False, "earned": []}
+    row = _session(db, user.id, sim, body.challenge_id)
+    # hints are remembered here, so reloading the page does not erase them
+    row.hints_used = max(row.hints_used or 0, body.hints_used)
+    verdict = judge(sim, body.challenge_id, state, row.hints_used)
+    row.state, row.last_score, row.last_verdict = state, verdict["score"], verdict
+    row.best_score = max(row.best_score or 0.0, verdict["score"])
+    row.passed = bool(row.passed or verdict["passed"])
+    row.attempts = (row.attempts or 0) + 1
+    db.flush()
+    slugs = (sim.challenge_skills or {}).get(body.challenge_id, [])
+    ids = list(db.scalars(select(Skill.id).where(Skill.craft_id == sim.craft_id, Skill.slug.in_(slugs)))) if slugs else []
+    learning.add_evidence(db, user.id, ids, "challenge", f"{sim.slug}:{body.challenge_id}", verdict["score"] / 100 if verdict["passed"] else min(0.6, verdict["score"] / 100))
+    earned = learning.award(db, user)
+    db.commit()
+    return verdict | {"saved": True, "best_score": row.best_score, "earned": earned}
 
-    if sim.workshop_type == "zellige_2d":
-        report = validate_zellige_state(payload.challenge_id, payload.state_json, payload.hints_used)
-    elif sim.workshop_type == "woodworking_3d":
-        report = validate_woodworking_state(payload.challenge_id, payload.state_json, payload.hints_used)
-    else:
-        raise HTTPException(status_code=400, detail="Unsupported workshop type.")
 
-    if user:
-        sess = (
-            db.query(SimulationSession)
-            .filter(
-                SimulationSession.simulation_id == sim.id,
-                SimulationSession.user_id == user.id,
-                SimulationSession.challenge_id == payload.challenge_id,
-            )
-            .first()
-        )
-        if not sess:
-            sess = SimulationSession(
-                simulation_id=sim.id,
-                user_id=user.id,
-                challenge_id=payload.challenge_id,
-                attempts=0,
-                hints_used=0,
-            )
-            db.add(sess)
-        sess.state_json = payload.state_json
-        sess.score = report["score"]
-        sess.passed = report["passed"]
-        sess.validation_report = report
-        sess.attempts = (sess.attempts or 0) + 1
-        sess.hints_used = payload.hints_used
-        if report["passed"] and not sess.completed_at:
-            sess.completed_at = utcnow()
-            code = f"workshop_{sim.slug}_{payload.challenge_id}"[:64]
-            if not db.query(Achievement).filter(Achievement.user_id == user.id, Achievement.code == code).first():
-                db.add(
-                    Achievement(
-                        user_id=user.id,
-                        code=code,
-                        title=f"Workshop Practice: {sim.title} ({payload.challenge_id})",
-                        description=f"Completed digital practice challenge with score {report['score']}%.",
-                    )
-                )
-        db.commit()
+# ------------------------------------------------------------------ projects
 
-    return report
+
+def _project(p: WorkshopProject, full: bool = False) -> dict[str, Any]:
+    data = {"id": p.id, "title": p.title, "workshop": p.simulation_slug, "challenge_id": p.challenge_id, "score": p.score, "passed": p.passed,
+            "is_public": p.is_public, "updated_at": aware(p.updated_at)}
+    return data | {"state": p.state} if full else data
+
+
+def _own(db: Db, user: CurrentUser, project_id: str) -> WorkshopProject:
+    row = db.get(WorkshopProject, project_id)
+    if row is None or row.user_id != user.id:
+        raise HTTPException(404, "Project not found.")
+    return row
 
 
 @router.get("/projects")
-def list_my_projects(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    rows = db.query(WorkshopProject).filter(WorkshopProject.user_id == user.id).order_by(WorkshopProject.updated_at.desc()).all()
-    return [
-        {
-            "id": p.id,
-            "simulation_slug": p.simulation_slug,
-            "title": p.title,
-            "challenge_id": p.challenge_id,
-            "score": p.score,
-            "state_json": p.state_json,
-            "is_public": p.is_public,
-            "updated_at": p.updated_at.isoformat(),
-        }
-        for p in rows
-    ]
+def projects(user: CurrentUser, db: Db):
+    return [_project(p, True) for p in db.scalars(select(WorkshopProject).where(WorkshopProject.user_id == user.id).order_by(WorkshopProject.updated_at.desc()))]
 
 
-@router.post("/projects", status_code=201)
-def save_project(payload: ProjectSaveRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    proj = WorkshopProject(
-        user_id=user.id,
-        simulation_slug=payload.simulation_slug,
-        title=payload.title.strip(),
-        challenge_id=payload.challenge_id,
-        state_json=payload.state_json,
-        score=payload.score,
-        is_public=payload.is_public,
-    )
-    db.add(proj)
+@router.post("/projects", status_code=status.HTTP_201_CREATED)
+def create_project(body: ProjectIn, user: CurrentUser, db: Db):
+    if (db.scalar(select(func.count()).select_from(WorkshopProject).where(WorkshopProject.user_id == user.id)) or 0) >= 200:
+        raise HTTPException(409, "Too many projects.")
+    sim = live(db, body.workshop)
+    verdict = judge(sim, body.challenge_id, bounded(body.state))
+    row = WorkshopProject(user_id=user.id, simulation_slug=sim.slug, challenge_id=body.challenge_id, title=clean_text(body.title, 120), state=body.state,
+                          score=verdict["score"], passed=verdict["passed"], is_public=body.is_public)
+    db.add(row)
     db.commit()
-    db.refresh(proj)
-    return {"id": proj.id, "title": proj.title, "score": proj.score, "simulation_slug": proj.simulation_slug}
+    return _project(row, True)
 
 
-@router.delete("/projects/{project_id}")
-def delete_project(project_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    proj = db.query(WorkshopProject).filter(WorkshopProject.id == project_id, WorkshopProject.user_id == user.id).first()
-    if not proj:
-        raise HTTPException(status_code=404, detail="Project not found.")
-    db.delete(proj)
+@router.get("/projects/{project_id}")
+def project(project_id: str, user: CurrentUser, db: Db):
+    return _project(_own(db, user, project_id), True)
+
+
+@router.patch("/projects/{project_id}")
+def edit_project(project_id: str, body: ProjectEdit, user: CurrentUser, db: Db):
+    row = _own(db, user, project_id)
+    if body.title is not None:
+        row.title = clean_text(body.title, 120)
+    if body.is_public is not None:
+        row.is_public = body.is_public
+    if body.state is not None:
+        verdict = judge(live(db, row.simulation_slug), row.challenge_id, bounded(body.state))
+        row.state, row.score, row.passed = body.state, verdict["score"], verdict["passed"]
     db.commit()
-    return {"status": "deleted"}
+    return _project(row, True)
+
+
+@router.delete("/projects/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_project(project_id: str, user: CurrentUser, db: Db):
+    db.delete(_own(db, user, project_id))
+    db.commit()

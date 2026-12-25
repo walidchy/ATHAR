@@ -1,0 +1,234 @@
+"""Read models: what the public pages show, in one language."""
+
+from __future__ import annotations
+
+import json
+from collections import Counter, defaultdict
+from functools import lru_cache
+from typing import Any
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core.config import content_root
+from app.core.i18n import pick, pick_all
+from app.models.entities import (
+    Course,
+    Craft,
+    KnowledgeEntity,
+    KnowledgeRelationship,
+    PlatformSetting,
+    SimulationDefinition,
+    Skill,
+    Source,
+)
+from app.services.publishing import current_snapshot, usable
+
+# How much of a craft is on the wall. Always counted, never typed in.
+LEVELS = ("named", "sourced", "recorded", "taught")
+
+
+@lru_cache(maxsize=1)
+def lexicon() -> dict[str, Any]:
+    return json.loads((content_root() / "lexicon" / "craft_terms.json").read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def lexicon_terms() -> dict[str, dict[str, Any]]:
+    return {t["id"]: t for t in lexicon()["terms"]}
+
+
+@lru_cache(maxsize=1)
+def _environments() -> dict[str, Any]:
+    return json.loads((content_root() / "atlas" / "environments.json").read_text(encoding="utf-8"))
+
+
+def environment(craft: Craft, lang: str) -> dict[str, Any]:
+    """The workshop a craft is shown in: its family's, with the craft's own touches on top."""
+    data = _environments()
+    spec = {**data["families"].get(craft.family, data["families"]["clay"]), **data["crafts"].get(craft.slug, {})}
+    return pick_all(spec, lang) | {"key": craft.slug if craft.slug in data["crafts"] else craft.family}
+
+
+def term_names(ids: list[str], lang: str) -> list[dict[str, str]]:
+    known = lexicon_terms()
+    return [{"id": i, "name": pick(known[i]["names"], lang)} for i in ids if i in known]
+
+
+def craft_levels(db: Session) -> dict[str, int]:
+    taught = set(db.scalars(select(Course.craft_id).where(Course.status == "published", Course.published_version > 0)))
+    practised = set(db.scalars(select(SimulationDefinition.craft_id).where(SimulationDefinition.is_published.is_(True))))
+    recorded = set(
+        db.scalars(
+            select(Source.craft_id).where(
+                Source.kind.in_(("video", "audio")), Source.review_status == "approved", Source.allow_publication.is_(True)
+            )
+        )
+    )
+    levels = {}
+    for craft_id, facts in db.execute(select(Craft.id, Craft.facts)):
+        if craft_id in taught and craft_id in practised:
+            levels[craft_id] = 3
+        elif craft_id in recorded or craft_id in taught:
+            levels[craft_id] = 2
+        else:
+            levels[craft_id] = 1 if facts else 0
+    return levels
+
+
+def craft_card(craft: Craft, level: int, lang: str) -> dict[str, Any]:
+    return {
+        "id": craft.id, "slug": craft.slug, "name": pick(craft.name, lang), "native_name": pick(craft.name, "ar"),
+        "summary": pick(craft.summary, lang), "family": craft.family, "risk": craft.risk, "level": LEVELS[level],
+        "place": pick(craft.place, lang), "latitude": craft.latitude, "longitude": craft.longitude,
+        "programme_year": craft.programme_year, "is_flagship": craft.is_flagship, "origin": craft.origin,
+        "environment": environment(craft, lang),
+    }
+
+
+def atlas(db: Session, lang: str) -> dict[str, Any]:
+    levels = craft_levels(db)
+    crafts = db.scalars(select(Craft).where(Craft.is_published.is_(True)).order_by(Craft.display_order, Craft.slug)).all()
+    cards = [craft_card(c, levels[c.id], lang) for c in crafts]
+    programme = db.get(PlatformSetting, "programme")
+    return {
+        "crafts": cards,
+        "counts": {
+            "total": len(cards),
+            "by_level": {k: sum(1 for c in cards if c["level"] == k) for k in LEVELS},
+            "by_family": dict(Counter(c["family"] for c in cards)),
+            "by_risk": dict(Counter(c["risk"] for c in cards)),
+        },
+        "programme": pick_all(programme.value, lang) if programme else None,
+    }
+
+
+def source_card(source: Source) -> dict[str, Any]:
+    return {
+        "id": source.id, "kind": source.kind, "title": source.title, "creator": source.creator, "url": source.original_url,
+        "license": source.license_info, "language": source.language, "rights_status": source.rights_status,
+        "duration_seconds": source.duration_seconds, "external_id": source.external_id, "is_fixture": source.is_fixture,
+        "attribution": source.attribution_text,
+    }
+
+
+def course_card(course: Course, snap: dict[str, Any], lang: str) -> dict[str, Any]:
+    lessons = [l for m in snap["modules"] for l in m["lessons"]]
+    return {
+        "id": course.id, "slug": course.slug, "title": pick(snap["title"], lang), "description": pick(snap["description"], lang),
+        "difficulty": snap["difficulty"], "minutes": sum(l["minutes"] for l in lessons), "lesson_count": len(lessons),
+        "languages": snap["languages"], "origin": course.origin, "version": course.published_version,
+        "workshop_slug": snap.get("workshop_slug"), "craft_id": course.craft_id,
+    }
+
+
+def published_courses(db: Session, craft_id: str | None = None) -> list[tuple[Course, dict[str, Any]]]:
+    query = select(Course).where(Course.status == "published", Course.published_version > 0)
+    if craft_id:
+        query = query.where(Course.craft_id == craft_id)
+    found = []
+    for course in db.scalars(query.order_by(Course.display_order, Course.created_at)):
+        snap = current_snapshot(db, course)
+        if snap:
+            found.append((course, snap))
+    return found
+
+
+def workshop_card(sim: SimulationDefinition, lang: str) -> dict[str, Any]:
+    return {
+        "id": sim.id, "slug": sim.slug, "kind": sim.kind, "title": pick(sim.title, lang),
+        "description": pick(sim.description, lang), "limitation": pick(sim.limitation, lang), "craft_id": sim.craft_id,
+    }
+
+
+def craft_detail(db: Session, craft: Craft, lang: str) -> dict[str, Any]:
+    level = craft_levels(db)[craft.id]
+    courses = published_courses(db, craft.id)
+    sims = db.scalars(
+        select(SimulationDefinition)
+        .where(SimulationDefinition.craft_id == craft.id, SimulationDefinition.is_published.is_(True))
+        .order_by(SimulationDefinition.display_order)
+    ).all()
+    recordings = db.scalars(
+        select(Source).where(Source.craft_id == craft.id, Source.kind.in_(("video", "audio", "youtube")), Source.review_status == "approved")
+    ).all()
+    skills = db.scalars(select(Skill).where(Skill.craft_id == craft.id).order_by(Skill.order_index)).all()
+    siblings = db.scalars(
+        select(Craft).where(Craft.family == craft.family, Craft.id != craft.id, Craft.is_published.is_(True)).order_by(Craft.display_order).limit(4)
+    ).all()
+    levels = craft_levels(db)
+    return {
+        **craft_card(craft, level, lang),
+        "facts": [{"text": pick(f["text"], lang), "source": f["source"]} for f in craft.facts],
+        "open_questions": [pick(q, lang) for q in craft.open_questions],
+        "sources": craft.sources,
+        "tools": term_names(craft.tools, lang),
+        "materials": term_names(craft.materials, lang),
+        "safety_notice": pick(craft.safety_notice, lang),
+        "courses": [course_card(c, s, lang) for c, s in courses],
+        "workshops": [workshop_card(s, lang) for s in sims],
+        "recordings": [source_card(s) for s in recordings if usable(s) or s.kind == "youtube"],
+        "skills": [{"id": s.id, "slug": s.slug, "name": pick(s.name, lang), "difficulty": s.difficulty} for s in skills],
+        "siblings": [craft_card(c, levels[c.id], lang) for c in siblings],
+    }
+
+
+def course_detail(db: Session, course: Course, snap: dict[str, Any], lang: str) -> dict[str, Any]:
+    craft = db.get(Craft, course.craft_id)
+    ids = {c["source_id"] for m in snap["modules"] for l in m["lessons"] for c in l["citations"]}
+    sources = db.scalars(select(Source).where(Source.id.in_(ids))).all() if ids else []
+    return {
+        **course_card(course, snap, lang),
+        "objectives": [pick(o, lang) for o in snap["objectives"]],
+        "safety_notice": pick(snap["safety_notice"], lang),
+        "craft": {"slug": craft.slug, "name": pick(craft.name, lang), "family": craft.family} if craft else None,
+        "modules": [
+            {
+                "id": m["id"], "title": pick(m["title"], lang),
+                "lessons": [
+                    {"id": l["id"], "slug": l["slug"], "title": pick(l["title"], lang), "summary": pick(l["summary"], lang),
+                     "minutes": l["minutes"], "has_video": bool(l["video_source_id"]),
+                     "figure": next((b["figure"] for b in l["blocks"] if b.get("type") == "figure"), None)}
+                    for l in m["lessons"]
+                ],
+            }
+            for m in snap["modules"]
+        ],
+        "sources": [source_card(s) for s in sources if usable(s)],
+    }
+
+
+def lesson_blocks(blocks: list[dict[str, Any]], lang: str) -> list[dict[str, Any]]:
+    out = []
+    for block in blocks:
+        shown = pick_all(block, lang)
+        if block.get("type") == "terms":
+            shown["terms"] = term_names(block.get("ids", []), lang)
+        out.append(shown)
+    return out
+
+
+def knowledge_graph(db: Session, craft: Craft, lang: str) -> dict[str, Any]:
+    entities = db.scalars(select(KnowledgeEntity).where(KnowledgeEntity.craft_id == craft.id)).all()
+    edges = db.scalars(select(KnowledgeRelationship).where(KnowledgeRelationship.craft_id == craft.id)).all()
+    titles = dict(db.execute(select(Source.id, Source.title).where(Source.id.in_({e.source_id for e in edges if e.source_id}))).all())
+    degree: dict[str, int] = defaultdict(int)
+    for e in edges:
+        degree[e.source_entity_id] += 1
+        degree[e.target_entity_id] += 1
+    return {
+        "nodes": [
+            {"id": e.id, "type": e.entity_type, "slug": e.slug, "label": pick(e.label, lang), "ref_type": e.ref_type,
+             "ref_id": e.ref_id, "degree": degree[e.id]}
+            for e in entities
+        ],
+        "edges": [
+            {"id": e.id, "from": e.source_entity_id, "to": e.target_entity_id, "type": e.relation_type,
+             "source": titles.get(e.source_id), "at_seconds": e.at_seconds}
+            for e in edges
+        ],
+    }
+
+
+def count_published(db: Session) -> int:
+    return db.scalar(select(func.count()).select_from(Course).where(Course.status == "published")) or 0

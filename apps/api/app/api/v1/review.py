@@ -1,0 +1,191 @@
+from __future__ import annotations
+
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, HTTPException, Request, status
+from pydantic import BaseModel, StringConstraints
+from sqlalchemy import select
+
+from app.core.clock import aware
+from app.core.deps import Admin, Db, Lang, Reviewer, audit
+from app.core.i18n import pick
+from app.core.security import clean_text
+from app.models.entities import (
+    ContentReview,
+    Course,
+    Craft,
+    CraftNomination,
+    Question,
+    Quiz,
+    SimulationDefinition,
+    Skill,
+    Source,
+    User,
+)
+from app.models.entities import CRAFT_FAMILIES
+from app.services import contributions, library
+from app.services.graph import rebuild_graph
+from app.services.publishing import REVIEWER_CHECKLIST, has_unpublished_changes, publish, readiness
+from app.services.retrieval.index import forget_source, index_course, index_craft
+
+router = APIRouter(prefix="/review", tags=["Review"])
+Notes = Annotated[str, StringConstraints(strip_whitespace=True, max_length=3000)]
+
+
+class DecisionIn(BaseModel):
+    decision: Literal["approved", "changes_requested", "rejected"]
+    checklist: dict[str, bool] = {}
+    notes: Notes = ""
+
+
+class NominationDecision(BaseModel):
+    decision: Literal["accepted", "declined"]
+    note: Notes = ""
+    family: str | None = None
+
+
+def _course(db: Db, course_id: str) -> Course:
+    course = db.get(Course, course_id)
+    if course is None:
+        raise HTTPException(404, "Course not found.")
+    return course
+
+
+def _card(db: Db, course: Course, lang: str) -> dict:
+    source = db.get(Source, course.source_id) if course.source_id else None
+    author = db.get(User, source.created_by_id) if source and source.created_by_id else None
+    craft = db.get(Craft, course.craft_id)
+    return {"id": course.id, "slug": course.slug, "title": pick(course.title, lang), "status": course.status, "origin": course.origin,
+            "version": course.published_version, "updated_at": aware(course.updated_at), "craft": pick(craft.name, lang) if craft else "",
+            "source_id": course.source_id, "contributor": author.full_name if author else None,
+            "checks": readiness(db, course)}
+
+
+@router.get("/queue")
+def queue(db: Db, lang: Lang, _: Reviewer):
+    waiting = db.scalars(select(Course).where(Course.status == "review_required").order_by(Course.updated_at))
+    nominations = db.scalars(select(CraftNomination).where(CraftNomination.status == "pending").order_by(CraftNomination.created_at))
+    return {
+        "courses": [_card(db, c, lang) for c in waiting],
+        "nominations": [{"id": n.id, "name": n.name, "place": n.place, "description": n.description, "relation": n.relation,
+                         "evidence_url": n.evidence_url, "language": n.language, "has_recording": n.craft_id is not None,
+                         "created_at": aware(n.created_at)} for n in nominations],
+        "checklist": list(REVIEWER_CHECKLIST), "families": list(CRAFT_FAMILIES),
+    }
+
+
+@router.get("/courses/{course_id}")
+def course(course_id: str, db: Db, lang: Lang, _: Reviewer):
+    row = _course(db, course_id)
+    source = db.get(Source, row.source_id) if row.source_id else None
+    history = db.scalars(select(ContentReview).where(ContentReview.subject_type == "course", ContentReview.subject_id == row.id).order_by(ContentReview.created_at.desc()))
+    questions = db.scalars(select(Question).join(Quiz, Quiz.id == Question.quiz_id).where(Quiz.course_id == row.id).order_by(Question.order_index))
+    return _card(db, row, lang) | {
+        "description": pick(row.description, lang), "languages": row.languages, "unpublished_changes": has_unpublished_changes(db, row),
+        "lessons": [{"id": l.id, "slug": l.slug, "title": pick(l.title, lang), "blocks": library.lesson_blocks(l.blocks, lang)}
+                    for m in row.modules for l in m.lessons],
+        "questions": [{"id": q.id, "type": q.question_type, "prompt": pick(q.prompt, lang), "answer": q.answer, "origin": q.origin,
+                       "options": [{"key": o["key"], "label": pick(o["label"], lang)} for o in q.options]} for q in questions],
+        "recording": contributions.studio(db, source) if source and source.kind in ("video", "audio", "transcript") else None,
+        "history": [{"decision": r.decision, "notes": r.notes, "checklist": r.checklist, "at": aware(r.created_at)} for r in history],
+    }
+
+
+@router.post("/courses/{course_id}/decision")
+def decide(course_id: str, body: DecisionIn, db: Db, reviewer: Reviewer, request: Request):
+    row = _course(db, course_id)
+    if row.status != "review_required":
+        raise HTTPException(409, "This lesson is not waiting for a review.")
+    source = db.get(Source, row.source_id) if row.source_id else None
+    if source is not None and source.created_by_id == reviewer.id and not reviewer.has_role("admin"):
+        raise HTTPException(403, "Someone else has to review your own recording.")
+    if body.decision == "approved":
+        failed = [c["id"] for c in readiness(db, row) if not c["ok"]]
+        unchecked = [k for k in REVIEWER_CHECKLIST if not body.checklist.get(k)]
+        craft = db.get(Craft, row.craft_id)
+        if craft is not None and not craft.is_published:
+            failed.append("craft_not_in_atlas")
+        if failed or unchecked:
+            raise HTTPException(status.HTTP_409_CONFLICT, detail={"message": "This lesson cannot be published yet.", "failed": failed, "unchecked": unchecked})
+        if source is not None:
+            source.review_status = "approved"
+            for bench in db.scalars(select(SimulationDefinition).where(SimulationDefinition.source_id == source.id)):
+                bench.is_published = True
+            for skill in db.scalars(select(Skill).where(Skill.slug == f"follow-{source.id[:8]}")):
+                skill.review_status = "approved"
+        db.flush()
+        version = publish(db, row, reviewer, body.notes)
+        if craft is not None:
+            rebuild_graph(db, craft)
+    else:
+        row.status = "changes_requested" if body.decision == "changes_requested" else "archived"
+        if source is not None and body.decision == "rejected":
+            source.review_status = "rejected"
+        version = row.published_version
+    db.add(ContentReview(subject_type="course", subject_id=row.id, reviewer_id=reviewer.id, decision=body.decision,
+                         checklist={k: bool(body.checklist.get(k)) for k in REVIEWER_CHECKLIST}, notes=clean_text(body.notes, 3000)))
+    audit(db, f"course.{body.decision}", "course", row.id, reviewer, request, version=version)
+    db.commit()
+    return {"status": row.status, "version": version}
+
+
+@router.post("/courses/{course_id}/reopen")
+def reopen(course_id: str, db: Db, reviewer: Reviewer, request: Request):
+    """Send a published recording back to its author. It goes offline until it is reviewed again."""
+    row = _course(db, course_id)
+    if row.status != "published" or not row.source_id:
+        raise HTTPException(409, "Only a published recording can be sent back.")
+    source = db.get(Source, row.source_id)
+    row.status = "changes_requested"
+    index_course(db, row)
+    if source is not None:
+        source.review_status = "pending"
+        forget_source(db, source.id)
+        for bench in db.scalars(select(SimulationDefinition).where(SimulationDefinition.source_id == source.id)):
+            bench.is_published = False
+    db.add(ContentReview(subject_type="course", subject_id=row.id, reviewer_id=reviewer.id, decision="changes_requested", notes="Reopened after publication."))
+    audit(db, "course.reopened", "course", row.id, reviewer, request)
+    db.commit()
+    return {"status": row.status}
+
+
+@router.post("/courses/{course_id}/archive")
+def archive(course_id: str, db: Db, admin: Admin, request: Request):
+    row = _course(db, course_id)
+    row.status = "archived"
+    index_course(db, row)
+    audit(db, "course.archived", "course", row.id, admin, request)
+    db.commit()
+    return {"status": row.status}
+
+
+@router.post("/nominations/{nomination_id}/decision")
+def decide_nomination(nomination_id: str, body: NominationDecision, db: Db, reviewer: Reviewer, request: Request):
+    row = db.get(CraftNomination, nomination_id)
+    if row is None or row.status != "pending":
+        raise HTTPException(404, "Nomination not found.")
+    row.status, row.reviewer_note = body.decision, clean_text(body.note, 3000)
+    craft = db.get(Craft, row.craft_id) if row.craft_id else None
+    if body.decision == "accepted":
+        if body.family not in CRAFT_FAMILIES:
+            raise HTTPException(422, "Choose the family this craft belongs to.")
+        if craft is None:
+            base = "".join(ch if ch.isascii() and ch.isalnum() else "-" for ch in row.name.lower()).strip("-")[:40] or "craft"
+            slug, n = f"community-{base}", 1
+            while db.scalar(select(Craft.id).where(Craft.slug == slug)):
+                n += 1
+                slug = f"community-{base}-{n}"
+            craft = Craft(slug=slug, name={row.language: row.name}, place={row.language: row.place} if row.place else {}, risk="at_risk",
+                          origin="community", display_order=900)
+            db.add(craft)
+        # the description is one person's account: it is kept as an open question, not printed as fact
+        craft.family, craft.is_published, craft.summary = body.family, True, {}
+        craft.open_questions = [{row.language: row.description[:400]}] if len(row.description) > 40 else []
+        db.flush()
+        row.craft_id = craft.id
+        index_craft(db, craft)
+        rebuild_graph(db, craft)
+    db.add(ContentReview(subject_type="nomination", subject_id=row.id, reviewer_id=reviewer.id, decision=body.decision, notes=row.reviewer_note))
+    audit(db, f"nomination.{body.decision}", "nomination", row.id, reviewer, request)
+    db.commit()
+    return {"status": row.status, "craft_slug": craft.slug if craft and body.decision == "accepted" else None}

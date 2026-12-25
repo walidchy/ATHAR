@@ -1,145 +1,243 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
-from sqlalchemy.orm import Session
+from datetime import timedelta
+from typing import Annotated, Literal
 
+from fastapi import APIRouter, HTTPException, Request, Response, status
+from pydantic import BaseModel, EmailStr, Field, StringConstraints
+from sqlalchemy import select, update
+
+from app.core.clock import aware, utcnow
 from app.core.config import get_settings
-from app.core.database import get_db
-from app.core.deps import get_current_user, log_audit
+from app.core.deps import CurrentUser, Db, MaybeUser, audit, limit, session_token
+from app.core.mailer import deliver_later, queue_mail
 from app.core.security import (
-    generate_session_token,
+    generate_token,
     hash_password,
     hash_token,
-    rate_limiter,
+    needs_rehash,
     session_expiry,
-    utcnow,
     verify_password,
 )
-from app.models.entities import Role, User, UserProfile, UserRole, UserSession
-from app.schemas.api_schemas import LoginRequest, RegisterRequest, UserOut
+from app.models.entities import AuthToken, Role, User, UserProfile, UserSession
 
-router = APIRouter(prefix="/auth", tags=["auth"])
+router = APIRouter(prefix="/auth", tags=["Accounts"])
 
-
-def _user_out(user: User) -> UserOut:
-    return UserOut(
-        id=user.id,
-        email=user.email,
-        full_name=user.full_name,
-        preferred_language=user.preferred_language,
-        is_active=user.is_active,
-        email_verified=user.email_verified,
-        roles=[r.name for r in user.roles],
-        created_at=user.created_at,
-    )
+Password = Annotated[str, Field(min_length=10, max_length=128)]
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)]
+Language = Literal["en", "fr", "ar"]
 
 
-def _issue_session_cookie(response: Response, db: Session, user: User, user_agent: str = "") -> str:
-    settings = get_settings()
-    raw_token = generate_session_token()
-    db.add(
-        UserSession(
-            user_id=user.id,
-            token_hash=hash_token(raw_token),
-            expires_at=session_expiry(),
-            user_agent=user_agent[:250],
-        )
-    )
-    db.commit()
+class RegisterIn(BaseModel):
+    full_name: Name
+    email: EmailStr
+    password: Password
+    language: Language = "en"
+    is_artisan: bool = False
+
+
+class LoginIn(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=1, max_length=128)
+
+
+class EmailIn(BaseModel):
+    email: EmailStr
+    language: Language = "en"
+
+
+class TokenIn(BaseModel):
+    token: str = Field(min_length=20, max_length=128)
+
+
+class ResetIn(TokenIn):
+    password: Password
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: str = Field(max_length=128)
+    new_password: Password
+
+
+MAIL = {
+    "verify_email": {
+        "en": ("Confirm your ATHAR address", "Open this link to confirm your address. It works for 48 hours:"),
+        "fr": ("Confirmez votre adresse ATHAR", "Ouvrez ce lien pour confirmer votre adresse. Il est valable 48 heures :"),
+        "ar": ("أكد عنوانك في أثر", "افتح هذا الرابط لتأكيد عنوانك. يبقى صالحاً 48 ساعة:"),
+    },
+    "reset_password": {
+        "en": ("Choose a new ATHAR password", "Open this link to choose a new password. It works for one hour. If you did not ask for it, ignore this message:"),
+        "fr": ("Choisissez un nouveau mot de passe ATHAR", "Ouvrez ce lien pour choisir un nouveau mot de passe. Il est valable une heure. Si vous n'avez rien demandé, ignorez ce message :"),
+        "ar": ("اختر كلمة مرور جديدة في أثر", "افتح هذا الرابط لاختيار كلمة مرور جديدة. يبقى صالحاً ساعة واحدة. إن لم تطلب ذلك فتجاهل الرسالة:"),
+    },
+}
+
+
+def user_payload(user: User) -> dict:
+    return {
+        "id": user.id, "email": user.email, "full_name": user.full_name, "language": user.preferred_language,
+        "roles": sorted(r.name for r in user.roles), "email_verified": user.email_verified, "is_demo": user.is_demo,
+    }
+
+
+def _open_session(db: Db, user: User, request: Request, response: Response) -> None:
+    s = get_settings()
+    token = generate_token()
+    db.add(UserSession(user_id=user.id, token_hash=hash_token(token), expires_at=session_expiry(),
+                       user_agent=request.headers.get("user-agent", "")[:255]))
     response.set_cookie(
-        key=settings.session_cookie_name,
-        value=raw_token,
-        httponly=True,
-        samesite=settings.cookie_samesite,
-        secure=settings.cookie_secure,
-        max_age=settings.session_ttl_hours * 3600,
-        path="/",
+        s.session_cookie_name, token, max_age=s.session_ttl_hours * 3600, httponly=True, secure=s.cookie_secure,
+        samesite=s.cookie_samesite, path="/",  # type: ignore[arg-type]
     )
-    return raw_token
 
 
-@router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
-def register(
-    payload: RegisterRequest,
-    request: Request,
-    response: Response,
-    db: Session = Depends(get_db),
-):
-    ip = request.client.host if request.client else "unknown"
-    if not rate_limiter.allow(f"reg:{ip}", max_requests=20, window_seconds=3600):
-        raise HTTPException(status_code=429, detail="Too many registration attempts. Please try again later.")
+def _send_token(db: Db, user: User, purpose: str, lang: str) -> str:
+    """Queue a mail with a single-use link; returns the outbox id."""
+    lang = lang if lang in ("en", "fr", "ar") else "en"
+    db.execute(update(AuthToken).where(AuthToken.user_id == user.id, AuthToken.purpose == purpose, AuthToken.used_at.is_(None)).values(used_at=utcnow()))
+    token = generate_token()
+    life = timedelta(hours=48) if purpose == "verify_email" else timedelta(hours=1)
+    db.add(AuthToken(user_id=user.id, purpose=purpose, token_hash=hash_token(token), expires_at=utcnow() + life))
+    subject, body = MAIL[purpose][lang]
+    page = "verify-email" if purpose == "verify_email" else "reset-password"
+    # the token sits after '#', so it never reaches server logs or referrers
+    link = f"{get_settings().frontend_url.rstrip('/')}/{page}#{token}"
+    return queue_mail(db, user.email, subject, f"{body}\n\n{link}\n").id
 
-    email_norm = payload.email.lower().strip()
-    if db.query(User).filter(User.email == email_norm).first():
-        raise HTTPException(status_code=409, detail="An account with this email already exists.")
 
-    user = User(
-        email=email_norm,
-        password_hash=hash_password(payload.password),
-        full_name=payload.full_name.strip(),
-        preferred_language=payload.preferred_language,
-        is_active=True,
-        email_verified=False,
-    )
+def _redeem(db: Db, token: str, purpose: str) -> User:
+    row = db.scalar(select(AuthToken).where(AuthToken.token_hash == hash_token(token), AuthToken.purpose == purpose))
+    if row is None or row.used_at is not None or aware(row.expires_at) < utcnow():
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "This link has expired or was already used.")
+    row.used_at = utcnow()
+    user = db.get(User, row.user_id)
+    if user is None or not user.is_active:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "This link has expired or was already used.")
+    return user
+
+
+@router.post("/register", status_code=status.HTTP_201_CREATED)
+def register(body: RegisterIn, request: Request, response: Response, db: Db):
+    limit(request, "register", 8, 3600)
+    email = body.email.lower()
+    if db.scalar(select(User.id).where(User.email == email)):
+        raise HTTPException(status.HTTP_409_CONFLICT, "An account already uses this address.")
+    names = ["learner"] + (["artisan"] if body.is_artisan else [])
+    user = User(email=email, password_hash=hash_password(body.password), full_name=body.full_name, preferred_language=body.language)
+    user.roles = list(db.scalars(select(Role).where(Role.name.in_(names))))
+    user.profile = UserProfile()
     db.add(user)
     db.flush()
-
-    learner_role = db.query(Role).filter(Role.name == "learner").first()
-    if not learner_role:
-        learner_role = Role(name="learner", description="Default learner account")
-        db.add(learner_role)
-        db.flush()
-    db.add(UserRole(user_id=user.id, role_id=learner_role.id))
-    db.add(UserProfile(user_id=user.id))
-    log_audit(db, "auth.register", "user", user.id, actor=user, ip_address=ip)
+    _open_session(db, user, request, response)
+    mail = _send_token(db, user, "verify_email", body.language)
+    audit(db, "auth.register", "user", user.id, user, request)
     db.commit()
-    db.refresh(user)
-
-    _issue_session_cookie(response, db, user, request.headers.get("User-Agent", ""))
-    return _user_out(user)
+    deliver_later(mail)
+    return user_payload(user)
 
 
-@router.post("/login", response_model=UserOut)
-def login(
-    payload: LoginRequest,
-    request: Request,
-    response: Response,
-    db: Session = Depends(get_db),
-):
-    ip = request.client.host if request.client else "unknown"
-    if not rate_limiter.allow(f"login:{ip}", max_requests=30, window_seconds=900):
-        raise HTTPException(status_code=429, detail="Too many login attempts. Please wait a few minutes.")
-
-    email_norm = payload.email.lower().strip()
-    user = db.query(User).filter(User.email == email_norm).first()
-    if not user or not user.is_active or not verify_password(payload.password, user.password_hash):
-        log_audit(db, "auth.login_failed", "user", email_norm, ip_address=ip)
+@router.post("/login")
+def login(body: LoginIn, request: Request, response: Response, db: Db):
+    limit(request, "login", 20, 600)
+    limit(request, "login-account", 8, 900, subject=body.email.lower())
+    user = db.scalar(select(User).where(User.email == body.email.lower()))
+    if not verify_password(body.password, user.password_hash if user else None) or not user or not user.is_active:
+        audit(db, "auth.login_failed", "user", user.id if user else None, None, request)
         db.commit()
-        raise HTTPException(status_code=401, detail="Invalid email or password.")
-
-    log_audit(db, "auth.login", "user", user.id, actor=user, ip_address=ip)
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong address or password.")
+    if needs_rehash(user.password_hash):
+        user.password_hash = hash_password(body.password)
+    _open_session(db, user, request, response)
+    audit(db, "auth.login", "user", user.id, user, request)
     db.commit()
-    _issue_session_cookie(response, db, user, request.headers.get("User-Agent", ""))
-    return _user_out(user)
+    return user_payload(user)
 
 
-@router.post("/logout")
-def logout(
-    response: Response,
-    db: Session = Depends(get_db),
-    athar_session: str | None = Cookie(default=None),
-):
-    settings = get_settings()
-    if athar_session:
-        token_hash = hash_token(athar_session)
-        sess = db.query(UserSession).filter(UserSession.token_hash == token_hash).first()
-        if sess:
-            sess.revoked_at = utcnow()
-            db.commit()
-    response.delete_cookie(key=settings.session_cookie_name, path="/")
-    return {"status": "signed_out"}
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(request: Request, response: Response, db: Db):
+    token = session_token(request)
+    if token:
+        db.execute(update(UserSession).where(UserSession.token_hash == hash_token(token)).values(revoked_at=utcnow()))
+        db.commit()
+    response.delete_cookie(get_settings().session_cookie_name, path="/")
 
 
-@router.get("/me", response_model=UserOut)
-def me(user: User = Depends(get_current_user)):
-    return _user_out(user)
+@router.get("/me")
+def me(user: MaybeUser):
+    return {"user": user_payload(user) if user else None}
+
+
+@router.post("/verify-email")
+def verify_email(body: TokenIn, request: Request, db: Db):
+    limit(request, "token", 20, 600)
+    user = _redeem(db, body.token, "verify_email")
+    user.email_verified = True
+    audit(db, "auth.email_verified", "user", user.id, user, request)
+    db.commit()
+    return {"verified": True}
+
+
+@router.post("/resend-verification", status_code=status.HTTP_202_ACCEPTED)
+def resend_verification(request: Request, user: CurrentUser, db: Db):
+    limit(request, "mail", 4, 3600, subject=user.id)
+    if not user.email_verified:
+        mail = _send_token(db, user, "verify_email", user.preferred_language)
+        db.commit()
+        deliver_later(mail)
+    return {"queued": True}
+
+
+@router.post("/forgot-password", status_code=status.HTTP_202_ACCEPTED)
+def forgot_password(body: EmailIn, request: Request, db: Db):
+    limit(request, "forgot", 6, 3600)
+    user = db.scalar(select(User).where(User.email == body.email.lower(), User.is_active.is_(True)))
+    if user:
+        mail = _send_token(db, user, "reset_password", body.language)
+        db.commit()
+        deliver_later(mail)
+    return {"queued": True}  # the same answer whether or not the account exists
+
+
+@router.post("/reset-password")
+def reset_password(body: ResetIn, request: Request, db: Db):
+    limit(request, "token", 20, 600)
+    user = _redeem(db, body.token, "reset_password")
+    user.password_hash = hash_password(body.password)
+    db.execute(update(UserSession).where(UserSession.user_id == user.id, UserSession.revoked_at.is_(None)).values(revoked_at=utcnow()))
+    audit(db, "auth.password_reset", "user", user.id, user, request)
+    db.commit()
+    return {"changed": True}
+
+
+@router.post("/change-password")
+def change_password(body: ChangePasswordIn, request: Request, user: CurrentUser, db: Db):
+    limit(request, "change-password", 8, 900, subject=user.id)
+    if user.is_demo:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Demo accounts keep their password.")
+    if not verify_password(body.current_password, user.password_hash):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "The current password is wrong.")
+    user.password_hash = hash_password(body.new_password)
+    keep = hash_token(session_token(request) or "")
+    db.execute(update(UserSession).where(UserSession.user_id == user.id, UserSession.token_hash != keep, UserSession.revoked_at.is_(None)).values(revoked_at=utcnow()))
+    audit(db, "auth.password_changed", "user", user.id, user, request)
+    db.commit()
+    return {"changed": True}
+
+
+@router.get("/sessions")
+def sessions(request: Request, user: CurrentUser, db: Db):
+    here = hash_token(session_token(request) or "")
+    rows = db.scalars(select(UserSession).where(UserSession.user_id == user.id, UserSession.revoked_at.is_(None)).order_by(UserSession.created_at.desc()))
+    return [
+        {"id": r.id, "user_agent": r.user_agent, "created_at": aware(r.created_at), "current": r.token_hash == here}
+        for r in rows if aware(r.expires_at) > utcnow()
+    ]
+
+
+@router.delete("/sessions/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
+def revoke_session(session_id: str, user: CurrentUser, db: Db):
+    row = db.get(UserSession, session_id)
+    if row is None or row.user_id != user.id:
+        raise HTTPException(404, "Session not found.")
+    row.revoked_at = utcnow()
+    db.commit()

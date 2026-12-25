@@ -1,137 +1,401 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
-from sqlalchemy import func, text
-from sqlalchemy.orm import Session
+import platform
+import re
+import shutil
+from datetime import timedelta
+from typing import Annotated, Literal
 
+import httpx
+from fastapi import APIRouter, HTTPException, Request, status
+from pydantic import BaseModel, StringConstraints
+from sqlalchemy import func, select, text
+
+from app.core.clock import aware, utcnow
 from app.core.config import get_settings
-from app.core.database import get_db
-from app.core.deps import require_roles
+from app.core.deps import Admin, Db, Lang, audit
+from app.core.i18n import pick
+from app.core.security import clean_text, validate_external_url
 from app.models.entities import (
+    RIGHTS,
     AIUsageRecord,
     AuditLog,
     Course,
+    Craft,
+    CraftNomination,
+    Enrollment,
     IngestionJob,
-    KnowledgeChunk,
-    KnowledgeRelationship,
+    LessonProgress,
+    OutboxMessage,
+    PlatformSetting,
+    QuizAttempt,
+    Role,
+    SimulationDefinition,
     SimulationSession,
     Source,
+    TutorMessage,
     User,
-    WorkshopProject,
+    UserSession,
 )
-from app.services.evaluation.evaluator import run_eval_suite
+from app.services import contributions, library, tutor
+from app.services.ai.llm import spent_today
+from app.services.evaluation.runner import run_evaluation
+from app.services.graph import rebuild_graph
+from app.services.ingestion import pipeline
+from app.services.ingestion.worker import worker
+from app.services.media import speech
+from app.services.retrieval.index import forget_source, index_course, index_status, reindex_all
 
-router = APIRouter(tags=["admin-health"])
+router = APIRouter(prefix="/admin", tags=["Administration"])
+YOUTUBE = re.compile(r"(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/))([A-Za-z0-9_-]{11})")
 
 
-@router.get("/health")
-def health_check(db: Session = Depends(get_db)):
-    settings = get_settings()
-    db_ok = True
+class RolesIn(BaseModel):
+    roles: list[Literal["learner", "artisan", "reviewer", "admin"]] | None = None
+    is_active: bool | None = None
+
+
+class ReferenceIn(BaseModel):
+    craft_slug: str
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=200)]
+    creator: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=160)]
+    url: str
+    language: Literal["en", "fr", "ar"] = "fr"
+    license: Annotated[str, StringConstraints(strip_whitespace=True, max_length=160)] = ""
+    rights_status: Literal[RIGHTS] = "EMBED_ONLY"  # type: ignore[valid-type]
+
+
+class RightsIn(BaseModel):
+    rights_status: Literal[RIGHTS]  # type: ignore[valid-type]
+    review_status: Literal["pending", "approved", "rejected"] | None = None
+
+
+class PublishIn(BaseModel):
+    is_published: bool
+
+
+def _count(db: Db, model, *where) -> int:
+    return db.scalar(select(func.count()).select_from(model).where(*where)) or 0
+
+
+@router.get("/overview")
+def overview(db: Db, _: Admin):
+    """Every figure is counted at the moment of the request."""
+    week = utcnow() - timedelta(days=7)
+    levels = library.craft_levels(db)
+    asked = _count(db, TutorMessage, TutorMessage.role == "assistant", TutorMessage.mode.in_(("explain", "example", "guide", "source")))
+    not_found = _count(db, TutorMessage, TutorMessage.role == "assistant", TutorMessage.grounding == "not_found")
+    return {
+        "people": {"accounts": _count(db, User), "active_this_week": db.scalar(select(func.count(func.distinct(UserSession.user_id))).where(UserSession.created_at >= week)) or 0,
+                   "new_this_week": _count(db, User, User.created_at >= week)},
+        "atlas": {"crafts": len(levels), "by_level": {name: sum(1 for v in levels.values() if v == i) for i, name in enumerate(library.LEVELS)},
+                  "nominations_waiting": _count(db, CraftNomination, CraftNomination.status == "pending")},
+        "content": {"courses_published": _count(db, Course, Course.status == "published"), "courses_waiting": _count(db, Course, Course.status == "review_required"),
+                    "recordings": _count(db, Source, Source.kind.in_(("video", "audio"))),
+                    "recordings_published": _count(db, Source, Source.kind.in_(("video", "audio")), Source.review_status == "approved"),
+                    "workshops": _count(db, SimulationDefinition, SimulationDefinition.is_published.is_(True))},
+        "learning": {"enrollments": _count(db, Enrollment), "lessons_completed": _count(db, LessonProgress, LessonProgress.completed.is_(True)),
+                     "quiz_attempts": _count(db, QuizAttempt), "quiz_passed": _count(db, QuizAttempt, QuizAttempt.passed.is_(True)),
+                     "challenges_tried": _count(db, SimulationSession, SimulationSession.attempts > 0),
+                     "challenges_passed": _count(db, SimulationSession, SimulationSession.passed.is_(True))},
+        "tutor": {"questions": asked, "not_in_sources": not_found,
+                  "closest_passage_only": _count(db, TutorMessage, TutorMessage.role == "assistant", TutorMessage.grounding == "related"),
+                  "marked_helpful": _count(db, TutorMessage, TutorMessage.helpful.is_(True)),
+                  "marked_unhelpful": _count(db, TutorMessage, TutorMessage.helpful.is_(False))},
+        "jobs": dict(db.execute(select(IngestionJob.status, func.count()).group_by(IngestionJob.status)).all()),
+    }
+
+
+@router.get("/users")
+def users(db: Db, _: Admin, q: str = "", limit: int = 100):
+    query = select(User).order_by(User.created_at.desc()).limit(min(max(limit, 1), 300))
+    if q.strip():
+        like = f"%{q.strip().lower()}%"
+        query = query.where(func.lower(User.email).like(like) | func.lower(User.full_name).like(like))
+    return [{"id": u.id, "email": u.email, "full_name": u.full_name, "roles": sorted(r.name for r in u.roles), "is_active": u.is_active,
+             "email_verified": u.email_verified, "is_demo": u.is_demo, "created_at": aware(u.created_at)} for u in db.scalars(query)]
+
+
+@router.patch("/users/{user_id}")
+def edit_user(user_id: str, body: RolesIn, db: Db, admin: Admin, request: Request):
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(404, "Account not found.")
+    if user.id == admin.id and (body.is_active is False or (body.roles is not None and "admin" not in body.roles)):
+        raise HTTPException(409, "You cannot remove your own administrator access.")
+    if body.roles is not None:
+        user.roles = list(db.scalars(select(Role).where(Role.name.in_(set(body.roles) | {"learner"}))))
+    if body.is_active is not None:
+        user.is_active = body.is_active
+        if not body.is_active:
+            for session in db.scalars(select(UserSession).where(UserSession.user_id == user.id, UserSession.revoked_at.is_(None))):
+                session.revoked_at = utcnow()
+    audit(db, "user.updated", "user", user.id, admin, request, roles=body.roles, is_active=body.is_active)
+    db.commit()
+    return {"id": user.id, "roles": sorted(r.name for r in user.roles), "is_active": user.is_active}
+
+
+@router.get("/audit")
+def audit_log(db: Db, _: Admin, limit: int = 100, action: str = ""):
+    query = select(AuditLog, User.email).outerjoin(User, User.id == AuditLog.actor_id).order_by(AuditLog.created_at.desc()).limit(min(max(limit, 1), 500))
+    if action.strip():
+        query = query.where(AuditLog.action.like(f"{action.strip()}%"))
+    return [{"id": a.id, "action": a.action, "entity_type": a.entity_type, "entity_id": a.entity_id, "actor": email, "details": a.details,
+             "at": aware(a.created_at)} for a, email in db.execute(query)]
+
+
+@router.get("/ai-usage")
+def ai_usage(db: Db, _: Admin):
+    since = utcnow() - timedelta(days=30)
+    rows = db.execute(
+        select(AIUsageRecord.provider, AIUsageRecord.model, AIUsageRecord.operation, func.count(), func.sum(AIUsageRecord.input_tokens),
+               func.sum(AIUsageRecord.output_tokens), func.sum(AIUsageRecord.cost_usd), func.avg(AIUsageRecord.duration_ms),
+               func.sum(func.cast(AIUsageRecord.success, AIUsageRecord.input_tokens.type)))
+        .where(AIUsageRecord.created_at >= since).group_by(AIUsageRecord.provider, AIUsageRecord.model, AIUsageRecord.operation)
+    ).all()
+    s = get_settings()
+    return {
+        "window_days": 30, "budget_usd_per_day": s.ai_daily_budget_usd, "spent_last_24h_usd": round(spent_today(db), 4),
+        "engines": tutor.engine_info() | {"speech": speech.engine_name() if speech.is_ready() else None},
+        "rows": [{"provider": p, "model": m, "operation": op, "calls": n, "input_tokens": int(i or 0), "output_tokens": int(o or 0),
+                  "cost_usd": round(float(c or 0), 4), "avg_ms": int(ms or 0), "failed": n - int(ok or 0)} for p, m, op, n, i, o, c, ms, ok in rows],
+    }
+
+
+# -------------------------------------------------------------------- sources
+
+
+@router.get("/sources")
+def sources(db: Db, _: Admin, kind: str = ""):
+    query = select(Source).order_by(Source.created_at.desc()).limit(300)
+    if kind:
+        query = query.where(Source.kind == kind)
+    crafts = {c.id: c.slug for c in db.scalars(select(Craft))}
+    return [library.source_card(s) | {"craft": crafts.get(s.craft_id), "review_status": s.review_status, "processing_status": s.processing_status,
+                                       "allow_processing": s.allow_processing, "allow_publication": s.allow_publication,
+                                       "allow_training": s.allow_training, "created_at": aware(s.created_at)} for s in db.scalars(query)]
+
+
+def _youtube_details(video_id: str) -> dict | None:
+    """Official Data API, only when a key is configured. Never the page, never the stream."""
+    key = get_settings().youtube_api_key
+    if not key:
+        return None
     try:
-        db.execute(text("SELECT 1"))
-    except Exception:
-        db_ok = False
+        response = httpx.get("https://www.googleapis.com/youtube/v3/videos", timeout=10,
+                             params={"part": "snippet,contentDetails,status", "id": video_id, "key": key})
+        response.raise_for_status()
+        items = response.json().get("items", [])
+    except (httpx.HTTPError, ValueError):
+        return None
+    return items[0] if items else None
+
+
+@router.post("/sources", status_code=status.HTTP_201_CREATED)
+def add_reference(body: ReferenceIn, db: Db, admin: Admin, request: Request):
+    """Register a link or a YouTube video to show beside a craft. It is embedded or linked, never copied."""
+    ok, reason = validate_external_url(body.url)
+    if not ok:
+        raise HTTPException(422, reason)
+    craft = db.scalar(select(Craft).where(Craft.slug == body.craft_slug))
+    if craft is None:
+        raise HTTPException(404, "Craft not found.")
+    match = YOUTUBE.search(body.url)
+    if body.rights_status in ("AUTHORIZED_PROCESSING", "AUTHORIZED_TRAINING", "AUTHORIZED_TRANSCRIPT", "PUBLIC_DOMAIN") and match:
+        raise HTTPException(422, "A YouTube link can only be embedded. To process a recording, its owner uploads the file with their agreement.")
+    source = Source(craft_id=craft.id, kind="youtube" if match else "document", title=clean_text(body.title, 200), creator=clean_text(body.creator, 160),
+                    original_url=body.url.strip(), external_id=match.group(1) if match else "", language=body.language, license_info=body.license,
+                    rights_status=body.rights_status, review_status="approved" if body.rights_status == "EMBED_ONLY" else "pending",
+                    created_by_id=admin.id, attribution_text=f"{body.creator}, “{body.title}”")
+    verified = None
+    if match and (details := _youtube_details(match.group(1))):
+        verified = bool(details.get("status", {}).get("embeddable"))
+        if not verified:
+            raise HTTPException(422, "The owner of this video does not allow it to be embedded.")
+        source.title, source.creator = details["snippet"]["title"][:200], details["snippet"]["channelTitle"][:160]
+    db.add(source)
+    db.flush()
+    audit(db, "source.registered", "source", source.id, admin, request, rights=source.rights_status, kind=source.kind)
+    db.commit()
+    return library.source_card(source) | {"embeddable_verified": verified}
+
+
+@router.patch("/sources/{source_id}")
+def set_rights(source_id: str, body: RightsIn, db: Db, admin: Admin, request: Request):
+    source = db.get(Source, source_id)
+    if source is None:
+        raise HTTPException(404, "Source not found.")
+    if source.kind == "youtube" and body.rights_status not in ("EMBED_ONLY", "REVIEW_REQUIRED", "RESTRICTED"):
+        raise HTTPException(422, "A YouTube link can only be embedded.")
+    before = source.rights_status
+    source.rights_status = body.rights_status
+    if body.review_status:
+        source.review_status = body.review_status
+    if body.rights_status in ("RESTRICTED", "REVIEW_REQUIRED", "EMBED_ONLY"):
+        # tightening rights takes effect at once: no processing, nothing left to quote
+        source.allow_processing = source.allow_training = False
+        forget_source(db, source.id)
+        for job in db.scalars(select(IngestionJob).where(IngestionJob.source_id == source.id, IngestionJob.status.in_(("queued", "running")))):
+            job.cancel_requested = True
+    if body.rights_status == "RESTRICTED":
+        source.allow_publication = False
+        course = contributions.course_of(db, source)
+        if course is not None and course.status == "published":
+            course.status = "archived"
+            index_course(db, course)
+    audit(db, "source.rights_changed", "source", source.id, admin, request, before=before, after=body.rights_status)
+    db.commit()
+    return {"id": source.id, "rights_status": source.rights_status, "review_status": source.review_status}
+
+
+@router.delete("/sources/{source_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_source(source_id: str, db: Db, admin: Admin, request: Request):
+    source = db.get(Source, source_id)
+    if source is None:
+        raise HTTPException(404, "Source not found.")
+    if source.external_id.startswith("ref:"):
+        raise HTTPException(409, "This source comes from the content files; change it there.")
+    audit(db, "source.deleted", "source", source.id, admin, request, title=source.title)
+    if source.kind in ("video", "audio", "transcript"):
+        contributions.delete_recording(db, source)
+    else:
+        db.delete(source)
+    db.commit()
+
+
+# ----------------------------------------------------------------------- jobs
+
+
+@router.get("/jobs")
+def jobs(db: Db, _: Admin):
+    rows = db.execute(select(IngestionJob, Source.title).join(Source, Source.id == IngestionJob.source_id).order_by(IngestionJob.created_at.desc()).limit(100))
+    return [contributions.job_view(job) | {"source_id": job.source_id, "source_title": title} for job, title in rows]
+
+
+@router.post("/jobs/{job_id}/{action}")
+def job_action(job_id: str, action: Literal["cancel", "retry"], db: Db, admin: Admin, request: Request):
+    job = db.get(IngestionJob, job_id)
+    if job is None:
+        raise HTTPException(404, "Job not found.")
+    if action == "cancel":
+        job.cancel_requested = True
+        if job.status == "queued":
+            job.status = "cancelled"
+    elif job.status in ("queued", "running"):
+        raise HTTPException(409, "This job is already in progress.")
+    else:
+        pipeline.restart(db, job)
+    audit(db, f"job.{action}", "job", job.id, admin, request)
+    db.commit()
+    worker.poke()
+    return contributions.job_view(job)
+
+
+# ------------------------------------------------------------------ knowledge
+
+
+@router.get("/knowledge")
+def knowledge(db: Db, _: Admin):
+    last = db.get(PlatformSetting, "evaluation")
+    return {"index": index_status(db), "evaluation": last.value if last else None, "unanswered": tutor.unanswered(db)}
+
+
+@router.post("/knowledge/reindex")
+def reindex(db: Db, admin: Admin, request: Request):
+    count = reindex_all(db)
+    for craft in db.scalars(select(Craft)):
+        rebuild_graph(db, craft)
+    audit(db, "knowledge.reindexed", "index", None, admin, request, chunks=count)
+    db.commit()
+    worker.poke()
+    return index_status(db)
+
+
+@router.post("/knowledge/evaluate")
+def evaluate(db: Db, admin: Admin, request: Request):
+    report = run_evaluation(db)
+    audit(db, "knowledge.evaluated", "index", None, admin, request, overall=report["overall"])
+    db.commit()
+    return report
+
+
+# -------------------------------------------------------- catalogue switches
+
+
+@router.get("/courses")
+def all_courses(db: Db, lang: Lang, _: Admin):
+    crafts = {c.id: c for c in db.scalars(select(Craft))}
+    return [{"id": c.id, "slug": c.slug, "title": pick(c.title, lang), "status": c.status, "origin": c.origin, "version": c.published_version,
+             "craft": pick(crafts[c.craft_id].name, lang), "languages": c.languages, "updated_at": aware(c.updated_at),
+             "learners": _count(db, Enrollment, Enrollment.course_id == c.id)} for c in db.scalars(select(Course).order_by(Course.display_order, Course.created_at))]
+
+
+@router.get("/crafts")
+def all_crafts(db: Db, lang: Lang, _: Admin):
+    levels = library.craft_levels(db)
+    return [library.craft_card(c, levels[c.id], lang) | {"is_published": c.is_published} for c in db.scalars(select(Craft).order_by(Craft.display_order, Craft.slug))]
+
+
+@router.patch("/crafts/{slug}")
+def publish_craft(slug: str, body: PublishIn, db: Db, admin: Admin, request: Request):
+    craft = db.scalar(select(Craft).where(Craft.slug == slug))
+    if craft is None:
+        raise HTTPException(404, "Craft not found.")
+    craft.is_published = body.is_published
+    from app.services.retrieval.index import index_craft
+
+    index_craft(db, craft)
+    audit(db, "craft.visibility", "craft", craft.id, admin, request, is_published=body.is_published)
+    db.commit()
+    return {"slug": craft.slug, "is_published": craft.is_published}
+
+
+@router.get("/workshops")
+def all_workshops(db: Db, lang: Lang, _: Admin):
+    return [library.workshop_card(s, lang) | {"is_published": s.is_published, "from_recording": s.source_id is not None,
+                                              "sessions": _count(db, SimulationSession, SimulationSession.simulation_id == s.id),
+                                              "passed": _count(db, SimulationSession, SimulationSession.simulation_id == s.id, SimulationSession.passed.is_(True))}
+            for s in db.scalars(select(SimulationDefinition).order_by(SimulationDefinition.display_order))]
+
+
+@router.patch("/workshops/{slug}")
+def publish_workshop(slug: str, body: PublishIn, db: Db, admin: Admin, request: Request):
+    sim = db.scalar(select(SimulationDefinition).where(SimulationDefinition.slug == slug))
+    if sim is None:
+        raise HTTPException(404, "Workshop not found.")
+    if body.is_published and sim.source_id and (src := db.get(Source, sim.source_id)) and src.review_status != "approved":
+        raise HTTPException(409, "Its recording has not been approved.")
+    sim.is_published = body.is_published
+    audit(db, "workshop.visibility", "workshop", sim.id, admin, request, is_published=body.is_published)
+    db.commit()
+    return {"slug": sim.slug, "is_published": sim.is_published}
+
+
+# --------------------------------------------------------------------- system
+
+
+@router.get("/system")
+def system(db: Db, _: Admin):
+    s = get_settings()
+    usage = shutil.disk_usage(s.storage_path)
+    stored = sum(f.stat().st_size for f in (s.storage_path / "sources").rglob("*") if f.is_file()) if (s.storage_path / "sources").is_dir() else 0
+    revision = db.scalar(text("SELECT version_num FROM alembic_version"))
     return {
-        "status": "ok" if db_ok else "degraded",
-        "service": "athar-api",
-        "environment": settings.app_env,
-        "database": "connected" if db_ok else "error",
-        "ai_llm_provider": settings.ai_llm_provider,
-        "ai_embedding_provider": settings.ai_embedding_provider,
-        "youtube_api_configured": bool(settings.youtube_api_key.strip()),
+        "environment": s.app_env, "python": platform.python_version(), "database": db.get_bind().dialect.name, "schema_revision": revision,
+        "worker": {"enabled": s.worker_enabled, "alive": worker.alive(), "concurrency": s.worker_concurrency},
+        "storage": {"recordings_bytes": stored, "disk_free_bytes": usage.free},
+        "engines": tutor.engine_info() | {"speech": speech.engine_name() if speech.is_ready() else None},
+        "mail": "smtp" if s.smtp_host else "outbox only",
+        "settings": {"max_upload_mb": s.max_upload_size_mb, "max_video_minutes": s.max_video_minutes, "ai_daily_budget_usd": s.ai_daily_budget_usd,
+                     "tutor_questions_per_hour": s.ai_requests_per_user_per_hour, "session_hours": s.session_ttl_hours,
+                     "cookie_secure": s.cookie_secure, "demo_accounts": s.seed_demo_accounts, "youtube_api": bool(s.youtube_api_key)},
     }
 
 
-@router.get("/admin/overview")
-def admin_overview(
-    admin: User = Depends(require_roles("admin", "reviewer")),
-    db: Session = Depends(get_db),
-):
-    total_cost = db.query(func.coalesce(func.sum(AIUsageRecord.estimated_cost_usd), 0.0)).scalar() or 0.0
-    return {
-        "users_count": db.query(User).count(),
-        "courses_published": db.query(Course).filter(Course.status == "published").count(),
-        "courses_pending_review": db.query(Course).filter(Course.status.in_(["review_required", "draft", "generated"])).count(),
-        "sources_count": db.query(Source).count(),
-        "sources_blocked": db.query(Source).filter(Source.rights_status.in_(["RESTRICTED", "REVIEW_REQUIRED", "EMBED_ONLY"])).count(),
-        "ingestion_jobs_active": db.query(IngestionJob).filter(IngestionJob.status.in_(["queued", "running"])).count(),
-        "ingestion_jobs_failed": db.query(IngestionJob).filter(IngestionJob.status == "failed").count(),
-        "knowledge_chunks": db.query(KnowledgeChunk).count(),
-        "knowledge_edges": db.query(KnowledgeRelationship).count(),
-        "ai_requests_total": db.query(AIUsageRecord).count(),
-        "ai_estimated_cost_usd": round(float(total_cost), 6),
-        "workshop_sessions": db.query(SimulationSession).count(),
-        "workshop_projects_saved": db.query(WorkshopProject).count(),
-    }
-
-
-@router.get("/admin/users")
-def list_users(
-    admin: User = Depends(require_roles("admin")),
-    db: Session = Depends(get_db),
-):
-    users = db.query(User).order_by(User.created_at.desc()).limit(100).all()
-    return [
-        {
-            "id": u.id,
-            "email": u.email,
-            "full_name": u.full_name,
-            "roles": [r.name for r in u.roles],
-            "is_active": u.is_active,
-            "preferred_language": u.preferred_language,
-            "created_at": u.created_at.isoformat(),
-        }
-        for u in users
-    ]
-
-
-@router.get("/admin/audit")
-def list_audit_logs(
-    admin: User = Depends(require_roles("admin")),
-    db: Session = Depends(get_db),
-):
-    rows = db.query(AuditLog).order_by(AuditLog.created_at.desc()).limit(100).all()
-    return [
-        {
-            "id": a.id,
-            "actor_id": a.actor_id,
-            "action": a.action,
-            "entity_type": a.entity_type,
-            "entity_id": a.entity_id,
-            "details": a.details,
-            "created_at": a.created_at.isoformat(),
-        }
-        for a in rows
-    ]
-
-
-@router.get("/admin/ai-usage")
-def list_ai_usage(
-    admin: User = Depends(require_roles("admin", "reviewer")),
-    db: Session = Depends(get_db),
-):
-    rows = db.query(AIUsageRecord).order_by(AIUsageRecord.created_at.desc()).limit(100).all()
-    return [
-        {
-            "id": r.id,
-            "provider": r.provider,
-            "model": r.model,
-            "operation": r.operation,
-            "duration_ms": r.duration_ms,
-            "input_tokens": r.input_tokens,
-            "output_tokens": r.output_tokens,
-            "estimated_cost_usd": r.estimated_cost_usd,
-            "success": r.success,
-            "created_at": r.created_at.isoformat(),
-        }
-        for r in rows
-    ]
-
-
-@router.post("/admin/evaluation/run")
-def run_evaluation(
-    admin: User = Depends(require_roles("admin", "reviewer")),
-    db: Session = Depends(get_db),
-):
-    return run_eval_suite(db, k=3)
+@router.get("/outbox")
+def outbox(db: Db, _: Admin):
+    """Mail that was queued. Bodies (they hold sign-in links) are shown on a development install only."""
+    show = not get_settings().is_production
+    rows = db.scalars(select(OutboxMessage).order_by(OutboxMessage.created_at.desc()).limit(50))
+    return [{"id": m.id, "to": m.to_address, "subject": m.subject, "status": m.status, "error": m.error, "created_at": aware(m.created_at),
+             "body": m.body if show else None} for m in rows]

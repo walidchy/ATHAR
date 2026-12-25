@@ -1,10 +1,17 @@
-fastapi>=0.115.0,<1.0.0
-uvicorn[standard]>=0.32.0,<1.0.0
-sqlalchemy>=2.0.36,<3.0.0
-alembic>=1.14.0,<2.0.0
-pydantic>=2.10.0,<3.0.0
-pydantic-settings>=2.6.0,<3.0.0
-python-multipart>=0.0.18,<1.0.0
-httpx>=0.28.0,<1.0.0
-pytest>=9.0.3,<10.0.0
-email-validator>=2.2.0,<3.0.0
+# Runtime. Speech recognition and a hosted language model are optional extras:
+#   pip install -r requirements-speech.txt      (faster-whisper, runs on the processor)
+#   pip install -r requirements-anthropic.txt   (Claude, only if AI_LLM_PROVIDER=anthropic)
+fastapi>=0.115,<1
+uvicorn[standard]>=0.32,<1
+sqlalchemy>=2.0.36,<3
+alembic>=1.14,<2
+pydantic>=2.10,<3
+pydantic-settings>=2.6,<3
+email-validator>=2.2,<3
+httpx>=0.28,<1
+argon2-cffi>=23.1,<26
+psycopg[binary]>=3.2,<4
+numpy>=2.0,<3
+Pillow>=11,<14
+av>=14,<20
+imageio-ffmpeg>=0.6,<1

@@ -1,0 +1,2 @@
+# Only for AI_LLM_PROVIDER=anthropic. Without it the tutor quotes the lessons word for word.
+anthropic>=1,<2

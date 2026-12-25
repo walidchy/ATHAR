@@ -1,10 +1,12 @@
 [project]
 name = "athar-api"
-version = "0.1.0"
-description = "ATHAR — أثر FastAPI Modular Monolith Backend"
+version = "1.0.0"
+description = "ATHAR — أثر: atlas of crafts, lessons, studios and the road from a recording to a reviewed lesson"
 requires-python = ">=3.11"
 authors = [{ name = "Walid Chyboub", email = "chyboubwalid@gmail.com" }]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+addopts = "-q -p no:cacheprovider"
+filterwarnings = ["ignore::DeprecationWarning:alembic.*"]
