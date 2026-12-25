@@ -4,11 +4,13 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 import { AtharLogo } from "@/components/brand/AtharLogo";
 
 export default function RegisterPage() {
   const router = useRouter();
   const { register } = useAuth();
+  const { t } = useI18n();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,8 +25,8 @@ export default function RegisterPage() {
     try {
       await register(email, password, fullName, lang);
       router.push("/dashboard");
-    } catch (err: any) {
-      setError(err.message || "Registration failed.");
+    } catch (err: unknown) {
+      setError(err instanceof Error && err.message ? err.message : t("auth_registration_error"));
     } finally {
       setLoading(false);
     }
@@ -35,21 +37,21 @@ export default function RegisterPage() {
       <div className="athar-card p-8 space-y-6">
         <div className="flex flex-col items-center text-center gap-2">
           <AtharLogo size={40} />
-          <h1 className="text-2xl font-bold pt-2">Create your learner profile</h1>
+          <h1 className="text-2xl font-bold pt-2">{t("auth_register_title")}</h1>
           <p className="text-xs text-[var(--athar-ink-muted)]">
-            Track skills, save Zellige & Woodworking projects, and study with source-grounded AI.
+            {t("auth_register_description")}
           </p>
         </div>
 
         {error && (
-          <div className="rounded-md border border-[var(--athar-danger)]/40 bg-[var(--athar-danger)]/10 p-3 text-xs text-[var(--athar-danger)]">
+          <div role="alert" className="rounded-md border border-[var(--athar-danger)]/40 bg-[var(--athar-danger)]/10 p-3 text-xs text-[var(--athar-danger)]">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="name" className="text-xs font-medium">Full Name</label>
+            <label htmlFor="name" className="text-xs font-medium">{t("auth_full_name")}</label>
             <input
               id="name"
               required
@@ -60,7 +62,7 @@ export default function RegisterPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="email" className="text-xs font-medium">Email</label>
+            <label htmlFor="email" className="text-xs font-medium">{t("auth_email")}</label>
             <input
               id="email"
               type="email"
@@ -71,7 +73,7 @@ export default function RegisterPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="password" className="text-xs font-medium">Password (min 8 chars)</label>
+            <label htmlFor="password" className="text-xs font-medium">{t("auth_password_min")}</label>
             <input
               id="password"
               type="password"
@@ -83,7 +85,7 @@ export default function RegisterPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="lang" className="text-xs font-medium">Preferred Language</label>
+            <label htmlFor="lang" className="text-xs font-medium">{t("auth_preferred_language")}</label>
             <select
               id="lang"
               value={lang}
@@ -100,14 +102,14 @@ export default function RegisterPage() {
             disabled={loading}
             className="athar-btn-primary w-full rounded-md py-2.5 text-sm font-semibold disabled:opacity-60"
           >
-            {loading ? "Creating account..." : "Create Account"}
+            {loading ? t("auth_creating_account") : t("auth_create_account")}
           </button>
         </form>
 
         <p className="text-center text-xs text-[var(--athar-ink-muted)]">
-          Already have an account?{" "}
+          {t("auth_already_account")}{" "}
           <Link href="/login" className="font-semibold text-[var(--athar-atlas)] hover:underline">
-            Sign in
+            {t("auth_sign_in")}
           </Link>
         </p>
       </div>
