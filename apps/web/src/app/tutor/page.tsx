@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Send, Sparkles, BookOpen, ShieldCheck } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { useI18n } from "@/lib/i18n";
+import { GROUNDING_STATUS_KEYS, useI18n } from "@/lib/i18n";
 
 type TutorMode = "explain" | "guide" | "example" | "quiz" | "review_mistake" | "find_source";
 
@@ -45,14 +45,6 @@ const MODES: { id: TutorMode; labelKey: string }[] = [
   { id: "review_mistake", labelKey: "tutor_mode_review_mistake" },
   { id: "find_source", labelKey: "tutor_mode_find_source" },
 ];
-
-const GROUNDING_STATUS_KEYS: Record<string, string> = {
-  grounded: "tutor_status_grounded",
-  partial: "tutor_status_partial",
-  ungrounded: "tutor_status_ungrounded",
-  guarded: "tutor_status_guarded",
-  provider_error: "tutor_status_provider_error",
-};
 
 export default function TutorPage() {
   const { user, loading } = useAuth();

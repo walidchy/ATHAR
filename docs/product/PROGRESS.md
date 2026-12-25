@@ -15,7 +15,7 @@ Maintainer: Walid Chyboub (`chyboubwalid@gmail.com` — https://walidchyboub.com
 | Live Retrieval Evaluation Runner (`Recall@3`, `MRR`, Citation Validity) | Completed & Verified | Executed against 6 fixture cases |
 | Zellige Studio (2D SVG, symmetry, overlap validation, SVG export) | Completed | Backend validation verified |
 | Woodworking Studio (3D R3F + 2D fallback, area check) | Completed | Backend validation verified |
-| Next.js Frontend Design System & Landing Page (EN/FR/AR RTL, Light/Dark) | Completed & Verified | Login, registration, catalogs, learner dashboard, AI Tutor, and assessments are localized; catalog, dashboard, and assessment loading/errors are explicit; demo credentials are development-only. Lint, typecheck, `npm audit` (0 advisories), and production build passed; homepage checked in all locales, themes, and mobile RTL |
+| Next.js Frontend Design System & Landing Page (EN/FR/AR RTL, Light/Dark) | Completed & Verified | Login, registration, catalogs, learner dashboard, AI Tutor, assessments, and lesson player are localized; loading, API errors, and lesson-action feedback are explicit; demo credentials are development-only. Lint, typecheck, `npm audit` (0 advisories), and production build passed; homepage checked in all locales, themes, and mobile RTL |
 | Installable PWA & Offline Safety | Completed & Verified | Manifest/icons and production service worker verified; offline shell works and API/private pages are excluded from caches |
 | Live YouTube Data API v3 Search | Blocked (external key) | Requires `YOUTUBE_API_KEY` |
 | Live Whisper Speech-to-Text | Optional / Not installed | Requires `faster-whisper` + media |
