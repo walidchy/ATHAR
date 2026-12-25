@@ -58,6 +58,7 @@ Status legend: `[x]` Completed & Verified | `[~]` In Progress | `[ ]` Planned | 
 ## Phase 7 — Hardening & Beta Preparation
 - [x] Automated backend unit/integration/security tests (pytest)
 - [x] Frontend build & TypeScript validation
+- [x] Installable PWA manifest, platform-sized icons, production service worker & public-only offline shell
 - [x] CI workflow (`.github/workflows/ci.yml`)
 - [x] Windows `Start-ATHAR.bat` / `Stop-ATHAR.bat` and `docker-compose.yml`
 - [ ] External security audit & legal review of Moroccan Law 09-08 compliance

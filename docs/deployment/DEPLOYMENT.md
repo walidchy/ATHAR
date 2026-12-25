@@ -30,3 +30,11 @@ docker compose up --build
   - `SEED_DEMO_ACCOUNTS=false`
   - Cryptographically random 64-char `SESSION_SECRET`
   - Configure HTTPS termination & strict `CORS_ORIGINS`.
+
+## 4. Installable PWA and Offline Behavior
+
+- Serve production over HTTPS (localhost is also treated as a secure origin by browsers).
+- The production frontend registers `/sw.js`; the development server intentionally does not register a service worker.
+- ATHAR caches only the public landing page when its response permits storage, immutable Next.js assets, public brand icons, and the static offline page.
+- API requests, authentication routes, account pages, and course or other learning content are not cached. A failed navigation to a non-homepage route shows the offline page instead of replaying a cached private screen.
+- The app shows a localized offline notice when connectivity is lost while it is open. Install availability and prompts are controlled by each browser and operating system.

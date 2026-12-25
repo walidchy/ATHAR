@@ -12,7 +12,8 @@ Maintained by [Walid Chyboub](https://walidchyboub.com/) (`chyboubwalid@gmail.co
 
 ## Core Capabilities Implemented
 
-- **Brand & Multilingual Editorial Experience (EN / FR / AR with RTL)**: Original geometric SVG brand identity, warm Moroccan-inspired light & dark themes, responsive layouts, accessible controls, and PWA manifest.
+- **Brand & Multilingual Editorial Experience (EN / FR / AR with RTL)**: Original geometric SVG brand identity, warm Moroccan-inspired light & dark themes, responsive layouts, and accessible controls.
+- **Installable PWA & Offline Safety**: Web app manifest with platform-sized icons, a public landing-page/offline shell, and cached immutable frontend assets. API responses, account pages, and private learning resources are never cached.
 - **Role-Based Authentication & Security**: Argon2id/scrypt password hashing, secure HttpOnly cookie sessions, session revocation, CSRF-aware SameSite configuration, RBAC (`visitor`, `learner`, `reviewer`, `artisan`, `admin`), rate limiting, security headers, SSRF URL validation, and prompt-injection guards.
 - **Source Registry & Rights Enforcement**: Explicit rights states (`EMBED_ONLY`, `AUTHORIZED_TRANSCRIPT`, `AUTHORIZED_PROCESSING`, `AUTHORIZED_TRAINING`, `PUBLIC_DOMAIN`, `REVIEW_REQUIRED`, `RESTRICTED`) enforced by backend processing policies. Official YouTube Data API integration hook (no unauthorized scraping or downloading).
 - **ATHAR Intelligence Engine**:

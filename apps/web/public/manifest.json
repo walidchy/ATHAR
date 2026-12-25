@@ -2,16 +2,45 @@
   "name": "ATHAR — أثر",
   "short_name": "ATHAR",
   "description": "Human knowledge should never be lost. AI-powered Human Knowledge Transfer and Interactive Vocational Learning Platform.",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#F5EFE4",
   "theme_color": "#201B15",
+  "categories": ["education", "lifestyle"],
   "icons": [
+    {
+      "src": "/brand/athar-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/athar-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
     {
       "src": "/brand/athar-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Explore crafts",
+      "short_name": "Crafts",
+      "url": "/crafts",
+      "icons": [{ "src": "/brand/athar-icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Open workshops",
+      "short_name": "Workshops",
+      "url": "/workshops",
+      "icons": [{ "src": "/brand/athar-icon-192.png", "sizes": "192x192" }]
     }
   ]
 }

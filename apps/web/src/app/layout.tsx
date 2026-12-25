@@ -5,6 +5,7 @@ import { I18nProvider } from "@/lib/i18n";
 import { AuthProvider, ThemeProvider } from "@/lib/auth";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { PwaOfflineStatus, PwaRegistration } from "@/components/pwa/PwaExperience";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
@@ -16,7 +17,11 @@ export const metadata: Metadata = {
     "Human knowledge should never be lost. AI-powered Human Knowledge Transfer and Interactive Vocational Learning Platform — Born in Morocco. Built for humanity.",
   manifest: "/manifest.json",
   icons: {
-    icon: "/brand/athar-icon.svg",
+    icon: [
+      { url: "/brand/athar-icon.svg", type: "image/svg+xml" },
+      { url: "/brand/athar-icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/brand/athar-icon-192.png",
   },
 };
 
@@ -28,6 +33,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <I18nProvider>
             <AuthProvider>
               <Navbar />
+              <PwaRegistration />
+              <PwaOfflineStatus />
               <main className="flex-1">{children}</main>
               <Footer />
             </AuthProvider>

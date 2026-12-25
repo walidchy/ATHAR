@@ -16,6 +16,7 @@ Maintainer: Walid Chyboub (`chyboubwalid@gmail.com` — https://walidchyboub.com
 | Zellige Studio (2D SVG, symmetry, overlap validation, SVG export) | Completed | Backend validation verified |
 | Woodworking Studio (3D R3F + 2D fallback, area check) | Completed | Backend validation verified |
 | Next.js Frontend Design System & Landing Page (EN/FR/AR RTL, Light/Dark) | Completed & Verified | Typecheck and production build passed; homepage checked in all locales, themes, and mobile RTL |
+| Installable PWA & Offline Safety | Completed & Verified | Manifest/icons and production service worker verified; offline shell works and API/private pages are excluded from caches |
 | Live YouTube Data API v3 Search | Blocked (external key) | Requires `YOUTUBE_API_KEY` |
 | Live Whisper Speech-to-Text | Optional / Not installed | Requires `faster-whisper` + media |
 | Remote Git Push | Completed | `main` pushed to `walidchy/ATHAR`; working tree clean |
