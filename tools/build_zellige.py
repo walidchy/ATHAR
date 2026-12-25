@@ -463,6 +463,10 @@ if __name__ == "__main__":
     gold = golden(data)
     (OUT / "golden").mkdir(parents=True, exist_ok=True)
     (OUT / "golden" / "zellige.json").write_text(json.dumps(gold, indent=1), encoding="utf-8")
+    # The browser gets the pieces and the tolerances only. Challenges come from the API,
+    # which leaves their solutions out; they must never be shipped with the page.
+    rules = {key: data[key] for key in ("version", "unit", "tolerances", "shapes", "glazes")}
+    (ROOT / "apps" / "web" / "src" / "content" / "zellige.json").write_text(json.dumps(rules, ensure_ascii=False, indent=1), encoding="utf-8")
     for case in gold["cases"]:
         print(f"{case['challenge']:14} {case['name']:12} score={case['score']:5} passed={case['passed']!s:5} covered={case['covered']:.3f} "
               f"overlap={case['overlapArea']:.3f} holes={case['holes']} rot={case['symmetry']['colour']['rotation']} mirrors={case['symmetry']['colour']['mirrors']}")

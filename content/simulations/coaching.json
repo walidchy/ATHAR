@@ -77,11 +77,11 @@
       "fix": {"en": "Move one piece of each pair until their edges only touch.", "fr": "Déplacez une pièce de chaque paire jusqu'à ce que leurs côtés se touchent seulement.", "ar": "حرّك قطعة من كل زوج حتى يتلامس الضلعان فقط."}
     },
     "zellige.symmetry.shape": {
-      "text": {"en": "The panel should look the same {want} times in a full turn. Its shapes repeat {shape} times.", "fr": "Le panneau doit se retrouver identique {want} fois par tour. Ses formes se répètent {shape} fois.", "ar": "يجب أن يعود اللوح إلى شكله {want} مرات في الدورة الكاملة. أشكاله تتكرر {shape} مرة."},
+      "text": {"en": "Asked: the panel looks the same {want} times in a full turn. Counted for its shapes: {shape}.", "fr": "Demandé : le panneau se retrouve identique {want} fois par tour. Compté pour ses formes : {shape}.", "ar": "المطلوب: أن يعود اللوح إلى شكله {want} مرات في الدورة الكاملة. المحسوب لأشكاله: {shape}."},
       "fix": {"en": "Turn the panel in your mind by one part in {want} of a turn: the piece that does not land on a twin is the one to move.", "fr": "Faites tourner le panneau en pensée d'une part sur {want} de tour : la pièce qui ne retombe pas sur une jumelle est celle à déplacer.", "ar": "أدر اللوح ذهنياً بجزء من {want} من الدورة: القطعة التي لا تقع على توأمها هي التي يجب تحريكها."}
     },
     "zellige.symmetry.colour": {
-      "text": {"en": "The shapes turn as they should, but the glazes do not follow: with colours the panel repeats {got} times in a turn, and {want} are asked.", "fr": "Les formes tournent comme il faut, mais les émaux ne suivent pas : avec les couleurs, le panneau se répète {got} fois par tour, et il en faut {want}.", "ar": "الأشكال تدور كما يجب لكن الألوان لا تتبعها: مع الألوان يتكرر اللوح {got} مرة في الدورة والمطلوب {want}."},
+      "text": {"en": "The shapes turn as they should, but the glazes do not follow. Asked: {want} repeats in a turn. Counted with the colours: {got}.", "fr": "Les formes tournent comme il faut, mais les émaux ne suivent pas. Demandé : {want} répétitions par tour. Compté avec les couleurs : {got}.", "ar": "الأشكال تدور كما يجب لكن الألوان لا تتبعها. المطلوب: {want} تكرارات في الدورة. المحسوب مع الألوان: {got}."},
       "fix": {"en": "Compare each piece with the one it lands on after the turn, and give both the same glaze.", "fr": "Comparez chaque pièce à celle sur laquelle elle retombe après la rotation, et donnez-leur le même émail.", "ar": "قارن كل قطعة بالتي تقع عليها بعد الدوران وأعطهما اللون نفسه."}
     },
     "zellige.palette.few": {

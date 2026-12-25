@@ -125,14 +125,24 @@ def save_draft(slug: str, body: DraftIn, user: CurrentUser, db: Db):
     return {"saved": True}
 
 
+def explain(db: Db, sim: SimulationDefinition, challenge_id: str, verdict: dict[str, Any], lang: str, state: dict[str, Any]) -> dict[str, Any]:
+    """The verdict put into words by the coach, with the lesson that teaches this exercise."""
+    challenge = next(c for c in registry.definition(sim)["challenges"] if c["id"] == challenge_id)
+    return coach.read(sim.kind, challenge, verdict, lang, state) | {
+        "lesson": taught_in(db, sim, lang).get(challenge_id),
+        "learn": pick(challenge.get("learn"), lang) if verdict["passed"] else "",
+    }
+
+
 @router.post("/workshops/{slug}/validate")
-def validate(slug: str, body: AttemptIn, db: Db, user: MaybeUser, request: Request):
+def validate(slug: str, body: AttemptIn, db: Db, lang: Lang, user: MaybeUser, request: Request):
     """Anyone can have their work checked. Only a signed-in learner keeps the result."""
     limit(request, "validate", 120, 60, subject=user.id if user else None)
     sim = live(db, slug)
     state = bounded(body.state)
     if user is None:
-        return judge(sim, body.challenge_id, state, body.hints_used) | {"saved": False, "earned": []}
+        verdict = judge(sim, body.challenge_id, state, body.hints_used)
+        return verdict | {"saved": False, "earned": [], "coach": explain(db, sim, body.challenge_id, verdict, lang, state)}
     row = _session(db, user.id, sim, body.challenge_id)
     # hints are remembered here, so reloading the page does not erase them
     row.hints_used = max(row.hints_used or 0, body.hints_used)
@@ -147,7 +157,8 @@ def validate(slug: str, body: AttemptIn, db: Db, user: MaybeUser, request: Reque
     learning.add_evidence(db, user.id, ids, "challenge", f"{sim.slug}:{body.challenge_id}", verdict["score"] / 100 if verdict["passed"] else min(0.6, verdict["score"] / 100))
     earned = learning.award(db, user)
     db.commit()
-    return verdict | {"saved": True, "best_score": row.best_score, "earned": earned}
+    return verdict | {"saved": True, "best_score": row.best_score, "attempts": row.attempts, "earned": earned,
+                      "coach": explain(db, sim, body.challenge_id, verdict, lang, state)}
 
 
 @router.post("/workshops/{slug}/coach")
@@ -157,11 +168,7 @@ def coach_me(slug: str, body: AttemptIn, db: Db, lang: Lang, user: MaybeUser, re
     sim = live(db, slug)
     state = bounded(body.state)
     verdict = judge(sim, body.challenge_id, state, body.hints_used)
-    challenge = next(c for c in registry.definition(sim)["challenges"] if c["id"] == body.challenge_id)
-    return coach.read(sim.kind, challenge, verdict, lang, state) | {
-        "verdict": verdict, "lesson": taught_in(db, sim, lang).get(body.challenge_id),
-        "learn": pick(challenge.get("learn"), lang) if verdict["passed"] else "",
-    }
+    return explain(db, sim, body.challenge_id, verdict, lang, state) | {"verdict": verdict}
 
 
 # ------------------------------------------------------------------ projects

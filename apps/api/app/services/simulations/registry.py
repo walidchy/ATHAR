@@ -15,8 +15,17 @@ def _public(data: dict[str, Any]) -> dict[str, Any]:
     challenges = []
     for c in data["challenges"]:
         c = {k: v for k, v in c.items() if k != "solution"}
-        if "bestCut" in c.get("goal", {}):
-            c["goal"] = {k: v for k, v in c["goal"].items() if k != "bestCut"}
+        goal = c.get("goal", {})
+        if "bestCut" in goal:
+            c["goal"] = {k: v for k, v in goal.items() if k != "bestCut"}
+        if "target" in goal:
+            # the learner is shown the cloth to weave, never the treadles that weave it
+            c["goal"] = {k: v for k, v in goal.items() if k != "target"} | {
+                "cloth": {
+                    "rows": loom.drawdown(c["threading"], c["tieup"], goal["target"]),
+                    "yarns": [pick["y"] for pick in goal["target"]],
+                }
+            }
         challenges.append(c)
     return {**data, "challenges": challenges}
 

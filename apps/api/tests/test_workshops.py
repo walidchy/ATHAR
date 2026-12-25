@@ -25,10 +25,20 @@ def test_three_studios_are_open(visitor):
     assert all(s["limitation"] for s in shops), "each studio says what it cannot check"
 
 
+def test_the_loom_shows_the_cloth_to_weave_not_the_treadles(visitor):
+    challenges = {c["id"]: c for c in visitor.get(f"{API}/workshops/loom").json()["definition"]["challenges"]}
+    cloth = challenges["twill"]["goal"]["cloth"]
+    assert len(cloth["rows"]) == len(cloth["yarns"]) == 12
+    assert all(len(row) == len(challenges["twill"]["threading"]) and set(row) <= {0, 1} for row in cloth["rows"])
+    # a twill lifts two shafts of four on every pick: half of the warp is up
+    assert all(sum(row) == len(row) // 2 for row in cloth["rows"])
+    assert "cloth" not in challenges["free"]["goal"]
+
+
 @pytest.mark.parametrize("shop", ["zellige", "loom", "woodworking"])
 def test_a_studio_never_sends_its_solutions(visitor, shop):
     body = visitor.get(f"{API}/workshops/{shop}?lang=fr").json()
-    assert not {"solution", "bestCut"} & keys(body["definition"])
+    assert not {"solution", "bestCut", "target"} & keys(body["definition"])
     assert body["sessions"] == {} and body["definition"]["challenges"]
     for challenge in body["definition"]["challenges"]:
         assert isinstance(challenge["title"], str) and challenge["rubric"] and challenge["passScore"]

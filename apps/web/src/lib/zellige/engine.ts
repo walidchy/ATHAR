@@ -34,15 +34,19 @@ export interface Shape {
   note: Localized;
 }
 
+/**
+ * A challenge as the API sends it: the rules of the exercise, never its solution.
+ * Its words arrive already in the reader's language, and the engine does not read them.
+ */
 export interface Challenge {
   id: string;
   level: "beginner" | "intermediate" | "advanced" | "creative";
   minutes: number;
   assist: boolean;
-  title: Localized;
-  story: Localized;
-  learn: Localized;
-  hints: Localized[];
+  title: string | Localized;
+  story: string | Localized;
+  learn: string | Localized;
+  hints: (string | Localized)[];
   frame: Vec[] | null;
   fixed: Tile[];
   start: Tile[];
@@ -51,7 +55,6 @@ export interface Challenge {
   rubric: Record<string, number>;
   mustPass: string[];
   passScore: number;
-  solution: Tile[];
 }
 
 export interface Criterion {
@@ -98,12 +101,10 @@ const def = raw as unknown as {
   tolerances: { snap: number; edge: number; overlapArea: number; gapArea: number };
   shapes: Record<ShapeId, { vertices: number[][][]; order: number; names: Localized; note: Localized }>;
   glazes: Record<GlazeId, { hex: string; names: Localized }>;
-  challenges: Challenge[];
 };
 
 export const TOL = def.tolerances;
 export const GLAZES = def.glazes;
-export const CHALLENGES = def.challenges;
 export const VERSION = def.version;
 
 /* ----------------------------------------------------------------- polygons */
@@ -548,7 +549,6 @@ export function adjacency(tiles: readonly Tile[]): [number, number][] {
 
 /* ------------------------------------------------------------------- scoring */
 
-export const challengeById = (id: string) => CHALLENGES.find((c) => c.id === id);
 
 export function validate(ch: Challenge, placedRaw: readonly Tile[], hintsUsed = 0): Verdict {
   const placed = placedRaw.filter((t) => !t.fixed);
