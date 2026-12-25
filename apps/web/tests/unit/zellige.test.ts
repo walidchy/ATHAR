@@ -2,10 +2,16 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  analyse, area, CHALLENGES, challengeById, convexParts, SHAPES, snap, tilePolygon, validate, type Tile,
+  analyse, area, convexParts, SHAPES, snap, tilePolygon, validate, type Challenge, type Tile,
 } from "@/lib/zellige/engine";
 
 const repo = resolve(__dirname, "../../../..");
+// The full definition, solutions included, lives in the repository and stays on the server.
+const full = JSON.parse(readFileSync(resolve(repo, "content/simulations/zellige.json"), "utf8")) as {
+  challenges: (Challenge & { solution: Tile[] })[];
+} & Record<string, unknown>;
+const CHALLENGES = full.challenges;
+const challengeById = (id: string) => CHALLENGES.find((c) => c.id === id);
 const golden = JSON.parse(readFileSync(resolve(repo, "content/simulations/golden/zellige.json"), "utf8")) as {
   cases: {
     challenge: string; name: string; tiles: Tile[]; score: number; passed: boolean; covered: number;
@@ -14,10 +20,13 @@ const golden = JSON.parse(readFileSync(resolve(repo, "content/simulations/golden
 };
 
 describe("shared content", () => {
-  it("ships the same definition as the API", () => {
-    const api = readFileSync(resolve(repo, "content/simulations/zellige.json"), "utf8");
-    const web = readFileSync(resolve(__dirname, "../../src/content/zellige.json"), "utf8");
-    expect(JSON.parse(web)).toEqual(JSON.parse(api));
+  const web = JSON.parse(readFileSync(resolve(__dirname, "../../src/content/zellige.json"), "utf8")) as Record<string, unknown>;
+  it("ships the same pieces and tolerances as the API", () => {
+    for (const key of ["version", "unit", "tolerances", "shapes", "glazes"]) expect(web[key]).toEqual(full[key]);
+  });
+  it("never ships a challenge or its solution to the browser", () => {
+    expect(Object.keys(web).sort()).toEqual(["glazes", "shapes", "tolerances", "unit", "version"]);
+    expect(JSON.stringify(web)).not.toContain("solution");
   });
 });
 

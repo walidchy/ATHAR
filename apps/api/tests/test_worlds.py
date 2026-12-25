@@ -176,6 +176,19 @@ def test_the_coach_explains_a_refused_move_and_points_to_the_lesson(visitor):
     assert [f["key"] for f in arabic["findings"]] == ["woodworking.thickness.thick"] and "16" in arabic["findings"][0]["text"]
 
 
+def test_a_checked_piece_comes_back_with_the_coach():
+    client, _ = new_account()
+    body = {"challenge_id": "mark-tenon", "state": {"near": 4, "far": 20}}
+    checked = client.post(f"{API}/workshops/woodworking/validate?lang=fr", json=body).json()
+    assert checked["saved"] is True and checked["attempts"] == 1 and checked["passed"] is False
+    assert [f["key"] for f in checked["coach"]["findings"]] == ["woodworking.thickness.thick"]
+    assert checked["coach"]["summary"].startswith("Pas encore") and checked["coach"]["learn"] == ""
+    asked = client.post(f"{API}/workshops/woodworking/coach?lang=fr", json=body).json()
+    assert asked["findings"] == checked["coach"]["findings"], "checking and asking read the same verdict"
+    right = client.post(f"{API}/workshops/woodworking/validate", json={"challenge_id": "mark-tenon", "state": {"near": 8, "far": 16}}).json()
+    assert right["passed"] is True and right["coach"]["learn"] and right["attempts"] == 2
+
+
 def test_an_empty_bench_is_called_empty_and_asking_leaves_no_trace():
     client, _ = new_account()
     said = client.post(f"{API}/workshops/zellige/coach", json={"challenge_id": "almond-ring", "state": {"tiles": []}}).json()
