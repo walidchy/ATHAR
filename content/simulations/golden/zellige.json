@@ -1,0 +1,2111 @@
+{
+ "engine": "2.0.0",
+ "cases": [
+  {
+   "challenge": "almond-ring",
+   "name": "solution",
+   "tiles": [
+    {
+     "id": "l0",
+     "shape": "louza",
+     "x": 2.0606601718,
+     "y": 0.8535533906,
+     "r": 2,
+     "glaze": "honey"
+    },
+    {
+     "id": "l1",
+     "shape": "louza",
+     "x": 0.8535533906,
+     "y": 2.0606601718,
+     "r": 3,
+     "glaze": "honey"
+    },
+    {
+     "id": "l2",
+     "shape": "louza",
+     "x": -0.8535533906,
+     "y": 2.0606601718,
+     "r": 4,
+     "glaze": "honey"
+    },
+    {
+     "id": "l3",
+     "shape": "louza",
+     "x": -2.0606601718,
+     "y": 0.8535533906,
+     "r": 5,
+     "glaze": "honey"
+    },
+    {
+     "id": "l4",
+     "shape": "louza",
+     "x": -2.0606601718,
+     "y": -0.8535533906,
+     "r": 6,
+     "glaze": "honey"
+    },
+    {
+     "id": "l5",
+     "shape": "louza",
+     "x": -0.8535533906,
+     "y": -2.0606601718,
+     "r": 7,
+     "glaze": "honey"
+    },
+    {
+     "id": "l6",
+     "shape": "louza",
+     "x": 0.8535533906,
+     "y": -2.0606601718,
+     "r": 0,
+     "glaze": "honey"
+    },
+    {
+     "id": "l7",
+     "shape": "louza",
+     "x": 2.0606601718,
+     "y": -0.8535533906,
+     "r": 1,
+     "glaze": "honey"
+    }
+   ],
+   "score": 100.0,
+   "passed": true,
+   "covered": 1.0,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 1,
+   "symmetry": {
+    "shape": {
+     "rotation": 8,
+     "mirrors": 8
+    },
+    "colour": {
+     "rotation": 8,
+     "mirrors": 8
+    }
+   }
+  },
+  {
+   "challenge": "almond-ring",
+   "name": "empty",
+   "tiles": [],
+   "score": 0.0,
+   "passed": false,
+   "covered": 0.707107,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 1,
+   "symmetry": {
+    "shape": {
+     "rotation": 8,
+     "mirrors": 8
+    },
+    "colour": {
+     "rotation": 8,
+     "mirrors": 8
+    }
+   }
+  },
+  {
+   "challenge": "almond-ring",
+   "name": "one-missing",
+   "tiles": [
+    {
+     "id": "l0",
+     "shape": "louza",
+     "x": 2.0606601718,
+     "y": 0.8535533906,
+     "r": 2,
+     "glaze": "honey"
+    },
+    {
+     "id": "l1",
+     "shape": "louza",
+     "x": 0.8535533906,
+     "y": 2.0606601718,
+     "r": 3,
+     "glaze": "honey"
+    },
+    {
+     "id": "l2",
+     "shape": "louza",
+     "x": -0.8535533906,
+     "y": 2.0606601718,
+     "r": 4,
+     "glaze": "honey"
+    },
+    {
+     "id": "l3",
+     "shape": "louza",
+     "x": -2.0606601718,
+     "y": 0.8535533906,
+     "r": 5,
+     "glaze": "honey"
+    },
+    {
+     "id": "l4",
+     "shape": "louza",
+     "x": -2.0606601718,
+     "y": -0.8535533906,
+     "r": 6,
+     "glaze": "honey"
+    },
+    {
+     "id": "l5",
+     "shape": "louza",
+     "x": -0.8535533906,
+     "y": -2.0606601718,
+     "r": 7,
+     "glaze": "honey"
+    },
+    {
+     "id": "l6",
+     "shape": "louza",
+     "x": 0.8535533906,
+     "y": -2.0606601718,
+     "r": 0,
+     "glaze": "honey"
+    }
+   ],
+   "score": 73.8,
+   "passed": false,
+   "covered": 0.963388,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 1,
+   "symmetry": {
+    "shape": {
+     "rotation": 1,
+     "mirrors": 1
+    },
+    "colour": {
+     "rotation": 1,
+     "mirrors": 1
+    }
+   }
+  },
+  {
+   "challenge": "almond-ring",
+   "name": "shifted",
+   "tiles": [
+    {
+     "id": "l0",
+     "shape": "louza",
+     "x": 2.2606601718,
+     "y": 0.8535533906,
+     "r": 2,
+     "glaze": "honey"
+    },
+    {
+     "id": "l1",
+     "shape": "louza",
+     "x": 0.8535533906,
+     "y": 2.0606601718,
+     "r": 3,
+     "glaze": "honey"
+    },
+    {
+     "id": "l2",
+     "shape": "louza",
+     "x": -0.8535533906,
+     "y": 2.0606601718,
+     "r": 4,
+     "glaze": "honey"
+    },
+    {
+     "id": "l3",
+     "shape": "louza",
+     "x": -2.0606601718,
+     "y": 0.8535533906,
+     "r": 5,
+     "glaze": "honey"
+    },
+    {
+     "id": "l4",
+     "shape": "louza",
+     "x": -2.0606601718,
+     "y": -0.8535533906,
+     "r": 6,
+     "glaze": "honey"
+    },
+    {
+     "id": "l5",
+     "shape": "louza",
+     "x": -0.8535533906,
+     "y": -2.0606601718,
+     "r": 7,
+     "glaze": "honey"
+    },
+    {
+     "id": "l6",
+     "shape": "louza",
+     "x": 0.8535533906,
+     "y": -2.0606601718,
+     "r": 0,
+     "glaze": "honey"
+    },
+    {
+     "id": "l7",
+     "shape": "louza",
+     "x": 2.0606601718,
+     "y": -0.8535533906,
+     "r": 1,
+     "glaze": "honey"
+    }
+   ],
+   "score": 75.8,
+   "passed": false,
+   "covered": 0.984393,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 2,
+   "symmetry": {
+    "shape": {
+     "rotation": 1,
+     "mirrors": 0
+    },
+    "colour": {
+     "rotation": 1,
+     "mirrors": 0
+    }
+   }
+  },
+  {
+   "challenge": "open-khatam",
+   "name": "solution",
+   "tiles": [
+    {
+     "id": "p0",
+     "shape": "triangle",
+     "x": 1.7071067812,
+     "y": 0.0,
+     "r": 3,
+     "glaze": "green"
+    },
+    {
+     "id": "p1",
+     "shape": "triangle",
+     "x": 1.2071067812,
+     "y": 1.2071067812,
+     "r": 4,
+     "glaze": "honey"
+    },
+    {
+     "id": "p2",
+     "shape": "triangle",
+     "x": 0.0,
+     "y": 1.7071067812,
+     "r": 5,
+     "glaze": "green"
+    },
+    {
+     "id": "p3",
+     "shape": "triangle",
+     "x": -1.2071067812,
+     "y": 1.2071067812,
+     "r": 6,
+     "glaze": "honey"
+    },
+    {
+     "id": "p4",
+     "shape": "triangle",
+     "x": -1.7071067812,
+     "y": 0.0,
+     "r": 7,
+     "glaze": "green"
+    },
+    {
+     "id": "p5",
+     "shape": "triangle",
+     "x": -1.2071067812,
+     "y": -1.2071067812,
+     "r": 0,
+     "glaze": "honey"
+    },
+    {
+     "id": "p6",
+     "shape": "triangle",
+     "x": -0.0,
+     "y": -1.7071067812,
+     "r": 1,
+     "glaze": "green"
+    },
+    {
+     "id": "p7",
+     "shape": "triangle",
+     "x": 1.2071067812,
+     "y": -1.2071067812,
+     "r": 2,
+     "glaze": "honey"
+    }
+   ],
+   "score": 100.0,
+   "passed": true,
+   "covered": 1.0,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 1,
+   "symmetry": {
+    "shape": {
+     "rotation": 8,
+     "mirrors": 8
+    },
+    "colour": {
+     "rotation": 4,
+     "mirrors": 4
+    }
+   }
+  },
+  {
+   "challenge": "open-khatam",
+   "name": "empty",
+   "tiles": [],
+   "score": 0.0,
+   "passed": false,
+   "covered": 0.707107,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 1,
+   "symmetry": {
+    "shape": {
+     "rotation": 8,
+     "mirrors": 8
+    },
+    "colour": {
+     "rotation": 8,
+     "mirrors": 8
+    }
+   }
+  },
+  {
+   "challenge": "open-khatam",
+   "name": "one-missing",
+   "tiles": [
+    {
+     "id": "p0",
+     "shape": "triangle",
+     "x": 1.7071067812,
+     "y": 0.0,
+     "r": 3,
+     "glaze": "green"
+    },
+    {
+     "id": "p1",
+     "shape": "triangle",
+     "x": 1.2071067812,
+     "y": 1.2071067812,
+     "r": 4,
+     "glaze": "honey"
+    },
+    {
+     "id": "p2",
+     "shape": "triangle",
+     "x": 0.0,
+     "y": 1.7071067812,
+     "r": 5,
+     "glaze": "green"
+    },
+    {
+     "id": "p3",
+     "shape": "triangle",
+     "x": -1.2071067812,
+     "y": 1.2071067812,
+     "r": 6,
+     "glaze": "honey"
+    },
+    {
+     "id": "p4",
+     "shape": "triangle",
+     "x": -1.7071067812,
+     "y": 0.0,
+     "r": 7,
+     "glaze": "green"
+    },
+    {
+     "id": "p5",
+     "shape": "triangle",
+     "x": -1.2071067812,
+     "y": -1.2071067812,
+     "r": 0,
+     "glaze": "honey"
+    },
+    {
+     "id": "p6",
+     "shape": "triangle",
+     "x": -0.0,
+     "y": -1.7071067812,
+     "r": 1,
+     "glaze": "green"
+    }
+   ],
+   "score": 79.4,
+   "passed": false,
+   "covered": 0.963388,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 1,
+   "symmetry": {
+    "shape": {
+     "rotation": 1,
+     "mirrors": 1
+    },
+    "colour": {
+     "rotation": 1,
+     "mirrors": 1
+    }
+   }
+  },
+  {
+   "challenge": "open-khatam",
+   "name": "shifted",
+   "tiles": [
+    {
+     "id": "p0",
+     "shape": "triangle",
+     "x": 1.9071067812,
+     "y": 0.0,
+     "r": 3,
+     "glaze": "green"
+    },
+    {
+     "id": "p1",
+     "shape": "triangle",
+     "x": 1.2071067812,
+     "y": 1.2071067812,
+     "r": 4,
+     "glaze": "honey"
+    },
+    {
+     "id": "p2",
+     "shape": "triangle",
+     "x": 0.0,
+     "y": 1.7071067812,
+     "r": 5,
+     "glaze": "green"
+    },
+    {
+     "id": "p3",
+     "shape": "triangle",
+     "x": -1.2071067812,
+     "y": 1.2071067812,
+     "r": 6,
+     "glaze": "honey"
+    },
+    {
+     "id": "p4",
+     "shape": "triangle",
+     "x": -1.7071067812,
+     "y": 0.0,
+     "r": 7,
+     "glaze": "green"
+    },
+    {
+     "id": "p5",
+     "shape": "triangle",
+     "x": -1.2071067812,
+     "y": -1.2071067812,
+     "r": 0,
+     "glaze": "honey"
+    },
+    {
+     "id": "p6",
+     "shape": "triangle",
+     "x": -0.0,
+     "y": -1.7071067812,
+     "r": 1,
+     "glaze": "green"
+    },
+    {
+     "id": "p7",
+     "shape": "triangle",
+     "x": 1.2071067812,
+     "y": -1.2071067812,
+     "r": 2,
+     "glaze": "honey"
+    }
+   ],
+   "score": 81.7,
+   "passed": false,
+   "covered": 0.982218,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 2,
+   "symmetry": {
+    "shape": {
+     "rotation": 1,
+     "mirrors": 1
+    },
+    "colour": {
+     "rotation": 1,
+     "mirrors": 1
+    }
+   }
+  },
+  {
+   "challenge": "four-safts",
+   "name": "solution",
+   "tiles": [
+    {
+     "id": "xn",
+     "shape": "saft",
+     "x": 0,
+     "y": 1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "xe",
+     "shape": "saft",
+     "x": 1.2071067812,
+     "y": 0,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "xs",
+     "shape": "saft",
+     "x": 0,
+     "y": -1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "xw",
+     "shape": "saft",
+     "x": -1.2071067812,
+     "y": 0,
+     "r": 2,
+     "glaze": "ivory"
+    }
+   ],
+   "score": 100.0,
+   "passed": true,
+   "covered": 1.0,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 1,
+   "symmetry": {
+    "shape": {
+     "rotation": 4,
+     "mirrors": 4
+    },
+    "colour": {
+     "rotation": 4,
+     "mirrors": 4
+    }
+   }
+  },
+  {
+   "challenge": "four-safts",
+   "name": "empty",
+   "tiles": [],
+   "score": 0.0,
+   "passed": false,
+   "covered": 0.849779,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 4,
+   "symmetry": {
+    "shape": {
+     "rotation": 4,
+     "mirrors": 4
+    },
+    "colour": {
+     "rotation": 4,
+     "mirrors": 4
+    }
+   }
+  },
+  {
+   "challenge": "four-safts",
+   "name": "one-missing",
+   "tiles": [
+    {
+     "id": "xn",
+     "shape": "saft",
+     "x": 0,
+     "y": 1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "xe",
+     "shape": "saft",
+     "x": 1.2071067812,
+     "y": 0,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "xs",
+     "shape": "saft",
+     "x": 0,
+     "y": -1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    }
+   ],
+   "score": 67.5,
+   "passed": false,
+   "covered": 0.962445,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 1,
+   "symmetry": {
+    "shape": {
+     "rotation": 1,
+     "mirrors": 1
+    },
+    "colour": {
+     "rotation": 1,
+     "mirrors": 1
+    }
+   }
+  },
+  {
+   "challenge": "four-safts",
+   "name": "shifted",
+   "tiles": [
+    {
+     "id": "xn",
+     "shape": "saft",
+     "x": 0.2,
+     "y": 1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "xe",
+     "shape": "saft",
+     "x": 1.2071067812,
+     "y": 0,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "xs",
+     "shape": "saft",
+     "x": 0,
+     "y": -1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "xw",
+     "shape": "saft",
+     "x": -1.2071067812,
+     "y": 0,
+     "r": 2,
+     "glaze": "ivory"
+    }
+   ],
+   "score": 65.1,
+   "passed": false,
+   "covered": 0.9928,
+   "overlapArea": 0.462842,
+   "holes": 0,
+   "components": 2,
+   "symmetry": {
+    "shape": {
+     "rotation": 1,
+     "mirrors": 0
+    },
+    "colour": {
+     "rotation": 1,
+     "mirrors": 0
+    }
+   }
+  },
+  {
+   "challenge": "repair-panel",
+   "name": "solution",
+   "tiles": [
+    {
+     "id": "k00",
+     "shape": "khatam",
+     "x": -2.4142135624,
+     "y": -2.4142135624,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k10",
+     "shape": "khatam",
+     "x": 2.4142135623,
+     "y": -2.4142135624,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k01",
+     "shape": "khatam",
+     "x": -2.4142135624,
+     "y": 2.4142135623,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k11",
+     "shape": "khatam",
+     "x": 2.4142135623,
+     "y": 2.4142135623,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "x00n",
+     "shape": "saft",
+     "x": 0.0,
+     "y": 1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x00e",
+     "shape": "saft",
+     "x": 1.2071067812,
+     "y": 0.0,
+     "r": 2,
+     "glaze": "honey"
+    },
+    {
+     "id": "x00s",
+     "shape": "saft",
+     "x": 0.0,
+     "y": -1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x00w",
+     "shape": "saft",
+     "x": -1.2071067812,
+     "y": 0.0,
+     "r": 2,
+     "glaze": "honey"
+    }
+   ],
+   "score": 100.0,
+   "passed": true,
+   "covered": 1.0,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 1,
+   "symmetry": {
+    "shape": {
+     "rotation": 4,
+     "mirrors": 4
+    },
+    "colour": {
+     "rotation": 2,
+     "mirrors": 2
+    }
+   }
+  },
+  {
+   "challenge": "repair-panel",
+   "name": "empty",
+   "tiles": [],
+   "score": 0.0,
+   "passed": false,
+   "covered": 0.0,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 0,
+   "symmetry": {
+    "shape": {
+     "rotation": 1,
+     "mirrors": 0
+    },
+    "colour": {
+     "rotation": 1,
+     "mirrors": 0
+    }
+   }
+  },
+  {
+   "challenge": "repair-panel",
+   "name": "one-missing",
+   "tiles": [
+    {
+     "id": "k00",
+     "shape": "khatam",
+     "x": -2.4142135624,
+     "y": -2.4142135624,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k10",
+     "shape": "khatam",
+     "x": 2.4142135623,
+     "y": -2.4142135624,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k01",
+     "shape": "khatam",
+     "x": -2.4142135624,
+     "y": 2.4142135623,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k11",
+     "shape": "khatam",
+     "x": 2.4142135623,
+     "y": 2.4142135623,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "x00n",
+     "shape": "saft",
+     "x": 0.0,
+     "y": 1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x00e",
+     "shape": "saft",
+     "x": 1.2071067812,
+     "y": 0.0,
+     "r": 2,
+     "glaze": "honey"
+    },
+    {
+     "id": "x00s",
+     "shape": "saft",
+     "x": 0.0,
+     "y": -1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    }
+   ],
+   "score": 68.5,
+   "passed": false,
+   "covered": 0.962445,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 1,
+   "symmetry": {
+    "shape": {
+     "rotation": 1,
+     "mirrors": 1
+    },
+    "colour": {
+     "rotation": 1,
+     "mirrors": 1
+    }
+   }
+  },
+  {
+   "challenge": "repair-panel",
+   "name": "shifted",
+   "tiles": [
+    {
+     "id": "k00",
+     "shape": "khatam",
+     "x": -2.2142135624,
+     "y": -2.4142135624,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k10",
+     "shape": "khatam",
+     "x": 2.4142135623,
+     "y": -2.4142135624,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k01",
+     "shape": "khatam",
+     "x": -2.4142135624,
+     "y": 2.4142135623,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k11",
+     "shape": "khatam",
+     "x": 2.4142135623,
+     "y": 2.4142135623,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "x00n",
+     "shape": "saft",
+     "x": 0.0,
+     "y": 1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x00e",
+     "shape": "saft",
+     "x": 1.2071067812,
+     "y": 0.0,
+     "r": 2,
+     "glaze": "honey"
+    },
+    {
+     "id": "x00s",
+     "shape": "saft",
+     "x": 0.0,
+     "y": -1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x00w",
+     "shape": "saft",
+     "x": -1.2071067812,
+     "y": 0.0,
+     "r": 2,
+     "glaze": "honey"
+    }
+   ],
+   "score": 49.5,
+   "passed": false,
+   "covered": 0.985289,
+   "overlapArea": 0.482842,
+   "holes": 0,
+   "components": 1,
+   "symmetry": {
+    "shape": {
+     "rotation": 1,
+     "mirrors": 0
+    },
+    "colour": {
+     "rotation": 1,
+     "mirrors": 0
+    }
+   }
+  },
+  {
+   "challenge": "swirl",
+   "name": "solution",
+   "tiles": [
+    {
+     "id": "s0",
+     "shape": "saft",
+     "x": 2.4142135624,
+     "y": 1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s1",
+     "shape": "saft",
+     "x": 0.8535533906,
+     "y": 2.5606601718,
+     "r": 1,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s2",
+     "shape": "saft",
+     "x": -1.2071067812,
+     "y": 2.4142135624,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s3",
+     "shape": "saft",
+     "x": -2.5606601718,
+     "y": 0.8535533906,
+     "r": 3,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s4",
+     "shape": "saft",
+     "x": -2.4142135624,
+     "y": -1.2071067812,
+     "r": 4,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s5",
+     "shape": "saft",
+     "x": -0.8535533906,
+     "y": -2.5606601718,
+     "r": 5,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s6",
+     "shape": "saft",
+     "x": 1.2071067812,
+     "y": -2.4142135624,
+     "r": 6,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s7",
+     "shape": "saft",
+     "x": 2.5606601718,
+     "y": -0.8535533906,
+     "r": 7,
+     "glaze": "ivory"
+    },
+    {
+     "id": "l0",
+     "shape": "louza",
+     "x": 3.267766953,
+     "y": 0.3535533906,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "l1",
+     "shape": "louza",
+     "x": 2.0606601718,
+     "y": 2.5606601718,
+     "r": 1,
+     "glaze": "green"
+    },
+    {
+     "id": "l2",
+     "shape": "louza",
+     "x": -0.3535533906,
+     "y": 3.267766953,
+     "r": 2,
+     "glaze": "green"
+    },
+    {
+     "id": "l3",
+     "shape": "louza",
+     "x": -2.5606601718,
+     "y": 2.0606601718,
+     "r": 3,
+     "glaze": "green"
+    },
+    {
+     "id": "l4",
+     "shape": "louza",
+     "x": -3.267766953,
+     "y": -0.3535533906,
+     "r": 4,
+     "glaze": "green"
+    },
+    {
+     "id": "l5",
+     "shape": "louza",
+     "x": -2.0606601718,
+     "y": -2.5606601718,
+     "r": 5,
+     "glaze": "green"
+    },
+    {
+     "id": "l6",
+     "shape": "louza",
+     "x": 0.3535533906,
+     "y": -3.267766953,
+     "r": 6,
+     "glaze": "green"
+    },
+    {
+     "id": "l7",
+     "shape": "louza",
+     "x": 2.5606601718,
+     "y": -2.0606601718,
+     "r": 7,
+     "glaze": "green"
+    }
+   ],
+   "score": 100.0,
+   "passed": true,
+   "covered": 1.0,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 1,
+   "symmetry": {
+    "shape": {
+     "rotation": 8,
+     "mirrors": 0
+    },
+    "colour": {
+     "rotation": 8,
+     "mirrors": 0
+    }
+   }
+  },
+  {
+   "challenge": "swirl",
+   "name": "empty",
+   "tiles": [],
+   "score": 0.0,
+   "passed": false,
+   "covered": 0.353553,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 1,
+   "symmetry": {
+    "shape": {
+     "rotation": 8,
+     "mirrors": 8
+    },
+    "colour": {
+     "rotation": 8,
+     "mirrors": 8
+    }
+   }
+  },
+  {
+   "challenge": "swirl",
+   "name": "one-missing",
+   "tiles": [
+    {
+     "id": "s0",
+     "shape": "saft",
+     "x": 2.4142135624,
+     "y": 1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s1",
+     "shape": "saft",
+     "x": 0.8535533906,
+     "y": 2.5606601718,
+     "r": 1,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s2",
+     "shape": "saft",
+     "x": -1.2071067812,
+     "y": 2.4142135624,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s3",
+     "shape": "saft",
+     "x": -2.5606601718,
+     "y": 0.8535533906,
+     "r": 3,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s4",
+     "shape": "saft",
+     "x": -2.4142135624,
+     "y": -1.2071067812,
+     "r": 4,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s5",
+     "shape": "saft",
+     "x": -0.8535533906,
+     "y": -2.5606601718,
+     "r": 5,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s6",
+     "shape": "saft",
+     "x": 1.2071067812,
+     "y": -2.4142135624,
+     "r": 6,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s7",
+     "shape": "saft",
+     "x": 2.5606601718,
+     "y": -0.8535533906,
+     "r": 7,
+     "glaze": "ivory"
+    },
+    {
+     "id": "l0",
+     "shape": "louza",
+     "x": 3.267766953,
+     "y": 0.3535533906,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "l1",
+     "shape": "louza",
+     "x": 2.0606601718,
+     "y": 2.5606601718,
+     "r": 1,
+     "glaze": "green"
+    },
+    {
+     "id": "l2",
+     "shape": "louza",
+     "x": -0.3535533906,
+     "y": 3.267766953,
+     "r": 2,
+     "glaze": "green"
+    },
+    {
+     "id": "l3",
+     "shape": "louza",
+     "x": -2.5606601718,
+     "y": 2.0606601718,
+     "r": 3,
+     "glaze": "green"
+    },
+    {
+     "id": "l4",
+     "shape": "louza",
+     "x": -3.267766953,
+     "y": -0.3535533906,
+     "r": 4,
+     "glaze": "green"
+    },
+    {
+     "id": "l5",
+     "shape": "louza",
+     "x": -2.0606601718,
+     "y": -2.5606601718,
+     "r": 5,
+     "glaze": "green"
+    },
+    {
+     "id": "l6",
+     "shape": "louza",
+     "x": 0.3535533906,
+     "y": -3.267766953,
+     "r": 6,
+     "glaze": "green"
+    }
+   ],
+   "score": 73.7,
+   "passed": false,
+   "covered": 0.981694,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 1,
+   "symmetry": {
+    "shape": {
+     "rotation": 1,
+     "mirrors": 0
+    },
+    "colour": {
+     "rotation": 1,
+     "mirrors": 0
+    }
+   }
+  },
+  {
+   "challenge": "swirl",
+   "name": "shifted",
+   "tiles": [
+    {
+     "id": "s0",
+     "shape": "saft",
+     "x": 2.6142135624000002,
+     "y": 1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s1",
+     "shape": "saft",
+     "x": 0.8535533906,
+     "y": 2.5606601718,
+     "r": 1,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s2",
+     "shape": "saft",
+     "x": -1.2071067812,
+     "y": 2.4142135624,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s3",
+     "shape": "saft",
+     "x": -2.5606601718,
+     "y": 0.8535533906,
+     "r": 3,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s4",
+     "shape": "saft",
+     "x": -2.4142135624,
+     "y": -1.2071067812,
+     "r": 4,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s5",
+     "shape": "saft",
+     "x": -0.8535533906,
+     "y": -2.5606601718,
+     "r": 5,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s6",
+     "shape": "saft",
+     "x": 1.2071067812,
+     "y": -2.4142135624,
+     "r": 6,
+     "glaze": "ivory"
+    },
+    {
+     "id": "s7",
+     "shape": "saft",
+     "x": 2.5606601718,
+     "y": -0.8535533906,
+     "r": 7,
+     "glaze": "ivory"
+    },
+    {
+     "id": "l0",
+     "shape": "louza",
+     "x": 3.267766953,
+     "y": 0.3535533906,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "l1",
+     "shape": "louza",
+     "x": 2.0606601718,
+     "y": 2.5606601718,
+     "r": 1,
+     "glaze": "green"
+    },
+    {
+     "id": "l2",
+     "shape": "louza",
+     "x": -0.3535533906,
+     "y": 3.267766953,
+     "r": 2,
+     "glaze": "green"
+    },
+    {
+     "id": "l3",
+     "shape": "louza",
+     "x": -2.5606601718,
+     "y": 2.0606601718,
+     "r": 3,
+     "glaze": "green"
+    },
+    {
+     "id": "l4",
+     "shape": "louza",
+     "x": -3.267766953,
+     "y": -0.3535533906,
+     "r": 4,
+     "glaze": "green"
+    },
+    {
+     "id": "l5",
+     "shape": "louza",
+     "x": -2.0606601718,
+     "y": -2.5606601718,
+     "r": 5,
+     "glaze": "green"
+    },
+    {
+     "id": "l6",
+     "shape": "louza",
+     "x": 0.3535533906,
+     "y": -3.267766953,
+     "r": 6,
+     "glaze": "green"
+    },
+    {
+     "id": "l7",
+     "shape": "louza",
+     "x": 2.5606601718,
+     "y": -2.0606601718,
+     "r": 7,
+     "glaze": "green"
+    }
+   ],
+   "score": 67.1,
+   "passed": false,
+   "covered": 0.988018,
+   "overlapArea": 0.131421,
+   "holes": 0,
+   "components": 2,
+   "symmetry": {
+    "shape": {
+     "rotation": 1,
+     "mirrors": 0
+    },
+    "colour": {
+     "rotation": 1,
+     "mirrors": 0
+    }
+   }
+  },
+  {
+   "challenge": "star-field",
+   "name": "solution",
+   "tiles": [
+    {
+     "id": "k00",
+     "shape": "khatam",
+     "x": -4.8284271247,
+     "y": -4.8284271247,
+     "r": 0,
+     "glaze": "cobalt"
+    },
+    {
+     "id": "k10",
+     "shape": "khatam",
+     "x": -0.0,
+     "y": -4.8284271247,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k20",
+     "shape": "khatam",
+     "x": 4.8284271248,
+     "y": -4.8284271247,
+     "r": 0,
+     "glaze": "cobalt"
+    },
+    {
+     "id": "k01",
+     "shape": "khatam",
+     "x": -4.8284271247,
+     "y": -0.0,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k21",
+     "shape": "khatam",
+     "x": 4.8284271248,
+     "y": -0.0,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k02",
+     "shape": "khatam",
+     "x": -4.8284271247,
+     "y": 4.8284271248,
+     "r": 0,
+     "glaze": "cobalt"
+    },
+    {
+     "id": "k12",
+     "shape": "khatam",
+     "x": -0.0,
+     "y": 4.8284271248,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k22",
+     "shape": "khatam",
+     "x": 4.8284271248,
+     "y": 4.8284271248,
+     "r": 0,
+     "glaze": "cobalt"
+    },
+    {
+     "id": "x00n",
+     "shape": "saft",
+     "x": -2.4142135623,
+     "y": -1.2071067811,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x00e",
+     "shape": "saft",
+     "x": -1.2071067811,
+     "y": -2.4142135623,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x00s",
+     "shape": "saft",
+     "x": -2.4142135623,
+     "y": -3.6213203435,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x00w",
+     "shape": "saft",
+     "x": -3.6213203435,
+     "y": -2.4142135623,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x10n",
+     "shape": "saft",
+     "x": 2.4142135624,
+     "y": -1.2071067811,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x10e",
+     "shape": "saft",
+     "x": 3.6213203436,
+     "y": -2.4142135623,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x10s",
+     "shape": "saft",
+     "x": 2.4142135624,
+     "y": -3.6213203435,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x10w",
+     "shape": "saft",
+     "x": 1.2071067812,
+     "y": -2.4142135623,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x01n",
+     "shape": "saft",
+     "x": -2.4142135623,
+     "y": 3.6213203436,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x01e",
+     "shape": "saft",
+     "x": -1.2071067811,
+     "y": 2.4142135624,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x01s",
+     "shape": "saft",
+     "x": -2.4142135623,
+     "y": 1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x01w",
+     "shape": "saft",
+     "x": -3.6213203435,
+     "y": 2.4142135624,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x11n",
+     "shape": "saft",
+     "x": 2.4142135624,
+     "y": 3.6213203436,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x11e",
+     "shape": "saft",
+     "x": 3.6213203436,
+     "y": 2.4142135624,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x11s",
+     "shape": "saft",
+     "x": 2.4142135624,
+     "y": 1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x11w",
+     "shape": "saft",
+     "x": 1.2071067812,
+     "y": 2.4142135624,
+     "r": 2,
+     "glaze": "ivory"
+    }
+   ],
+   "score": 100.0,
+   "passed": true,
+   "covered": 1.0,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 1,
+   "symmetry": {
+    "shape": {
+     "rotation": 4,
+     "mirrors": 4
+    },
+    "colour": {
+     "rotation": 4,
+     "mirrors": 4
+    }
+   }
+  },
+  {
+   "challenge": "star-field",
+   "name": "empty",
+   "tiles": [],
+   "score": 0.0,
+   "passed": false,
+   "covered": 0.084542,
+   "overlapArea": 0,
+   "holes": 0,
+   "components": 1,
+   "symmetry": {
+    "shape": {
+     "rotation": 8,
+     "mirrors": 8
+    },
+    "colour": {
+     "rotation": 8,
+     "mirrors": 8
+    }
+   }
+  },
+  {
+   "challenge": "star-field",
+   "name": "one-missing",
+   "tiles": [
+    {
+     "id": "k00",
+     "shape": "khatam",
+     "x": -4.8284271247,
+     "y": -4.8284271247,
+     "r": 0,
+     "glaze": "cobalt"
+    },
+    {
+     "id": "k10",
+     "shape": "khatam",
+     "x": -0.0,
+     "y": -4.8284271247,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k20",
+     "shape": "khatam",
+     "x": 4.8284271248,
+     "y": -4.8284271247,
+     "r": 0,
+     "glaze": "cobalt"
+    },
+    {
+     "id": "k01",
+     "shape": "khatam",
+     "x": -4.8284271247,
+     "y": -0.0,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k21",
+     "shape": "khatam",
+     "x": 4.8284271248,
+     "y": -0.0,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k02",
+     "shape": "khatam",
+     "x": -4.8284271247,
+     "y": 4.8284271248,
+     "r": 0,
+     "glaze": "cobalt"
+    },
+    {
+     "id": "k12",
+     "shape": "khatam",
+     "x": -0.0,
+     "y": 4.8284271248,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k22",
+     "shape": "khatam",
+     "x": 4.8284271248,
+     "y": 4.8284271248,
+     "r": 0,
+     "glaze": "cobalt"
+    },
+    {
+     "id": "x00n",
+     "shape": "saft",
+     "x": -2.4142135623,
+     "y": -1.2071067811,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x00e",
+     "shape": "saft",
+     "x": -1.2071067811,
+     "y": -2.4142135623,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x00s",
+     "shape": "saft",
+     "x": -2.4142135623,
+     "y": -3.6213203435,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x00w",
+     "shape": "saft",
+     "x": -3.6213203435,
+     "y": -2.4142135623,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x10n",
+     "shape": "saft",
+     "x": 2.4142135624,
+     "y": -1.2071067811,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x10e",
+     "shape": "saft",
+     "x": 3.6213203436,
+     "y": -2.4142135623,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x10s",
+     "shape": "saft",
+     "x": 2.4142135624,
+     "y": -3.6213203435,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x10w",
+     "shape": "saft",
+     "x": 1.2071067812,
+     "y": -2.4142135623,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x01n",
+     "shape": "saft",
+     "x": -2.4142135623,
+     "y": 3.6213203436,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x01e",
+     "shape": "saft",
+     "x": -1.2071067811,
+     "y": 2.4142135624,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x01s",
+     "shape": "saft",
+     "x": -2.4142135623,
+     "y": 1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x01w",
+     "shape": "saft",
+     "x": -3.6213203435,
+     "y": 2.4142135624,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x11n",
+     "shape": "saft",
+     "x": 2.4142135624,
+     "y": 3.6213203436,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x11e",
+     "shape": "saft",
+     "x": 3.6213203436,
+     "y": 2.4142135624,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x11s",
+     "shape": "saft",
+     "x": 2.4142135624,
+     "y": 1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    }
+   ],
+   "score": 79.3,
+   "passed": false,
+   "covered": 0.985055,
+   "overlapArea": 0,
+   "holes": 1,
+   "components": 1,
+   "symmetry": {
+    "shape": {
+     "rotation": 1,
+     "mirrors": 0
+    },
+    "colour": {
+     "rotation": 1,
+     "mirrors": 0
+    }
+   }
+  },
+  {
+   "challenge": "star-field",
+   "name": "shifted",
+   "tiles": [
+    {
+     "id": "k00",
+     "shape": "khatam",
+     "x": -4.6284271247,
+     "y": -4.8284271247,
+     "r": 0,
+     "glaze": "cobalt"
+    },
+    {
+     "id": "k10",
+     "shape": "khatam",
+     "x": -0.0,
+     "y": -4.8284271247,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k20",
+     "shape": "khatam",
+     "x": 4.8284271248,
+     "y": -4.8284271247,
+     "r": 0,
+     "glaze": "cobalt"
+    },
+    {
+     "id": "k01",
+     "shape": "khatam",
+     "x": -4.8284271247,
+     "y": -0.0,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k21",
+     "shape": "khatam",
+     "x": 4.8284271248,
+     "y": -0.0,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k02",
+     "shape": "khatam",
+     "x": -4.8284271247,
+     "y": 4.8284271248,
+     "r": 0,
+     "glaze": "cobalt"
+    },
+    {
+     "id": "k12",
+     "shape": "khatam",
+     "x": -0.0,
+     "y": 4.8284271248,
+     "r": 0,
+     "glaze": "green"
+    },
+    {
+     "id": "k22",
+     "shape": "khatam",
+     "x": 4.8284271248,
+     "y": 4.8284271248,
+     "r": 0,
+     "glaze": "cobalt"
+    },
+    {
+     "id": "x00n",
+     "shape": "saft",
+     "x": -2.4142135623,
+     "y": -1.2071067811,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x00e",
+     "shape": "saft",
+     "x": -1.2071067811,
+     "y": -2.4142135623,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x00s",
+     "shape": "saft",
+     "x": -2.4142135623,
+     "y": -3.6213203435,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x00w",
+     "shape": "saft",
+     "x": -3.6213203435,
+     "y": -2.4142135623,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x10n",
+     "shape": "saft",
+     "x": 2.4142135624,
+     "y": -1.2071067811,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x10e",
+     "shape": "saft",
+     "x": 3.6213203436,
+     "y": -2.4142135623,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x10s",
+     "shape": "saft",
+     "x": 2.4142135624,
+     "y": -3.6213203435,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x10w",
+     "shape": "saft",
+     "x": 1.2071067812,
+     "y": -2.4142135623,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x01n",
+     "shape": "saft",
+     "x": -2.4142135623,
+     "y": 3.6213203436,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x01e",
+     "shape": "saft",
+     "x": -1.2071067811,
+     "y": 2.4142135624,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x01s",
+     "shape": "saft",
+     "x": -2.4142135623,
+     "y": 1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x01w",
+     "shape": "saft",
+     "x": -3.6213203435,
+     "y": 2.4142135624,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x11n",
+     "shape": "saft",
+     "x": 2.4142135624,
+     "y": 3.6213203436,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x11e",
+     "shape": "saft",
+     "x": 3.6213203436,
+     "y": 2.4142135624,
+     "r": 2,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x11s",
+     "shape": "saft",
+     "x": 2.4142135624,
+     "y": 1.2071067812,
+     "r": 0,
+     "glaze": "ivory"
+    },
+    {
+     "id": "x11w",
+     "shape": "saft",
+     "x": 1.2071067812,
+     "y": 2.4142135624,
+     "r": 2,
+     "glaze": "ivory"
+    }
+   ],
+   "score": 63.6,
+   "passed": false,
+   "covered": 0.994146,
+   "overlapArea": 0.482842,
+   "holes": 0,
+   "components": 1,
+   "symmetry": {
+    "shape": {
+     "rotation": 1,
+     "mirrors": 0
+    },
+    "colour": {
+     "rotation": 1,
+     "mirrors": 0
+    }
+   }
+  }
+ ]
+}
