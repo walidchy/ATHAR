@@ -25,8 +25,8 @@ class Settings(BaseSettings):
     app_env: str = "development"  # development | test | production
     log_level: str = "INFO"
 
-    frontend_url: str = "http://localhost:3000"
-    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    frontend_url: str = "http://localhost:3010"
+    cors_origins: str = "http://localhost:3010,http://127.0.0.1:3010"
 
     session_secret: str = DEV_SECRET
     session_cookie_name: str = "athar_session"
