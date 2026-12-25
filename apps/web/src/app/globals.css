@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+:root {
+  /* ATHAR Brand Tokens — Light Theme (Warm Museum & Heritage Editorial) */
+  --athar-bg: #F5EFE4;
+  --athar-surface: #FBF7F0;
+  --athar-surface-muted: #ECE2D2;
+  --athar-ink: #26231F;
+  --athar-ink-muted: #5C5347;
+  --athar-charcoal: #201B15;
+  --athar-sand: #E8CBA1;
+  --athar-ivory: #F5EFE4;
+  --athar-terracotta: #A65C39;
+  --athar-terracotta-hover: #8C4A2B;
+  --athar-atlas: #27594D;
+  --athar-atlas-hover: #1D453C;
+  --athar-gold: #B58B50;
+  --athar-border: #D9CCB7;
+  --athar-border-strong: #C2B093;
+  --athar-ring: #27594D;
+  --athar-danger: #9B2C2C;
+  --athar-success: #27594D;
+  --athar-warning: #9C6219;
+}
+
+.dark {
+  /* ATHAR Brand Tokens — Dark Theme (Warm Cedar & Evening Atelier) */
+  --athar-bg: #17130F;
+  --athar-surface: #201B15;
+  --athar-surface-muted: #2B241C;
+  --athar-ink: #F5EFE4;
+  --athar-ink-muted: #C7B9A4;
+  --athar-charcoal: #0F0C09;
+  --athar-sand: #D9B98A;
+  --athar-ivory: #F5EFE4;
+  --athar-terracotta: #C9764E;
+  --athar-terracotta-hover: #D8875E;
+  --athar-atlas: #3B8271;
+  --athar-atlas-hover: #4A9A87;
+  --athar-gold: #CFA262;
+  --athar-border: #3B3228;
+  --athar-border-strong: #534637;
+  --athar-ring: #E8CBA1;
+  --athar-danger: #E07070;
+  --athar-success: #4AA68F;
+  --athar-warning: #E0A854;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--athar-bg);
+  color: var(--athar-ink);
+  font-feature-settings: "kern" 1, "liga" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+[dir="rtl"] body {
+  font-family: var(--font-arabic), "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+}
+
+.athar-card {
+  background-color: var(--athar-surface);
+  border: 1px solid var(--athar-border);
+  border-radius: 0.75rem;
+}
+
+.athar-btn-primary {
+  background-color: var(--athar-atlas);
+  color: #FBF7F0;
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+.athar-btn-primary:hover {
+  background-color: var(--athar-atlas-hover);
+}
+
+.athar-btn-accent {
+  background-color: var(--athar-terracotta);
+  color: #FBF7F0;
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+.athar-btn-accent:hover {
+  background-color: var(--athar-terracotta-hover);
+}
+
+.athar-btn-outline {
+  background-color: transparent;
+  color: var(--athar-ink);
+  border: 1px solid var(--athar-border-strong);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.athar-btn-outline:hover {
+  background-color: var(--athar-surface-muted);
+}
+
+/* Subtle Moroccan geometric lattice pattern (respects reduced motion & light/dark) */
+.athar-pattern-bg {
+  background-image:
+    radial-gradient(circle at 25px 25px, rgba(181, 139, 80, 0.14) 2px, transparent 0),
+    linear-gradient(45deg, transparent 48%, rgba(39, 89, 77, 0.05) 49%, rgba(39, 89, 77, 0.05) 51%, transparent 52%),
+    linear-gradient(-45deg, transparent 48%, rgba(166, 92, 57, 0.05) 49%, rgba(166, 92, 57, 0.05) 51%, transparent 52%);
+  background-size: 50px 50px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--athar-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

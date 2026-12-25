@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Next.js / Frontend
+.next/
+out/
+dist/
+build/
+.turbo/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+*.key
+
+# Local Databases & Storage
+*.db
+*.sqlite
+*.sqlite3
+apps/api/storage/
+storage/
+tmp/
+uploads/
+
+# Logs & Testing
+*.log
+npm-debug.log*
+.pytest_cache/
+.coverage
+htmlcov/
+playwright-report/
+test-results/
+.ruff_cache/
+.mypy_cache/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="ATHAR geometric emblem">
+  <rect width="64" height="64" rx="14" fill="#201B15"/>
+  <!-- Outer Khatam 8-point star representing Moroccan heritage & lasting knowledge -->
+  <rect x="16" y="16" width="32" height="32" stroke="#E8CBA1" stroke-width="2.2" transform="rotate(0 32 32)"/>
+  <rect x="16" y="16" width="32" height="32" stroke="#B58B50" stroke-width="2.2" transform="rotate(45 32 32)"/>
+  <!-- Inner sanctuary diamond & trace dot -->
+  <polygon points="32,20 44,32 32,44 20,32" fill="#27594D" stroke="#F5EFE4" stroke-width="1.6"/>
+  <circle cx="32" cy="32" r="3.6" fill="#E8CBA1"/>
+</svg>

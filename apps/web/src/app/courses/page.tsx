@@ -1,0 +1,79 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { BookOpen, Clock, Hammer } from "lucide-react";
+import { apiFetch } from "@/lib/api";
+
+export default function CoursesPage() {
+  const [courses, setCourses] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    apiFetch<any[]>("/courses")
+      .then(setCourses)
+      .catch(() => setCourses([]))
+      .finally(() => setLoading(false));
+  }, []);
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
+      <div className="space-y-2 max-w-2xl">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--athar-atlas)]">
+          Curriculum
+        </p>
+        <h1 className="text-4xl font-bold">Published Courses</h1>
+        <p className="text-sm text-[var(--athar-ink-muted)]">
+          Every published course links structured lessons to verifiable sources, reviewed safety notices, quizzes, and interactive practice workshops.
+        </p>
+      </div>
+
+      {loading ? (
+        <div className="grid gap-6 md:grid-cols-2">
+          {[1, 2].map((i) => <div key={i} className="athar-card h-52 animate-pulse" />)}
+        </div>
+      ) : courses.length === 0 ? (
+        <div className="athar-card p-10 text-center text-sm text-[var(--athar-ink-muted)]">
+          No published courses available yet. Ensure the API backend is running and seeded.
+        </div>
+      ) : (
+        <div className="grid gap-6 md:grid-cols-2">
+          {courses.map((c) => (
+            <article key={c.id} className="athar-card p-6 flex flex-col justify-between gap-4">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between text-xs text-[var(--athar-ink-muted)]">
+                  <span className="inline-flex items-center gap-1.5 font-medium">
+                    <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: c.accent_color }} />
+                    {c.craft_name}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5" /> {c.estimated_minutes} min
+                  </span>
+                </div>
+                <h2 className="text-xl font-bold">{c.title}</h2>
+                {c.title_ar && <p className="text-sm text-[var(--athar-terracotta)]" lang="ar">{c.title_ar}</p>}
+                <p className="text-sm text-[var(--athar-ink-muted)] leading-relaxed">{c.description}</p>
+              </div>
+              <div className="flex flex-wrap gap-2.5 pt-2">
+                <Link
+                  href={`/courses/${c.slug}`}
+                  className="athar-btn-primary inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold"
+                >
+                  <BookOpen className="h-3.5 w-3.5" /> Start Course
+                </Link>
+                {c.workshop_slug && (
+                  <Link
+                    href={`/workshops/${c.workshop_slug}`}
+                    className="athar-btn-outline inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold"
+                  >
+                    <Hammer className="h-3.5 w-3.5" /> Workshop
+                  </Link>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ATHAR Craft Definition",
+  "description": "Extensible configuration schema allowing any traditional or technical craft to define its taxonomy, tools, materials, safety constraints, and workshops.",
+  "type": "object",
+  "required": ["slug", "name_en", "name_fr", "name_ar", "category", "summary_en", "safety_level"],
+  "properties": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "name_en": { "type": "string" },
+    "name_fr": { "type": "string" },
+    "name_ar": { "type": "string" },
+    "category": { "type": "string" },
+    "origin_region": { "type": "string" },
+    "summary_en": { "type": "string" },
+    "summary_fr": { "type": "string" },
+    "summary_ar": { "type": "string" },
+    "safety_level": { "type": "string", "enum": ["low", "moderate", "high_supervision_required"] },
+    "safety_notice": { "type": "string" },
+    "default_tools": { "type": "array", "items": { "type": "string" } },
+    "default_materials": { "type": "array", "items": { "type": "string" } },
+    "workshop_slug": { "type": ["string", "null"] },
+    "future_ready": { "type": "boolean" }
+  }
+}
