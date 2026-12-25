@@ -177,6 +177,7 @@ def get_learner_dashboard(user: User = Depends(get_current_user), db: Session = 
             "type": "continue",
             "slug": in_prog["slug"],
             "title": in_prog["title"],
+            "progress_percent": in_prog["progress_percent"],
             "reason": f"Continue where you left off ({in_prog['progress_percent']}% completed).",
         })
 

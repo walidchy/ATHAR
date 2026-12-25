@@ -259,3 +259,23 @@ def test_knowledge_graph_and_evaluation_runner():
     assert body["case_count"] == 6
     assert body["recall_at_k"] > 0.5
     assert body["citation_validity"] == 1.0
+
+
+def test_dashboard_continue_recommendation_includes_progress():
+    learner = _login("learner@athar.example", "AtharLearn!2026")
+    courses = client.get("/api/v1/courses").json()
+    assert courses
+
+    for course in courses:
+        assert learner.post(f"/api/v1/learning/enroll/{course['id']}").status_code == 200
+
+    response = learner.get("/api/v1/learning/dashboard")
+    assert response.status_code == 200
+    dashboard = response.json()
+    recommendation = next(
+        item for item in dashboard["recommendations"] if item["type"] == "continue"
+    )
+    active_course = next(
+        item for item in dashboard["active_courses"] if item["slug"] == recommendation["slug"]
+    )
+    assert recommendation["progress_percent"] == active_course["progress_percent"]
