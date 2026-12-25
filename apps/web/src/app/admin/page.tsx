@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ShieldCheck, Database, FileCheck, Play, Activity, CheckCircle2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
@@ -24,7 +24,7 @@ export default function AdminPage() {
   const [srcUrl, setSrcUrl] = useState("");
   const [srcTranscript, setSrcTranscript] = useState("");
 
-  const loadAll = () => {
+  const loadAll = useCallback(() => {
     apiFetch("/admin/overview").then(setOverview).catch(() => {});
     apiFetch<any[]>("/sources").then(setSources).catch(() => {});
     apiFetch<any[]>("/courses?status=all").then(setCourses).catch(() => {});
@@ -35,11 +35,11 @@ export default function AdminPage() {
     if (hasRole("admin")) {
       apiFetch<any[]>("/admin/audit").then(setAudit).catch(() => {});
     }
-  };
+  }, [hasRole, srcCraftId]);
 
   useEffect(() => {
     if (user && hasRole("admin", "reviewer")) loadAll();
-  }, [user]);
+  }, [user, hasRole, loadAll]);
 
   if (loading) return <div className="mx-auto max-w-6xl px-4 py-16 text-sm">Loading...</div>;
   if (!user || !hasRole("admin", "reviewer")) {

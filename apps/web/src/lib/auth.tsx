@@ -79,8 +79,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
   };
 
-  const hasRole = (...roles: string[]) =>
-    Boolean(user && user.roles.some((r) => roles.includes(r)));
+  const hasRole = useCallback(
+    (...roles: string[]) => Boolean(user && user.roles.some((r) => roles.includes(r))),
+    [user],
+  );
 
   return (
     <AuthContext.Provider value={{ user, loading, refresh, login, register, logout, hasRole }}>
