@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useState, type FormEvent, type ReactNode } from "react";
 import { useToast } from "@/components/Providers";
+import { Field, Problem, Tick } from "@/components/form";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { looksLikeEmail, NAME_MIN, PASSWORD_MIN, signInHref } from "@/lib/door";
-import { Field, PasswordField, Problem, useProblem } from "./fields";
+import { PasswordField, useProblem } from "./fields";
 
 /** Puts links inside a translated sentence: "accept the {terms} and the {privacy}". */
 function weave(sentence: string, parts: Record<string, ReactNode>): ReactNode[] {
@@ -125,19 +126,13 @@ export function RegisterForm({ next, mail }: { next: string; mail: boolean }) {
           fresh
           error={wrong.password}
         />
-        <label className="flex cursor-pointer items-start gap-3 border border-line p-3">
-          <input
-            type="checkbox"
-            className="mt-1 h-4 w-4 shrink-0"
-            checked={artisan}
-            onChange={(e) => setArtisan(e.target.checked)}
-            style={{ accentColor: "var(--env-accent)" }}
-          />
-          <span>
-            <span className="block font-semibold">{t("auth.register.artisan")}</span>
-            <span className="block text-sm text-muted">{t("auth.register.artisanHelp")}</span>
-          </span>
-        </label>
+        <Tick
+          id="artisan"
+          checked={artisan}
+          onChange={setArtisan}
+          label={t("auth.register.artisan")}
+          help={t("auth.register.artisanHelp")}
+        />
         <Problem id="register-problem">{error}</Problem>
         <button className="btn" aria-disabled={busy || undefined}>
           {busy ? t("auth.register.busy") : t("auth.register.submit")}

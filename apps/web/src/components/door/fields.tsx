@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Check, Eye, EyeOff } from "lucide-react";
+import { Field } from "@/components/form";
 import { useT } from "@/i18n/client";
 import { ApiError } from "@/lib/api";
 import { PASSWORD_MIN } from "@/lib/door";
@@ -20,54 +21,6 @@ export function useProblem() {
     if (error.status === 0 || error.status >= 500) return t("state.offline");
     return t("state.failed");
   };
-}
-
-/** The one place a form says what stopped it. */
-export function Problem({ id, children }: { id: string; children: ReactNode }) {
-  return (
-    <p
-      id={id}
-      role="alert"
-      className={cx(
-        "border-s-4 border-[var(--warn)] bg-[color-mix(in_srgb,var(--warn)_9%,transparent)] px-3 py-2 text-sm font-medium",
-        !children && "hidden",
-      )}
-    >
-      {children}
-    </p>
-  );
-}
-
-export function Field({
-  id,
-  label,
-  help,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  help?: ReactNode;
-  error?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div>
-      <label className="label" htmlFor={id}>
-        {label}
-      </label>
-      {children}
-      {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-sm font-medium text-[var(--warn)]">
-          {error}
-        </p>
-      ) : help ? (
-        <p id={`${id}-help`} className="mt-1.5 text-sm text-muted">
-          {help}
-        </p>
-      ) : null}
-    </div>
-  );
 }
 
 /** A password that can be read while it is typed. With `fresh`, it counts towards the length the server asks for. */

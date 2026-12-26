@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CircleCheck } from "lucide-react";
 import { Notice, Spinner } from "@/components/ui";
+import { Field, Problem } from "@/components/form";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { looksLikeEmail, PASSWORD_MIN, tokenFromHash } from "@/lib/door";
-import { Field, PasswordField, Problem, useProblem } from "./fields";
+import { PasswordField, useProblem } from "./fields";
 
 const link = "font-semibold underline underline-offset-4";
 

@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { useToast } from "@/components/Providers";
+import { Field, Problem } from "@/components/form";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { looksLikeEmail, signInHref, type DemoAccount } from "@/lib/door";
 import type { User } from "@/lib/types";
-import { Field, PasswordField, Problem, useProblem } from "./fields";
+import { PasswordField, useProblem } from "./fields";
 
 export function LoginForm({ next, demo }: { next: string; demo: DemoAccount[] }) {
   const { t, tx } = useT();

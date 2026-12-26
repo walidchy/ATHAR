@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Check, Copy, Download, TriangleAlert } from "lucide-react";
-import { Field, PasswordField, Problem, useProblem } from "@/components/door/fields";
+import { PasswordField, useProblem } from "@/components/door/fields";
+import { Field, Problem } from "@/components/form";
 import { useToast } from "@/components/Providers";
 import { Part } from "@/components/space/Part";
 import { Notice } from "@/components/ui";
