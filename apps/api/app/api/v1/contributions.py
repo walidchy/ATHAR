@@ -15,6 +15,7 @@ from app.services.ingestion import drafts, pipeline
 from app.services.ingestion.extract import Seg, parse_transcript
 from app.services.ingestion.worker import worker
 from app.services.library import lexicon_terms
+from app.services.media import speech
 
 router = APIRouter(tags=["Contributions"])
 CHUNK = 4 * 1024 * 1024
@@ -205,12 +206,16 @@ def cancel_upload(upload_id: str, user: CurrentUser, db: Db):
 
 @router.get("/contributions/form")
 def form(db: Db):
-    """What the form needs: the statement to agree to and the words the lexicon knows."""
+    """What the form needs: the statement to agree to, the limits, and the words the lexicon knows.
+
+    `speech` tells whether this server can write down what is said: without it the form asks for the words.
+    """
     return {
         "statement_version": service.STATEMENT_VERSION,
         "license": service.LICENSE,
         "max_mb": get_settings().max_upload_size_mb,
         "max_minutes": get_settings().max_video_minutes,
+        "speech": speech.is_ready(),
         "families": list(CRAFT_FAMILIES),
         "terms": [{"id": t["id"], "kind": t["kind"], "names": t["names"]} for t in lexicon_terms().values()],
     }

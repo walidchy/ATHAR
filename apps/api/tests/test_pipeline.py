@@ -305,6 +305,17 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
     assert db.scalar(select(MediaAsset.id).where(MediaAsset.source_id == source_id)) is None
 
 
+def test_the_form_says_what_this_server_can_do(visitor, monkeypatch):
+    form = visitor.get(f"{API}/contributions/form").json()
+    assert form["license"] == "ATHAR-LEARN-1" and form["statement_version"]
+    assert form["max_mb"] > 0 and form["max_minutes"] > 0 and "clay" in form["families"]
+    assert {"id", "kind", "names"} <= set(form["terms"][0])
+    # a server that cannot listen says so before anyone sends a film and waits for words that will not come
+    assert form["speech"] is speech.is_ready()
+    monkeypatch.setattr(speech, "is_ready", lambda: False)
+    assert visitor.get(f"{API}/contributions/form").json()["speech"] is False
+
+
 def test_what_a_demonstration_account_sends_is_labelled_a_sample(artisan):
     """A demo account can publish on a development install. Its recording never passes for a practitioner's."""
     made = artisan.post(f"{API}/contributions", json=contribution())
@@ -438,6 +449,7 @@ def test_a_reviewer_can_send_a_lesson_back_and_a_new_version_is_numbered(video_f
     studio = send(artisan, video_file, craft_slug="meknes-ceramics")
     run_jobs()
     studio = verify_and_submit(artisan, artisan.get(f"{API}/contributions/{studio['id']}").json())
+    assert studio["review"] is None, "nobody has read it yet"
     waiting = next(c for c in reviewer.get(f"{API}/review/queue").json()["courses"] if c["source_id"] == studio["id"])
     back = reviewer.post(
         f"{API}/review/courses/{waiting['id']}/decision",
@@ -446,6 +458,8 @@ def test_a_reviewer_can_send_a_lesson_back_and_a_new_version_is_numbered(video_f
     assert back.status_code == 200 and back.json()["status"] == "changes_requested"
     studio = artisan.get(f"{API}/contributions/{studio['id']}").json()
     assert studio["editable"] is True and visitor.get(f"{API}/courses/{studio['course']['slug']}").status_code == 404
+    # the person who sent it reads what to change, in the reviewer's own words
+    assert (studio["review"]["decision"], studio["review"]["notes"]) == ("changes_requested", "Name the clay.")
     studio = artisan.post(f"{API}/contributions/{studio['id']}/submit").json()
     assert approve(reviewer, studio["id"])["version"] == 1
     slug = studio["course"]["slug"]

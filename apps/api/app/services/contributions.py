@@ -17,6 +17,7 @@ from app.core.clock import aware, utcnow
 from app.core.config import get_settings
 from app.core.security import clean_text
 from app.models.entities import (
+    ContentReview,
     Course,
     Craft,
     CraftNomination,
@@ -375,7 +376,13 @@ def studio(db: Session, source: Source) -> dict[str, Any]:
     )
     craft = db.get(Craft, source.craft_id) if source.craft_id else None
     questions = []
+    last_review = None
     if course is not None:
+        last_review = db.scalar(
+            select(ContentReview)
+            .where(ContentReview.subject_type == "course", ContentReview.subject_id == course.id)
+            .order_by(ContentReview.created_at.desc())
+        )
         for q in db.scalars(
             select(Question)
             .join(Quiz, Quiz.id == Question.quiz_id)
@@ -447,6 +454,10 @@ def studio(db: Session, source: Source) -> dict[str, Any]:
         ],
         "questions": questions,
         "readiness": readiness(db, course) if course else [],
+        # what the last reviewer decided and wrote: without it, "changes requested" says nothing to change
+        "review": {"decision": last_review.decision, "notes": last_review.notes, "at": aware(last_review.created_at)}
+        if last_review
+        else None,
         "editable": course is None or course.status in drafts.EDITABLE,
     }
 
