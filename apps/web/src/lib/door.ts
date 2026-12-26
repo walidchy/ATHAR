@@ -45,6 +45,9 @@ export interface DemoAccount {
 
 /** What the API says this install does: `GET /auth/options`. */
 export interface DoorOptions {
+  /** a mail server is set, so a link can really be sent */
   mail: boolean;
+  /** a language model is connected, so a question to the mentor may be sent to it */
+  model: boolean;
   demo: DemoAccount[];
 }
