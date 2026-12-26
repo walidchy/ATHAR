@@ -7,16 +7,33 @@ import { AuthProvider } from "@/lib/auth";
 import type { User } from "@/lib/types";
 
 type Tone = "ok" | "warn" | "info";
-interface Toast { id: number; text: string; tone: Tone }
+interface Toast {
+  id: number;
+  text: string;
+  tone: Tone;
+}
 const ToastContext = createContext<(text: string, tone?: Tone) => void>(() => undefined);
 export const useToast = () => useContext(ToastContext);
 
 type Theme = "light" | "dark";
-const ThemeContext = createContext<{ theme: Theme; setTheme: (t: Theme) => void }>({ theme: "light", setTheme: () => undefined });
+const ThemeContext = createContext<{ theme: Theme; setTheme: (t: Theme) => void }>({
+  theme: "light",
+  setTheme: () => undefined,
+});
 export const useTheme = () => useContext(ThemeContext);
 
-export function Providers({ locale, messages, user, theme, children }: {
-  locale: Locale; messages: unknown; user: User | null; theme?: Theme; children: ReactNode;
+export function Providers({
+  locale,
+  messages,
+  user,
+  theme,
+  children,
+}: {
+  locale: Locale;
+  messages: unknown;
+  user: User | null;
+  theme?: Theme;
+  children: ReactNode;
 }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const next = useRef(1);
@@ -45,10 +62,18 @@ export function Providers({ locale, messages, user, theme, children }: {
         <ThemeContext.Provider value={themeValue}>
           <ToastContext.Provider value={toast}>
             {children}
-            <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[80] flex flex-col items-center gap-2 px-4" aria-live="polite">
+            <div
+              className="pointer-events-none fixed inset-x-0 bottom-4 z-[80] flex flex-col items-center gap-2 px-4"
+              aria-live="polite"
+            >
               {toasts.map((t) => (
-                <div key={t.id} className="rise pointer-events-auto max-w-md bg-[var(--fg)] px-4 py-2.5 text-sm font-medium text-[var(--bg)] shadow-lg"
-                  style={{ borderInlineStart: `4px solid ${t.tone === "warn" ? "#E08A6A" : t.tone === "ok" ? "#7DBFA8" : "#D48E27"}` }}>
+                <div
+                  key={t.id}
+                  className="rise pointer-events-auto max-w-md bg-[var(--fg)] px-4 py-2.5 text-sm font-medium text-[var(--bg)] shadow-lg"
+                  style={{
+                    borderInlineStart: `4px solid ${t.tone === "warn" ? "#E08A6A" : t.tone === "ok" ? "#7DBFA8" : "#D48E27"}`,
+                  }}
+                >
                   {t.text}
                 </div>
               ))}

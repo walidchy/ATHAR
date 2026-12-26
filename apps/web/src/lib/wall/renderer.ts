@@ -216,7 +216,24 @@ const multiply = (a: Mat, b: Mat): Mat => {
 
 function perspective(fov: number, aspect: number, near: number, far: number): Mat {
   const t = 1 / Math.tan(fov / 2);
-  return new Float32Array([t / aspect, 0, 0, 0, 0, t, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0]);
+  return new Float32Array([
+    t / aspect,
+    0,
+    0,
+    0,
+    0,
+    t,
+    0,
+    0,
+    0,
+    0,
+    (far + near) / (near - far),
+    -1,
+    0,
+    0,
+    (2 * far * near) / (near - far),
+    0,
+  ]);
 }
 
 function lookAt(eye: V3, at: V3): Mat {
@@ -376,7 +393,11 @@ export class WallRenderer {
   fov = 0.6;
   dpr = 1;
 
-  constructor(private canvas: HTMLCanvasElement, mood: WallMood, { preserve = false } = {}) {
+  constructor(
+    private canvas: HTMLCanvasElement,
+    mood: WallMood,
+    { preserve = false } = {},
+  ) {
     const gl = canvas.getContext("webgl2", {
       antialias: true,
       alpha: false,
@@ -406,7 +427,15 @@ export class WallRenderer {
     gl.bindVertexArray(this.tileVao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.tileBuf);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.tileIdx);
-    const table: [number, number, number][] = [[0, 3, 0], [1, 3, 3], [2, 1, 6], [3, 2, 7], [4, 2, 9], [5, 3, 11], [6, 4, 14]];
+    const table: [number, number, number][] = [
+      [0, 3, 0],
+      [1, 3, 3],
+      [2, 1, 6],
+      [3, 2, 7],
+      [4, 2, 9],
+      [5, 3, 11],
+      [6, 4, 14],
+    ];
     for (const [loc, size, off] of table) {
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, size, gl.FLOAT, false, STRIDE * 4, off * 4);

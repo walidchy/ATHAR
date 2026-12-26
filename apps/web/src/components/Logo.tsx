@@ -13,8 +13,12 @@ export function Mark({ size = 28, className }: { size?: number; className?: stri
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className={className}>
       <defs>
-        <clipPath id="athar-raw"><path d="M0 0H48L0 48Z" /></clipPath>
-        <clipPath id="athar-glazed"><path d="M48 0V48H0Z" /></clipPath>
+        <clipPath id="athar-raw">
+          <path d="M0 0H48L0 48Z" />
+        </clipPath>
+        <clipPath id="athar-glazed">
+          <path d="M48 0V48H0Z" />
+        </clipPath>
       </defs>
       <polygon points={STAR} fill="#A65C39" clipPath="url(#athar-raw)" />
       <polygon points={STAR} fill="#1B6A54" clipPath="url(#athar-glazed)" />
@@ -29,15 +33,29 @@ export function Logo({ compact = false }: { compact?: boolean }) {
     <span className="inline-flex items-center gap-2.5">
       <Mark size={30} />
       <span className="flex items-baseline gap-2 leading-none">
-        <span className="display text-[1.22rem] font-semibold tracking-[0.2em]" lang="en" dir="ltr">ATHAR</span>
-        {!compact && <span className="display text-[1.3rem] text-[var(--muted)]" lang="ar" dir="rtl">أثر</span>}
+        <span className="display text-[1.22rem] font-semibold tracking-[0.2em]" lang="en" dir="ltr">
+          ATHAR
+        </span>
+        {!compact && (
+          <span className="display text-[1.3rem] text-[var(--muted)]" lang="ar" dir="rtl">
+            أثر
+          </span>
+        )}
       </span>
     </span>
   );
 }
 
 /** A single eight-point star, the unit of every wall in ATHAR. */
-export function Star({ size = 16, className, style }: { size?: number; className?: string; style?: React.CSSProperties }) {
+export function Star({
+  size = 16,
+  className,
+  style,
+}: {
+  size?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className={className} style={style}>
       <polygon points={STAR} fill="currentColor" />

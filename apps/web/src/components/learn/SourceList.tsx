@@ -27,26 +27,43 @@ export function SourceList({ sources, dense = false }: { sources: (SourceCard | 
           <li key={source.id} className={cx("panel flex gap-3", dense ? "p-3.5" : "p-4")}>
             <Icon size={18} aria-hidden="true" className="mt-1 shrink-0 text-[var(--env-text)]" />
             <div className="min-w-0 flex-1">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted">{tx(`learn.source.kind.${source.kind}`, source.kind)}</p>
+              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted">
+                {tx(`learn.source.kind.${source.kind}`, source.kind)}
+              </p>
               <p className="mt-0.5 font-semibold [overflow-wrap:anywhere]">
                 {href ? (
-                  <a href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-[var(--line)] underline-offset-4 hover:decoration-[var(--env-accent)]">
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-[var(--line)] underline-offset-4 hover:decoration-[var(--env-accent)]"
+                  >
                     <bdi>{source.title}</bdi>
                     <ExternalLink size={13} aria-hidden="true" className="ms-1.5 inline align-baseline" />
                     <span className="sr-only"> ({t("learn.source.newTab")})</span>
                   </a>
-                ) : <bdi>{source.title}</bdi>}
+                ) : (
+                  <bdi>{source.title}</bdi>
+                )}
               </p>
               <p className="mt-0.5 text-sm text-muted">
                 {source.creator && <bdi>{source.creator}</bdi>}
                 {source.creator && source.license ? " · " : ""}
-                {source.license && <><span className="sr-only">{t("learn.source.licence")}: </span><bdi>{source.license}</bdi></>}
+                {source.license && (
+                  <>
+                    <span className="sr-only">{t("learn.source.licence")}: </span>
+                    <bdi>{source.license}</bdi>
+                  </>
+                )}
               </p>
               {rights && <p className="mt-1.5 text-sm">{rights}</p>}
               {note && (
                 <p className="mt-1.5 text-sm">
-                  <span className="text-muted">{t("learn.source.used")}: </span>{note}
-                  {start != null && <span className="text-muted"> ({t("learn.source.at", { time: clock(start) })})</span>}
+                  <span className="text-muted">{t("learn.source.used")}: </span>
+                  {note}
+                  {start != null && (
+                    <span className="text-muted"> ({t("learn.source.at", { time: clock(start) })})</span>
+                  )}
                 </p>
               )}
               {source.is_fixture && (

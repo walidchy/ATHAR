@@ -41,6 +41,9 @@ export function translate(messages: unknown, key: string, vars?: Vars): string {
   for (const part of key.split(".")) node = (node as Record<string, unknown> | undefined)?.[part];
   if (typeof node !== "string") return key;
   if (!vars) return node;
-  const text = typeof vars.n === "number" && node.includes("|") ? agree(node, vars.n, String((messages as { $locale?: string }).$locale ?? "en")) : node;
+  const text =
+    typeof vars.n === "number" && node.includes("|")
+      ? agree(node, vars.n, String((messages as { $locale?: string }).$locale ?? "en"))
+      : node;
   return text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in vars ? String(vars[name]) : whole));
 }

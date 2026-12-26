@@ -4,9 +4,17 @@ import { m } from "@/i18n";
 export const space = {
   board: {
     title: m("Your wall", "Votre mur", "جدارك"),
-    lead: m("Stars laid so far: {done} of {total}.", "Étoiles posées jusqu'ici : {done} sur {total}.", "النجوم المركَّبة حتى الآن: {done} من {total}."),
+    lead: m(
+      "Stars laid so far: {done} of {total}.",
+      "Étoiles posées jusqu'ici : {done} sur {total}.",
+      "النجوم المركَّبة حتى الآن: {done} من {total}.",
+    ),
     leadNone: m("Nothing is laid yet.", "Rien n'est encore posé.", "لم تُركَّب أي نجمة بعد."),
-    leadAll: m("Every star open today is laid.", "Toutes les étoiles ouvertes aujourd'hui sont posées.", "كل النجوم المفتوحة اليوم مركَّبة."),
+    leadAll: m(
+      "Every star open today is laid.",
+      "Toutes les étoiles ouvertes aujourd'hui sont posées.",
+      "كل النجوم المفتوحة اليوم مركَّبة.",
+    ),
     rule: m(
       "Every lesson you finish and every exercise you pass lays one star.",
       "Chaque leçon terminée et chaque exercice réussi pose une étoile.",
@@ -45,7 +53,11 @@ export const space = {
     lesson: m("Lesson", "Leçon", "درس"),
     exercise: m("Exercise", "Exercice", "تمرين"),
     laidOn: m("Laid on {date}", "Posée le {date}", "رُكِّبت في {date}"),
-    passedWith: m("Passed with {score} out of 100, on {date}", "Réussi avec {score} sur 100, le {date}", "نجحتَ بـ {score} من 100، في {date}"),
+    passedWith: m(
+      "Passed with {score} out of 100, on {date}",
+      "Réussi avec {score} sur 100, le {date}",
+      "نجحتَ بـ {score} من 100، في {date}",
+    ),
     notYet: m("In pencil: still to do", "Au crayon : encore à faire", "بالقلم: لم يُنجز بعد"),
     legendPencil: m("In pencil: still to do", "Au crayon : encore à faire", "بالقلم: ما زالت تنتظر"),
     asList: m("Read the wall as a list", "Lire le mur en liste", "اقرأ الجدار كقائمة"),
@@ -110,10 +122,18 @@ export const space = {
     solid: m("Solid", "Solide", "متينة"),
     growing: m("Growing", "En progrès", "في تقدّم"),
     untouched: m("Not tried", "Pas encore essayé", "لم تُجرَّب"),
-    proven: m("Exercises passed: {proven} of {exercises}", "Exercices réussis : {proven} sur {exercises}", "التمارين الناجحة: {proven} من {exercises}"),
+    proven: m(
+      "Exercises passed: {proven} of {exercises}",
+      "Exercices réussis : {proven} sur {exercises}",
+      "التمارين الناجحة: {proven} من {exercises}",
+    ),
     mistakes: m("Where people usually slip", "Là où l'on se trompe souvent", "أين يخطئ الناس عادةً"),
     instead: m("Instead", "À la place", "والصواب"),
-    empty: m("No skill can be proved yet.", "Aucun savoir-faire ne peut encore être prouvé.", "لا مهارة يمكن إثباتها بعد."),
+    empty: m(
+      "No skill can be proved yet.",
+      "Aucun savoir-faire ne peut encore être prouvé.",
+      "لا مهارة يمكن إثباتها بعد.",
+    ),
     craft: m("See the craft", "Voir le métier", "عرض الحرفة"),
   },
   marks: {
@@ -123,10 +143,26 @@ export const space = {
     count: m("Reached: {done} of {total}", "Atteints : {done} sur {total}", "المحطات المبلوغة: {done} من {total}"),
     how: {
       exercise: m("{bench}: pass “{exercise}”.", "{bench} : réussir « {exercise} ».", "{bench}: انجح في «{exercise}»."),
-      generic: m("Pass the exercise it is named after.", "Réussir l'exercice dont il porte le nom.", "انجح في التمرين الذي تحمل اسمه."),
-      every_challenge: m("{bench}: pass every graded exercise.", "{bench} : réussir tous les exercices notés.", "{bench}: انجح في كل التمارين المنقَّطة."),
-      course_finished: m("Finish every lesson of one course.", "Terminer toutes les leçons d'un cours.", "أنهِ كل دروس دورة واحدة."),
-      curious: m("Pass an exercise on three different benches.", "Réussir un exercice sur trois établis différents.", "انجح في تمرين على ثلاث طاولات مختلفة."),
+      generic: m(
+        "Pass the exercise it is named after.",
+        "Réussir l'exercice dont il porte le nom.",
+        "انجح في التمرين الذي تحمل اسمه.",
+      ),
+      every_challenge: m(
+        "{bench}: pass every graded exercise.",
+        "{bench} : réussir tous les exercices notés.",
+        "{bench}: انجح في كل التمارين المنقَّطة.",
+      ),
+      course_finished: m(
+        "Finish every lesson of one course.",
+        "Terminer toutes les leçons d'un cours.",
+        "أنهِ كل دروس دورة واحدة.",
+      ),
+      curious: m(
+        "Pass an exercise on three different benches.",
+        "Réussir un exercice sur trois établis différents.",
+        "انجح في تمرين على ثلاث طاولات مختلفة.",
+      ),
       keeper: m(
         "Record a practitioner at work, and have a reviewer approve the recording.",
         "Enregistrer un praticien au travail, puis faire valider l'enregistrement par un relecteur.",
@@ -144,10 +180,22 @@ export const space = {
     studios: m("Open the studios", "Ouvrir les ateliers", "افتح الورشات"),
     show: m("Show it on my public portfolio", "L'afficher sur mon portfolio public", "أظهرها في ملف أعمالي العام"),
     remove: m("Delete this piece", "Supprimer cette pièce", "احذف هذه القطعة"),
-    removeAsk: m("Delete “{title}”? It cannot be brought back.", "Supprimer « {title} » ? Elle ne pourra pas être récupérée.", "حذف «{title}»؟ لا يمكن استرجاعها."),
+    removeAsk: m(
+      "Delete “{title}”? It cannot be brought back.",
+      "Supprimer « {title} » ? Elle ne pourra pas être récupérée.",
+      "حذف «{title}»؟ لا يمكن استرجاعها.",
+    ),
     removed: m("Piece deleted.", "Pièce supprimée.", "حُذفت القطعة."),
-    nowPublic: m("Shown on your public portfolio.", "Affichée sur votre portfolio public.", "تظهر الآن في ملف أعمالك العام."),
-    nowPrivate: m("Taken off your public portfolio.", "Retirée de votre portfolio public.", "أُزيلت من ملف أعمالك العام."),
+    nowPublic: m(
+      "Shown on your public portfolio.",
+      "Affichée sur votre portfolio public.",
+      "تظهر الآن في ملف أعمالك العام.",
+    ),
+    nowPrivate: m(
+      "Taken off your public portfolio.",
+      "Retirée de votre portfolio public.",
+      "أُزيلت من ملف أعمالك العام.",
+    ),
     pageOff: m(
       "Your public portfolio is off, so nobody sees these pieces yet.",
       "Votre portfolio public est désactivé : personne ne voit encore ces pièces.",
@@ -173,12 +221,20 @@ export const space = {
     course: m("Course", "Cours", "دورة"),
     lesson: m("Lesson", "Leçon", "درس"),
     workshop: m("Studio", "Atelier", "ورشة"),
-    remove: m("Remove “{title}” from saved", "Retirer « {title} » des éléments mis de côté", "أزل «{title}» من المحفوظات"),
+    remove: m(
+      "Remove “{title}” from saved",
+      "Retirer « {title} » des éléments mis de côté",
+      "أزل «{title}» من المحفوظات",
+    ),
     removed: m("Removed from saved.", "Retiré.", "أُزيل من المحفوظات."),
   },
   notes: {
     title: m("Your notes", "Vos notes", "ملاحظاتك"),
-    empty: m("No note yet. Notes are written beside a lesson.", "Aucune note pour l'instant. Les notes s'écrivent à côté d'une leçon.", "لا ملاحظة بعد. تُكتب الملاحظات بجانب الدرس."),
+    empty: m(
+      "No note yet. Notes are written beside a lesson.",
+      "Aucune note pour l'instant. Les notes s'écrivent à côté d'une leçon.",
+      "لا ملاحظة بعد. تُكتب الملاحظات بجانب الدرس.",
+    ),
     at: m("at {time}", "à {time}", "عند {time}"),
     more: m(
       "one:{n} more, in the lesson it belongs to.|other:{n} more, in the lessons they belong to.",
@@ -194,16 +250,28 @@ export const space = {
       "Un parcours enchaîne les leçons et les exercices d'un métier dans l'ordre dont un débutant a besoin. Rien n'est verrouillé : chaque étape peut être faite en premier.",
       "المسار يرتّب دروس الحرفة وتمارينها كما يحتاجها المبتدئ. لا شيء مقفل: يمكنك أن تبدأ بأي خطوة.",
     ),
-    standing: m("Steps taken: {done} of {total}", "Étapes faites : {done} sur {total}", "الخطوات المنجزة: {done} من {total}"),
+    standing: m(
+      "Steps taken: {done} of {total}",
+      "Étapes faites : {done} sur {total}",
+      "الخطوات المنجزة: {done} من {total}",
+    ),
     left: m("About {n} min left", "Encore {n} min environ", "بقي نحو {n} د"),
     whole: m("About {n} min in all", "{n} min environ en tout", "نحو {n} د في المجموع"),
     walked: m("Path walked", "Parcours terminé", "اكتمل المسار"),
     start: m("Start the path", "Commencer le parcours", "ابدأ المسار"),
     continue: m("Continue at step {position}", "Reprendre à l'étape {position}", "تابع من الخطوة {position}"),
     again: m("Walk it again", "Le refaire", "أعد المسار"),
-    signIn: m("Sign in to see the steps you have taken.", "Connectez-vous pour voir les étapes déjà faites.", "سجّل الدخول لترى الخطوات التي أنجزتها."),
+    signIn: m(
+      "Sign in to see the steps you have taken.",
+      "Connectez-vous pour voir les étapes déjà faites.",
+      "سجّل الدخول لترى الخطوات التي أنجزتها.",
+    ),
     empty: m("No path is published yet.", "Aucun parcours n'est encore publié.", "لم يُنشر أي مسار بعد."),
-    trail: m("The path at a glance: {done} of {total} steps taken", "Le parcours d'un coup d'œil : {done} étapes faites sur {total}", "المسار في لمحة: أُنجز {done} من {total} من الخطوات"),
+    trail: m(
+      "The path at a glance: {done} of {total} steps taken",
+      "Le parcours d'un coup d'œil : {done} étapes faites sur {total}",
+      "المسار في لمحة: أُنجز {done} من {total} من الخطوات",
+    ),
     nextStep: m("Next step", "Prochaine étape", "الخطوة التالية"),
   },
   profile: {
@@ -218,11 +286,19 @@ export const space = {
     resend: m("Send the confirmation link again", "Renvoyer le lien de confirmation", "أعد إرسال رابط التأكيد"),
     language: m("Language of the site", "Langue du site", "لغة الموقع"),
     region: m("Region", "Région", "المنطقة"),
-    regionHelp: m("A city or a region. Never an address.", "Une ville ou une région. Jamais une adresse.", "مدينة أو منطقة. لا تكتب عنواناً أبداً."),
+    regionHelp: m(
+      "A city or a region. Never an address.",
+      "Une ville ou une région. Jamais une adresse.",
+      "مدينة أو منطقة. لا تكتب عنواناً أبداً.",
+    ),
     bio: m("A few words about you", "Quelques mots sur vous", "كلمات عنك"),
     bioLeft: m("Characters left: {n}", "Caractères restants : {n}", "الأحرف المتبقية: {n}"),
     interests: m("Crafts you care about", "Les métiers qui vous tiennent à cœur", "الحرف التي تهمّك"),
-    interestsHelp: m("Separate them with commas. Twelve at most.", "Séparez-les par des virgules. Douze au plus.", "افصل بينها بفواصل. اثنا عشر على الأكثر."),
+    interestsHelp: m(
+      "Separate them with commas. Twelve at most.",
+      "Séparez-les par des virgules. Douze au plus.",
+      "افصل بينها بفواصل. اثنا عشر على الأكثر.",
+    ),
     saved: m("Profile saved.", "Profil enregistré.", "حُفظ ملفك الشخصي."),
     saving: m("Saving…", "Enregistrement…", "جارٍ الحفظ…"),
     since: m("Member since {date}", "Membre depuis le {date}", "عضو منذ {date}"),
@@ -242,7 +318,11 @@ export const space = {
     },
     ai: {
       title: m("Language models", "Modèles de langage", "النماذج اللغوية"),
-      mentor: m("Let a language model word the mentor's answers", "Laisser un modèle de langage rédiger les réponses du mentor", "اسمح لنموذج لغوي بصياغة أجوبة المرشد"),
+      mentor: m(
+        "Let a language model word the mentor's answers",
+        "Laisser un modèle de langage rédiger les réponses du mentor",
+        "اسمح لنموذج لغوي بصياغة أجوبة المرشد",
+      ),
       mentorHelp: m(
         "On: your question and the passages found are sent to the model this install is connected to, and it writes the answer from those passages. Off: the mentor answers with quoted passages only, and your question stays on this server.",
         "Activé : votre question et les passages trouvés sont envoyés au modèle relié à cette installation, qui rédige la réponse à partir de ces passages. Désactivé : le mentor répond uniquement par des passages cités, et votre question reste sur ce serveur.",
@@ -253,7 +333,11 @@ export const space = {
         "Aucun modèle de langage n'est relié à cette installation : aujourd'hui le mentor ne fait que citer des passages, quel que soit votre choix.",
         "لا نموذج لغوي مرتبط بهذه النسخة: المرشد اليوم يقتبس المقاطع فقط، أياً كان اختيارك هنا.",
       ),
-      training: m("Allow what I write here to be used to train models", "Autoriser l'usage de ce que j'écris ici pour entraîner des modèles", "اسمح باستعمال ما أكتبه هنا لتدريب النماذج"),
+      training: m(
+        "Allow what I write here to be used to train models",
+        "Autoriser l'usage de ce que j'écris ici pour entraîner des modèles",
+        "اسمح باستعمال ما أكتبه هنا لتدريب النماذج",
+      ),
       trainingHelp: m(
         "Off by default. ATHAR trains no model today. This only records your answer, so that nothing of yours could be used later without it.",
         "Désactivé par défaut. ATHAR n'entraîne aucun modèle aujourd'hui. Ce réglage enregistre seulement votre réponse, pour que rien de vous ne puisse servir plus tard sans elle.",
@@ -266,11 +350,31 @@ export const space = {
       current: m("Current password", "Mot de passe actuel", "كلمة المرور الحالية"),
       next: m("New password", "Nouveau mot de passe", "كلمة المرور الجديدة"),
       change: m("Change the password", "Changer le mot de passe", "غيّر كلمة المرور"),
-      changed: m("Password changed. Your other devices were signed out.", "Mot de passe changé. Vos autres appareils ont été déconnectés.", "تغيّرت كلمة المرور. وسُجّل خروج أجهزتك الأخرى."),
-      wrong: m("The current password is wrong.", "Le mot de passe actuel est incorrect.", "كلمة المرور الحالية غير صحيحة."),
-      short: m("The new password needs at least 10 characters.", "Le nouveau mot de passe doit compter au moins 10 caractères.", "كلمة المرور الجديدة تحتاج 10 أحرف على الأقل."),
-      same: m("The new password is the same as the current one.", "Le nouveau mot de passe est identique à l'actuel.", "كلمة المرور الجديدة هي نفسها الحالية."),
-      demo: m("Demonstration accounts keep their password.", "Les comptes de démonstration gardent leur mot de passe.", "الحسابات التجريبية تحتفظ بكلمة مرورها."),
+      changed: m(
+        "Password changed. Your other devices were signed out.",
+        "Mot de passe changé. Vos autres appareils ont été déconnectés.",
+        "تغيّرت كلمة المرور. وسُجّل خروج أجهزتك الأخرى.",
+      ),
+      wrong: m(
+        "The current password is wrong.",
+        "Le mot de passe actuel est incorrect.",
+        "كلمة المرور الحالية غير صحيحة.",
+      ),
+      short: m(
+        "The new password needs at least 10 characters.",
+        "Le nouveau mot de passe doit compter au moins 10 caractères.",
+        "كلمة المرور الجديدة تحتاج 10 أحرف على الأقل.",
+      ),
+      same: m(
+        "The new password is the same as the current one.",
+        "Le nouveau mot de passe est identique à l'actuel.",
+        "كلمة المرور الجديدة هي نفسها الحالية.",
+      ),
+      demo: m(
+        "Demonstration accounts keep their password.",
+        "Les comptes de démonstration gardent leur mot de passe.",
+        "الحسابات التجريبية تحتفظ بكلمة مرورها.",
+      ),
       devices: m("Where you are signed in", "Là où vous êtes connecté", "أين سجّلت الدخول"),
       thisOne: m("This device", "Cet appareil", "هذا الجهاز"),
       since: m("Since {date}", "Depuis le {date}", "منذ {date}"),
@@ -281,7 +385,11 @@ export const space = {
     },
     data: {
       title: m("Your data", "Vos données", "بياناتك"),
-      export: m("Download everything ATHAR keeps about you", "Télécharger tout ce qu'ATHAR garde sur vous", "نزّل كل ما يحتفظ به أثر عنك"),
+      export: m(
+        "Download everything ATHAR keeps about you",
+        "Télécharger tout ce qu'ATHAR garde sur vous",
+        "نزّل كل ما يحتفظ به أثر عنك",
+      ),
       exportHelp: m(
         "One file any program can read (JSON): profile, progress, answers, notes, kept pieces, questions to the mentor, recordings.",
         "Un seul fichier lisible par tout programme (JSON) : profil, progression, réponses, notes, pièces gardées, questions au mentor, enregistrements.",
@@ -294,11 +402,19 @@ export const space = {
         "Cela supprime votre compte, votre progression, vos notes, vos pièces et les enregistrements envoyés, fichiers compris. C'est irréversible.",
         "يحذف هذا حسابك وتقدّمك وملاحظاتك وقطعك والتسجيلات التي أرسلتها مع ملفاتها. ولا يمكن التراجع عنه.",
       ),
-      confirm: m("Type your password to confirm", "Saisissez votre mot de passe pour confirmer", "اكتب كلمة مرورك للتأكيد"),
+      confirm: m(
+        "Type your password to confirm",
+        "Saisissez votre mot de passe pour confirmer",
+        "اكتب كلمة مرورك للتأكيد",
+      ),
       button: m("Delete my account for good", "Supprimer définitivement mon compte", "احذف حسابي نهائياً"),
       busy: m("Deleting…", "Suppression…", "جارٍ الحذف…"),
       wrong: m("The password is wrong.", "Le mot de passe est incorrect.", "كلمة المرور غير صحيحة."),
-      demo: m("Demonstration accounts cannot be deleted.", "Les comptes de démonstration ne peuvent pas être supprimés.", "لا يمكن حذف الحسابات التجريبية."),
+      demo: m(
+        "Demonstration accounts cannot be deleted.",
+        "Les comptes de démonstration ne peuvent pas être supprimés.",
+        "لا يمكن حذف الحسابات التجريبية.",
+      ),
       gone: m("Your account is deleted.", "Votre compte est supprimé.", "حُذف حسابك."),
     },
   },
@@ -328,13 +444,21 @@ export const space = {
       "Aucune pour l'instant. Chaque conversation commencée est gardée ici, pour que vous puissiez y revenir.",
       "لا شيء بعد. كل محادثة تبدؤها تُحفظ هنا لتعود إليها.",
     ),
-    unread: m("The list of conversations could not be read.", "La liste des conversations n'a pas pu être lue.", "تعذّرت قراءة قائمة المحادثات."),
+    unread: m(
+      "The list of conversations could not be read.",
+      "La liste des conversations n'a pas pu être lue.",
+      "تعذّرت قراءة قائمة المحادثات.",
+    ),
     beganQuiz: m("The mentor asked you a question", "Le mentor vous a posé une question", "طرح عليك المرشد سؤالاً"),
     beganMistake: m("Going over a mistake", "Retour sur une erreur", "مراجعة خطأ"),
     beside: m("Beside the lesson", "À côté de la leçon", "بجانب الدرس"),
     inHand: m("Open now", "Ouverte", "مفتوحة الآن"),
     forget: m("Forget", "Oublier", "انسَها"),
-    forgetAsk: m("Forget “{title}”? It cannot be brought back.", "Oublier « {title} » ? Elle ne pourra pas être retrouvée.", "هل تنسى «{title}»؟ لا يمكن استرجاعها."),
+    forgetAsk: m(
+      "Forget “{title}”? It cannot be brought back.",
+      "Oublier « {title} » ? Elle ne pourra pas être retrouvée.",
+      "هل تنسى «{title}»؟ لا يمكن استرجاعها.",
+    ),
     forgotten: m("Conversation forgotten.", "Conversation oubliée.", "نُسيت المحادثة."),
     how: {
       title: m("How it answers", "Comment il répond", "كيف يجيب"),
@@ -384,7 +508,15 @@ export const space = {
       "Ces pièces ont été faites à l'écran. Elles montrent la compréhension d'un motif ou d'un assemblage, pas l'habileté d'une main : seul un maître à l'établi peut en juger.",
       "هذه القطع صُنعت على الشاشة. هي تُظهر فهم نقشٍ أو وصلة، لا مهارة اليد: لا يحكم على ذلك إلا معلّم عند الطاولة.",
     ),
-    private: m("This portfolio is private or does not exist.", "Ce portfolio est privé ou n'existe pas.", "ملف الأعمال هذا خاص أو غير موجود."),
-    mine: m("This is your public portfolio. Change it in your profile.", "Ceci est votre portfolio public. Modifiez-le dans votre profil.", "هذا ملف أعمالك العام. عدّله من ملفك الشخصي."),
+    private: m(
+      "This portfolio is private or does not exist.",
+      "Ce portfolio est privé ou n'existe pas.",
+      "ملف الأعمال هذا خاص أو غير موجود.",
+    ),
+    mine: m(
+      "This is your public portfolio. Change it in your profile.",
+      "Ceci est votre portfolio public. Modifiez-le dans votre profil.",
+      "هذا ملف أعمالك العام. عدّله من ملفك الشخصي.",
+    ),
   },
 } as const;

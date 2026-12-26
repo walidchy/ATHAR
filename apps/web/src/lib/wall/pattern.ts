@@ -38,7 +38,8 @@ export function hexToLinear(hex: string): Rgb {
   return [f((n >> 16) & 255), f((n >> 8) & 255), f(n & 255)];
 }
 
-const place = (verts: readonly Vec[], cx: number, cy: number, k = 1): Vec[] => verts.map(([x, y]) => [cx + x * k, cy + y * k]);
+const place = (verts: readonly Vec[], cx: number, cy: number, k = 1): Vec[] =>
+  verts.map(([x, y]) => [cx + x * k, cy + y * k]);
 
 /** Pieces of one khatam centred on the origin, in edge units. */
 const KHATAM_PARTS = (() => {
@@ -168,7 +169,10 @@ export interface MeshOptions {
   height?: number;
 }
 
-export function buildMesh(tiles: readonly WallTile[], { joint = 0.05, bevel = 0.075, height = 0.06 }: MeshOptions = {}) {
+export function buildMesh(
+  tiles: readonly WallTile[],
+  { joint = 0.05, bevel = 0.075, height = 0.06 }: MeshOptions = {},
+) {
   const V: number[] = [];
   const I: number[] = [];
   let count = 0;
@@ -187,7 +191,26 @@ export function buildMesh(tiles: readonly WallTile[], { joint = 0.05, bevel = 0.
     const role = t.role === "heart" ? 1 : t.role === "saft" ? 0 : 0.5;
     const axis = flipAxis(verts, cx, cy, s1);
     const put = (x: number, y: number, z: number, nx: number, ny: number, nz: number, e: number) => {
-      V.push(x, y, z, nx, ny, nz, e, cx, cy, s1, s2, t.color[0], t.color[1], t.color[2], t.raw ? 1 : 0, t.delay, role, axis);
+      V.push(
+        x,
+        y,
+        z,
+        nx,
+        ny,
+        nz,
+        e,
+        cx,
+        cy,
+        s1,
+        s2,
+        t.color[0],
+        t.color[1],
+        t.color[2],
+        t.raw ? 1 : 0,
+        t.delay,
+        role,
+        axis,
+      );
       return count++;
     };
     const outer = inset(verts, joint / 2);

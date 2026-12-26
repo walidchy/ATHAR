@@ -7,7 +7,15 @@ import type { Environment } from "@/lib/types";
 
 /** The door belongs to no craft: charcoal, gold, and the star every craft shares. */
 const DOOR: Environment = {
-  key: "door", label: "", bench: "", accent: "#27594D", accent2: "#B58B50", surface: "#efe6d6", deep: "#201B15", ink: "#F5EFE4", pattern: "khatam",
+  key: "door",
+  label: "",
+  bench: "",
+  accent: "#27594D",
+  accent2: "#B58B50",
+  surface: "#efe6d6",
+  deep: "#201B15",
+  ink: "#F5EFE4",
+  pattern: "khatam",
 };
 
 /** One frame for every page of the door: what an account is for on one side, the form on the other. */

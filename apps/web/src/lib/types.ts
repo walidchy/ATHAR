@@ -1,7 +1,19 @@
 /** Shapes of what the API returns. Kept by hand, next to the pages that read them. */
 
 export type Level = "named" | "sourced" | "recorded" | "taught";
-export type PatternId = "rings" | "grain" | "weave" | "stitch" | "hammer" | "courses" | "plait" | "arc" | "pages" | "strings" | "khatam" | "spiral";
+export type PatternId =
+  | "rings"
+  | "grain"
+  | "weave"
+  | "stitch"
+  | "hammer"
+  | "courses"
+  | "plait"
+  | "arc"
+  | "pages"
+  | "strings"
+  | "khatam"
+  | "spiral";
 
 export interface Environment {
   key: string;
@@ -57,7 +69,12 @@ export interface Programme {
 
 export interface Atlas {
   crafts: CraftCard[];
-  counts: { total: number; by_level: Record<Level, number>; by_family: Record<string, number>; by_risk: Record<string, number> };
+  counts: {
+    total: number;
+    by_level: Record<Level, number>;
+    by_family: Record<string, number>;
+    by_risk: Record<string, number>;
+  };
   programme: Programme | null;
 }
 
@@ -157,7 +174,8 @@ export interface WorldSkill {
   tried?: number;
 }
 
-export type CycleStep = "discover" | "understand" | "watch" | "explore" | "ask" | "practise" | "feedback" | "challenge" | "project" | "track";
+export type CycleStep =
+  "discover" | "understand" | "watch" | "explore" | "ask" | "practise" | "feedback" | "challenge" | "project" | "track";
 
 export interface World extends CraftCard {
   facts: { text: string; source: number | null }[];
@@ -171,12 +189,28 @@ export interface World extends CraftCard {
   recordings: SourceCard[];
   skills: WorldSkill[];
   siblings: CraftCard[];
-  paths: { slug: string; title: string; description: string; difficulty: string; items: PathItem[]; done: number; minutes: number }[];
+  paths: {
+    slug: string;
+    title: string;
+    description: string;
+    difficulty: string;
+    items: PathItem[];
+    done: number;
+    minutes: number;
+  }[];
   projects: WorldProject[];
   cycle: { step: CycleStep; count: number; open: boolean; href: string | null }[];
   open_steps: number;
   mentor: { passages: number; open: boolean };
-  next: { reason: string; title: string; type: string; href: string | null; path?: string; position?: number; of?: number } | null;
+  next: {
+    reason: string;
+    title: string;
+    type: string;
+    href: string | null;
+    path?: string;
+    position?: number;
+    of?: number;
+  } | null;
   signed_in: boolean;
 }
 

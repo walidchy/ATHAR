@@ -19,7 +19,15 @@ const Words = createContext<{ locale: Locale; messages: Record<string, unknown> 
  * The root layout gives the locale and the words every screen shares.
  * A page adds its own words by nesting another provider: see `Words`.
  */
-export function I18nProvider({ locale, messages, children }: { locale?: Locale; messages: unknown; children: ReactNode }) {
+export function I18nProvider({
+  locale,
+  messages,
+  children,
+}: {
+  locale?: Locale;
+  messages: unknown;
+  children: ReactNode;
+}) {
   const parent = useContext(Words);
   const at = locale ?? parent?.locale ?? "en";
   const words = useMemo(

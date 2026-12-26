@@ -3,7 +3,19 @@
  * new one, the cutting list of a panel, and a drawing of it that can be kept.
  * Pure functions: nothing here decides whether a panel is right.
  */
-import { GLAZES, SHAPES, TOL, area, intersectionArea, tileParts, tilePolygon, type GlazeId, type ShapeId, type Tile, type Vec } from "./engine";
+import {
+  GLAZES,
+  SHAPES,
+  TOL,
+  area,
+  intersectionArea,
+  tileParts,
+  tilePolygon,
+  type GlazeId,
+  type ShapeId,
+  type Tile,
+  type Vec,
+} from "./engine";
 
 /** minX, minY, maxX, maxY */
 export type Box = readonly [number, number, number, number];
@@ -52,7 +64,9 @@ const clear = (pose: Tile, others: readonly Tile[]) => {
   const mine = tileParts(pose);
   const reach = SHAPES[pose.shape].radius;
   return others.every(
-    (o) => Math.hypot(o.x - pose.x, o.y - pose.y) >= reach + SHAPES[o.shape].radius || intersectionArea(mine, tileParts(o)) <= TOL.overlapArea,
+    (o) =>
+      Math.hypot(o.x - pose.x, o.y - pose.y) >= reach + SHAPES[o.shape].radius ||
+      intersectionArea(mine, tileParts(o)) <= TOL.overlapArea,
   );
 };
 
@@ -114,7 +128,9 @@ export function cuttingList(tiles: readonly Tile[]): CutList {
     found.set(key, row);
   }
   const rows = [...found.values()].sort(
-    (a, b) => SHAPE_ORDER.indexOf(a.shape) - SHAPE_ORDER.indexOf(b.shape) || GLAZE_ORDER.indexOf(a.glaze) - GLAZE_ORDER.indexOf(b.glaze),
+    (a, b) =>
+      SHAPE_ORDER.indexOf(a.shape) - SHAPE_ORDER.indexOf(b.shape) ||
+      GLAZE_ORDER.indexOf(a.glaze) - GLAZE_ORDER.indexOf(b.glaze),
   );
   const box = boxOf(tiles.flatMap((t) => tilePolygon(t)));
   return {
@@ -130,13 +146,18 @@ const JOINT = "#2b2219";
 const fixed = (n: number) => String(Math.round(n * 1000) / 1000);
 
 /** The panel as a drawing that stands on its own: no script, no outside reference. */
-export function panelSvg(tiles: readonly Tile[], { margin = 0.6, px = 60, background = "#f5efe4" }: { margin?: number; px?: number; background?: string } = {}): string {
+export function panelSvg(
+  tiles: readonly Tile[],
+  { margin = 0.6, px = 60, background = "#f5efe4" }: { margin?: number; px?: number; background?: string } = {},
+): string {
   const [minX, minY, maxX, maxY] = panelBox(tiles, null, margin);
   const w = maxX - minX;
   const h = maxY - minY;
   const shapes = tiles
     .map((t) => {
-      const points = tilePolygon(t).map(([x, y]) => `${fixed(x)},${fixed(-y)}`).join(" ");
+      const points = tilePolygon(t)
+        .map(([x, y]) => `${fixed(x)},${fixed(-y)}`)
+        .join(" ");
       return `<polygon points="${points}" fill="${GLAZES[t.glaze].hex}"/>`;
     })
     .join("");
@@ -148,7 +169,11 @@ export function panelSvg(tiles: readonly Tile[], { margin = 0.6, px = 60, backgr
 }
 
 /** The same drawing on a canvas, for a picture file. Returns the size it needs. */
-export function panelSize(tiles: readonly Tile[], margin = 0.6, most = 2400): { box: Box; scale: number; width: number; height: number } {
+export function panelSize(
+  tiles: readonly Tile[],
+  margin = 0.6,
+  most = 2400,
+): { box: Box; scale: number; width: number; height: number } {
   const box = panelBox(tiles, null, margin);
   const w = box[2] - box[0];
   const h = box[3] - box[1];
@@ -156,7 +181,13 @@ export function panelSize(tiles: readonly Tile[], margin = 0.6, most = 2400): { 
   return { box, scale, width: Math.round(w * scale), height: Math.round(h * scale) };
 }
 
-export function drawPanel(ctx: CanvasRenderingContext2D, tiles: readonly Tile[], box: Box, scale: number, background = "#f5efe4") {
+export function drawPanel(
+  ctx: CanvasRenderingContext2D,
+  tiles: readonly Tile[],
+  box: Box,
+  scale: number,
+  background = "#f5efe4",
+) {
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, (box[2] - box[0]) * scale, (box[3] - box[1]) * scale);
   ctx.lineJoin = "round";

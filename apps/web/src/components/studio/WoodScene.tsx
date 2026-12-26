@@ -100,7 +100,10 @@ function Plate({ text, at, lit, night }: { text: string; at: THREE.Vector3Tuple;
     draw();
     // the page's own typeface may still be on its way the first time a bench opens
     void document.fonts?.ready.then(draw);
-    return () => { alive = false; made?.dispose(); };
+    return () => {
+      alive = false;
+      made?.dispose();
+    };
   }, [text, lit, night, invalidate]);
   if (!plate) return null;
   const px = (2 * Math.tan((fov * Math.PI) / 360)) / Math.max(1, height);
@@ -117,7 +120,9 @@ function useGlide(target: THREE.Vector3Tuple, from?: THREE.Vector3Tuple) {
   const invalidate = useThree((s) => s.invalidate);
   const started = useRef(false);
   const [tx, ty, tz] = target;
-  useEffect(() => { invalidate(); }, [tx, ty, tz, invalidate]);
+  useEffect(() => {
+    invalidate();
+  }, [tx, ty, tz, invalidate]);
   useFrame((_, dt) => {
     const g = ref.current;
     if (!g) return;
@@ -136,7 +141,19 @@ function useGlide(target: THREE.Vector3Tuple, from?: THREE.Vector3Tuple) {
 }
 
 /** One part, made of its solids. `flat` draws it as a see-through shape (a place, a preview, a refusal). */
-function Timber({ kind, stool, wood, flat, edge }: { kind: PartId; stool: StoolDef; wood?: THREE.Texture; flat?: { color: string; opacity: number }; edge?: string }) {
+function Timber({
+  kind,
+  stool,
+  wood,
+  flat,
+  edge,
+}: {
+  kind: PartId;
+  stool: StoolDef;
+  wood?: THREE.Texture;
+  flat?: { color: string; opacity: number };
+  edge?: string;
+}) {
   const parts = useMemo(() => solids(kind, stool), [kind, stool]);
   return (
     <>
@@ -144,19 +161,47 @@ function Timber({ kind, stool, wood, flat, edge }: { kind: PartId; stool: StoolD
         <mesh key={i} position={s.at}>
           <boxGeometry args={s.size} />
           {flat ? (
-            <meshBasicMaterial color={flat.color} transparent opacity={s.tone === "dark" ? Math.min(1, flat.opacity * 3) : flat.opacity} depthWrite={false} />
+            <meshBasicMaterial
+              color={flat.color}
+              transparent
+              opacity={s.tone === "dark" ? Math.min(1, flat.opacity * 3) : flat.opacity}
+              depthWrite={false}
+            />
           ) : (
-            <meshStandardMaterial color={s.tone === "dark" ? "#2e1b0e" : s.tone === "end" ? "#e6c391" : TONE[kind]} map={s.tone === "wood" ? wood : undefined} roughness={0.82} metalness={0} />
+            <meshStandardMaterial
+              color={s.tone === "dark" ? "#2e1b0e" : s.tone === "end" ? "#e6c391" : TONE[kind]}
+              map={s.tone === "wood" ? wood : undefined}
+              roughness={0.82}
+              metalness={0}
+            />
           )}
-          {i === 0 && <Edges threshold={20} color={edge ?? (flat ? flat.color : "#3a2413")} lineWidth={edge ? 2.5 : 1} />}
+          {i === 0 && (
+            <Edges threshold={20} color={edge ?? (flat ? flat.color : "#3a2413")} lineWidth={edge ? 2.5 : 1} />
+          )}
         </mesh>
       ))}
     </>
   );
 }
 
-function Placed({ slot, bench, stool, exploded, wood, upright, selected, onInspect }: {
-  slot: Slot; bench: "A" | "B"; stool: StoolDef; exploded: boolean; wood: THREE.Texture; upright: THREE.Texture; selected: boolean; onInspect: (slot: string | null) => void;
+function Placed({
+  slot,
+  bench,
+  stool,
+  exploded,
+  wood,
+  upright,
+  selected,
+  onInspect,
+}: {
+  slot: Slot;
+  bench: "A" | "B";
+  stool: StoolDef;
+  exploded: boolean;
+  wood: THREE.Texture;
+  upright: THREE.Texture;
+  selected: boolean;
+  onInspect: (slot: string | null) => void;
 }) {
   const off = apart(slot, exploded ? 1 : 0);
   const base = bench === "B" ? GAP : 0;
@@ -167,9 +212,20 @@ function Placed({ slot, bench, stool, exploded, wood, upright, selected, onInspe
   const stretcher = stool.slots.find((s) => s.part === "stretcher");
   const cut = stool.parts.stretcher;
   return (
-    <group ref={ref} onClick={(e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); onInspect(selected ? null : slot.id); }}>
+    <group
+      ref={ref}
+      onClick={(e: ThreeEvent<MouseEvent>) => {
+        e.stopPropagation();
+        onInspect(selected ? null : slot.id);
+      }}
+    >
       <group rotation={[0, (quarterTurns(slot) * Math.PI) / 2, 0]}>
-        <Timber kind={slot.part} stool={stool} wood={slot.part === "leg" ? upright : wood} edge={selected ? "#f0b040" : undefined} />
+        <Timber
+          kind={slot.part}
+          stool={stool}
+          wood={slot.part === "leg" ? upright : wood}
+          edge={selected ? "#f0b040" : undefined}
+        />
       </group>
       {slot.part === "leg" && stretcher && (
         <mesh position={[-inner * (stool.parts.leg.size[0] / 2 + 0.2), stretcher.at[1] - slot.at[1], 0]}>
@@ -182,16 +238,47 @@ function Placed({ slot, bench, stool, exploded, wood, upright, selected, onInspe
 }
 
 /** A place that is still empty. Hovering it shows the part in hand as it would sit there. */
-function Place({ slot, bench, stool, part, turn, onPlace }: { slot: Slot; bench: "A" | "B"; stool: StoolDef; part: PartId; turn: number; onPlace: (slot: string) => void }) {
+function Place({
+  slot,
+  bench,
+  stool,
+  part,
+  turn,
+  onPlace,
+}: {
+  slot: Slot;
+  bench: "A" | "B";
+  stool: StoolDef;
+  part: PartId;
+  turn: number;
+  onPlace: (slot: string) => void;
+}) {
   const [over, setOver] = useState(false);
   const at: THREE.Vector3Tuple = [slot.at[0] + (bench === "B" ? GAP : 0), slot.at[1], slot.at[2]];
-  useEffect(() => () => { document.body.style.cursor = ""; }, []);
+  useEffect(
+    () => () => {
+      document.body.style.cursor = "";
+    },
+    [],
+  );
   return (
     <group position={at}>
-      <group rotation={[0, (quarterTurns(slot) * Math.PI) / 2, 0]}
-        onPointerOver={(e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); setOver(true); document.body.style.cursor = "pointer"; }}
-        onPointerOut={() => { setOver(false); document.body.style.cursor = ""; }}
-        onClick={(e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); onPlace(slot.id); }}>
+      <group
+        rotation={[0, (quarterTurns(slot) * Math.PI) / 2, 0]}
+        onPointerOver={(e: ThreeEvent<PointerEvent>) => {
+          e.stopPropagation();
+          setOver(true);
+          document.body.style.cursor = "pointer";
+        }}
+        onPointerOut={() => {
+          setOver(false);
+          document.body.style.cursor = "";
+        }}
+        onClick={(e: ThreeEvent<MouseEvent>) => {
+          e.stopPropagation();
+          onPlace(slot.id);
+        }}
+      >
         <mesh>
           <boxGeometry args={stool.parts[slot.part].size} />
           <meshBasicMaterial color="#f0b040" transparent opacity={over ? 0.06 : 0.1} depthWrite={false} />
@@ -209,11 +296,25 @@ function Place({ slot, bench, stool, part, turn, onPlace }: { slot: Slot; bench:
 }
 
 /** A refused move: the part shows red where it was tried, then is gone. */
-function Refusal({ slot, bench, part, turn, stool }: { slot: Slot; bench: "A" | "B"; part: PartId; turn: number; stool: StoolDef }) {
+function Refusal({
+  slot,
+  bench,
+  part,
+  turn,
+  stool,
+}: {
+  slot: Slot;
+  bench: "A" | "B";
+  part: PartId;
+  turn: number;
+  stool: StoolDef;
+}) {
   const ref = useRef<THREE.Group>(null);
   const invalidate = useThree((s) => s.invalidate);
   const age = useRef(0);
-  useEffect(() => { invalidate(); }, [invalidate]);
+  useEffect(() => {
+    invalidate();
+  }, [invalidate]);
   useFrame((_, dt) => {
     const g = ref.current;
     if (!g) return;
@@ -224,7 +325,11 @@ function Refusal({ slot, bench, part, turn, stool }: { slot: Slot; bench: "A" | 
     if (t < 1.1) invalidate();
   });
   return (
-    <group ref={ref} position={[slot.at[0] + (bench === "B" ? GAP : 0), slot.at[1], slot.at[2]]} rotation={[0, (quarterTurns({ ...slot, part }, turn) * Math.PI) / 2, 0]}>
+    <group
+      ref={ref}
+      position={[slot.at[0] + (bench === "B" ? GAP : 0), slot.at[1], slot.at[2]]}
+      rotation={[0, (quarterTurns({ ...slot, part }, turn) * Math.PI) / 2, 0]}
+    >
       <Timber kind={part} stool={stool} flat={{ color: "#d9482b", opacity: 0.38 }} />
     </group>
   );
@@ -250,7 +355,21 @@ function Fit() {
   return null;
 }
 
-function Stage({ stool, onA, onB, bench, part, turn, exploded, refused, inspect, night, labels, onPlace, onInspect }: SceneProps) {
+function Stage({
+  stool,
+  onA,
+  onB,
+  bench,
+  part,
+  turn,
+  exploded,
+  refused,
+  inspect,
+  night,
+  labels,
+  onPlace,
+  onInspect,
+}: SceneProps) {
   const wood = useMemo(grain, []);
   const upright = useMemo(() => {
     const t = wood.clone();
@@ -259,7 +378,13 @@ function Stage({ stool, onA, onB, bench, part, turn, exploded, refused, inspect,
     t.needsUpdate = true;
     return t;
   }, [wood]);
-  useEffect(() => () => { wood.dispose(); upright.dispose(); }, [wood, upright]);
+  useEffect(
+    () => () => {
+      wood.dispose();
+      upright.dispose();
+    },
+    [wood, upright],
+  );
   const slots = useMemo(() => new Map(stool.slots.map((s) => [s.id, s])), [stool]);
   const filled = new Set([...onA, ...onB]);
   const slab = night ? "#3a3027" : "#8d7a64";
@@ -274,16 +399,79 @@ function Stage({ stool, onA, onB, bench, part, turn, exploded, refused, inspect,
           <mesh position={[0, -20, 0]}>
             <boxGeometry args={[SLAB, 40, SLAB]} />
             <meshStandardMaterial color={slab} roughness={0.95} />
-            <Edges color={bench === id ? "#f0b040" : night ? "#1c1611" : "#4f4234"} lineWidth={bench === id ? 2.5 : 1} />
+            <Edges
+              color={bench === id ? "#f0b040" : night ? "#1c1611" : "#4f4234"}
+              lineWidth={bench === id ? 2.5 : 1}
+            />
           </mesh>
           <Plate text={labels[id]} at={[-SLAB / 2, -52, SLAB / 2 + 6]} lit={bench === id} night={night} />
         </group>
       ))}
-      {onA.map((id) => slots.get(id) && <Placed key={id} slot={slots.get(id)!} bench="A" stool={stool} exploded={exploded} wood={wood} upright={upright} selected={inspect === id} onInspect={onInspect} />)}
-      {onB.map((id) => slots.get(id) && <Placed key={id} slot={slots.get(id)!} bench="B" stool={stool} exploded={exploded} wood={wood} upright={upright} selected={inspect === id} onInspect={onInspect} />)}
-      {part && !exploded && stool.slots.filter((s) => !filled.has(s.id)).map((s) => <Place key={`${bench}:${s.id}`} slot={s} bench={bench} stool={stool} part={part} turn={turn} onPlace={onPlace} />)}
-      {refused && slots.get(refused.slot) && <Refusal key={refused.n} slot={slots.get(refused.slot)!} bench={refused.bench} part={refused.part} turn={refused.turn} stool={stool} />}
-      <OrbitControls makeDefault target={AIM} enablePan={false} minDistance={600} maxDistance={6000} maxPolarAngle={Math.PI / 2 - 0.04} />
+      {onA.map(
+        (id) =>
+          slots.get(id) && (
+            <Placed
+              key={id}
+              slot={slots.get(id)!}
+              bench="A"
+              stool={stool}
+              exploded={exploded}
+              wood={wood}
+              upright={upright}
+              selected={inspect === id}
+              onInspect={onInspect}
+            />
+          ),
+      )}
+      {onB.map(
+        (id) =>
+          slots.get(id) && (
+            <Placed
+              key={id}
+              slot={slots.get(id)!}
+              bench="B"
+              stool={stool}
+              exploded={exploded}
+              wood={wood}
+              upright={upright}
+              selected={inspect === id}
+              onInspect={onInspect}
+            />
+          ),
+      )}
+      {part &&
+        !exploded &&
+        stool.slots
+          .filter((s) => !filled.has(s.id))
+          .map((s) => (
+            <Place
+              key={`${bench}:${s.id}`}
+              slot={s}
+              bench={bench}
+              stool={stool}
+              part={part}
+              turn={turn}
+              onPlace={onPlace}
+            />
+          ))}
+      {refused && slots.get(refused.slot) && (
+        <Refusal
+          key={refused.n}
+          slot={slots.get(refused.slot)!}
+          bench={refused.bench}
+          part={refused.part}
+          turn={refused.turn}
+          stool={stool}
+        />
+      )}
+      <OrbitControls
+        makeDefault
+        target={AIM}
+        enablePan={false}
+        minDistance={600}
+        maxDistance={6000}
+        maxPolarAngle={Math.PI / 2 - 0.04}
+      />
       <Fit />
     </>
   );
@@ -291,8 +479,18 @@ function Stage({ stool, onA, onB, bench, part, turn, exploded, refused, inspect,
 
 export function WoodScene(props: SceneProps) {
   return (
-    <Canvas frameloop="demand" dpr={[1, 1.75]} camera={{ position: [AIM[0] + FROM.x * 2600, AIM[1] + FROM.y * 2600, AIM[2] + FROM.z * 2600], fov: 30, near: 20, far: 16000 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "low-power" }} onPointerMissed={() => props.onInspect(null)}>
+    <Canvas
+      frameloop="demand"
+      dpr={[1, 1.75]}
+      camera={{
+        position: [AIM[0] + FROM.x * 2600, AIM[1] + FROM.y * 2600, AIM[2] + FROM.z * 2600],
+        fov: 30,
+        near: 20,
+        far: 16000,
+      }}
+      gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
+      onPointerMissed={() => props.onInspect(null)}
+    >
       <Stage {...props} />
     </Canvas>
   );

@@ -71,19 +71,37 @@ export function ForgotForm({ mail }: { mail: boolean }) {
     return (
       <div className="space-y-6">
         <Notice tone={mail ? "ok" : "info"}>{t(mail ? "auth.forgot.sent" : "auth.forgot.sentNoMail")}</Notice>
-        <Link href="/login" className={link}>{t("auth.forgot.back")}</Link>
+        <Link href="/login" className={link}>
+          {t("auth.forgot.back")}
+        </Link>
       </div>
     );
   }
   return (
     <form onSubmit={submit} noValidate className="space-y-5" aria-describedby={error ? "forgot-problem" : undefined}>
       <Field id="email" label={t("auth.field.email")}>
-        <input id="email" name="email" type="email" inputMode="email" autoComplete="email" dir="ltr" className="field" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input
+          id="email"
+          name="email"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          dir="ltr"
+          className="field"
+          required
+          maxLength={254}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
       </Field>
       <Problem id="forgot-problem">{error}</Problem>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <button className="btn" disabled={busy}>{busy ? t("auth.forgot.busy") : t("auth.forgot.submit")}</button>
-        <Link href="/login" className="text-sm font-semibold underline-offset-4 hover:underline">{t("auth.forgot.back")}</Link>
+        <button className="btn" disabled={busy}>
+          {busy ? t("auth.forgot.busy") : t("auth.forgot.submit")}
+        </button>
+        <Link href="/login" className="text-sm font-semibold underline-offset-4 hover:underline">
+          {t("auth.forgot.back")}
+        </Link>
       </div>
     </form>
   );
@@ -98,7 +116,9 @@ export function ResetForm() {
     return (
       <div className="space-y-6">
         <Notice tone="warn">{t("auth.reset.noToken")}</Notice>
-        <Link href="/forgot-password" className="btn">{t("auth.reset.again")}</Link>
+        <Link href="/forgot-password" className="btn">
+          {t("auth.reset.again")}
+        </Link>
       </div>
     );
   }
@@ -142,7 +162,9 @@ function NewPassword({ token }: { token: string }) {
     return (
       <div className="space-y-6">
         <Notice tone="ok">{t("auth.reset.done")}</Notice>
-        <Link href="/login" className="btn">{t("nav.signIn")}</Link>
+        <Link href="/login" className="btn">
+          {t("nav.signIn")}
+        </Link>
       </div>
     );
   }
@@ -151,8 +173,14 @@ function NewPassword({ token }: { token: string }) {
       <PasswordField id="password" label={t("auth.field.newPassword")} value={password} onChange={setPassword} fresh />
       <Problem id="reset-problem">{error}</Problem>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <button className="btn" disabled={busy}>{busy ? t("auth.reset.busy") : t("auth.reset.submit")}</button>
-        {dead && <Link href="/forgot-password" className={link}>{t("auth.reset.again")}</Link>}
+        <button className="btn" disabled={busy}>
+          {busy ? t("auth.reset.busy") : t("auth.reset.submit")}
+        </button>
+        {dead && (
+          <Link href="/forgot-password" className={link}>
+            {t("auth.reset.again")}
+          </Link>
+        )}
       </div>
     </form>
   );
@@ -202,26 +230,46 @@ export function VerifyEmail({ mail }: { mail: boolean }) {
     }
   };
 
-  if (token === undefined || state === "working") return <Spinner label={t(state === "working" ? "auth.verify.working" : "state.loading")} />;
+  if (token === undefined || state === "working")
+    return <Spinner label={t(state === "working" ? "auth.verify.working" : "state.loading")} />;
 
   // a link opened twice fails the second time, and the address is confirmed all the same
   if (state === "done" || user?.email_verified) {
     return (
       <div className="space-y-6">
-        <p className="flex items-center gap-3 text-lg font-semibold"><CircleCheck size={26} aria-hidden="true" className="shrink-0 text-[var(--ok)]" />{t(state === "done" ? "auth.verify.done" : "auth.verify.already")}</p>
-        <Link href="/" className="btn">{t("auth.verify.onward")}</Link>
+        <p className="flex items-center gap-3 text-lg font-semibold">
+          <CircleCheck size={26} aria-hidden="true" className="shrink-0 text-[var(--ok)]" />
+          {t(state === "done" ? "auth.verify.done" : "auth.verify.already")}
+        </p>
+        <Link href="/" className="btn">
+          {t("auth.verify.onward")}
+        </Link>
       </div>
     );
   }
   return (
     <div className="space-y-6">
-      {state === "failed" ? <Problem id="verify-problem">{error}</Problem> : <Notice>{t("auth.verify.noToken")}</Notice>}
-      {resent && <Notice tone={mail ? "ok" : "info"}>{t(mail ? "auth.verify.sentAgain" : "auth.verify.sentAgainNoMail")}</Notice>}
+      {state === "failed" ? (
+        <Problem id="verify-problem">{error}</Problem>
+      ) : (
+        <Notice>{t("auth.verify.noToken")}</Notice>
+      )}
+      {resent && (
+        <Notice tone={mail ? "ok" : "info"}>{t(mail ? "auth.verify.sentAgain" : "auth.verify.sentAgainNoMail")}</Notice>
+      )}
       {state !== "failed" && error && <Problem id="verify-problem">{error}</Problem>}
       {user ? (
-        !resent && <button type="button" className="btn" onClick={again} disabled={busy}>{t("auth.verify.again")}</button>
+        !resent && (
+          <button type="button" className="btn" onClick={again} disabled={busy}>
+            {t("auth.verify.again")}
+          </button>
+        )
       ) : (
-        <p className="text-sm"><Link href="/login?next=/verify-email" className={link}>{t("auth.verify.needSignIn")}</Link></p>
+        <p className="text-sm">
+          <Link href="/login?next=/verify-email" className={link}>
+            {t("auth.verify.needSignIn")}
+          </Link>
+        </p>
       )}
     </div>
   );

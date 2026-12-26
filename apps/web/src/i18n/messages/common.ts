@@ -2,9 +2,21 @@ import { m } from "@/i18n";
 
 export const common = {
   brand: {
-    tagline: m("Human knowledge should never be lost.", "Le savoir humain ne doit jamais se perdre.", "المعرفة الإنسانية لا ينبغي أن تضيع."),
-    mission: m("Preserve knowledge. Empower generations.", "Préserver le savoir. Outiller les générations.", "نحفظ المعرفة ونمكّن الأجيال."),
-    born: m("Born in Morocco. Built for humanity.", "Né au Maroc. Conçu pour l'humanité.", "وُلد في المغرب. صُنع للإنسانية."),
+    tagline: m(
+      "Human knowledge should never be lost.",
+      "Le savoir humain ne doit jamais se perdre.",
+      "المعرفة الإنسانية لا ينبغي أن تضيع.",
+    ),
+    mission: m(
+      "Preserve knowledge. Empower generations.",
+      "Préserver le savoir. Outiller les générations.",
+      "نحفظ المعرفة ونمكّن الأجيال.",
+    ),
+    born: m(
+      "Born in Morocco. Built for humanity.",
+      "Né au Maroc. Conçu pour l'humanité.",
+      "وُلد في المغرب. صُنع للإنسانية.",
+    ),
     meaning: m("أثر · athar: a trace, a legacy", "أثر · athar : une trace, un héritage", "أثر: ما يبقى بعد صاحبه"),
   },
   nav: {
@@ -60,9 +72,21 @@ export const common = {
     taught: m("Taught", "Enseigné", "يُدرَّس"),
   },
   levelHelp: {
-    named: m("We know its name. Nothing else is on the wall yet.", "Nous connaissons son nom. Rien d'autre n'est encore au mur.", "نعرف اسمها فقط. لا شيء آخر على الجدار بعد."),
-    sourced: m("Facts with public sources. No recording yet.", "Des faits avec leurs sources publiques. Aucun enregistrement.", "حقائق بمصادر علنية. لا تسجيل بعد."),
-    recorded: m("A practitioner's recording was reviewed and published.", "L'enregistrement d'un praticien a été relu et publié.", "تسجيل لحِرفيّ تمت مراجعته ونشره."),
+    named: m(
+      "We know its name. Nothing else is on the wall yet.",
+      "Nous connaissons son nom. Rien d'autre n'est encore au mur.",
+      "نعرف اسمها فقط. لا شيء آخر على الجدار بعد.",
+    ),
+    sourced: m(
+      "Facts with public sources. No recording yet.",
+      "Des faits avec leurs sources publiques. Aucun enregistrement.",
+      "حقائق بمصادر علنية. لا تسجيل بعد.",
+    ),
+    recorded: m(
+      "A practitioner's recording was reviewed and published.",
+      "L'enregistrement d'un praticien a été relu et publié.",
+      "تسجيل لحِرفيّ تمت مراجعته ونشره.",
+    ),
     taught: m("Lessons and a studio are open.", "Des leçons et un atelier sont ouverts.", "الدروس والورشة مفتوحة."),
   },
   family: {
@@ -79,8 +103,16 @@ export const common = {
   },
   risk: {
     living: m("Widely practised", "Largement pratiqué", "ممارَسة على نطاق واسع"),
-    safeguarded: m("Passed on through the national programme", "Transmis par le programme national", "نُقلت عبر البرنامج الوطني"),
-    in_training: m("In the programme, training under way", "Au programme, formation en cours", "ضمن البرنامج والتكوين جارٍ"),
+    safeguarded: m(
+      "Passed on through the national programme",
+      "Transmis par le programme national",
+      "نُقلت عبر البرنامج الوطني",
+    ),
+    in_training: m(
+      "In the programme, training under way",
+      "Au programme, formation en cours",
+      "ضمن البرنامج والتكوين جارٍ",
+    ),
   },
   difficulty: {
     beginner: m("Beginner", "Débutant", "مبتدئ"),
@@ -116,24 +148,56 @@ export const common = {
   state: {
     loading: m("Loading…", "Chargement…", "جارٍ التحميل…"),
     empty: m("Nothing here yet.", "Rien ici pour l'instant.", "لا شيء هنا بعد."),
-    offline: m("The ATHAR server cannot be reached. Check that it is running, then try again.", "Le serveur ATHAR est injoignable. Vérifiez qu'il est lancé, puis réessayez.", "تعذّر الوصول إلى خادم أثر. تأكد من تشغيله ثم أعد المحاولة."),
+    offline: m(
+      "The ATHAR server cannot be reached. Check that it is running, then try again.",
+      "Le serveur ATHAR est injoignable. Vérifiez qu'il est lancé, puis réessayez.",
+      "تعذّر الوصول إلى خادم أثر. تأكد من تشغيله ثم أعد المحاولة.",
+    ),
     failed: m("That did not work.", "Cela n'a pas fonctionné.", "لم ينجح ذلك."),
     notFound: m("This page does not exist.", "Cette page n'existe pas.", "هذه الصفحة غير موجودة."),
-    notFoundBody: m("The address may be wrong, or the page was withdrawn.", "L'adresse est peut-être fausse, ou la page a été retirée.", "قد يكون العنوان خاطئاً أو أن الصفحة سُحبت."),
+    notFoundBody: m(
+      "The address may be wrong, or the page was withdrawn.",
+      "L'adresse est peut-être fausse, ou la page a été retirée.",
+      "قد يكون العنوان خاطئاً أو أن الصفحة سُحبت.",
+    ),
     goHome: m("Back to the wall", "Retour au mur", "العودة إلى الجدار"),
     signInNeeded: m("Sign in to continue", "Connectez-vous pour continuer", "سجّل الدخول للمتابعة"),
-    signInBody: m("This part keeps your work, so it needs to know who you are.", "Cette partie garde votre travail : elle doit savoir qui vous êtes.", "هذا الجزء يحفظ عملك، لذلك يحتاج أن يعرف من أنت."),
-    forbidden: m("Your account cannot open this page.", "Votre compte ne peut pas ouvrir cette page.", "حسابك لا يستطيع فتح هذه الصفحة."),
-    tooMany: m("Too many requests. Wait a moment.", "Trop de demandes. Patientez un instant.", "طلبات كثيرة. انتظر لحظة."),
+    signInBody: m(
+      "This part keeps your work, so it needs to know who you are.",
+      "Cette partie garde votre travail : elle doit savoir qui vous êtes.",
+      "هذا الجزء يحفظ عملك، لذلك يحتاج أن يعرف من أنت.",
+    ),
+    forbidden: m(
+      "Your account cannot open this page.",
+      "Votre compte ne peut pas ouvrir cette page.",
+      "حسابك لا يستطيع فتح هذه الصفحة.",
+    ),
+    tooMany: m(
+      "Too many requests. Wait a moment.",
+      "Trop de demandes. Patientez un instant.",
+      "طلبات كثيرة. انتظر لحظة.",
+    ),
   },
   ask: {
     label: m("Your question", "Votre question", "سؤالك"),
-    placeholder: m("Why are zellige tiles set face down?", "Pourquoi pose-t-on le zellige face contre terre ?", "لماذا يُركَّب الزليج ووجهه إلى الأسفل؟"),
+    placeholder: m(
+      "Why are zellige tiles set face down?",
+      "Pourquoi pose-t-on le zellige face contre terre ?",
+      "لماذا يُركَّب الزليج ووجهه إلى الأسفل؟",
+    ),
     button: m("Search", "Chercher", "ابحث"),
     grounded: m("Found in the sources", "Trouvé dans les sources", "موجود في المصادر"),
     related: m("Close, but not an exact answer", "Proche, mais pas une réponse exacte", "قريب، لكنه ليس جواباً دقيقاً"),
-    none: m("The approved sources do not answer this.", "Les sources validées ne répondent pas à cela.", "المصادر المعتمدة لا تجيب عن هذا."),
-    noneBody: m("That is a gap worth filling. If you know the answer, record it.", "C'est un manque à combler. Si vous connaissez la réponse, enregistrez-la.", "هذه ثغرة تستحق أن تُملأ. إن كنت تعرف الجواب فسجّله."),
+    none: m(
+      "The approved sources do not answer this.",
+      "Les sources validées ne répondent pas à cela.",
+      "المصادر المعتمدة لا تجيب عن هذا.",
+    ),
+    noneBody: m(
+      "That is a gap worth filling. If you know the answer, record it.",
+      "C'est un manque à combler. Si vous connaissez la réponse, enregistrez-la.",
+      "هذه ثغرة تستحق أن تُملأ. إن كنت تعرف الجواب فسجّله.",
+    ),
     examples: m("Try", "Essayez", "جرّب"),
     ex1: m("How thick should a tenon be?", "Quelle épaisseur pour un tenon ?", "كم يجب أن يكون سُمك اللسان؟"),
     ex2: m("What is a float in a cloth?", "Qu'est-ce qu'un flotté dans une étoffe ?", "ما الخيط الطافي في القماش؟"),
@@ -157,14 +221,42 @@ export const common = {
   },
   unit: {
     min: m("{n} min", "{n} min", "{n} د"),
-    lessons: m("one:{n} lesson|other:{n} lessons", "one:{n} leçon|other:{n} leçons", "one:درس واحد|two:درسان|few:{n} دروس|many:{n} درساً|other:{n} درس"),
-    challenges: m("one:{n} challenge|other:{n} challenges", "one:{n} défi|other:{n} défis", "one:تحدٍّ واحد|two:تحديان|few:{n} تحديات|many:{n} تحدياً|other:{n} تحدٍّ"),
+    lessons: m(
+      "one:{n} lesson|other:{n} lessons",
+      "one:{n} leçon|other:{n} leçons",
+      "one:درس واحد|two:درسان|few:{n} دروس|many:{n} درساً|other:{n} درس",
+    ),
+    challenges: m(
+      "one:{n} challenge|other:{n} challenges",
+      "one:{n} défi|other:{n} défis",
+      "one:تحدٍّ واحد|two:تحديان|few:{n} تحديات|many:{n} تحدياً|other:{n} تحدٍّ",
+    ),
     of: m("{a} of {b}", "{a} sur {b}", "{a} من {b}"),
     points: m("{n} / 100", "{n} / 100", "{n} / 100"),
-    crafts: m("one:{n} craft|other:{n} crafts", "one:{n} métier|other:{n} métiers", "one:حرفة واحدة|two:حرفتان|few:{n} حرف|many:{n} حرفة|other:{n} حرفة"),
-    steps: m("one:{n} step|other:{n} steps", "one:{n} étape|other:{n} étapes", "one:خطوة واحدة|two:خطوتان|few:{n} خطوات|many:{n} خطوة|other:{n} خطوة"),
-    exercises: m("one:{n} exercise|other:{n} exercises", "one:{n} exercice|other:{n} exercices", "one:تمرين واحد|two:تمرينان|few:{n} تمارين|many:{n} تمريناً|other:{n} تمرين"),
-    figures: m("one:{n} figure to move|other:{n} figures to move", "one:{n} figure à manipuler|other:{n} figures à manipuler", "one:شكل واحد للتحريك|two:شكلان للتحريك|few:{n} أشكال للتحريك|many:{n} شكلاً للتحريك|other:{n} شكل للتحريك"),
-    attempts: m("one:{n} attempt|other:{n} attempts", "one:{n} essai|other:{n} essais", "one:محاولة واحدة|two:محاولتان|few:{n} محاولات|many:{n} محاولة|other:{n} محاولة"),
+    crafts: m(
+      "one:{n} craft|other:{n} crafts",
+      "one:{n} métier|other:{n} métiers",
+      "one:حرفة واحدة|two:حرفتان|few:{n} حرف|many:{n} حرفة|other:{n} حرفة",
+    ),
+    steps: m(
+      "one:{n} step|other:{n} steps",
+      "one:{n} étape|other:{n} étapes",
+      "one:خطوة واحدة|two:خطوتان|few:{n} خطوات|many:{n} خطوة|other:{n} خطوة",
+    ),
+    exercises: m(
+      "one:{n} exercise|other:{n} exercises",
+      "one:{n} exercice|other:{n} exercices",
+      "one:تمرين واحد|two:تمرينان|few:{n} تمارين|many:{n} تمريناً|other:{n} تمرين",
+    ),
+    figures: m(
+      "one:{n} figure to move|other:{n} figures to move",
+      "one:{n} figure à manipuler|other:{n} figures à manipuler",
+      "one:شكل واحد للتحريك|two:شكلان للتحريك|few:{n} أشكال للتحريك|many:{n} شكلاً للتحريك|other:{n} شكل للتحريك",
+    ),
+    attempts: m(
+      "one:{n} attempt|other:{n} attempts",
+      "one:{n} essai|other:{n} essais",
+      "one:محاولة واحدة|two:محاولتان|few:{n} محاولات|many:{n} محاولة|other:{n} محاولة",
+    ),
   },
 } as const;

@@ -12,7 +12,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
 
-export default async function CraftsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function CraftsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const [atlas, params] = await Promise.all([serverApi<Atlas>("/atlas"), searchParams]);
   if (!atlas) return <Offline />;
   const level = one(params.level);

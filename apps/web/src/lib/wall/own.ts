@@ -57,7 +57,10 @@ export function columnsFor(count: number): number {
  * The panel for `count` pieces. In a right-to-left page the first piece sits at the top right,
  * so the wall is read the way the page is.
  */
-export function ownWall(count: number, { cols = columnsFor(count), rtl = false }: { cols?: number; rtl?: boolean } = {}): OwnWall {
+export function ownWall(
+  count: number,
+  { cols = columnsFor(count), rtl = false }: { cols?: number; rtl?: boolean } = {},
+): OwnWall {
   const rows = Math.max(1, Math.ceil(count / cols));
   const seatOf = (i: number, j: number): number | null => {
     if (i < 0 || j < 0 || i >= cols || j >= rows) return null;
@@ -65,7 +68,11 @@ export function ownWall(count: number, { cols = columnsFor(count), rtl = false }
     return k < count ? k : null;
   };
   // one ring more on the top and the start side: their crosses close the edge of the panel
-  const tiles = buildField({ cols: [-1, cols - 1], rows: [-1, rows - 1], style: () => ({ heart: NONE, point: NONE, almond: NONE, saft: [NONE, NONE] }) });
+  const tiles = buildField({
+    cols: [-1, cols - 1],
+    rows: [-1, rows - 1],
+    style: () => ({ heart: NONE, point: NONE, almond: NONE, saft: [NONE, NONE] }),
+  });
 
   const cells = new Map<string, { heart: string; almonds: string[]; points: string[] }>();
   const arms: OwnArm[] = [];
@@ -76,13 +83,25 @@ export function ownWall(count: number, { cols = columnsFor(count), rtl = false }
     const key = `${i},${j}`;
     const d = path(tile.verts);
     if (tile.role === "saft") {
-      if (key !== lastCell) { lastCell = key; armOfCell = 0; }
+      if (key !== lastCell) {
+        lastCell = key;
+        armOfCell = 0;
+      }
       const cx = tile.verts.reduce((s, v) => s + v[0], 0) / tile.verts.length / PITCH;
       const cy = tile.verts.reduce((s, v) => s + v[1], 0) / tile.verts.length / PITCH;
-      const near = [[Math.floor(cx), Math.floor(cy)], [Math.ceil(cx), Math.floor(cy)], [Math.floor(cx), Math.ceil(cy)], [Math.ceil(cx), Math.ceil(cy)]]
+      const near = [
+        [Math.floor(cx), Math.floor(cy)],
+        [Math.ceil(cx), Math.floor(cy)],
+        [Math.floor(cx), Math.ceil(cy)],
+        [Math.ceil(cx), Math.ceil(cy)],
+      ]
         .map(([a, b]) => ({ a, b, far: Math.hypot(a - cx, b - cy) }))
         .sort((p, q) => p.far - q.far);
-      arms.push({ d, between: [seatOf(near[0].a, near[0].b), seatOf(near[1].a, near[1].b)], tone: (armOfCell++ % 2) as 0 | 1 });
+      arms.push({
+        d,
+        between: [seatOf(near[0].a, near[0].b), seatOf(near[1].a, near[1].b)],
+        tone: (armOfCell++ % 2) as 0 | 1,
+      });
       continue;
     }
     if (i < 0 || j < 0) continue; // these stars stand outside the panel: only their crosses reach it
@@ -100,16 +119,42 @@ export function ownWall(count: number, { cols = columnsFor(count), rtl = false }
       const x = i * PITCH;
       const y = j * PITCH;
       const ring = path(SHAPES.khatam.vertices.map(([vx, vy]) => [x + vx, y + vy] as Vec));
-      stars.push({ seat: seatOf(i, j), col: i, row: j, x, y, ring, heart: cell.heart, almonds: cell.almonds.join(""), points: cell.points.join("") });
+      stars.push({
+        seat: seatOf(i, j),
+        col: i,
+        row: j,
+        x,
+        y,
+        ring,
+        heart: cell.heart,
+        almonds: cell.almonds.join(""),
+        points: cell.points.join(""),
+      });
     }
   }
   return { cols, rows, box: [-PITCH / 2, -PITCH / 2, cols * PITCH, rows * PITCH], stars, arms };
 }
 
 /** The place an arrow key leads to from `seat`, or the same place at an edge. `forward` is the reading direction. */
-export function stepSeat(seat: number, key: "forward" | "back" | "up" | "down" | "first" | "last", count: number, cols: number): number {
+export function stepSeat(
+  seat: number,
+  key: "forward" | "back" | "up" | "down" | "first" | "last",
+  count: number,
+  cols: number,
+): number {
   if (count <= 0) return 0;
   const last = count - 1;
-  const next = key === "forward" ? seat + 1 : key === "back" ? seat - 1 : key === "up" ? seat - cols : key === "down" ? seat + cols : key === "first" ? 0 : last;
+  const next =
+    key === "forward"
+      ? seat + 1
+      : key === "back"
+        ? seat - 1
+        : key === "up"
+          ? seat - cols
+          : key === "down"
+            ? seat + cols
+            : key === "first"
+              ? 0
+              : last;
   return next < 0 || next > last ? seat : next;
 }

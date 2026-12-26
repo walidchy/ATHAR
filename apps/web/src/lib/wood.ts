@@ -7,8 +7,19 @@ export type PartId = "leg" | "rail" | "stretcher" | "seat";
 export type Axis = "x" | "y" | "z";
 export type Mm3 = [number, number, number];
 
-export interface PartDef { size: Mm3; tenon?: number; count: number; names: string }
-export interface Slot { id: string; part: PartId; turn?: number; axis?: Axis; at: Mm3 }
+export interface PartDef {
+  size: Mm3;
+  tenon?: number;
+  count: number;
+  names: string;
+}
+export interface Slot {
+  id: string;
+  part: PartId;
+  turn?: number;
+  axis?: Axis;
+  at: Mm3;
+}
 export interface StoolDef {
   parts: Record<PartId, PartDef>;
   slots: Slot[];
@@ -27,7 +38,11 @@ export interface StoolReport {
   faults: { move: number; code: string; slot?: string; axes?: string[] }[];
 }
 
-export interface Solid { size: Mm3; at: Mm3; tone: "wood" | "end" | "dark" }
+export interface Solid {
+  size: Mm3;
+  at: Mm3;
+  tone: "wood" | "end" | "dark";
+}
 
 const THIRD = 1 / 3;
 
@@ -53,17 +68,26 @@ export function solids(kind: PartId, stool: StoolDef): Solid[] {
   }
   if (kind === "seat") {
     const legs = stool.slots.filter((s) => s.part === "leg");
-    const pegs: Solid[] = legs.map((leg) => ({ size: [12, 18, 12], at: [leg.at[0], -(b / 2 + 9), leg.at[2]], tone: "end" }));
+    const pegs: Solid[] = legs.map((leg) => ({
+      size: [12, 18, 12],
+      at: [leg.at[0], -(b / 2 + 9), leg.at[2]],
+      tone: "end",
+    }));
     return [main, ...pegs];
   }
   const tenon = def.tenon ?? 0;
   if (!tenon) return [main];
   const cheek: Mm3 = [tenon, b * 0.66, c * THIRD];
-  return [main, { size: cheek, at: [a / 2 + tenon / 2, 0, 0], tone: "end" }, { size: cheek, at: [-(a / 2 + tenon / 2), 0, 0], tone: "end" }];
+  return [
+    main,
+    { size: cheek, at: [a / 2 + tenon / 2, 0, 0], tone: "end" },
+    { size: cheek, at: [-(a / 2 + tenon / 2), 0, 0], tone: "end" },
+  ];
 }
 
 /** Quarter turns about the vertical: how a part sits in its place. */
-export const quarterTurns = (slot: Slot, turn = slot.turn ?? 0): number => (slot.part === "leg" ? turn : slot.axis === "z" ? 1 : 0);
+export const quarterTurns = (slot: Slot, turn = slot.turn ?? 0): number =>
+  slot.part === "leg" ? turn : slot.axis === "z" ? 1 : 0;
 
 /** Where a part goes when the stool is drawn apart, so that every tenon shows. */
 export function apart(slot: Slot, amount: number): Mm3 {
@@ -76,13 +100,21 @@ export function mortiseFaces(turn: number): [[number, number], [number, number]]
   // turn 0: +x and -z; each quarter turn about the vertical sends +x to -z
   const spin = ([x, z]: [number, number], n: number): [number, number] => {
     let p: [number, number] = [x, z];
-    for (let i = 0; i < (((n % 4) + 4) % 4); i++) p = [p[1], -p[0]];
+    for (let i = 0; i < ((n % 4) + 4) % 4; i++) p = [p[1], -p[0]];
     return p;
   };
   return [spin([1, 0], turn), spin([0, -1], turn)];
 }
 
-export interface CutRow { part: PartId; name: string; count: number; length: number; width: number; thick: number; tenon: number }
+export interface CutRow {
+  part: PartId;
+  name: string;
+  count: number;
+  length: number;
+  width: number;
+  thick: number;
+  tenon: number;
+}
 
 /** What to cut for one stool: overall lengths, tenons included. */
 export function cutList(stool: StoolDef): { rows: CutRow[]; volume: number; pieces: number } {

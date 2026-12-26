@@ -3,8 +3,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export class ApiError extends Error {
-  constructor(public status: number, public detail: unknown) {
-    super(typeof detail === "string" ? detail : (detail as { message?: string } | null)?.message ?? `Request failed (${status})`);
+  constructor(
+    public status: number,
+    public detail: unknown,
+  ) {
+    super(
+      typeof detail === "string"
+        ? detail
+        : ((detail as { message?: string } | null)?.message ?? `Request failed (${status})`),
+    );
   }
 }
 
@@ -25,11 +32,11 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 }
 
 export const api = {
-  get: <T,>(path: string) => request<T>("GET", path),
-  post: <T,>(path: string, body?: unknown) => request<T>("POST", path, body ?? {}),
-  put: <T,>(path: string, body?: unknown) => request<T>("PUT", path, body ?? {}),
-  patch: <T,>(path: string, body?: unknown) => request<T>("PATCH", path, body ?? {}),
-  del: <T,>(path: string, body?: unknown) => request<T>("DELETE", path, body),
+  get: <T>(path: string) => request<T>("GET", path),
+  post: <T>(path: string, body?: unknown) => request<T>("POST", path, body ?? {}),
+  put: <T>(path: string, body?: unknown) => request<T>("PUT", path, body ?? {}),
+  patch: <T>(path: string, body?: unknown) => request<T>("PATCH", path, body ?? {}),
+  del: <T>(path: string, body?: unknown) => request<T>("DELETE", path, body),
 };
 
 /** Load a resource, reload it on demand, and keep the last value while reloading. */
@@ -49,7 +56,8 @@ export function useApi<T>(path: string | null, initial?: T) {
         setError(null);
       }
     } catch (e) {
-      if (ticket === latest.current) setError(e instanceof ApiError ? e : new ApiError(0, "The server cannot be reached."));
+      if (ticket === latest.current)
+        setError(e instanceof ApiError ? e : new ApiError(0, "The server cannot be reached."));
     } finally {
       if (ticket === latest.current) setLoading(false);
     }

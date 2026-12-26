@@ -88,14 +88,28 @@
 }
 
 /* A craft's accent is chosen for its own dark panel. On the page it must stay readable in both themes. */
-:root, .env { --env-text: color-mix(in oklab, var(--env-accent) 82%, #000); --env-surface: var(--env-surface-light, #efe6d6); }
-[data-theme="dark"], [data-theme="dark"] .env { --env-text: color-mix(in oklab, var(--env-accent) 42%, #fff); --env-surface: #241e17; }
+:root,
+.env {
+  --env-text: color-mix(in oklab, var(--env-accent) 82%, #000);
+  --env-surface: var(--env-surface-light, #efe6d6);
+}
+[data-theme="dark"],
+[data-theme="dark"] .env {
+  --env-text: color-mix(in oklab, var(--env-accent) 42%, #fff);
+  --env-surface: #241e17;
+}
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]), :root:not([data-theme]) .env { --env-text: color-mix(in oklab, var(--env-accent) 42%, #fff); --env-surface: #241e17; }
+  :root:not([data-theme]),
+  :root:not([data-theme]) .env {
+    --env-text: color-mix(in oklab, var(--env-accent) 42%, #fff);
+    --env-surface: #241e17;
+  }
 }
 
 /* One easing for what answers a person: fast at the start, so the interface is seen to respond. */
-:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
 
 html {
   scroll-behavior: smooth;
@@ -117,7 +131,10 @@ body {
   line-height: 1.85;
 }
 
-h1, h2, h3, .display {
+h1,
+h2,
+h3,
+.display {
   font-family: var(--font-display);
   font-weight: 620;
   line-height: 1.08;
@@ -130,9 +147,14 @@ h1, h2, h3, .display {
   line-height: 1.35;
 }
 
-p { text-wrap: pretty; }
+p {
+  text-wrap: pretty;
+}
 
-::selection { background: var(--env-accent); color: #fff; }
+::selection {
+  background: var(--env-accent);
+  color: #fff;
+}
 
 :focus-visible {
   outline: 3px solid var(--env-accent2);
@@ -142,13 +164,31 @@ p { text-wrap: pretty; }
 /* ------------------------------------------------------------ cut corners */
 /* A zellige tile is cut, not rounded: so is everything here. */
 .cut {
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
 }
 [dir="rtl"] .cut {
-  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
 }
-.cut-sm { --cut: 7px; }
-.cut-lg { --cut: 22px; }
+.cut-sm {
+  --cut: 7px;
+}
+.cut-lg {
+  --cut: 22px;
+}
 
 .btn {
   display: inline-flex;
@@ -162,29 +202,81 @@ p { text-wrap: pretty; }
   line-height: 1.2;
   background: var(--fg);
   color: var(--bg);
-  transition: transform 160ms var(--ease-out), background-color 150ms ease, filter 150ms ease;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 150ms ease,
+    filter 150ms ease;
   cursor: pointer;
   --cut: 10px;
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
 }
 [dir="rtl"] .btn {
-  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
 }
 /* A button answers the press itself. The lift on hover is for a pointer only: a finger has nothing to hover with. */
 @media (hover: hover) and (pointer: fine) {
-  .btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  .btn:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+  }
 }
-.btn:active { transform: scale(0.97); }
-.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; filter: none; }
+.btn:active {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
 /* working on it: the button stays where the focus is, and says so in its label */
-.btn[aria-disabled="true"] { opacity: 0.7; cursor: progress; transform: none; filter: none; }
-.btn-env { background: var(--env-accent); color: #fff; }
-.btn-gold { background: #d48e27; color: #1a140c; }
-.btn-ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; clip-path: none; border-radius: 2px; }
-@media (hover: hover) and (pointer: fine) {
-  .btn-ghost:hover { background: color-mix(in srgb, currentColor 9%, transparent); filter: none; }
+.btn[aria-disabled="true"] {
+  opacity: 0.7;
+  cursor: progress;
+  transform: none;
+  filter: none;
 }
-.btn-sm { min-height: 2.2rem; padding: 0.35rem 0.85rem; font-size: 0.875rem; --cut: 7px; }
+.btn-env {
+  background: var(--env-accent);
+  color: #fff;
+}
+.btn-gold {
+  background: #d48e27;
+  color: #1a140c;
+}
+.btn-ghost {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  clip-path: none;
+  border-radius: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+    filter: none;
+  }
+}
+.btn-sm {
+  min-height: 2.2rem;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.875rem;
+  --cut: 7px;
+}
 
 .eyebrow {
   font-size: 0.78rem;
@@ -193,10 +285,19 @@ p { text-wrap: pretty; }
   text-transform: uppercase;
   color: var(--muted);
 }
-[lang="ar"] .eyebrow { letter-spacing: 0; font-size: 0.9rem; }
+[lang="ar"] .eyebrow {
+  letter-spacing: 0;
+  font-size: 0.9rem;
+}
 
-.wrap { width: min(100% - 2.5rem, 76rem); margin-inline: auto; }
-.wrap-narrow { width: min(100% - 2.5rem, 46rem); margin-inline: auto; }
+.wrap {
+  width: min(100% - 2.5rem, 76rem);
+  margin-inline: auto;
+}
+.wrap-narrow {
+  width: min(100% - 2.5rem, 46rem);
+  margin-inline: auto;
+}
 
 .field {
   width: 100%;
@@ -208,64 +309,203 @@ p { text-wrap: pretty; }
   border-radius: 2px;
   font: inherit;
 }
-.field:focus { border-color: var(--env-accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--env-accent) 25%, transparent); }
-textarea.field { min-height: 7rem; resize: vertical; }
-.label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.35rem; }
-
-.panel { background: var(--card); border: 1px solid var(--line); }
-.rule { border-top: 1px solid var(--line); }
-.chip {
-  display: inline-flex; align-items: center; gap: 0.4em;
-  padding: 0.22rem 0.6rem; font-size: 0.8rem; font-weight: 600; line-height: 1.5;
-  border: 1px solid var(--line); border-radius: 2px; white-space: nowrap;
+.field:focus {
+  border-color: var(--env-accent);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--env-accent) 25%, transparent);
 }
-button.chip { cursor: pointer; transition: background-color 0.15s, border-color 0.15s; }
-button.chip:hover { border-color: var(--fg); }
-.chip-on, .chip[data-on="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+textarea.field {
+  min-height: 7rem;
+  resize: vertical;
+}
+.label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
 
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.rule {
+  border-top: 1px solid var(--line);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.22rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.5;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  white-space: nowrap;
+}
+button.chip {
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+button.chip:hover {
+  border-color: var(--fg);
+}
+.chip-on,
+.chip[data-on="true"] {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
 
-.prose-athar p + p { margin-top: 1em; }
-.prose-athar { max-width: 62ch; }
+.prose-athar p + p {
+  margin-top: 1em;
+}
+.prose-athar {
+  max-width: 62ch;
+}
 
 /* ------------------------------------------------------------ a learner's wall */
 /* Each star is a link. It gives a little under the press; its ring shows where the pointer or the keyboard is. */
-.wall-star { transform-box: fill-box; transform-origin: center; transition: transform 160ms var(--ease-out); outline: none; cursor: pointer; }
-.wall-star:active { transform: scale(0.96); }
-.wall-star[data-on="true"] .wall-ring, .wall-star:focus-visible .wall-ring { stroke: currentColor; }
+.wall-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 160ms var(--ease-out);
+  outline: none;
+  cursor: pointer;
+}
+.wall-star:active {
+  transform: scale(0.96);
+}
+.wall-star[data-on="true"] .wall-ring,
+.wall-star:focus-visible .wall-ring {
+  stroke: currentColor;
+}
 /* The name of a star grows out of the star. It is animated the first time only: moving along the wall, and the keyboard, get it at once. */
-.wall-tip { transform-origin: var(--tip-origin, 50% 100%); transition: opacity 125ms var(--ease-out), transform 125ms var(--ease-out); }
-@starting-style { .wall-tip { opacity: 0; transform: scale(0.97); } }
-.wall-tip[data-instant="true"] { transition-duration: 0ms; }
+.wall-tip {
+  transform-origin: var(--tip-origin, 50% 100%);
+  transition:
+    opacity 125ms var(--ease-out),
+    transform 125ms var(--ease-out);
+}
+@starting-style {
+  .wall-tip {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.wall-tip[data-instant="true"] {
+  transition-duration: 0ms;
+}
 /* A star laid since the last visit catches the light once. */
-@keyframes star-glint { 0% { opacity: 0; } 30% { opacity: 0.62; } 100% { opacity: 0; } }
-.star-new { opacity: 0; animation: star-glint 620ms var(--ease-out) both; pointer-events: none; }
+@keyframes star-glint {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.62;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.star-new {
+  opacity: 0;
+  animation: star-glint 620ms var(--ease-out) both;
+  pointer-events: none;
+}
 
-.skeleton { background: linear-gradient(90deg, var(--line), transparent, var(--line)); background-size: 200% 100%; animation: sheen 1.4s linear infinite; border-radius: 2px; }
-@keyframes sheen { to { background-position: -200% 0; } }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.rise { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.skeleton {
+  background: linear-gradient(90deg, var(--line), transparent, var(--line));
+  background-size: 200% 100%;
+  animation: sheen 1.4s linear infinite;
+  border-radius: 2px;
+}
+@keyframes sheen {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.skip { position: fixed; top: -4rem; inset-inline-start: 1rem; z-index: 100; }
-.skip:focus { top: 1rem; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.skip {
+  position: fixed;
+  top: -4rem;
+  inset-inline-start: 1rem;
+  z-index: 100;
+}
+.skip:focus {
+  top: 1rem;
+}
 
 /* The hero is the wall itself: its plaster is the page, in both themes. */
-.hero { --hero: #efe5d3; background: var(--hero); color: #26231f; }
-:root[data-theme="dark"] .hero { --hero: #1f1914; color: #efe6d6; }
-.hero-legend { background: color-mix(in srgb, var(--hero) 90%, transparent); }
+.hero {
+  --hero: #efe5d3;
+  background: var(--hero);
+  color: #26231f;
+}
+:root[data-theme="dark"] .hero {
+  --hero: #1f1914;
+  color: #efe6d6;
+}
+.hero-legend {
+  background: color-mix(in srgb, var(--hero) 90%, transparent);
+}
 /* Words set over pencil lines get a halo of plaster, like a name on a map. */
 @media (min-width: 64rem) {
-  .hero-words > * { text-shadow: 0 0 3px var(--hero), 0 0 9px var(--hero), 0 0 18px var(--hero); }
-  .hero-words .btn { text-shadow: none; }
+  .hero-words > * {
+    text-shadow:
+      0 0 3px var(--hero),
+      0 0 9px var(--hero),
+      0 0 18px var(--hero);
+  }
+  .hero-words .btn {
+    text-shadow: none;
+  }
 }
 
-.field-sm { width: auto; padding-block: 0.45rem; font-size: 0.9rem; }
+.field-sm {
+  width: auto;
+  padding-block: 0.45rem;
+  font-size: 0.9rem;
+}
 
 /* A studio is a workplace: on a wide screen it fills the window and the page ends there. */
 @media (min-width: 64rem) {
-  body:has([data-immersive]) footer { display: none; }
+  body:has([data-immersive]) footer {
+    display: none;
+  }
 }

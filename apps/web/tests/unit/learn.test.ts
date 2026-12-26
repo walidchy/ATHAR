@@ -1,11 +1,39 @@
 import { describe, expect, it } from "vitest";
 import {
-  blank, cited, exchanges, fold, found, lessonHref, moved, originOf, paragraphs, ready, restored, resume, segmentAt, startTime, tongue, webLink, youtubeEmbed,
-  type CourseProgress, type MentorMessage, type Question, type Segment,
+  blank,
+  cited,
+  exchanges,
+  fold,
+  found,
+  lessonHref,
+  moved,
+  originOf,
+  paragraphs,
+  ready,
+  restored,
+  resume,
+  segmentAt,
+  startTime,
+  tongue,
+  webLink,
+  youtubeEmbed,
+  type CourseProgress,
+  type MentorMessage,
+  type Question,
+  type Segment,
 } from "@/lib/learn";
 
-const LESSONS = [{ id: "l1", slug: "one" }, { id: "l2", slug: "two" }, { id: "l3", slug: "three" }];
-const progress = (done: string[], last: string | null): CourseProgress => ({ percent: (done.length / 3) * 100, completed_lessons: done, last_lesson_id: last, completed: done.length === 3 });
+const LESSONS = [
+  { id: "l1", slug: "one" },
+  { id: "l2", slug: "two" },
+  { id: "l3", slug: "three" },
+];
+const progress = (done: string[], last: string | null): CourseProgress => ({
+  percent: (done.length / 3) * 100,
+  completed_lessons: done,
+  last_lesson_id: last,
+  completed: done.length === 3,
+});
 
 describe("picking a course up again", () => {
   it("starts a visitor, and a learner who has not begun, at the first lesson", () => {
@@ -44,8 +72,17 @@ describe("picking a course up again", () => {
 });
 
 const question = (type: Question["type"], extra: Partial<Question> = {}): Question => ({
-  id: `q-${type}`, type, prompt: "?", unit: "", figure: null,
-  options: [{ key: "a", label: "A" }, { key: "b", label: "B" }, { key: "c", label: "C" }], ...extra,
+  id: `q-${type}`,
+  type,
+  prompt: "?",
+  unit: "",
+  figure: null,
+  options: [
+    { key: "a", label: "A" },
+    { key: "b", label: "B" },
+    { key: "c", label: "C" },
+  ],
+  ...extra,
 });
 
 describe("answers before they are sent", () => {
@@ -60,7 +97,8 @@ describe("answers before they are sent", () => {
   it("takes a number written with a point or a comma, and nothing else", () => {
     const q = question("number", { options: [] });
     for (const good of ["45", " 45 ", "45.5", "45,5", "-3", "+7"]) expect(ready(q, good), good).toBe(true);
-    for (const bad of ["", " ", "forty", "4 5", "45°", "1e3", ".", "4.", "1,2,3"]) expect(ready(q, bad), bad).toBe(false);
+    for (const bad of ["", " ", "forty", "4 5", "45°", "1e3", ".", "4.", "1,2,3"])
+      expect(ready(q, bad), bad).toBe(false);
     expect(ready(q, undefined)).toBe(false);
     expect(ready(q, ["45"])).toBe(false);
   });
@@ -68,7 +106,17 @@ describe("answers before they are sent", () => {
   it("wants one of the options for a single choice", () => {
     expect(ready(question("single"), "b")).toBe(true);
     expect(ready(question("single"), "z")).toBe(false);
-    expect(ready(question("true_false", { options: [{ key: "true", label: "True" }, { key: "false", label: "False" }] }), "false")).toBe(true);
+    expect(
+      ready(
+        question("true_false", {
+          options: [
+            { key: "true", label: "True" },
+            { key: "false", label: "False" },
+          ],
+        }),
+        "false",
+      ),
+    ).toBe(true);
   });
 
   it("wants at least one known option for a multiple choice", () => {
@@ -84,7 +132,13 @@ describe("answers before they are sent", () => {
   });
 
   it("wants a partner for every item of a match", () => {
-    const q = question("match", { targets: [{ key: "1", label: "one" }, { key: "2", label: "two" }, { key: "3", label: "three" }] });
+    const q = question("match", {
+      targets: [
+        { key: "1", label: "one" },
+        { key: "2", label: "two" },
+        { key: "3", label: "three" },
+      ],
+    });
     expect(ready(q, { a: "1", b: "2" })).toBe(false);
     expect(ready(q, { a: "1", b: "2", c: "3" })).toBe(true);
     expect(ready(q, { a: "1", b: "2", c: "9" })).toBe(false);
@@ -104,10 +158,22 @@ describe("answers before they are sent", () => {
 });
 
 describe("answers put aside while signing in", () => {
-  const questions = [question("number", { options: [] }), question("single"), question("multiple"), question("order"), question("match", { targets: [{ key: "1", label: "one" }] })];
+  const questions = [
+    question("number", { options: [] }),
+    question("single"),
+    question("multiple"),
+    question("order"),
+    question("match", { targets: [{ key: "1", label: "one" }] }),
+  ];
 
   it("takes back what fits each question", () => {
-    const stash = { "q-number": "45", "q-single": "b", "q-multiple": ["a"], "q-order": ["c", "b", "a"], "q-match": { a: "1" } };
+    const stash = {
+      "q-number": "45",
+      "q-single": "b",
+      "q-multiple": ["a"],
+      "q-order": ["c", "b", "a"],
+      "q-match": { a: "1" },
+    };
     expect(restored(JSON.stringify(stash), questions)).toEqual(stash);
   });
 
@@ -116,7 +182,14 @@ describe("answers put aside while signing in", () => {
     expect(restored("{not json", questions)).toEqual({});
     expect(restored("[1,2]", questions)).toEqual({});
     expect(restored('"text"', questions)).toEqual({});
-    const stash = { "q-number": ["45"], "q-single": 3, "q-multiple": "a", "q-order": ["c", "b"], "q-match": ["1"], other: "x" };
+    const stash = {
+      "q-number": ["45"],
+      "q-single": 3,
+      "q-multiple": "a",
+      "q-order": ["c", "b"],
+      "q-match": ["1"],
+      other: "x",
+    };
     expect(restored(JSON.stringify(stash), questions)).toEqual({});
     expect(restored(JSON.stringify({ "q-number": "9".repeat(41) }), questions)).toEqual({});
     expect(restored(JSON.stringify({ "q-match": { a: 1 } }), questions)).toEqual({});
@@ -167,13 +240,21 @@ describe("the words of a recording", () => {
   it("only builds a player address for something that looks like a YouTube id", () => {
     expect(youtubeEmbed("dQw4w9WgXcQ")).toBe("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0");
     expect(youtubeEmbed("dQw4w9WgXcQ", 75.8)).toBe("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&start=75");
-    for (const bad of [null, undefined, "", "abc", "a b c d e f", "../../evil", "x\"onload=alert(1)", "a".repeat(30)]) expect(youtubeEmbed(bad)).toBeNull();
+    for (const bad of [null, undefined, "", "abc", "a b c d e f", "../../evil", 'x"onload=alert(1)', "a".repeat(30)])
+      expect(youtubeEmbed(bad)).toBeNull();
   });
 });
 
 describe("the mentor's words", () => {
   it("cuts an answer at the marks that point to its sources", () => {
-    expect(cited("Set them face down [2]. Then plaster [1][3].", 3)).toEqual(["Set them face down ", 2, ". Then plaster ", 1, 3, "."]);
+    expect(cited("Set them face down [2]. Then plaster [1][3].", 3)).toEqual([
+      "Set them face down ",
+      2,
+      ". Then plaster ",
+      1,
+      3,
+      ".",
+    ]);
   });
 
   it("leaves a number in brackets alone when no source stands behind it", () => {
@@ -240,12 +321,24 @@ describe("words that are not in the language of the page", () => {
 
 describe("a conversation with the mentor", () => {
   const turn = (id: string, role: "user" | "assistant"): MentorMessage => ({
-    id, role, mode: "explain", content: id, citations: [], grounding: "", engine: "", payload: {}, helpful: null, created_at: "2026-01-01T00:00:00Z",
+    id,
+    role,
+    mode: "explain",
+    content: id,
+    citations: [],
+    grounding: "",
+    engine: "",
+    payload: {},
+    helpful: null,
+    created_at: "2026-01-01T00:00:00Z",
   });
 
   it("pairs each question with its answer, the latest first", () => {
     const shown = exchanges([turn("q1", "user"), turn("a1", "assistant"), turn("q2", "user"), turn("a2", "assistant")]);
-    expect(shown.map((item) => [item.asked?.id, item.answers.map((answer) => answer.id)])).toEqual([["q2", ["a2"]], ["q1", ["a1"]]]);
+    expect(shown.map((item) => [item.asked?.id, item.answers.map((answer) => answer.id)])).toEqual([
+      ["q2", ["a2"]],
+      ["q1", ["a1"]],
+    ]);
   });
 
   it("shows a question that is still waiting for its answer", () => {
@@ -254,7 +347,9 @@ describe("a conversation with the mentor", () => {
   });
 
   it("keeps an answer that came without a question", () => {
-    expect(exchanges([turn("a0", "assistant")])).toEqual([{ id: "a0", asked: null, answers: [expect.objectContaining({ id: "a0" })] }]);
+    expect(exchanges([turn("a0", "assistant")])).toEqual([
+      { id: "a0", asked: null, answers: [expect.objectContaining({ id: "a0" })] },
+    ]);
   });
 
   it("is empty before anything was asked", () => {

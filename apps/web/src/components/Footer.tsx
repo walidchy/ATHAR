@@ -5,9 +5,34 @@ import { getI18n } from "@/lib/server";
 export async function Footer() {
   const { t } = await getI18n();
   const groups = [
-    { title: t("footer.explore"), links: [["/crafts", t("nav.atlas")], ["/courses", t("nav.courses")], ["/workshops", t("nav.workshops")], ["/paths", t("nav.paths")], ["/contribute", t("nav.contribute")]] },
-    { title: t("footer.project"), links: [["/about", t("footer.about")], ["/mission", t("footer.mission")], ["/roadmap", t("footer.roadmap")], ["/contact", t("footer.contact")]] },
-    { title: t("footer.rules"), links: [["/privacy", t("footer.privacy")], ["/terms", t("footer.terms")], ["/content-policy", t("footer.content")], ["/accessibility", t("footer.accessibility")]] },
+    {
+      title: t("footer.explore"),
+      links: [
+        ["/crafts", t("nav.atlas")],
+        ["/courses", t("nav.courses")],
+        ["/workshops", t("nav.workshops")],
+        ["/paths", t("nav.paths")],
+        ["/contribute", t("nav.contribute")],
+      ],
+    },
+    {
+      title: t("footer.project"),
+      links: [
+        ["/about", t("footer.about")],
+        ["/mission", t("footer.mission")],
+        ["/roadmap", t("footer.roadmap")],
+        ["/contact", t("footer.contact")],
+      ],
+    },
+    {
+      title: t("footer.rules"),
+      links: [
+        ["/privacy", t("footer.privacy")],
+        ["/terms", t("footer.terms")],
+        ["/content-policy", t("footer.content")],
+        ["/accessibility", t("footer.accessibility")],
+      ],
+    },
   ];
   return (
     <footer className="mt-24 border-t border-line bg-card">
@@ -22,7 +47,11 @@ export async function Footer() {
             <p className="eyebrow mb-3">{g.title}</p>
             <ul className="space-y-2 text-[0.95rem]">
               {g.links.map(([href, label]) => (
-                <li key={href}><Link href={href} className="underline-offset-4 hover:underline">{label}</Link></li>
+                <li key={href}>
+                  <Link href={href} className="underline-offset-4 hover:underline">
+                    {label}
+                  </Link>
+                </li>
               ))}
             </ul>
           </nav>

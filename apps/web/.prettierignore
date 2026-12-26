@@ -1,0 +1,9 @@
+.next
+node_modules
+package-lock.json
+next-env.d.ts
+playwright-report
+test-results
+# drawn by tools/build_*.py, not written by hand
+src/content
+public

@@ -26,7 +26,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F5EFE4" }, { media: "(prefers-color-scheme: dark)", color: "#17130F" }],
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F5EFE4" },
+    { media: "(prefers-color-scheme: dark)", color: "#17130F" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -45,7 +48,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Providers locale={locale} messages={wordsOf(locale, BASE)} user={user} theme={theme}>
           <div className="flex min-h-dvh flex-col">
             <Header />
-            <main id="content" className="flex-1">{children}</main>
+            <main id="content" className="flex-1">
+              {children}
+            </main>
             <Footer />
           </div>
         </Providers>

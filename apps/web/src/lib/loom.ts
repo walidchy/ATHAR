@@ -1,18 +1,30 @@
 /** What a loom does with a treadle: nothing here judges a cloth. */
 
-export interface Pick { t: number; y: string }
+export interface Pick {
+  t: number;
+  y: string;
+}
 
 /** One row per pick, one cell per warp thread: 1 where the warp is lifted over the weft. */
 export const drawdown = (threading: readonly number[], tieup: readonly number[], picks: readonly Pick[]): number[][] =>
   picks.map((p) => threading.map((shaft) => ((tieup[p.t] ?? 0) >> shaft) & 1));
 
 /** The shafts a treadle lifts, counted from 1 as weavers do. */
-export const lifted = (mask: number, shafts: number): number[] => Array.from({ length: shafts }, (_, s) => s).filter((s) => (mask >> s) & 1).map((s) => s + 1);
+export const lifted = (mask: number, shafts: number): number[] =>
+  Array.from({ length: shafts }, (_, s) => s)
+    .filter((s) => (mask >> s) & 1)
+    .map((s) => s + 1);
 
 export const WARP = "#75685a";
 
 /** The cloth as a picture: upright bars are warp on top, lying bars are weft on top. First pick at the bottom. */
-export function drawCloth(ctx: CanvasRenderingContext2D, rows: readonly (readonly number[])[], colours: readonly string[], cell = 18, background = "#f5efe4") {
+export function drawCloth(
+  ctx: CanvasRenderingContext2D,
+  rows: readonly (readonly number[])[],
+  colours: readonly string[],
+  cell = 18,
+  background = "#f5efe4",
+) {
   const width = (rows[0]?.length ?? 0) * cell;
   const height = rows.length * cell;
   ctx.fillStyle = background;

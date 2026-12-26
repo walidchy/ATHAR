@@ -5,12 +5,30 @@ import { drawdown, lifted, type Pick } from "@/lib/loom";
 import { startState, type StudioChallenge } from "@/lib/studio";
 
 const repo = resolve(__dirname, "../../../..");
-interface Challenge { id: string; threading: number[]; tieup: number[]; editable?: boolean; start?: { picks: Pick[] } }
-const loom = JSON.parse(readFileSync(resolve(repo, "content/simulations/loom.json"), "utf8")) as { shafts: number; challenges: Challenge[] };
+interface Challenge {
+  id: string;
+  threading: number[];
+  tieup: number[];
+  editable?: boolean;
+  start?: { picks: Pick[] };
+}
+const loom = JSON.parse(readFileSync(resolve(repo, "content/simulations/loom.json"), "utf8")) as {
+  shafts: number;
+  challenges: Challenge[];
+};
 const golden = JSON.parse(readFileSync(resolve(repo, "content/simulations/golden/loom.json"), "utf8")) as {
   cases: {
-    challenge: string; name: string; state: { picks?: Pick[]; threading?: number[]; tieup?: number[] };
-    report: { picks: number; weftFloat: number; warpFloat: number; deadSheds: number; looseEnds: number; mirrorRows: boolean };
+    challenge: string;
+    name: string;
+    state: { picks?: Pick[]; threading?: number[]; tieup?: number[] };
+    report: {
+      picks: number;
+      weftFloat: number;
+      warpFloat: number;
+      deadSheds: number;
+      looseEnds: number;
+      mirrorRows: boolean;
+    };
   }[];
 };
 
@@ -41,7 +59,15 @@ describe("the drawdown", () => {
   it("lifts a warp thread where its shaft is tied to the treadle", () => {
     const threading = [0, 1, 0, 1];
     const tieup = [0b01, 0b10];
-    expect(drawdown(threading, tieup, [{ t: 0, y: "a" }, { t: 1, y: "a" }])).toEqual([[1, 0, 1, 0], [0, 1, 0, 1]]);
+    expect(
+      drawdown(threading, tieup, [
+        { t: 0, y: "a" },
+        { t: 1, y: "a" },
+      ]),
+    ).toEqual([
+      [1, 0, 1, 0],
+      [0, 1, 0, 1],
+    ]);
   });
 
   it("lifts nothing for a treadle the loom does not have", () => {
@@ -57,13 +83,16 @@ describe("the drawdown", () => {
 });
 
 describe("the cloth on screen", () => {
-  it.each(golden.cases.map((c) => [`${c.challenge} / ${c.name}`, c] as const))("is the cloth the engine measured: %s", (_, c) => {
-    const ch = loom.challenges.find((x) => x.id === c.challenge)!;
-    // an open loom may be re-threaded and re-tied; every other exercise keeps the loom it was given
-    const threading = ch.editable && c.state.threading?.length ? c.state.threading : ch.threading;
-    const tieup = ch.editable && c.state.tieup?.length ? c.state.tieup : ch.tieup;
-    expect(measure(drawdown(threading, tieup, c.state.picks ?? []))).toEqual(c.report);
-  });
+  it.each(golden.cases.map((c) => [`${c.challenge} / ${c.name}`, c] as const))(
+    "is the cloth the engine measured: %s",
+    (_, c) => {
+      const ch = loom.challenges.find((x) => x.id === c.challenge)!;
+      // an open loom may be re-threaded and re-tied; every other exercise keeps the loom it was given
+      const threading = ch.editable && c.state.threading?.length ? c.state.threading : ch.threading;
+      const tieup = ch.editable && c.state.tieup?.length ? c.state.tieup : ch.tieup;
+      expect(measure(drawdown(threading, tieup, c.state.picks ?? []))).toEqual(c.report);
+    },
+  );
 });
 
 describe("where an exercise starts", () => {

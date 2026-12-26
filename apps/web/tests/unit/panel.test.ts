@@ -2,12 +2,30 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { area, intersectionArea, tileParts, TOL, type ShapeId, type Tile, type Vec } from "@/lib/zellige/engine";
-import { boxOf, cuttingList, freeSpot, GLAZE_ORDER, panelBox, panelSize, panelSvg, SHAPE_ORDER, trayLeft, waitingSpot } from "@/lib/zellige/panel";
+import {
+  boxOf,
+  cuttingList,
+  freeSpot,
+  GLAZE_ORDER,
+  panelBox,
+  panelSize,
+  panelSvg,
+  SHAPE_ORDER,
+  trayLeft,
+  waitingSpot,
+} from "@/lib/zellige/panel";
 
 const repo = resolve(__dirname, "../../../..");
 // The full definition, solutions included, lives in the repository and stays on the server.
 const full = JSON.parse(readFileSync(resolve(repo, "content/simulations/zellige.json"), "utf8")) as {
-  challenges: { id: string; frame: Vec[]; fixed: Tile[]; start: Tile[]; tray: Partial<Record<ShapeId, number>>; solution: Tile[] }[];
+  challenges: {
+    id: string;
+    frame: Vec[];
+    fixed: Tile[];
+    start: Tile[];
+    tray: Partial<Record<ShapeId, number>>;
+    solution: Tile[];
+  }[];
 };
 const challenge = (id: string) => full.challenges.find((c) => c.id === id)!;
 const ring = challenge("almond-ring");
@@ -74,7 +92,10 @@ describe("the cutting list", () => {
   it("counts every piece once, by shape and glaze", () => {
     expect(list.pieces).toBe(9);
     expect(list.rows.reduce((n, row) => n + row.count, 0)).toBe(9);
-    expect(list.rows.map((row) => [row.shape, row.glaze, row.count])).toEqual([["khatam", "cobalt", 1], ["louza", "honey", 8]]);
+    expect(list.rows.map((row) => [row.shape, row.glaze, row.count])).toEqual([
+      ["khatam", "cobalt", 1],
+      ["louza", "honey", 8],
+    ]);
   });
 
   it("measures a finished panel as the frame it fills", () => {

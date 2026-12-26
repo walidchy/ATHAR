@@ -162,8 +162,12 @@ export function triangulate(poly: readonly Vec[]): Poly[] {
       if (turn < 0) continue;
       const blocked = pts.some(
         (p) =>
-          !same(p, a) && !same(p, b) && !same(p, c) &&
-          cross(a, b, p) > -1e-9 && cross(b, c, p) > -1e-9 && cross(c, a, p) > -1e-9,
+          !same(p, a) &&
+          !same(p, b) &&
+          !same(p, c) &&
+          cross(a, b, p) > -1e-9 &&
+          cross(b, c, p) > -1e-9 &&
+          cross(c, a, p) > -1e-9,
       );
       if (blocked) continue;
       out.push([a, b, c]);
@@ -244,7 +248,10 @@ export function clipConvex(subject: readonly Vec[], clip: readonly Vec[]): Poly 
 }
 
 function box(p: readonly Vec[]): [number, number, number, number] {
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  let x0 = Infinity,
+    y0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity;
   for (const [x, y] of p) {
     if (x < x0) x0 = x;
     if (y < y0) y0 = y;
@@ -299,7 +306,8 @@ function transform(points: readonly Vec[], t: Pick<Tile, "x" | "y" | "r">): Poly
 }
 
 export const tilePolygon = (t: Pick<Tile, "shape" | "x" | "y" | "r">) => transform(SHAPES[t.shape].vertices, t);
-export const tileParts = (t: Pick<Tile, "shape" | "x" | "y" | "r">) => SHAPES[t.shape].parts.map((p) => transform(p, t));
+export const tileParts = (t: Pick<Tile, "shape" | "x" | "y" | "r">) =>
+  SHAPES[t.shape].parts.map((p) => transform(p, t));
 
 /* ----------------------------------------------------------------- analysis */
 
@@ -549,7 +557,6 @@ export function adjacency(tiles: readonly Tile[]): [number, number][] {
 
 /* ------------------------------------------------------------------- scoring */
 
-
 export function validate(ch: Challenge, placedRaw: readonly Tile[], hintsUsed = 0): Verdict {
   const placed = placedRaw.filter((t) => !t.fixed);
   const fixed = ch.fixed.map((t) => ({ ...t, fixed: true }));
@@ -599,7 +606,9 @@ export function validate(ch: Challenge, placedRaw: readonly Tile[], hintsUsed = 
   }
   if (goal.noSameNeighbours) {
     const clashes = adjacency(tiles).filter(([a, b]) => tiles[a].glaze === tiles[b].glaze);
-    add("contrast", any ? (clashes.length ? Math.max(0, 1 - clashes.length * 0.2) : 1) : 0, { clashes: clashes.length });
+    add("contrast", any ? (clashes.length ? Math.max(0, 1 - clashes.length * 0.2) : 1) : 0, {
+      clashes: clashes.length,
+    });
   }
   if ("minTiles" in goal) {
     const need = Number(goal.minTiles);
@@ -654,7 +663,9 @@ export function snap(
   { radius = TOL.snap, rotate = false }: { radius?: number; rotate?: boolean } = {},
 ): Snap | null {
   const near = others.filter(
-    (o) => o.id !== tile.id && Math.hypot(o.x - tile.x, o.y - tile.y) < SHAPES[o.shape].radius + SHAPES[tile.shape].radius + radius,
+    (o) =>
+      o.id !== tile.id &&
+      Math.hypot(o.x - tile.x, o.y - tile.y) < SHAPES[o.shape].radius + SHAPES[tile.shape].radius + radius,
   );
   // Neighbour edges are walked backwards: two tiles share an edge in opposite directions.
   const targets: Edge[] = near.flatMap((o) => edgesOf(tilePolygon(o)).map(({ a, b }) => ({ a: b, b: a })));
@@ -677,7 +688,13 @@ export function snap(
         const tl = Math.hypot(tx, ty);
         if (Math.abs(ex * ty - ey * tx) > 1e-6 * el * tl + 1e-9 || ex * tx + ey * ty <= 0) continue;
         // equal edges meet corner to corner; unequal ones may align at either end
-        const anchors: [Vec, Vec][] = Math.abs(el - tl) < 1e-6 ? [[e.a, t.a]] : [[e.a, t.a], [e.b, t.b]];
+        const anchors: [Vec, Vec][] =
+          Math.abs(el - tl) < 1e-6
+            ? [[e.a, t.a]]
+            : [
+                [e.a, t.a],
+                [e.b, t.b],
+              ];
         for (const [from, to] of anchors) {
           const dx = to[0] - from[0];
           const dy = to[1] - from[1];

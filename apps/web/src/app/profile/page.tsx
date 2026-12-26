@@ -14,7 +14,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ProfilePage() {
   const [{ t }, profile, sessions, door] = await Promise.all([
-    getI18n(), serverRead<Profile>("/users/me/profile", { asUser: true }), serverApi<SessionRow[]>("/auth/sessions", { asUser: true }), serverApi<DoorOptions>("/auth/options"),
+    getI18n(),
+    serverRead<Profile>("/users/me/profile", { asUser: true }),
+    serverApi<SessionRow[]>("/auth/sessions", { asUser: true }),
+    serverApi<DoorOptions>("/auth/options"),
   ]);
   if (profile.status === 401) redirect(signInHref("/profile"));
   if (!profile.data) return <Offline />;

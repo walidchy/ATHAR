@@ -36,7 +36,15 @@ export function tokenFromHash(hash: string): string | null {
   return /^[A-Za-z0-9_\-.~]{20,128}$/.test(token) ? token : null;
 }
 
-export interface DemoAccount { email: string; password: string; name: string; roles: string[] }
+export interface DemoAccount {
+  email: string;
+  password: string;
+  name: string;
+  roles: string[];
+}
 
 /** What the API says this install does: `GET /auth/options`. */
-export interface DoorOptions { mail: boolean; demo: DemoAccount[] }
+export interface DoorOptions {
+  mail: boolean;
+  demo: DemoAccount[];
+}

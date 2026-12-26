@@ -50,15 +50,29 @@ export interface CourseLesson {
 }
 
 /** The craft a course belongs to, with the workshop its pages are shown in. */
-export interface CraftRef { slug: string; name: string; family: string; environment: Environment }
+export interface CraftRef {
+  slug: string;
+  name: string;
+  family: string;
+  environment: Environment;
+}
 
 /** A course that belongs to no craft is shown in ATHAR's own colours. */
 export const HOUSE: Environment = {
-  key: "athar", label: "", bench: "", accent: "#27594D", accent2: "#B58B50", surface: "#EFE6D6", deep: "#201B15", ink: "#26231F", pattern: "khatam",
+  key: "athar",
+  label: "",
+  bench: "",
+  accent: "#27594D",
+  accent2: "#B58B50",
+  surface: "#EFE6D6",
+  deep: "#201B15",
+  ink: "#26231F",
+  pattern: "khatam",
 };
 
 /** Only a web address is turned into a link: a source's address is data somebody typed. */
-export const webLink = (url: string | null | undefined): string | null => (url && /^https?:\/\//i.test(url.trim()) ? url.trim() : null);
+export const webLink = (url: string | null | undefined): string | null =>
+  url && /^https?:\/\//i.test(url.trim()) ? url.trim() : null;
 
 export interface CourseDetail extends CourseItem {
   objectives: string[];
@@ -72,7 +86,10 @@ export interface CourseDetail extends CourseItem {
 export const lessonHref = (course: string, lesson: string) => `/learn/${course}/${lesson}`;
 
 /** What words need when they are not in the language of the page: their language, and a direction read from their own letters. */
-export interface Tongue { lang?: string; dir?: "auto" }
+export interface Tongue {
+  lang?: string;
+  dir?: "auto";
+}
 
 export function tongue(language: string | null | undefined, locale: string): Tongue {
   return !language || language === locale ? {} : { lang: language, dir: "auto" };
@@ -88,7 +105,10 @@ export function originOf(course: { origin: string; is_sample?: boolean }): "edit
  * The lesson a learner opens from the course page. Someone who has begun goes back to the
  * lesson they were last in if it is unfinished, otherwise to the first unfinished one after it.
  */
-export function resume(lessons: readonly { id: string; slug: string }[], progress: CourseProgress | null): { slug: string; state: "start" | "continue" | "again" } | null {
+export function resume(
+  lessons: readonly { id: string; slug: string }[],
+  progress: CourseProgress | null,
+): { slug: string; state: "start" | "continue" | "again" } | null {
   if (lessons.length === 0) return null;
   const done = new Set(progress?.completed_lessons ?? []);
   if (!progress || (done.size === 0 && !progress.last_lesson_id)) return { slug: lessons[0].slug, state: "start" };
@@ -100,7 +120,10 @@ export function resume(lessons: readonly { id: string; slug: string }[], progres
 
 // -------------------------------------------------------------------- lessons
 
-export interface Option { key: string; label: string }
+export interface Option {
+  key: string;
+  label: string;
+}
 
 export type Block =
   | { type: "text"; heading?: string; body: string }
@@ -109,11 +132,25 @@ export type Block =
   | { type: "workshop"; slug: string; challenge: string; body: string }
   | { type: "terms"; ids: string[]; terms: { id: string; name: string }[] }
   /** one step of a recording, in the words that were said: `keyframe` is a picture of that moment */
-  | { type: "clip"; step: string; title: string; body: string; start_seconds: number; end_seconds: number; keyframe: string | null; tools: string[]; materials: string[] }
+  | {
+      type: "clip";
+      step: string;
+      title: string;
+      body: string;
+      start_seconds: number;
+      end_seconds: number;
+      keyframe: string | null;
+      tools: string[];
+      materials: string[];
+    }
   /** said: a warning spoken in the recording, at that second · lexicon: one written by people for a tool or a material */
   | { type: "warning"; body: string; origin?: "said" | "lexicon"; at_seconds?: number };
 
-export interface Segment { start: number; end: number; text: string }
+export interface Segment {
+  start: number;
+  end: number;
+  text: string;
+}
 
 export interface LessonVideo {
   source: SourceCard;
@@ -126,7 +163,10 @@ export interface LessonVideo {
   transcript: Segment[];
 }
 
-export interface LessonCitation extends SourceCard { note: string; start_seconds: number | null }
+export interface LessonCitation extends SourceCard {
+  note: string;
+  start_seconds: number | null;
+}
 
 export interface LessonPage {
   id: string;
@@ -158,7 +198,11 @@ export interface LessonPage {
 }
 
 /** A lesson text as its paragraphs: a blank line separates two. */
-export const paragraphs = (body: string): string[] => body.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
+export const paragraphs = (body: string): string[] =>
+  body
+    .split(/\n\s*\n/)
+    .map((part) => part.trim())
+    .filter(Boolean);
 
 // ---------------------------------------------------------------------- quiz
 
@@ -186,7 +230,12 @@ export interface Quiz {
 /** One answer as it is sent: a key or a typed number, a list of keys, or key → target key. */
 export type Answer = string | string[] | Record<string, string>;
 
-export interface Marked { correct: boolean; solution: string[]; explanation: string; evidence_seconds: number | null }
+export interface Marked {
+  correct: boolean;
+  solution: string[];
+  explanation: string;
+  evidence_seconds: number | null;
+}
 
 export interface QuizResult {
   score: number;
@@ -220,7 +269,12 @@ export function ready(question: Question, answer: Answer | undefined): boolean {
     case "multiple":
       return Array.isArray(answer) && answer.length > 0 && answer.every((key) => keys.has(key));
     case "order":
-      return Array.isArray(answer) && answer.length === keys.size && new Set(answer).size === keys.size && answer.every((key) => keys.has(key));
+      return (
+        Array.isArray(answer) &&
+        answer.length === keys.size &&
+        new Set(answer).size === keys.size &&
+        answer.every((key) => keys.has(key))
+      );
     case "match": {
       if (typeof answer !== "object" || answer === null || Array.isArray(answer)) return false;
       const targets = new Set((question.targets ?? []).map((target) => target.key));
@@ -255,14 +309,22 @@ export function restored(raw: string | null, questions: readonly Question[]): Re
   const kept: Record<string, Answer> = {};
   for (const question of questions) {
     const answer = (stash as Record<string, unknown>)[question.id];
-    const shaped = typeof answer === "string" ? answer.length <= 40
-      : Array.isArray(answer) ? answer.length <= 40 && answer.every((key) => typeof key === "string")
-      : typeof answer === "object" && answer !== null && Object.values(answer).every((key) => typeof key === "string");
+    const shaped =
+      typeof answer === "string"
+        ? answer.length <= 40
+        : Array.isArray(answer)
+          ? answer.length <= 40 && answer.every((key) => typeof key === "string")
+          : typeof answer === "object" &&
+            answer !== null &&
+            Object.values(answer).every((key) => typeof key === "string");
     if (!shaped) continue;
     // a half-filled answer is welcome back; a shape the question cannot take is not
-    const fits = question.type === "number" || question.type === "single" || question.type === "true_false" ? typeof answer === "string"
-      : question.type === "match" ? !Array.isArray(answer) && typeof answer === "object"
-      : Array.isArray(answer) && (question.type !== "order" || ready(question, answer as string[]));
+    const fits =
+      question.type === "number" || question.type === "single" || question.type === "true_false"
+        ? typeof answer === "string"
+        : question.type === "match"
+          ? !Array.isArray(answer) && typeof answer === "object"
+          : Array.isArray(answer) && (question.type !== "order" || ready(question, answer as string[]));
     if (fits) kept[question.id] = answer as Answer;
   }
   return kept;
@@ -272,7 +334,8 @@ export function restored(raw: string | null, questions: readonly Question[]): Re
 
 /** The index of the words being spoken at `time`, or -1 between two sentences. */
 export function segmentAt(segments: readonly Segment[], time: number): number {
-  let low = 0, high = segments.length - 1;
+  let low = 0,
+    high = segments.length - 1;
   while (low <= high) {
     const mid = (low + high) >> 1;
     if (time < segments[mid].start) high = mid - 1;
@@ -283,7 +346,11 @@ export function segmentAt(segments: readonly Segment[], time: number): number {
 }
 
 /** Letters only: no case, no accents, no Arabic vowel marks, so a search finds what was meant. */
-export const fold = (text: string): string => text.normalize("NFD").replace(/[\u0300-\u036f\u064b-\u0652\u0670\u0640]/g, "").toLowerCase();
+export const fold = (text: string): string =>
+  text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f\u064b-\u0652\u0670\u0640]/g, "")
+    .toLowerCase();
 
 /** The sentences of a recording that contain every word of the search. */
 export function found(segments: readonly Segment[], query: string): number[] {
@@ -330,10 +397,17 @@ export interface MentorMessage {
   created_at: string;
 }
 
-export interface MentorReply { conversation_id: string; message: MentorMessage }
+export interface MentorReply {
+  conversation_id: string;
+  message: MentorMessage;
+}
 
 /** One question with what answered it. */
-export interface Exchange { id: string; asked: MentorMessage | null; answers: MentorMessage[] }
+export interface Exchange {
+  id: string;
+  asked: MentorMessage | null;
+  answers: MentorMessage[];
+}
 
 /** A conversation as the panel shows it: each question with its answer, the latest first, so a new answer appears right under the place it was asked from. */
 export function exchanges(turns: MentorMessage[]): Exchange[] {

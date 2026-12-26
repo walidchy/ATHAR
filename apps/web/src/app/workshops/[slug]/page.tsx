@@ -6,7 +6,10 @@ import { Words } from "@/i18n/Words";
 import { serverRead } from "@/lib/server";
 import type { Shop } from "@/lib/studio";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 const read = async (slug: string) => serverRead<Shop>(`/workshops/${encodeURIComponent(slug)}`, { asUser: true });
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? undefined;
