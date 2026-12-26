@@ -22,6 +22,23 @@ const ThemeContext = createContext<{ theme: Theme; setTheme: (t: Theme) => void 
 });
 export const useTheme = () => useContext(ThemeContext);
 
+/** Whether the page on screen stands for an address that does not exist. */
+const MissingContext = createContext<{ missing: boolean; setMissing: (value: boolean) => void }>({
+  missing: false,
+  setMissing: () => undefined,
+});
+export const useMissing = () => useContext(MissingContext).missing;
+
+/** Rendered by the not-found page, so the header does not offer to come back to it after signing in. */
+export function MissingPage() {
+  const { setMissing } = useContext(MissingContext);
+  useEffect(() => {
+    setMissing(true);
+    return () => setMissing(false);
+  }, [setMissing]);
+  return null;
+}
+
 export function Providers({
   locale,
   messages,
@@ -56,12 +73,15 @@ export function Providers({
   }, []);
   const themeValue = useMemo(() => ({ theme: current, setTheme }), [current, setTheme]);
 
+  const [missing, setMissing] = useState(false);
+  const missingValue = useMemo(() => ({ missing, setMissing }), [missing]);
+
   return (
     <I18nProvider locale={locale} messages={messages}>
       <AuthProvider initial={user}>
         <ThemeContext.Provider value={themeValue}>
           <ToastContext.Provider value={toast}>
-            {children}
+            <MissingContext.Provider value={missingValue}>{children}</MissingContext.Provider>
             <div
               className="pointer-events-none fixed inset-x-0 bottom-4 z-[80] flex flex-col items-center gap-2 px-4"
               aria-live="polite"
