@@ -1,0 +1,129 @@
+/** The contract between a studio and its bench: what the API sends, and what a bench is given. */
+import type { CraftCard, WorkshopCard } from "@/lib/types";
+
+export interface StudioChallenge {
+  id: string;
+  level: string;
+  minutes?: number;
+  title?: string;
+  story?: string;
+  learn?: string;
+  hints?: string[];
+  rubric: Record<string, number>;
+  mustPass: string[];
+  passScore: number;
+  goal?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+export interface Criterion { id: string; weight: number; earned: number; ok: boolean; data: Record<string, unknown> }
+
+/** What an engine measured. Nothing in the studio decides a result by itself. */
+export interface Verdict {
+  challengeId: string;
+  score: number;
+  passed: boolean;
+  passScore: number;
+  hintPenalty: number;
+  criteria: Criterion[];
+  report: Record<string, unknown>;
+  engine: string;
+}
+
+/** One line of a verdict, put into words by the coach. */
+export interface Finding { criterion: string | null; label: string; required: boolean; lost: number; key: string; text: string; fix?: string; move?: number }
+
+export interface Coaching {
+  summary: string;
+  findings: Finding[];
+  labels: Record<string, string>;
+  lesson: { title: string; href: string } | null;
+  learn: string;
+}
+
+export type Reading = Coaching & { verdict: Verdict };
+export type Checked = Verdict & { saved: boolean; best_score?: number; attempts?: number; earned: string[]; coach: Coaching };
+
+export interface Session { state: Record<string, unknown> | null; best_score: number; passed: boolean; attempts: number; hints_used: number }
+
+export interface ProjectBrief {
+  slug: string;
+  challenge: string;
+  difficulty: string;
+  minutes: number;
+  title: string;
+  brief: string;
+  objectives: string[];
+  materials: string[];
+  steps: { criterion: string; title: string; body: string }[];
+  result: string;
+}
+
+export interface Shop extends WorkshopCard {
+  definition: { version: string; challenges: StudioChallenge[]; [key: string]: unknown };
+  sessions: Record<string, Session>;
+  challenge_skills: Record<string, string[]>;
+  labels: Record<string, string>;
+  projects: ProjectBrief[];
+  craft: CraftCard | null;
+  lessons: Record<string, { title: string; href: string }>;
+  source_id: string | null;
+}
+
+/** Every bench receives exactly this. A new craft adds a bench, never a new studio. */
+export interface BenchProps<S = Record<string, unknown>> {
+  shop: Shop;
+  challenge: StudioChallenge;
+  state: S;
+  /**
+   * Replaces the work. `quiet` keeps the change out of the undo history; changes that share a
+   * `group` name and follow each other closely (a slider, repeated arrow keys) undo as one.
+   */
+  set: (next: S, options?: { quiet?: boolean; group?: string }) => void;
+  /** The latest reading of this work by the engine, if one was asked for. */
+  reading: Reading | null;
+  /**
+   * Asks the engine about a state without recording an attempt. A bench that only needs the engine's
+   * report to draw itself asks with `quiet`: the answer comes back, and the coach's panel stays as it was.
+   */
+  ask: (state: S, options?: { quiet?: boolean }) => Promise<Reading | null>;
+  busy: boolean;
+}
+
+/** The state a challenge starts from, for each kind of bench. */
+export function startState(kind: Shop["kind"], challenge: StudioChallenge): Record<string, unknown> {
+  const start = (challenge.start ?? null) as Record<string, unknown> | unknown[] | null;
+  if (kind === "zellige") return { tiles: Array.isArray(start) ? start : [] };
+  if (kind === "loom") {
+    const picks = !Array.isArray(start) && start && Array.isArray(start.picks) ? start.picks : [];
+    return challenge.editable ? { picks, threading: challenge.threading, tieup: challenge.tieup } : { picks };
+  }
+  if (kind === "woodworking") {
+    const goal = challenge.goal ?? {};
+    if (challenge.id === "mark-tenon") return { near: 3, far: 19 };
+    if (challenge.id === "square-frame") return { lean: goal.startLean ?? 0, diagonal: null };
+    if (challenge.id === "panel-movement") return { cut: null, gap: 0 };
+    return { ops: [] };
+  }
+  return challenge.id === "tools" ? { tools: {} } : { order: [] };
+}
+
+const key = (shop: string, challenge: string) => `athar:bench:${shop}:${challenge}`;
+
+export function readDraft(shop: string, challenge: string): Record<string, unknown> | null {
+  try {
+    const raw = window.localStorage.getItem(key(shop, challenge));
+    return raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeDraft(shop: string, challenge: string, state: Record<string, unknown> | null) {
+  try {
+    if (state) window.localStorage.setItem(key(shop, challenge), JSON.stringify(state));
+    else window.localStorage.removeItem(key(shop, challenge));
+  } catch {
+    /* a full or closed storage only costs the draft */
+  }
+}
