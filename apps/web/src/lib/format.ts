@@ -12,6 +12,18 @@ export function formatDate(value: string | number | Date | null | undefined, loc
   ).format(date);
 }
 
+/** "2026-06" → "June 2026". Anything else is returned as it came. */
+export function formatMonth(value: string, locale: Locale): string {
+  const found = /^(\d{4})-(\d{2})$/.exec(value);
+  if (!found) return value;
+  return new Intl.DateTimeFormat(TAG[locale], {
+    month: "long",
+    year: "numeric",
+    numberingSystem: "latn",
+    timeZone: "UTC",
+  }).format(Date.UTC(Number(found[1]), Number(found[2]) - 1, 1));
+}
+
 /** 75 → "1:15", 3725 → "1:02:05" */
 export function clock(seconds: number | null | undefined): string {
   const total = Math.max(0, Math.floor(seconds ?? 0));
