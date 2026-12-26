@@ -35,6 +35,9 @@ storage/
 tmp/
 uploads/
 
+# Written by Start-ATHAR.bat: the two processes it started
+.athar-run.json
+
 # Logs & Testing
 *.log
 npm-debug.log*

@@ -1,9 +1,6 @@
 @echo off
-setlocal
-echo Stopping ATHAR-owned development windows...
-
-taskkill /FI "WINDOWTITLE eq ATHAR-API*" /T /F >nul 2>nul
-taskkill /FI "WINDOWTITLE eq ATHAR-WEB*" /T /F >nul 2>nul
-
-echo Done. Only ATHAR-API and ATHAR-WEB windows were targeted.
-endlocal
+rem Stops the two processes that Start-ATHAR.bat started, and nothing else.
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\launcher.ps1" stop
+set "CODE=%ERRORLEVEL%"
+echo %cmdcmdline% | findstr /i /c:"%~nx0" >nul && pause
+exit /b %CODE%
