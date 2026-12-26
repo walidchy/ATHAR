@@ -41,6 +41,8 @@ def test_the_catalogue_is_what_the_content_folder_published(visitor):
     assert [c["slug"] for c in courses] == ["geometry-of-a-wall", "a-joint-that-holds", "reading-a-cloth"]
     assert [c["lesson_count"] for c in courses] == [6, 4, 4]
     assert [c["outline"][0]["slug"] for c in courses] == ["two-squares", "wood-keeps-moving", "over-under"]
+    # written by the team from public sources: not a recording, so not a sample of one
+    assert all(c["origin"] == "editorial" and c["is_sample"] is False for c in courses)
     assert all(len(c["outline"]) == c["lesson_count"] and set(c["outline"][0]) == {"id", "slug"} for c in courses)
     assert all(c["languages"] == ["en", "fr", "ar"] and c["version"] == 1 and c["progress"] is None for c in courses)
 

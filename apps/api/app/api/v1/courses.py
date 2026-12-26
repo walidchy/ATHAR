@@ -49,15 +49,23 @@ def _saved(db: Db, user: User | None, kind: str, item_id: str) -> bool:
     return db.scalar(select(Bookmark.id).where(Bookmark.user_id == user.id, Bookmark.item_type == kind, Bookmark.item_id == item_id)) is not None
 
 
+def _samples(db: Db) -> set[str]:
+    """The recordings sent by demonstration accounts: a course made from one says so."""
+    return set(db.scalars(select(Source.id).where(Source.is_fixture.is_(True))))
+
+
 @router.get("")
 def list_courses(db: Db, lang: Lang, user: MaybeUser):
-    return [library.course_card(c, s, lang) | {"progress": _mine(db, user, c)} for c, s in library.published_courses(db)]
+    samples = _samples(db)
+    return [library.course_card(c, s, lang) | {"progress": _mine(db, user, c), "is_sample": c.source_id in samples}
+            for c, s in library.published_courses(db)]
 
 
 @router.get("/{slug}")
 def course(slug: str, db: Db, lang: Lang, user: MaybeUser):
     row, snap = published(db, slug)
-    return library.course_detail(db, row, snap, lang) | {"progress": _mine(db, user, row), "bookmarked": _saved(db, user, "course", row.slug)}
+    return library.course_detail(db, row, snap, lang) | {
+        "progress": _mine(db, user, row), "bookmarked": _saved(db, user, "course", row.slug), "is_sample": row.source_id in _samples(db)}
 
 
 @router.post("/{slug}/enroll")

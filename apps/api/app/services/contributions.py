@@ -78,6 +78,9 @@ def create_recording(db: Session, user: User, craft: Craft, data: dict[str, Any]
         description=clean_text(data.get("description", ""), 1200), language=data["language"], rights_status=rights, license_info=LICENSE,
         allow_processing=data["allow_processing"], allow_publication=data["allow_publication"], allow_training=data["allow_training"],
         review_status="pending", created_by_id=user.id,
+        # what a demonstration account sends is a sample: it is labelled as one wherever it is shown,
+        # so it can never pass for a practitioner's recording
+        is_fixture=bool(user.is_demo),
     )
     source.attribution_text = f"{source.creator}, “{source.title}”"
     db.add(source)
@@ -240,7 +243,7 @@ def summary(db: Session, source: Source) -> dict[str, Any]:
     return {
         "id": source.id, "title": source.title, "creator": source.creator, "kind": source.kind, "language": source.language,
         "duration_seconds": source.duration_seconds, "rights_status": source.rights_status, "review_status": source.review_status,
-        "processing_status": source.processing_status, "created_at": aware(source.created_at),
+        "processing_status": source.processing_status, "created_at": aware(source.created_at), "is_sample": source.is_fixture,
         "poster": f"/api/v1/media/{poster}" if poster else None,
         "course": {"slug": course.slug, "status": course.status, "version": course.published_version} if course else None,
         "job": job_view(job),
