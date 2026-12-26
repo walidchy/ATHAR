@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from app.core.config import get_settings
 from app.core.deps import CurrentUser, Db, audit, limit
 from app.core.security import clean_text
-from app.models.entities import CRAFT_FAMILIES, Craft, IngestionJob, Question, Quiz, Source, Upload, User
+from app.models.entities import CRAFT_FAMILIES, Craft, IngestionJob, Question, Quiz, Role, Source, Upload, User
 from app.services import contributions as service
 from app.services.ingestion import drafts, pipeline
 from app.services.ingestion.extract import Seg, parse_transcript
@@ -258,6 +258,9 @@ def create(body: ContributionIn, user: CurrentUser, db: Db, request: Request):
         db.rollback()
         raise HTTPException(422, str(exc)) from exc
     job = pipeline.enqueue(db, source, user.id) if source.allow_processing else None
+    # Whoever sends a recording is a contributor from then on: the role is what shows them the way back to it.
+    if not user.has_role("artisan"):
+        user.roles.append(db.scalars(select(Role).where(Role.name == "artisan")).one())
     audit(db, "contribution.created", "source", source.id, user, request, rights=source.rights_status, kind=source.kind)
     db.commit()
     if job:

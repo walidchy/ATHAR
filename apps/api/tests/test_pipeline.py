@@ -373,6 +373,16 @@ def test_a_file_that_is_not_a_recording_is_refused():
     assert artisan.get(f"{API}/contributions").json() == []
 
 
+def test_a_learner_who_sends_a_recording_becomes_a_contributor():
+    learner, user = new_account()
+    assert user["roles"] == ["learner"]
+    made = learner.post(f"{API}/contributions", json=contribution(craft_slug="rif-pottery"))
+    assert made.status_code == 201
+    # the role is what puts "My recordings" in their menu: without it the recording could not be found again
+    assert learner.get(f"{API}/auth/me").json()["user"]["roles"] == ["artisan", "learner"]
+    assert [r["id"] for r in learner.get(f"{API}/contributions").json()] == [made.json()["id"]]
+
+
 def test_words_alone_make_a_lesson_too(reviewer, visitor):
     """No camera: someone types what their mother does. Still a lesson, without a video."""
     artisan, _ = new_account(artisan=True)
