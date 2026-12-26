@@ -44,10 +44,10 @@ Weight says how much a finding matters to someone who opens the product or the r
 |---|---|---|---|---|
 | F01 | Links that lead to a missing page: Contribute (header, footer, landing, craft pages), About, Mission, Roadmap, Contact, Privacy, Terms, Content and rights, Accessibility, and Studio, Review, Admin in the account menu | 12 routes | high | open |
 | F02 | No screen to send a recording and prepare its lesson, none to review, none to administer: the pipeline can only be driven through the API | web | high | open |
-| F03 | `Start-ATHAR.bat` runs a module that no longer exists (`app.seed`), starts the API on port 8000 and prints the wrong addresses | launcher | high | open |
-| F04 | `docker-compose.yml`: the API image cannot see `content/`, the web image is built with a variable the app no longer reads, Redis is started and never used | compose, Dockerfiles | high | open |
+| F03 | `Start-ATHAR.bat` runs a module that no longer exists (`app.seed`), starts the API on port 8000 and prints the wrong addresses | launcher | high | fixed in `a70f766`, run on Windows 11 |
+| F04 | `docker-compose.yml`: the API image cannot see `content/`, the web image is built with a variable the app no longer reads, Redis is started and never used | compose, Dockerfiles | high | fixed in `38d269e`; CI builds and starts the containers (`e68b3b5`) |
 | F05 | README, ROADMAP and the documents under `docs/` describe the application as it was before the rebuild | docs | high | open |
-| F06 | CI runs on `main` only, so this branch has never been through it, and it does not run the web unit tests | `.github/workflows/ci.yml` | high | open |
+| F06 | CI runs on `main` only, so this branch has never been through it, and it does not run the web unit tests | `.github/workflows/ci.yml` | high | fixed in `db1a10b` |
 | F07 | Phone menu: Escape does not close it, it does not take the focus, Tab walks out behind it. The language and account menus are announced as menus and ignore the arrow keys | `Header.tsx` | medium | open |
 | F08 | `public/sw.js` and `public/offline.html` are shipped but nothing registers the worker; the offline page has the old look and one language | web | medium | open |
 | F09 | After a wrong password the focus is lost, because the button is disabled while it works | door forms | medium | open |
@@ -60,10 +60,13 @@ Weight says how much a finding matters to someone who opens the product or the r
 | F16 | No `robots.txt`, no sitemap, no `favicon.ico`; the web manifest still carries the old description | web | low | open |
 | F17 | Phone: the piece counter of the zellige tray is clipped, and a long skill name runs off the recording bench. Arabic: a measurement overlaps its label in the joinery figure | studios | low | open |
 | F18 | The page title repeats the name when a lesson and its course share it | lesson page | low | open |
-| R01 | Dependencies nobody imports: `framer-motion`, `@testing-library/*`, `jsdom`, `openapi-typescript`. `@playwright/test` is installed and no end-to-end test exists | `apps/web/package.json` | medium | open |
-| R02 | ESLint 8 is out of support | web | medium | open |
-| R03 | No formatter. 1,600 lines of TypeScript run past 120 characters and 260 past 200; the same habit in Python | whole repository | medium | open |
-| R04 | The API has no linter configured | `apps/api/pyproject.toml` | low | open |
+| R01 | Dependencies nobody imports: `framer-motion`, `@testing-library/*`, `jsdom`, `openapi-typescript`. `@playwright/test` is installed and no end-to-end test exists | `apps/web/package.json` | medium | packages removed in `f571868`; end-to-end tests still open |
+| R02 | ESLint 8 is out of support | web | medium | fixed in `f571868` |
+| R03 | No formatter. 1,600 lines of TypeScript run past 120 characters and 260 past 200; the same habit in Python | whole repository | medium | fixed in `b1713c8` (web) and `740e0dd` (API) |
+| R04 | The API has no linter configured | `apps/api/pyproject.toml` | low | fixed in `5a18740` |
+| F19 | Copying `.env.example` to `.env`, as the file says to, gave the API an empty database address, an empty session secret and an empty storage folder | `app/core/config.py` | high | fixed in `f60f243`, with a test |
+| F20 | Behind a proxy the API believed the first entry of `X-Forwarded-For`, which the visitor writes: the limits on sign-in and registration could be stepped around | `app/core/deps.py` | high | fixed in `1f15f1a`, with a test |
+| F21 | The dependency audit fails on an advisory published 2026-12-22 for Pillow (GHSA-rr9w-vmjp-9cg9). No release fixes it; the API does not use the affected function | CI | low | named exception in `41ab1a0`, to remove when Pillow publishes a fix |
 | D01 | Small labels in tracked capitals above most headings and panels; arrows appended to link texts | most screens | medium | open |
 | D02 | Colours written inside components instead of tokens (25 files); no scale for spacing, radius, shadow or motion | web | medium | open |
 | D03 | The sentence under the landing headline could be about any product | landing | low | open |
