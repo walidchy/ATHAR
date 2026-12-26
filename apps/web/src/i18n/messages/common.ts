@@ -144,6 +144,17 @@ export const common = {
     kindCraft: m("Atlas", "Atlas", "الأطلس"),
     scoped: m("Search inside this craft", "Chercher dans ce métier", "ابحث داخل هذه الحرفة"),
   },
+  /** What a learner unlocks: said by the bench and by the lessons alike. */
+  achievement: {
+    earned: m("Unlocked: {name}", "Débloqué : {name}", "فُتح: {name}"),
+    first_star: m("First star", "Première étoile", "النجمة الأولى"),
+    first_cloth: m("First cloth", "Première étoffe", "القماش الأول"),
+    first_joint: m("First joint", "Premier assemblage", "الوصلة الأولى"),
+    every_challenge: m("Every zellige exercise", "Tous les exercices de zellige", "كل تمارين الزليج"),
+    course_finished: m("A course finished", "Un cours terminé", "دورة مكتملة"),
+    curious: m("Three benches tried", "Trois établis essayés", "ثلاث طاولات مجرَّبة"),
+    keeper: m("A recording kept", "Un enregistrement gardé", "تسجيل محفوظ"),
+  },
   unit: {
     min: m("{n} min", "{n} min", "{n} د"),
     lessons: m("one:{n} lesson|other:{n} lessons", "one:{n} leçon|other:{n} leçons", "one:درس واحد|two:درسان|few:{n} دروس|many:{n} درساً|other:{n} درس"),
