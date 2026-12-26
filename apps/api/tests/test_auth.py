@@ -155,6 +155,7 @@ def test_profile_export_and_account_deletion():
     client, user = new_account("Exported Person")
     saved = client.patch(f"{API}/users/me/profile", json={"bio": "I weave.", "region": "Fès", "interests": ["weaving"], "language": "fr"})
     assert saved.status_code == 200 and saved.json()["bio"] == "I weave."
+    assert saved.json()["mentor_uses_model"] is False, "the test install has no language model, and the profile says so"
     export = client.get(f"{API}/users/me/export").json()
     assert export["profile"]["email"] == user["email"] and "password_hash" not in str(export)
     assert client.request("DELETE", f"{API}/users/me", json={"password": "wrong"}).status_code in (400, 403)
