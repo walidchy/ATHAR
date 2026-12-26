@@ -6,7 +6,7 @@ import { WallHero } from "@/components/WallHero";
 import { WorldCard } from "@/components/WorldCard";
 import { Eyebrow, LevelStar, Notice } from "@/components/ui";
 import { Words } from "@/i18n/Words";
-import { number } from "@/lib/format";
+import { formatMonth, number } from "@/lib/format";
 import { getI18n, serverApi } from "@/lib/server";
 import type { Atlas, Level, World } from "@/lib/types";
 
@@ -159,7 +159,7 @@ export default async function Home() {
               {t("landing.problem.source", {
                 name: programme.name,
                 operator: programme.operator,
-                date: programme.as_of,
+                date: formatMonth(programme.as_of, locale),
               })}
             </p>
             <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -171,7 +171,7 @@ export default async function Home() {
                     rel="noopener noreferrer"
                     className="underline underline-offset-4 hover:text-[var(--env-text)]"
                   >
-                    {s.publisher}, {s.date}
+                    {s.publisher}, {formatMonth(s.date, locale)}
                   </a>
                 </li>
               ))}
