@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Fragment, useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { ArrowRight, CircleHelp, Hammer, Quote, RotateCcw, Send, ThumbsDown, ThumbsUp, TriangleAlert } from "lucide-react";
 import { AskSources } from "@/components/AskSources";
 import { QuickCheck } from "@/components/learn/Blocks";
@@ -132,17 +132,30 @@ function Practice({ question }: { question: Question }) {
   );
 }
 
+/** What stopped a question, as the key of the sentence that says it. */
+type Trouble = "learn.mentor.tooShort" | "learn.mentor.limit" | "state.signInNeeded" | "state.failed";
+type Thread = { id: string; messages: MentorMessage[] };
+
+/** At the mentor's own desk: an earlier conversation to pick up (`id`), or the one in hand to put away (`null`). `n` tells two requests apart. */
+export interface MentorPick { id: string | null; n: number }
+
 /**
- * The mentor beside a lesson. It answers from the approved lessons and recordings and shows
+ * The mentor, beside a lesson or at its own desk. It answers from the approved lessons and recordings and shows
  * the passages it used; every answer says whether a language model worded it or the sources did.
  */
-export function Mentor({ lessonId, courseSlug, craftSlug, back, onSeek }: {
-  lessonId: string;
-  courseSlug: string;
+export function Mentor({ lessonId, courseSlug, craftSlug, back, onSeek, pick, onConversation, intro, placeholder }: {
+  /** beside a lesson: that lesson and its course. Left out at the desk, where a question may be about any craft. */
+  lessonId?: string;
+  courseSlug?: string;
   craftSlug?: string | null;
-  /** this lesson's own address: where to come back after signing in, and how a passage of this page is told apart */
+  /** this page's own address: where to come back after signing in, and how a passage of this page is told apart */
   back: string;
   onSeek?: (seconds: number) => void;
+  pick?: MentorPick;
+  /** told which conversation is in hand whenever that changes, and again after every answer */
+  onConversation?: (id: string | null) => void;
+  intro?: string;
+  placeholder?: string;
 }) {
   const { t } = useT();
   const { user } = useAuth();
@@ -152,24 +165,64 @@ export function Mentor({ lessonId, courseSlug, craftSlug, back, onSeek }: {
   const [way, setWay] = useState<Way>("explain");
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState("");
+  const [problem, setProblem] = useState<Trouble | "">("");
+  const [opening, setOpening] = useState(false);
   const log = useRef<HTMLDivElement>(null);
   const follow = useRef(false);
   const field = useId();
   const signedIn = Boolean(user);
-  const store = `athar.mentor.${lessonId}`;
+  const store = `athar.mentor.${lessonId ?? "desk"}`;
+  const told = useRef(onConversation);
+  useEffect(() => { told.current = onConversation; });
+  /** Whatever was asked for last wins: an answer or a conversation that arrives after something newer was asked for is left aside. */
+  const latest = useRef(0);
 
-  // within one tab, the conversation of this lesson is picked up where it was left
+  const open = useCallback((id: string, chosen: boolean) => {
+    const mine = ++latest.current;
+    if (chosen) setOpening(true);
+    api.get<Thread>(`/tutor/conversations/${encodeURIComponent(id)}`)
+      .then((found) => {
+        if (mine !== latest.current) return;
+        setConversation(found.id);
+        setTurns(found.messages);
+        keep(store, found.id);
+        told.current?.(found.id);
+        if (chosen) log.current?.scrollTo({ top: 0 });
+      })
+      .catch(() => {
+        if (mine !== latest.current) return;
+        // one this tab remembered may have been forgotten since: nothing to say. One just chosen that cannot be read is said.
+        if (chosen) setProblem("state.failed");
+        else keep(store, null);
+      })
+      .finally(() => { if (mine === latest.current) setOpening(false); });
+  }, [store]);
+  const putAway = useCallback(() => {
+    latest.current += 1;
+    setTurns([]);
+    setConversation(null);
+    setProblem("");
+    setBusy(false);
+    setOpening(false);
+    keep(store, null);
+    told.current?.(null);
+  }, [store]);
+
+  // within one tab, the conversation is picked up where it was left
   useEffect(() => {
     if (!signedIn) return;
     const id = kept(store);
-    if (!id) return;
-    let alive = true;
-    api.get<{ id: string; messages: MentorMessage[] }>(`/tutor/conversations/${encodeURIComponent(id)}`)
-      .then((found) => { if (alive) { setConversation(found.id); setTurns(found.messages); } })
-      .catch(() => keep(store, null));
-    return () => { alive = false; };
-  }, [signedIn, store]);
+    if (id) open(id, false);
+  }, [signedIn, store, open]);
+
+  // at the desk, a conversation chosen among the earlier ones takes the place of the one in hand
+  useEffect(() => {
+    if (!signedIn || !pick) return;
+    if (pick.id === null) return putAway();
+    setProblem("");
+    setBusy(false);
+    open(pick.id, true);
+  }, [signedIn, pick, open, putAway]);
 
   // the latest exchange is the first one under the place to ask: its box goes back to the top
   useEffect(() => {
@@ -199,6 +252,7 @@ export function Mentor({ lessonId, courseSlug, craftSlug, back, onSeek }: {
     const mine: MentorMessage = {
       id: `mine-${Date.now()}`, role: "user", mode, content: question, citations: [], grounding: "", engine: "", payload: {}, helpful: null, created_at: new Date().toISOString(),
     };
+    const asked = ++latest.current;
     setBusy(true);
     setProblem("");
     setTurns((before) => [...before, mine]);
@@ -209,22 +263,25 @@ export function Mentor({ lessonId, courseSlug, craftSlug, back, onSeek }: {
     try {
       // a conversation deleted elsewhere is not an error: the question opens a new one
       const reply = await send(conversation).catch((e) => (conversation && e instanceof ApiError && e.status === 404 ? send(null) : Promise.reject(e)));
+      if (asked !== latest.current) return; // another conversation was opened meanwhile: the answer stays in its own
       setConversation(reply.conversation_id);
       keep(store, reply.conversation_id);
       follow.current = true;
       setTurns((before) => [...before, reply.message]);
       if (question) setText("");
+      told.current?.(reply.conversation_id);
     } catch (e) {
+      if (asked !== latest.current) return;
       const status = e instanceof ApiError ? e.status : 0;
       setTurns((before) => before.filter((turn) => turn.id !== mine.id));
-      setProblem(status === 422 ? t("learn.mentor.tooShort") : status === 429 ? t("learn.mentor.limit") : status === 401 ? t("state.signInNeeded") : t("state.failed"));
+      setProblem(status === 422 ? "learn.mentor.tooShort" : status === 429 ? "learn.mentor.limit" : status === 401 ? "state.signInNeeded" : "state.failed");
     } finally {
-      setBusy(false);
+      if (asked === latest.current) setBusy(false);
     }
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!busy && text.trim().length >= 3) void ask(way, text.trim());
+    if (!busy && !opening && text.trim().length >= 3) void ask(way, text.trim());
   };
   const enter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) submit(event);
@@ -239,12 +296,6 @@ export function Mentor({ lessonId, courseSlug, craftSlug, back, onSeek }: {
       mark(before);
       toast(t("state.failed"), "warn");
     }
-  };
-  const fresh = () => {
-    setTurns([]);
-    setConversation(null);
-    setProblem("");
-    keep(store, null);
   };
 
   const answered = (turn: MentorMessage) => {
@@ -306,26 +357,27 @@ export function Mentor({ lessonId, courseSlug, craftSlug, back, onSeek }: {
             ))}
           </div>
         </fieldset>
-        <label className="sr-only" htmlFor={field}>{t("learn.mentor.placeholder")}</label>
+        <label className="sr-only" htmlFor={field}>{placeholder ?? t("learn.mentor.placeholder")}</label>
         <div className="mt-2.5 flex items-end gap-2">
-          <textarea id={field} className="field flex-1" style={{ resize: "none", minHeight: "3.6rem" }} rows={2} maxLength={QUESTION_MAX} value={text} placeholder={t("learn.mentor.placeholder")}
+          <textarea id={field} className="field flex-1" style={{ resize: "none", minHeight: "3.6rem" }} rows={2} maxLength={QUESTION_MAX} value={text} placeholder={placeholder ?? t("learn.mentor.placeholder")}
             onChange={(e) => setText(e.target.value)} onKeyDown={enter} />
-          <button className="btn btn-env btn-sm shrink-0" disabled={busy || text.trim().length < 3}><Send size={15} aria-hidden="true" className="rtl:-scale-x-100" />{t("learn.mentor.send")}</button>
+          <button className="btn btn-env btn-sm shrink-0" disabled={busy || opening || text.trim().length < 3}><Send size={15} aria-hidden="true" className="rtl:-scale-x-100" />{t("learn.mentor.send")}</button>
         </div>
-        <p className="mt-1.5 min-h-[1.2em] text-sm" role="alert">{problem}</p>
+        <p className="mt-1.5 min-h-[1.2em] text-sm" role="alert">{problem && t(problem)}</p>
         <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
-          <button type="button" className="font-semibold text-[var(--env-text)] underline-offset-4 hover:underline disabled:opacity-50" disabled={busy} onClick={() => void ask("quiz", "")}>{t("learn.mentor.quizMe")}</button>
-          <button type="button" className="font-semibold text-[var(--env-text)] underline-offset-4 hover:underline disabled:opacity-50" disabled={busy} onClick={() => void ask("mistake", "")}>{t("learn.mentor.mistake")}</button>
+          <button type="button" className="font-semibold text-[var(--env-text)] underline-offset-4 hover:underline disabled:opacity-50" disabled={busy || opening} onClick={() => void ask("quiz", "")}>{t("learn.mentor.quizMe")}</button>
+          <button type="button" className="font-semibold text-[var(--env-text)] underline-offset-4 hover:underline disabled:opacity-50" disabled={busy || opening} onClick={() => void ask("mistake", "")}>{t("learn.mentor.mistake")}</button>
           {turns.length > 0 && (
-            <button type="button" className="ms-auto inline-flex items-center gap-1 text-muted underline-offset-4 hover:text-fg hover:underline" onClick={fresh}>
+            <button type="button" className="ms-auto inline-flex items-center gap-1 text-muted underline-offset-4 hover:text-fg hover:underline" onClick={putAway}>
               <RotateCcw size={13} aria-hidden="true" />{t("learn.mentor.fresh")}
             </button>
           )}
         </div>
       </form>
 
-      <div ref={log} className="mt-3 min-h-0 flex-1 space-y-5 border-t border-line pt-4 lg:overflow-y-auto lg:pe-1" role="log" aria-label={t("learn.mentor.conversation")} aria-live="polite">
-        {turns.length === 0 && <p className="text-sm text-muted">{t("learn.mentor.intro")}</p>}
+      <div ref={log} className={cx("mt-3 min-h-0 flex-1 space-y-5 border-t border-line pt-4 transition-opacity duration-150 lg:overflow-y-auto lg:pe-1", opening && "opacity-50")}
+        role="log" aria-label={t("learn.mentor.conversation")} aria-live="polite" aria-busy={opening || undefined}>
+        {turns.length === 0 && <p className="text-sm text-muted">{intro ?? t("learn.mentor.intro")}</p>}
         {exchanges(turns).map((exchange, i) => (
           <div key={exchange.id} className="space-y-3">
             {exchange.asked && (

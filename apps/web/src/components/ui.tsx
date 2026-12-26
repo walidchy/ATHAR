@@ -40,11 +40,13 @@ export function LevelMark({ level, label, size = 14, onDark = false }: { level: 
 export function EnvScope({ env, className, style, children, as: Tag = "div" }: {
   env: Environment; className?: string; style?: CSSProperties; children: ReactNode; as?: "div" | "section" | "article" | "main";
 }) {
-  const vars = {
-    "--env-accent": env.accent, "--env-accent2": env.accent2, "--env-surface-light": env.surface, "--env-deep": env.deep, "--env-ink": env.ink,
-  } as CSSProperties;
-  return <Tag className={cx("env", className)} style={{ ...vars, ...style }}>{children}</Tag>;
+  return <Tag className={cx("env", className)} style={{ ...envVars(env), ...style }}>{children}</Tag>;
 }
+
+/** The colours of one craft's workshop, for an element that carries the `env` class itself. */
+export const envVars = (env: Environment): CSSProperties => ({
+  "--env-accent": env.accent, "--env-accent2": env.accent2, "--env-surface-light": env.surface, "--env-deep": env.deep, "--env-ink": env.ink,
+} as CSSProperties);
 
 /** The dark face of a workshop: its deep colour with its surface drawn on it. */
 export function EnvPanel({ env, className, children, strength = 0.2, scale = 1 }: {
