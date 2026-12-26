@@ -1,0 +1,468 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronsLeft, ChevronsRight, History, Lightbulb, Maximize2, Minimize2, Package, Redo2, RotateCcw, Undo2, X } from "lucide-react";
+import { useToast } from "@/components/Providers";
+import { EnvScope, Spinner } from "@/components/ui";
+import { useT } from "@/i18n/client";
+import { api, ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { cx } from "@/lib/format";
+import { readDraft, startState, writeDraft, type BenchProps, type Checked, type Reading, type Session, type Shop, type StudioChallenge } from "@/lib/studio";
+
+type State = Record<string, unknown>;
+/** Each bench keeps its own shape of state; the shell only carries it. */
+type Bench = ComponentType<BenchProps<any>>;
+
+const waiting = () => <div className="grid h-full min-h-80 place-items-center"><Spinner label="…" /></div>;
+/** One bench per kind of craft. Each is loaded only when its studio is opened. */
+const BENCHES: Record<Shop["kind"], Bench> = {
+  zellige: dynamic(() => import("./ZelligeBench").then((m) => m.ZelligeBench), { ssr: false, loading: waiting }),
+  loom: dynamic(() => import("./LoomBench").then((m) => m.LoomBench), { ssr: false, loading: waiting }),
+  woodworking: dynamic(() => import("./WoodBench").then((m) => m.WoodBench), { ssr: false, loading: waiting }),
+  process: dynamic(() => import("./ProcessBench").then((m) => m.ProcessBench), { ssr: false, loading: waiting }),
+};
+
+interface Work { past: State[]; now: State; future: State[] }
+
+export function Studio({ shop, challenge: wanted, project: wantedProject }: { shop: Shop; challenge?: string; project?: string }) {
+  const { t, tx } = useT();
+  const { user } = useAuth();
+  const toast = useToast();
+  const challenges = shop.definition.challenges;
+  const [sessions, setSessions] = useState<Record<string, Session>>(shop.sessions);
+  const [id, setId] = useState(() => (challenges.some((c) => c.id === wanted) ? wanted! : (challenges.find((c) => !shop.sessions[c.id]?.passed) ?? challenges[0]).id));
+  const [projectSlug, setProjectSlug] = useState<string | null>(() => (shop.projects.some((p) => p.slug === wantedProject && p.challenge === id) ? wantedProject! : null));
+  const challenge = challenges.find((c) => c.id === id) ?? challenges[0];
+  const project = shop.projects.find((p) => p.slug === projectSlug) ?? null;
+  const [work, setWork] = useState<Work>(() => ({ past: [], now: startState(shop.kind, challenge), future: [] }));
+  const [loaded, setLoaded] = useState<string | null>(null);
+  const [hints, setHints] = useState(0);
+  const [result, setResult] = useState<Checked | null>(null);
+  const [reading, setReading] = useState<Reading | null>(null);
+  /** The work the reading was made of, to say so when the work has moved on. */
+  const [readOf, setReadOf] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [wide, setWide] = useState(true);
+  const [full, setFull] = useState(false);
+  const [keeping, setKeeping] = useState({ title: "", open: false, isPublic: false, busy: false, done: false });
+  const root = useRef<HTMLDivElement>(null);
+  const group = useRef<{ name: string; at: number }>({ name: "", at: 0 });
+  const asked = useRef(0);
+  /** Grows when the exercise changes or is started over: an answer from before is no longer wanted. */
+  const era = useRef(0);
+  const lastAsk = useRef<{ key: string; answer: Promise<Reading | null> } | null>(null);
+
+  const title = (c: StudioChallenge) => c.title ?? (c.id === "tools" ? t("studio.process.toolsTitle") : t("studio.process.orderTitle"));
+  const story = challenge.story ?? (challenge.id === "tools" ? t("studio.process.toolsStory") : t("studio.process.orderStory"));
+
+  // ------------------------------------------------------- one exercise at a time
+  useEffect(() => {
+    const kept = sessions[id]?.state;
+    const draft = kept && Object.keys(kept).length ? kept : readDraft(shop.slug, id);
+    setWork({ past: [], now: draft ?? startState(shop.kind, challenge), future: [] });
+    setHints(sessions[id]?.hints_used ?? 0);
+    setResult(null);
+    setReading(null);
+    setReadOf(null);
+    asked.current++;
+    era.current++;
+    setKeeping({ title: "", open: false, isPublic: false, busy: false, done: false });
+    setLoaded(id);
+    const query = new URLSearchParams({ challenge: id, ...(projectSlug ? { project: projectSlug } : {}) });
+    window.history.replaceState(null, "", `?${query}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, projectSlug]);
+
+  const set = useCallback((next: State, options?: { quiet?: boolean; group?: string }) => {
+    const now = Date.now();
+    const same = Boolean(options?.group) && group.current.name === options!.group && now - group.current.at < 1200;
+    group.current = { name: options?.group ?? "", at: now };
+    setWork((w) => (options?.quiet || same ? { ...w, now: next } : { past: [...w.past.slice(-80), w.now], now: next, future: [] }));
+    setResult(null);
+  }, []);
+  const undo = useCallback(() => setWork((w) => (w.past.length ? { past: w.past.slice(0, -1), now: w.past[w.past.length - 1], future: [w.now, ...w.future] } : w)), []);
+  const redo = useCallback(() => setWork((w) => (w.future.length ? { past: [...w.past, w.now], now: w.future[0], future: w.future.slice(1) } : w)), []);
+  const reset = () => {
+    if (!window.confirm(t("studio.resetAsk"))) return;
+    set(startState(shop.kind, challenge));
+    setReading(null);
+    setReadOf(null);
+    asked.current++;
+    era.current++;
+  };
+
+  // the work is kept as it goes: in the account when there is one, in this browser otherwise
+  useEffect(() => {
+    if (loaded !== id) return;
+    const timer = window.setTimeout(() => {
+      writeDraft(shop.slug, id, work.now);
+      if (user) api.put(`/workshops/${shop.slug}/draft`, { challenge_id: id, state: work.now }).catch(() => undefined);
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [work.now, id, loaded, shop.slug, user]);
+
+  /** The engine's reading of a state. Nothing is recorded, and the same work is never sent twice in a row. */
+  const ask = useCallback((state: State, options?: { quiet?: boolean }): Promise<Reading | null> => {
+    const at = JSON.stringify(state);
+    const key = `${id}:${hints}:${at}`;
+    let answer = lastAsk.current?.key === key ? lastAsk.current.answer : null;
+    if (!answer) {
+      answer = api.post<Reading>(`/workshops/${shop.slug}/coach`, { challenge_id: id, state, hints_used: hints }).then(
+        (read) => read as Reading | null,
+        () => {
+          if (lastAsk.current?.key === key) lastAsk.current = null;
+          return null;
+        },
+      );
+      lastAsk.current = { key, answer };
+    }
+    // a bench that only needs the report to draw itself asks quietly: the coach speaks when the learner asks
+    if (options?.quiet) return answer;
+    const turn = ++asked.current;
+    return answer.then((read) => {
+      if (read && turn === asked.current) {
+        setReading(read);
+        setReadOf(at);
+      }
+      return read;
+    });
+  }, [shop.slug, id, hints]);
+
+  // a project is checked while it is made: each step lights up when the engine agrees
+  useEffect(() => {
+    if (!project || loaded !== id) return;
+    const timer = window.setTimeout(() => void ask(work.now), 700);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [work.now, project?.slug, loaded]);
+
+  const check = useCallback(async () => {
+    setBusy(true);
+    const mine = era.current;
+    try {
+      const checked = await api.post<Checked>(`/workshops/${shop.slug}/validate`, { challenge_id: id, state: work.now, hints_used: hints });
+      if (mine !== era.current) return;
+      // a check outranks any reading still on its way
+      asked.current++;
+      setResult(checked);
+      setReading({ ...checked.coach, verdict: checked });
+      setReadOf(JSON.stringify(work.now));
+      if (checked.saved) {
+        setSessions((all) => ({ ...all, [id]: { state: work.now, best_score: checked.best_score ?? checked.score, passed: Boolean(all[id]?.passed || checked.passed), attempts: checked.attempts ?? 1, hints_used: hints } }));
+      }
+      for (const code of checked.earned) toast(t("studio.earned", { name: tx(`studio.achievement.${code}`, code) }));
+    } catch (e) {
+      toast(e instanceof ApiError && e.status === 429 ? t("state.tooMany") : t("state.offline"), "warn");
+    } finally {
+      setBusy(false);
+    }
+  }, [shop.slug, id, work.now, hints, toast, t, tx]);
+
+  const keep = async () => {
+    setKeeping((k) => ({ ...k, busy: true }));
+    try {
+      await api.post("/projects", { workshop: shop.slug, challenge_id: id, title: keeping.title.trim() || (project?.title ?? title(challenge)), state: work.now, is_public: keeping.isPublic });
+      setKeeping((k) => ({ ...k, busy: false, done: true, open: false }));
+      toast(t("studio.kept"));
+    } catch {
+      setKeeping((k) => ({ ...k, busy: false }));
+      toast(t("state.failed"), "warn");
+    }
+  };
+
+  // ------------------------------------------------------------ keys and screen
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const typing = e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+      if (e.key === "Enter") { e.preventDefault(); void check(); }
+      else if (typing) return;
+      else if (e.key.toLowerCase() === "z" && e.shiftKey) { e.preventDefault(); redo(); }
+      else if (e.key.toLowerCase() === "z") { e.preventDefault(); undo(); }
+      else if (e.key.toLowerCase() === "y") { e.preventDefault(); redo(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [check, undo, redo]);
+  useEffect(() => {
+    const onChange = () => setFull(document.fullscreenElement === root.current);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+  const toggleFull = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void root.current?.requestFullscreen?.().catch(() => undefined);
+  };
+
+  const Bench = BENCHES[shop.kind];
+  const verdict = reading?.verdict ?? null;
+  const nowKey = useMemo(() => JSON.stringify(work.now), [work.now]);
+  const stale = Boolean(reading) && readOf !== null && readOf !== nowKey;
+  const next = challenges[challenges.findIndex((c) => c.id === id) + 1];
+  const session = sessions[id];
+  const lesson = shop.lessons[id];
+  const canKeep = Boolean(project) || challenge.level === "creative";
+  const open = (challengeId: string, slug: string | null = null) => { setId(challengeId); setProjectSlug(slug); };
+  const pathItems = useMemo(() => [
+    ...challenges.map((c) => ({ key: c.id, challenge: c.id, project: null as string | null, label: title(c), level: c.level, minutes: c.minutes ?? 0, passed: Boolean(sessions[c.id]?.passed), best: sessions[c.id]?.best_score })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  ], [challenges, sessions]);
+
+  const body = (
+    <div ref={root} data-immersive className={cx("flex flex-col bg-bg text-fg", full ? "h-dvh overflow-y-auto lg:overflow-hidden" : "lg:h-[calc(100dvh-4.05rem)]")}>
+      {/* ------------------------------------------------------------------ bar */}
+      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-2.5 text-[#F5EFE4]" style={{ background: "var(--env-deep)" }}>
+        {shop.craft && (
+          <Link href={`/crafts/${shop.craft.slug}`} className="inline-flex items-center gap-1.5 text-sm opacity-80 hover:opacity-100" aria-label={t("studio.back", { name: shop.craft.name })}>
+            <ArrowLeft size={16} aria-hidden="true" className="rtl:rotate-180" /><span className="hidden sm:inline">{shop.craft.name}</span>
+          </Link>
+        )}
+        <h1 className="display text-lg">{shop.title}</h1>
+        <select className="min-w-0 max-w-full flex-1 border border-white/25 bg-transparent px-2 py-1.5 text-sm lg:hidden [&>option]:text-black" aria-label={t("studio.exercises")}
+          value={projectSlug ? `p:${projectSlug}` : id}
+          onChange={(e) => { const v = e.target.value; if (v.startsWith("p:")) { const p = shop.projects.find((x) => x.slug === v.slice(2))!; open(p.challenge, p.slug); } else open(v); }}>
+          {pathItems.map((item, i) => <option key={item.key} value={item.challenge}>{i + 1}. {item.label}{item.passed ? " ✓" : ""}</option>)}
+          {shop.projects.map((p) => <option key={p.slug} value={`p:${p.slug}`}>{t("studio.project")}: {p.title}</option>)}
+        </select>
+        <button type="button" onClick={toggleFull} className="ms-auto inline-flex items-center gap-1.5 border border-white/25 px-2.5 py-1.5 text-sm hover:bg-white/10" aria-pressed={full}>
+          {full ? <Minimize2 size={15} aria-hidden="true" /> : <Maximize2 size={15} aria-hidden="true" />}
+          <span className="hidden sm:inline">{full ? t("studio.leaveFullscreen") : t("studio.fullscreen")}</span>
+        </button>
+      </div>
+
+      <div className={cx("grid min-h-0 flex-1", wide ? "lg:grid-cols-[15.5rem_minmax(0,1fr)_22rem]" : "lg:grid-cols-[3rem_minmax(0,1fr)_22rem]")}>
+        {/* ---------------------------------------------------------------- path */}
+        <nav className="hidden min-h-0 flex-col border-e border-line bg-card lg:flex" aria-label={t("studio.exercises")}>
+          <button type="button" onClick={() => setWide(!wide)} className="flex items-center gap-2 border-b border-line px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-muted hover:text-fg" aria-expanded={wide}>
+            {wide ? <ChevronsLeft size={16} aria-hidden="true" className="rtl:rotate-180" /> : <ChevronsRight size={16} aria-hidden="true" className="rtl:rotate-180" />}
+            {wide ? t("studio.exercises") : <span className="sr-only">{t("studio.showPath")}</span>}
+          </button>
+          <ol className="min-h-0 flex-1 overflow-y-auto">
+            {pathItems.map((item, i) => {
+              const on = item.challenge === id && !projectSlug;
+              return (
+                <li key={item.key}>
+                  <button type="button" onClick={() => open(item.challenge)} aria-current={on ? "step" : undefined} title={item.label}
+                    className={cx("flex w-full items-start gap-2.5 border-b border-line px-3 py-2.5 text-start transition-colors", on ? "bg-[var(--raise)]" : "hover:bg-[var(--raise)]")}
+                    style={on ? { boxShadow: "inset 3px 0 0 var(--env-accent)" } : undefined}>
+                    <span className={cx("mt-0.5 grid h-6 w-6 shrink-0 place-items-center text-[0.7rem] font-bold", item.passed ? "bg-[var(--env-accent)] text-white" : "border border-line text-muted")}>
+                      {item.passed ? <Check size={13} aria-label={t("studio.passedBefore")} /> : i + 1}
+                    </span>
+                    {wide && (
+                      <span className="min-w-0">
+                        <span className={cx("block text-sm leading-snug", on && "font-semibold")}>{item.label}</span>
+                        <span className="block text-xs text-muted">{tx(`difficulty.${item.level}`, item.level)}{item.minutes ? ` · ${t("unit.min", { n: item.minutes })}` : ""}</span>
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+            {shop.projects.map((p) => {
+              const on = projectSlug === p.slug;
+              return (
+                <li key={p.slug}>
+                  <button type="button" onClick={() => open(p.challenge, p.slug)} aria-current={on ? "step" : undefined} title={p.title}
+                    className={cx("flex w-full items-start gap-2.5 border-b border-line px-3 py-2.5 text-start transition-colors", on ? "bg-[var(--raise)]" : "hover:bg-[var(--raise)]")}
+                    style={on ? { boxShadow: "inset 3px 0 0 var(--env-accent2)" } : undefined}>
+                    <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center text-[var(--env-text)]"><Package size={15} aria-hidden="true" /></span>
+                    {wide && (
+                      <span className="min-w-0">
+                        <span className="block text-[0.65rem] font-semibold uppercase tracking-wider text-muted">{t("studio.project")}</span>
+                        <span className={cx("block text-sm leading-snug", on && "font-semibold")}>{p.title}</span>
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+
+        {/* ----------------------------------------------------------- workspace */}
+        <section className="flex min-h-0 min-w-0 flex-col">
+          <div className="relative lg:min-h-0 lg:flex-1 lg:overflow-hidden">
+            {loaded === id && <Bench key={`${id}:${projectSlug ?? ""}`} shop={shop} challenge={challenge} state={work.now} set={set} reading={reading} ask={ask} busy={busy} />}
+          </div>
+          <div className="sticky bottom-0 z-10 flex shrink-0 flex-wrap items-center gap-2 border-t border-line bg-card px-3 py-2.5 lg:static">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={undo} disabled={!work.past.length} title="Ctrl+Z"><Undo2 size={16} aria-hidden="true" /><span className="hidden sm:inline">{t("studio.undo")}</span><span className="sr-only sm:hidden">{t("studio.undo")}</span></button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={redo} disabled={!work.future.length} title="Ctrl+Shift+Z"><Redo2 size={16} aria-hidden="true" /><span className="hidden sm:inline">{t("studio.redo")}</span><span className="sr-only sm:hidden">{t("studio.redo")}</span></button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={reset}><RotateCcw size={16} aria-hidden="true" /><span className="hidden sm:inline">{t("studio.reset")}</span><span className="sr-only sm:hidden">{t("studio.reset")}</span></button>
+            <span className="hidden text-xs text-muted xl:inline">{t("studio.draftKept")}</span>
+            <button type="button" className="btn btn-env ms-auto" onClick={() => void check()} disabled={busy} title="Ctrl+Enter">
+              {busy ? t("studio.checking") : t("studio.check")}
+            </button>
+          </div>
+        </section>
+
+        {/* --------------------------------------------------------------- coach */}
+        <aside className="min-h-0 overflow-y-auto border-t border-line bg-card lg:border-s lg:border-t-0" aria-label={t("studio.coach")}>
+          <div className="space-y-6 p-5">
+            <div>
+              <p className="eyebrow">{project ? t("studio.project") : t("studio.brief")}</p>
+              <h2 className="mt-2 text-xl">{project ? project.title : title(challenge)}</h2>
+              <p className="mt-1 text-xs text-muted">
+                {tx(`difficulty.${project?.difficulty ?? challenge.level}`, challenge.level)}
+                {(project?.minutes ?? challenge.minutes) ? ` · ${t("unit.min", { n: (project?.minutes ?? challenge.minutes)! })}` : ""}
+                {session?.passed ? ` · ${t("studio.passedBefore")}` : session?.attempts ? ` · ${t("studio.best", { n: Math.round(session.best_score) })}` : ""}
+              </p>
+              <p className="mt-3 text-[0.95rem]">{project ? project.brief : story}</p>
+              {lesson && !project && (
+                <Link href={lesson.href} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--env-text)] underline-offset-4 hover:underline">
+                  <BookOpen size={15} aria-hidden="true" />{lesson.title}
+                </Link>
+              )}
+            </div>
+
+            {project && (
+              <div>
+                <p className="eyebrow">{t("studio.projectSteps")}</p>
+                <ol className="mt-3 space-y-3">
+                  {project.steps.map((step, i) => {
+                    const line = verdict?.criteria.find((c) => c.id === step.criterion);
+                    const proved = Boolean(line?.ok);
+                    return (
+                      <li key={step.criterion + i} className="flex gap-3">
+                        <span className={cx("mt-0.5 grid h-6 w-6 shrink-0 place-items-center text-[0.7rem] font-bold", proved ? "bg-[var(--env-accent)] text-white" : "border border-line text-muted")}>
+                          {proved ? <Check size={13} aria-label={t("studio.stepProved")} /> : i + 1}
+                        </span>
+                        {!proved && <span className="sr-only">{t("studio.stepOpen")}:</span>}
+                        <span>
+                          <span className="block text-sm font-semibold">{step.title}</span>
+                          <span className="block text-sm text-muted">{step.body}</span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            )}
+
+            {/* hints */}
+            {(challenge.hints?.length ?? 0) > 0 && (
+              <div>
+                {challenge.hints!.slice(0, hints).map((hint, i) => (
+                  <p key={i} className="mb-2 border-s-2 border-[var(--env-accent2)] ps-3 text-sm"><span className="font-semibold">{t("studio.hintN", { n: i + 1 })}.</span> {hint}</p>
+                ))}
+                {hints < challenge.hints!.length && (
+                  <button type="button" className="inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline" onClick={() => setHints(hints + 1)} title={t("studio.hintCost")}>
+                    <Lightbulb size={15} aria-hidden="true" />{t("studio.hint")} <span className="font-normal text-muted">({t("studio.hintCost")})</span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* the coach */}
+            <div aria-live="polite">
+              <p className="eyebrow">{t("studio.coach")}</p>
+              {!reading && <p className="mt-2 text-sm text-muted">{t("studio.coachIdle")}</p>}
+              {reading && verdict && (
+                <div className="mt-3 space-y-4">
+                  {stale && (
+                    <p className="flex items-start gap-2 border border-line p-2.5 text-xs text-muted"><History size={14} aria-hidden="true" className="mt-0.5 shrink-0" />{t("studio.stale")}</p>
+                  )}
+                  {(result || !project) && (
+                    <div className="flex items-center gap-3 p-3" style={{ background: stale ? "var(--raise)" : verdict.passed ? "color-mix(in srgb, var(--ok) 16%, transparent)" : "color-mix(in srgb, var(--warn) 13%, transparent)" }}>
+                      <span className="display text-3xl tabular-nums">{Math.round(verdict.score)}</span>
+                      <span className="text-sm leading-snug">
+                        <span className="block font-semibold">{reading.summary}</span>
+                        {result && <span className="block text-xs text-muted">{result.saved ? t("studio.saved") : t("studio.notSaved")}{!result.saved && <> <Link href="/login" className="underline underline-offset-2">{t("studio.signIn")}</Link></>}</span>}
+                      </span>
+                    </div>
+                  )}
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted">{t("studio.criteria")}</p>
+                    <ul className="mt-2 space-y-2.5">
+                      {verdict.criteria.map((c) => {
+                        const tone = c.ok ? "var(--env-accent)" : "var(--warn)";
+                        return (
+                          <li key={c.id}>
+                            <div className="flex items-baseline justify-between gap-2 text-sm">
+                              <span className="flex items-center gap-1.5">
+                                {c.ok ? <Check size={14} aria-hidden="true" style={{ color: tone }} /> : <X size={14} aria-hidden="true" style={{ color: tone }} />}
+                                {reading.labels[c.id] ?? c.id}
+                                {challenge.mustPass.includes(c.id) && <span className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted">{t("studio.required")}</span>}
+                              </span>
+                              <span className="shrink-0 text-xs tabular-nums text-muted">{Math.round(c.earned)} / {Math.round(c.weight)}</span>
+                            </div>
+                            <div className="mt-1 h-1.5" style={{ background: `color-mix(in srgb, ${tone} 20%, transparent)` }}>
+                              <div className="h-full transition-[width] duration-500" style={{ width: `${c.weight ? (c.earned / c.weight) * 100 : 0}%`, background: tone }} />
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                  {reading.findings.length > 0 && (
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted">{t("studio.found")}</p>
+                      <ul className="mt-2 space-y-3">
+                        {reading.findings.map((f, i) => (
+                          <li key={f.key + i} className="border-s-2 ps-3 text-sm" style={{ borderColor: f.required ? "var(--warn)" : "var(--line)" }}>
+                            <p>{f.text}</p>
+                            {f.fix && <p className="mt-1 text-muted"><span className="font-semibold text-fg">{t("studio.how")}:</span> {f.fix}</p>}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {reading.learn && (
+                    <div className="border border-line p-3">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted">{t("studio.learned")}</p>
+                      <p className="mt-1 text-[0.95rem]">{reading.learn}</p>
+                      <p className="mt-2 text-xs text-muted">{t("studio.notProof")}</p>
+                    </div>
+                  )}
+                  {result?.passed && next && !project && (
+                    <button type="button" className="btn w-full justify-center" onClick={() => open(next.id)}>{t("studio.nextExercise")}: {title(next)}<ArrowRight size={16} aria-hidden="true" className="rtl:rotate-180" /></button>
+                  )}
+                  {reading.lesson && !verdict.passed && (
+                    <Link href={reading.lesson.href} className="flex items-center gap-2 border border-line p-3 text-sm hover:border-fg">
+                      <BookOpen size={16} aria-hidden="true" className="shrink-0 text-[var(--env-text)]" />
+                      <span><span className="block text-xs text-muted">{t("studio.taughtIn")}</span><span className="font-semibold">{reading.lesson.title}</span></span>
+                    </Link>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* keep it */}
+            {canKeep && (
+              <div className="border-t border-line pt-5">
+                <p className="eyebrow">{t("studio.keep")}</p>
+                <p className="mt-2 text-sm text-muted">{t("studio.keepBody")}</p>
+                {!user ? (
+                  <Link href="/login" className="btn btn-sm mt-3">{t("studio.signIn")}</Link>
+                ) : keeping.done ? (
+                  <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-[var(--env-text)]"><Check size={15} aria-hidden="true" />{t("studio.kept")} <Link href="/dashboard#projects" className="underline underline-offset-4">{t("nav.dashboard")}</Link></p>
+                ) : (
+                  <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); void keep(); }}>
+                    <div>
+                      <label className="label" htmlFor="piece-title">{t("studio.pieceTitle")}</label>
+                      <input id="piece-title" className="field" maxLength={120} value={keeping.title} placeholder={project?.title ?? title(challenge)} onChange={(e) => setKeeping({ ...keeping, title: e.target.value })} />
+                    </div>
+                    <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={keeping.isPublic} onChange={(e) => setKeeping({ ...keeping, isPublic: e.target.checked })} />{t("studio.public")}</label>
+                    <button className="btn btn-sm" disabled={keeping.busy}>{t("studio.keep")}</button>
+                  </form>
+                )}
+              </div>
+            )}
+
+            {(shop.challenge_skills[id]?.length ?? 0) > 0 && (
+              <div className="border-t border-line pt-5">
+                <p className="eyebrow">{t("studio.skills")}</p>
+                <ul className="mt-2 flex flex-wrap gap-1.5">{shop.challenge_skills[id].map((s) => <li key={s} className="chip">{s}</li>)}</ul>
+              </div>
+            )}
+            <p className="border-t border-line pt-5 text-xs text-muted"><span className="font-semibold text-fg">{t("studio.cannot")}.</span> {shop.limitation}</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+
+  return shop.craft ? <EnvScope env={shop.craft.environment}>{body}</EnvScope> : body;
+}

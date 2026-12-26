@@ -241,3 +241,8 @@ button.chip:hover { border-color: var(--fg); }
 }
 
 .field-sm { width: auto; padding-block: 0.45rem; font-size: 0.9rem; }
+
+/* A studio is a workplace: on a wide screen it fills the window and the page ends there. */
+@media (min-width: 64rem) {
+  body:has([data-immersive]) footer { display: none; }
+}
