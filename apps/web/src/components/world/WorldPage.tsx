@@ -287,8 +287,14 @@ export async function WorldPage({ world }: { world: World }) {
             </Section>
           )}
 
-          {world.workshops.map((shop) => (
-            <Section key={shop.slug} id="studio" title={shop.title} body={shop.description}>
+          {world.workshops.map((shop, i) => (
+            // the page's own links point at #studio: the first bench answers, the others are named
+            <Section
+              key={shop.slug}
+              id={i === 0 ? "studio" : `studio-${shop.slug}`}
+              title={shop.title}
+              body={shop.description}
+            >
               <p className="border-s-2 border-[var(--warn)] ps-3 text-sm">
                 <span className="font-semibold">{t("world.studioCannot")}.</span>{" "}
                 <span className="text-muted">{shop.limitation}</span>
