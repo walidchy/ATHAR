@@ -167,6 +167,22 @@ def me(user: MaybeUser):
     return {"user": user_payload(user) if user else None}
 
 
+@router.get("/options")
+def options():
+    """What this install offers at its door, so the pages can say what will really happen.
+
+    `mail` tells whether a link can be sent at all. `demo` lists the demo accounts of a local
+    install; a production install refuses to start while they exist, and gets an empty list.
+    """
+    s = get_settings()
+    demo: list[dict] = []
+    if s.seed_demo_accounts and not s.is_production:
+        from app.services.content import DEMO_ACCOUNTS
+
+        demo = [{"email": email, "password": password, "name": name, "roles": list(roles)} for email, password, name, roles in DEMO_ACCOUNTS]
+    return {"mail": bool(s.smtp_host), "demo": demo}
+
+
 @router.post("/verify-email")
 def verify_email(body: TokenIn, request: Request, db: Db):
     limit(request, "token", 20, 600)
