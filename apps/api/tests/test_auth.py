@@ -30,6 +30,24 @@ def test_register_opens_a_session_and_queues_a_confirmation_mail(admin):
     assert client.post(f"{API}/auth/verify-email", json={"token": token}).status_code == 400
 
 
+def test_the_door_says_what_this_install_really_does(monkeypatch):
+    client = TestClient(app)
+    door = client.get(f"{API}/auth/options").json()
+    # no mail server in the tests: the pages must not promise a message
+    assert door["mail"] is False
+    assert [a["email"] for a in door["demo"]] == ["admin@athar.example", "reviewer@athar.example", "artisan@athar.example", "learner@athar.example"]
+    # what it lists really opens: a demo account is never advertised with a password that fails
+    for account in door["demo"]:
+        signed = TestClient(app).post(f"{API}/auth/login", json={"email": account["email"], "password": account["password"]})
+        assert signed.status_code == 200 and signed.json()["roles"] == sorted(account["roles"]) and signed.json()["is_demo"] is True
+
+    from app.api.v1 import auth
+
+    live = Settings(app_env="production", session_secret="s" * 40, cookie_secure=True, seed_demo_accounts=False, smtp_host="mail.tests.example")
+    monkeypatch.setattr(auth, "get_settings", lambda: live)
+    assert client.get(f"{API}/auth/options").json() == {"mail": True, "demo": []}
+
+
 def test_register_refuses_a_weak_password_and_a_second_account_on_one_address():
     client = TestClient(app)
     weak = client.post(f"{API}/auth/register", json={"full_name": "Weak One", "email": "weak@tests.example", "password": "short"})
