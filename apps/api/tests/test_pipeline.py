@@ -183,10 +183,12 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
     glazed = [p for p in board["wall"] if p["done"]]
     assert {p["href"] for p in glazed} == {f"/learn/{slug}/recording", f"/workshops/{bench['slug']}?challenge=order", f"/workshops/{bench['slug']}?challenge=tools"}
     assert all(p["at"] and p["score"] == 100 for p in glazed)
+    # the lesson and the bench keep the recording's French; the names of the two exercises are ATHAR's own words, in the reader's English
+    assert {(p["kind"], p["language"], p["within_language"]) for p in glazed} == {("lesson", "fr", "fr"), ("challenge", "en", "fr")}
     mine = next(c for c in board["courses"] if c["slug"] == slug)
     assert mine["percent"] == 100 and mine["completed"] is True
     skill = next(s for s in learner.get(f"{API}/skills").json() if s["slug"] == f"follow-{source_id[:8]}")
-    assert skill["mastery"] > 0.8 and skill["state"] == "solid"
+    assert skill["mastery"] > 0.8 and skill["state"] == "solid" and skill["language"] == "fr"
     assert "keeper" in [a["code"] for a in artisan.get(f"{API}/dashboard").json()["achievements"]] 
 
     # 11 — the artisan changes their mind: everything goes, at once

@@ -214,7 +214,7 @@ def test_finishing_a_course_shows_on_the_dashboard_and_in_the_skills():
     assert sorted(t["ref"] for t in board["tiles"]) == sorted(["over-under", "the-walking-line", "the-cloth-tells", "there-and-back"])
     skills = [s for s in client.get(f"{API}/skills").json() if s["craft_slug"] == "hand-weaving"]
     assert skills and all(0 <= s["mastery"] <= 1 and s["proven"] <= s["tried"] <= s["exercises"] for s in skills)
-    assert any(s["proven"] > 0 for s in skills) and all(s["state"] in ("solid", "growing", "untouched") for s in skills)
+    assert any(s["proven"] > 0 for s in skills) and all(s["state"] in ("solid", "growing", "untouched") and s["language"] == "en" for s in skills)
     # the public list shows the same course as done for this learner only
     mine = next(c for c in client.get(f"{API}/courses").json() if c["slug"] == "reading-a-cloth")
     assert mine["progress"]["percent"] == 100 and len(mine["progress"]["completed_lessons"]) == 4
@@ -273,7 +273,7 @@ def test_the_wall_lists_everything_open_today_and_what_was_proved():
     # the open bench and the open loom have nothing to pass, so they are not pieces of the wall
     assert len(exercises) == 6 + 4 + 5 and not any("free" in p["href"] for p in exercises)
     assert {p["craft_slug"] for p in empty} == {"zellige-fes", "cedar-woodwork", "hand-weaving"}
-    assert all(p["title"] and p["within"] and p["language"] == "en" and p["href"].startswith(("/learn/", "/workshops/")) for p in empty)
+    assert all(p["title"] and p["within"] and p["language"] == p["within_language"] == "en" and p["href"].startswith(("/learn/", "/workshops/")) for p in empty)
     assert {p["within"] for p in exercises} == {"Zellige Studio", "Joinery Studio", "Loom Studio"}
     assert {p["within"] for p in lessons} == {"The geometry of a wall", "A joint that holds", "Reading a cloth"}
     pass_quiz(client, "reading-a-cloth", "over-under")
