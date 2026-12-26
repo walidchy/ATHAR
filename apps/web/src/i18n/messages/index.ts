@@ -5,11 +5,12 @@ import { common } from "./common";
 import { figure } from "./figure";
 import { landing } from "./landing";
 import { learn } from "./learn";
+import { pages } from "./pages";
 import { space } from "./space";
 import { studio } from "./studio";
 import { world } from "./world";
 
-export const MESSAGES = { ...common, landing, atlas, world, studio, auth, figure, learn, space } as const;
+export const MESSAGES = { ...common, landing, atlas, world, studio, auth, figure, learn, space, pages } as const;
 
 export type Messages = Picked<typeof MESSAGES>;
 export type Key = Paths<Messages>;
