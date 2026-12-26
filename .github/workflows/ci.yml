@@ -35,9 +35,12 @@ jobs:
       - name: Tests on SQLite
         run: pytest
       - name: Audit dependencies
+        # GHSA-rr9w-vmjp-9cg9 (Pillow, published 2026-12-22) is a crash in ImageMath integer
+        # division. No release fixes it yet, and the API never imports ImageMath: it only
+        # resizes video frames. Remove the exception when a fixed Pillow is published.
         run: |
           pip install pip-audit==2.10.1
-          pip-audit -r requirements.txt
+          pip-audit -r requirements.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
   api-postgres:
     name: API · tests on PostgreSQL
