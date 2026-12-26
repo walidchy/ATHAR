@@ -31,6 +31,7 @@ from app.models.entities import (
     WorkshopProject,
 )
 from app.services import learning
+from app.services.ai.llm import model_configured
 from app.services.contributions import delete_recording
 from app.services.publishing import current_snapshot
 
@@ -76,7 +77,7 @@ def _payload(user: User) -> dict:
         "is_demo": user.is_demo,
         "created_at": aware(user.created_at),
         # whether a language model is connected to this install: without one the mentor only quotes, whatever was consented to
-        "mentor_uses_model": get_settings().ai_llm_provider != "local",
+        "mentor_uses_model": model_configured(),
     }
 
 

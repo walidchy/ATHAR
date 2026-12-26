@@ -31,7 +31,7 @@ from app.models.entities import (
     User,
 )
 from app.services.ai.embeddings import get_embedder
-from app.services.ai.llm import LLMError, ask_llm
+from app.services.ai.llm import LLMError, ask_llm, model_configured
 from app.services.publishing import current_snapshot
 from app.services.retrieval.search import Hit, search
 from app.services.retrieval.text import fold, is_arabic, sentences, stem, tokens
@@ -461,7 +461,7 @@ def reply(db: Session, user: User, question: str, mode: str, lang: Lang, scope: 
 def engine_info() -> dict[str, Any]:
     s = get_settings()
     return {
-        "answers": s.ai_llm_provider if s.ai_llm_provider != "local" else "quotes",
+        "answers": s.ai_llm_provider if model_configured() else "quotes",
         "embeddings": get_embedder().name,
     }
 

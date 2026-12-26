@@ -130,6 +130,18 @@ class AnthropicLLM:
         return Completion(data, response.model, response.usage.input_tokens, response.usage.output_tokens)
 
 
+def model_configured() -> bool:
+    """Whether this install may hand a question to a language model.
+
+    People are told this before they type (the privacy page, their profile), so it may only be
+    wrong in one direction: it is false only when `get_llm` cannot return a model.
+    """
+    s = get_settings()
+    if s.ai_llm_provider == "openai_compatible":
+        return bool(s.llm_api_base_url and s.llm_model)
+    return s.ai_llm_provider == "anthropic"
+
+
 def get_llm() -> OpenAICompatibleLLM | AnthropicLLM | None:
     s = get_settings()
     if s.ai_llm_provider == "openai_compatible" and s.llm_api_base_url and s.llm_model:

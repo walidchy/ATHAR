@@ -38,6 +38,8 @@ def test_the_door_says_what_this_install_really_does(monkeypatch):
     door = client.get(f"{API}/auth/options").json()
     # no mail server in the tests: the pages must not promise a message
     assert door["mail"] is False
+    # and no language model: the privacy page must not say that a question is sent to one
+    assert door["model"] is False
     assert [a["email"] for a in door["demo"]] == [
         "admin@athar.example",
         "reviewer@athar.example",
@@ -56,6 +58,7 @@ def test_the_door_says_what_this_install_really_does(monkeypatch):
         )
 
     from app.api.v1 import auth
+    from app.services.ai import llm
 
     live = Settings(
         app_env="production",
@@ -63,9 +66,11 @@ def test_the_door_says_what_this_install_really_does(monkeypatch):
         cookie_secure=True,
         seed_demo_accounts=False,
         smtp_host="mail.tests.example",
+        ai_llm_provider="anthropic",
     )
     monkeypatch.setattr(auth, "get_settings", lambda: live)
-    assert client.get(f"{API}/auth/options").json() == {"mail": True, "demo": []}
+    monkeypatch.setattr(llm, "get_settings", lambda: live)
+    assert client.get(f"{API}/auth/options").json() == {"mail": True, "model": True, "demo": []}
 
 
 def test_register_refuses_a_weak_password_and_a_second_account_on_one_address():
