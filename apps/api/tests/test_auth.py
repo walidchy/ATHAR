@@ -4,8 +4,10 @@ import re
 from pathlib import Path
 
 import pytest
+from fastapi import Request
 from fastapi.testclient import TestClient
 
+from app.core import deps
 from app.core.config import Settings
 from app.core.security import hash_password, validate_external_url, verify_password
 from app.main import app
@@ -276,6 +278,25 @@ def test_an_empty_secret_is_never_used_to_sign_a_session():
     assert Settings(session_secret="  ").session_secret == Settings.model_fields["session_secret"].default
     with pytest.raises(ValueError, match="SESSION_SECRET"):
         Settings(app_env="production", session_secret="", cookie_secure=True, seed_demo_accounts=False)
+
+
+@pytest.mark.parametrize(
+    ("trust", "proxies", "forwarded", "expected"),
+    [
+        (False, 1, "203.0.113.9", "10.0.0.5"),  # no proxy: the header is only the visitor's word
+        (True, 1, "203.0.113.9", "203.0.113.9"),
+        (True, 1, "198.51.100.1, 203.0.113.9", "203.0.113.9"),  # the visitor sent an address of their own
+        (True, 2, "198.51.100.1, 203.0.113.9, 192.0.2.44", "203.0.113.9"),  # a second proxy in front
+        (True, 2, "203.0.113.9", "10.0.0.5"),  # shorter than two proxies would have made it
+        (True, 1, None, "10.0.0.5"),
+    ],
+)
+def test_the_visitor_address_is_the_one_a_proxy_wrote(monkeypatch, trust, proxies, forwarded, expected):
+    settings = Settings(trust_proxy_headers=trust, trusted_proxy_count=proxies)
+    monkeypatch.setattr(deps, "get_settings", lambda: settings)
+    headers = [] if forwarded is None else [(b"x-forwarded-for", forwarded.encode())]
+    request = Request({"type": "http", "headers": headers, "client": ("10.0.0.5", 40000)})
+    assert deps.client_ip(request) == expected
 
 
 def test_production_refuses_development_settings():
