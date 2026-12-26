@@ -178,8 +178,11 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
     # 10 — progress is what was really done
     board = learner.get(f"{API}/dashboard").json()
     assert {t["ref"] for t in board["tiles"]} == {"recording", f"{bench['slug']}/order", f"{bench['slug']}/tools"}
-    # the two exercises cut from the recording are listed by name
+    # the two exercises cut from the recording are listed by name, and they are three pieces of this learner's wall
     assert {t["label"] for t in board["tiles"] if t["kind"] == "challenge"} == {"Put the gestures back in order", "Give each gesture its tool"}
+    glazed = [p for p in board["wall"] if p["done"]]
+    assert {p["href"] for p in glazed} == {f"/learn/{slug}/recording", f"/workshops/{bench['slug']}?challenge=order", f"/workshops/{bench['slug']}?challenge=tools"}
+    assert all(p["at"] and p["score"] == 100 for p in glazed)
     mine = next(c for c in board["courses"] if c["slug"] == slug)
     assert mine["percent"] == 100 and mine["completed"] is True
     skill = next(s for s in learner.get(f"{API}/skills").json() if s["slug"] == f"follow-{source_id[:8]}")

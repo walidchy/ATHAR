@@ -109,6 +109,8 @@ def dashboard(user: CurrentUser, db: Db, lang: Lang):
     achievements = {a.code: aware(a.earned_at) for a in db.scalars(select(Achievement).where(Achievement.user_id == user.id))}
     return {
         "courses": courses, "skills": skills, "tiles": tiles,
+        # the whole wall: every lesson and exercise open today, proved or not yet
+        "wall": learning.wall(db, user, lang),
         "recommendations": learning.recommend(db, user, lang),
         "achievements": [{"code": c, "earned_at": achievements.get(c)} for c in learning.ACHIEVEMENTS],
         "projects": db.scalar(select(func.count()).select_from(WorkshopProject).where(WorkshopProject.user_id == user.id)) or 0,
