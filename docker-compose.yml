@@ -1,75 +1,53 @@
+# The whole platform on one machine, to look around:
+#
+#   docker compose up --build
+#
+# then open http://localhost:3010. It runs in development mode, with the demo accounts
+# listed in the README, and only this machine can reach it. A real deployment needs its
+# own secret, HTTPS and no demo accounts: see docs/deployment/DEPLOYMENT.md.
+
 services:
   postgres:
-    image: pgvector/pgvector:pg16
-    container_name: athar-postgres
-    restart: unless-stopped
+    image: postgres:17-alpine
     environment:
       POSTGRES_USER: athar
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-athar_local_password}
       POSTGRES_DB: athar
-    ports:
-      - "5432:5432"
     volumes:
       - athar_pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U athar -d athar"]
       interval: 5s
       timeout: 5s
-      retries: 10
-
-  redis:
-    image: redis:7-alpine
-    container_name: athar-redis
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+      retries: 12
 
   api:
     build:
-      context: ./apps/api
-      dockerfile: Dockerfile
-    container_name: athar-api
-    restart: unless-stopped
+      context: .
+      dockerfile: apps/api/Dockerfile
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_healthy
     environment:
-      APP_ENV: ${APP_ENV:-development}
       DATABASE_URL: postgresql+psycopg://athar:${POSTGRES_PASSWORD:-athar_local_password}@postgres:5432/athar
-      REDIS_URL: redis://redis:6379/0
-      SESSION_SECRET: ${SESSION_SECRET:-change-this-in-production}
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
-      AI_LLM_PROVIDER: ${AI_LLM_PROVIDER:-local}
-      AI_EMBEDDING_PROVIDER: ${AI_EMBEDDING_PROVIDER:-local}
-      LLM_API_BASE_URL: ${LLM_API_BASE_URL:-}
-      LLM_API_KEY: ${LLM_API_KEY:-}
-      LLM_MODEL: ${LLM_MODEL:-}
-      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+      FRONTEND_URL: http://localhost:3010
+      CORS_ORIGINS: http://localhost:3010,http://127.0.0.1:3010
+      # No Ollama in these containers: search uses the built-in embedder.
+      AI_EMBEDDING_PROVIDER: local
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8010:8010"
     volumes:
-      - athar_storage:/app/storage
+      - athar_storage:/srv/apps/api/storage
 
   web:
     build:
-      context: ./apps/web
-      dockerfile: Dockerfile
-    container_name: athar-web
-    restart: unless-stopped
+      context: .
+      dockerfile: apps/web/Dockerfile
     depends_on:
-      - api
-    environment:
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+      api:
+        condition: service_healthy
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3010:3010"
 
 volumes:
   athar_pgdata:
