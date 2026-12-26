@@ -39,6 +39,8 @@ const MOVED: [from: string, to: string][] = [
 ];
 
 const nextConfig: NextConfig = {
+  // The container image asks for a server that carries only what it uses.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   reactStrictMode: true,
   poweredByHeader: false,
   images: { unoptimized: true },
