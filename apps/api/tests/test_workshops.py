@@ -123,6 +123,9 @@ def test_projects_are_scored_by_the_server_and_private_by_default(visitor):
     assert made.status_code == 201
     project = made.json()
     assert project["score"] == good["score"] and project["passed"] is True and project["is_public"] is False
+    # a kept piece says where it was made, in the reader's language
+    assert (project["bench"], project["exercise"], project["kind"], project["craft_slug"]) == ("Zellige Studio", "Set the eight almonds", "zellige", "zellige-fes")
+    assert owner.get(f"{API}/projects?lang=fr").json()[0]["exercise"] != "Set the eight almonds"
     assert other.get(f"{API}/projects/{project['id']}").status_code == 404
     assert other.patch(f"{API}/projects/{project['id']}", json={"title": "stolen"}).status_code == 404
     assert other.delete(f"{API}/projects/{project['id']}").status_code == 404
@@ -134,5 +137,6 @@ def test_projects_are_scored_by_the_server_and_private_by_default(visitor):
     slug = owner.get(f"{API}/users/me/profile").json()["portfolio_slug"]
     shown = visitor.get(f"{API}/portfolios/{slug}").json()
     assert [p["title"] for p in shown["projects"]] == ["Emptied"] and shown["name"] == "Maker One"
+    assert shown["projects"][0]["bench"] == "Zellige Studio" and shown["projects"][0]["state"] == {"tiles": good["tiles"]}
     assert owner.delete(f"{API}/projects/{project['id']}").status_code == 204
     assert owner.get(f"{API}/projects").json() == []
