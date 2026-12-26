@@ -20,6 +20,7 @@ from app.core.security import (
     verify_password,
 )
 from app.models.entities import AuthToken, Role, User, UserProfile, UserSession
+from app.services.ai.llm import model_configured
 
 router = APIRouter(prefix="/auth", tags=["Accounts"])
 
@@ -208,8 +209,10 @@ def me(user: MaybeUser):
 def options():
     """What this install offers at its door, so the pages can say what will really happen.
 
-    `mail` tells whether a link can be sent at all. `demo` lists the demo accounts of a local
-    install; a production install refuses to start while they exist, and gets an empty list.
+    `mail` tells whether a link can be sent at all. `model` tells whether a language model is
+    connected: without one the mentor quotes the lessons and no question leaves this server.
+    `demo` lists the demo accounts of a local install; a production install refuses to start
+    while they exist, and gets an empty list.
     """
     s = get_settings()
     demo: list[dict] = []
@@ -220,7 +223,7 @@ def options():
             {"email": email, "password": password, "name": name, "roles": list(roles)}
             for email, password, name, roles in DEMO_ACCOUNTS
         ]
-    return {"mail": bool(s.smtp_host), "demo": demo}
+    return {"mail": bool(s.smtp_host), "model": model_configured(), "demo": demo}
 
 
 @router.post("/verify-email")

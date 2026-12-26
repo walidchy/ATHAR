@@ -156,6 +156,31 @@ def test_a_learner_who_says_no_is_never_sent_to_a_language_model(monkeypatch):
     assert ask(client, question)["engine"] == "model-under-test" and len(sent) == 2
 
 
+@pytest.mark.parametrize(
+    "configured,expected",
+    [
+        ({}, False),
+        ({"ai_llm_provider": "openai_compatible"}, False),
+        ({"ai_llm_provider": "openai_compatible", "llm_api_base_url": "http://127.0.0.1:9/v1"}, False),
+        (
+            {"ai_llm_provider": "openai_compatible", "llm_api_base_url": "http://127.0.0.1:9/v1", "llm_model": "m"},
+            True,
+        ),
+        ({"ai_llm_provider": "anthropic"}, True),
+    ],
+)
+def test_people_are_told_no_model_is_connected_only_when_none_can_be_used(monkeypatch, configured, expected):
+    from app.core.config import Settings
+    from app.services.ai import llm
+
+    settings = Settings(_env_file=None, **configured)
+    monkeypatch.setattr(llm, "get_settings", lambda: settings)
+    assert llm.model_configured() is expected
+    # the privacy page and the profile repeat this answer: "no model" must mean that nothing can be sent
+    if not expected:
+        assert llm.get_llm() is None
+
+
 def test_review_my_mistake_goes_back_to_the_last_wrong_answer():
     client, _ = new_account()
     nothing = client.post(f"{API}/tutor/ask", json={"mode": "mistake"}).json()["message"]
