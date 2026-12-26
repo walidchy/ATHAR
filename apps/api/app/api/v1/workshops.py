@@ -7,7 +7,6 @@ from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import func, select
 
-from app.core.clock import aware
 from app.core.deps import CurrentUser, Db, Lang, MaybeUser, limit
 from app.core.i18n import pick, pick_all
 from app.core.security import clean_text
@@ -182,12 +181,6 @@ def coach_me(slug: str, body: AttemptIn, db: Db, lang: Lang, user: MaybeUser, re
 # ------------------------------------------------------------------ projects
 
 
-def _project(p: WorkshopProject, full: bool = False) -> dict[str, Any]:
-    data = {"id": p.id, "title": p.title, "workshop": p.simulation_slug, "challenge_id": p.challenge_id, "score": p.score, "passed": p.passed,
-            "is_public": p.is_public, "updated_at": aware(p.updated_at)}
-    return data | {"state": p.state} if full else data
-
-
 def _own(db: Db, user: CurrentUser, project_id: str) -> WorkshopProject:
     row = db.get(WorkshopProject, project_id)
     if row is None or row.user_id != user.id:
@@ -196,12 +189,14 @@ def _own(db: Db, user: CurrentUser, project_id: str) -> WorkshopProject:
 
 
 @router.get("/projects")
-def projects(user: CurrentUser, db: Db):
-    return [_project(p, True) for p in db.scalars(select(WorkshopProject).where(WorkshopProject.user_id == user.id).order_by(WorkshopProject.updated_at.desc()))]
+def projects(user: CurrentUser, db: Db, lang: Lang):
+    names = learning.benches(db, lang)
+    rows = db.scalars(select(WorkshopProject).where(WorkshopProject.user_id == user.id).order_by(WorkshopProject.updated_at.desc()))
+    return [learning.piece_card(p, names, True) for p in rows]
 
 
 @router.post("/projects", status_code=status.HTTP_201_CREATED)
-def create_project(body: ProjectIn, user: CurrentUser, db: Db):
+def create_project(body: ProjectIn, user: CurrentUser, db: Db, lang: Lang):
     if (db.scalar(select(func.count()).select_from(WorkshopProject).where(WorkshopProject.user_id == user.id)) or 0) >= 200:
         raise HTTPException(409, "Too many projects.")
     sim = live(db, body.workshop)
@@ -210,16 +205,16 @@ def create_project(body: ProjectIn, user: CurrentUser, db: Db):
                           score=verdict["score"], passed=verdict["passed"], is_public=body.is_public)
     db.add(row)
     db.commit()
-    return _project(row, True)
+    return learning.piece_card(row, learning.benches(db, lang), True)
 
 
 @router.get("/projects/{project_id}")
-def project(project_id: str, user: CurrentUser, db: Db):
-    return _project(_own(db, user, project_id), True)
+def project(project_id: str, user: CurrentUser, db: Db, lang: Lang):
+    return learning.piece_card(_own(db, user, project_id), learning.benches(db, lang), True)
 
 
 @router.patch("/projects/{project_id}")
-def edit_project(project_id: str, body: ProjectEdit, user: CurrentUser, db: Db):
+def edit_project(project_id: str, body: ProjectEdit, user: CurrentUser, db: Db, lang: Lang):
     row = _own(db, user, project_id)
     if body.title is not None:
         row.title = clean_text(body.title, 120)
@@ -229,7 +224,7 @@ def edit_project(project_id: str, body: ProjectEdit, user: CurrentUser, db: Db):
         verdict = judge(live(db, row.simulation_slug), row.challenge_id, bounded(body.state))
         row.state, row.score, row.passed = body.state, verdict["score"], verdict["passed"]
     db.commit()
-    return _project(row, True)
+    return learning.piece_card(row, learning.benches(db, lang), True)
 
 
 @router.delete("/projects/{project_id}", status_code=status.HTTP_204_NO_CONTENT)

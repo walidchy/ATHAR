@@ -25,6 +25,7 @@ from app.models.entities import (
     SkillEvidence,
     Source,
     User,
+    WorkshopProject,
 )
 from app.services.publishing import current_snapshot, usable
 from app.services.simulations import registry
@@ -107,6 +108,28 @@ def exercises(db: Session, lang: str) -> list[dict[str, Any]]:
                         "level": ch.get("level", "beginner"), "minutes": ch.get("minutes") or 0, "craft_id": sim.craft_id,
                         "href": f"/workshops/{sim.slug}?challenge={ch['id']}"})
     return out
+
+
+def benches(db: Session, lang: str) -> dict[str, dict[str, Any]]:
+    """Every bench by its slug: its name, its kind, its craft, and the name of each of its exercises, the open one included."""
+    crafts = {c.id: c.slug for c in db.scalars(select(Craft))}
+    return {
+        sim.slug: {"title": pick(sim.title, lang), "kind": sim.kind, "craft_slug": crafts.get(sim.craft_id),
+                   "exercises": {ch["id"]: pick(ch.get("title"), lang) or ch["id"] for ch in registry.definition(sim)["challenges"]}}
+        for sim in db.scalars(select(SimulationDefinition))
+    }
+
+
+def piece_card(piece: WorkshopProject, names: dict[str, dict[str, Any]], full: bool = False) -> dict[str, Any]:
+    """A piece of work somebody kept, with the bench and the exercise it was made on. `full` adds the work itself."""
+    bench = names.get(piece.simulation_slug, {})
+    data = {
+        "id": piece.id, "title": piece.title, "workshop": piece.simulation_slug, "challenge_id": piece.challenge_id,
+        "bench": bench.get("title", piece.simulation_slug), "exercise": bench.get("exercises", {}).get(piece.challenge_id, piece.challenge_id),
+        "kind": bench.get("kind"), "craft_slug": bench.get("craft_slug"),
+        "score": piece.score, "passed": piece.passed, "is_public": piece.is_public, "updated_at": aware(piece.updated_at),
+    }
+    return data | {"state": piece.state} if full else data
 
 
 def passed_exercises(db: Session, user: User) -> dict[tuple[str, str], SimulationSession]:

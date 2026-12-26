@@ -30,6 +30,7 @@ from app.models.entities import (
     UserProfile,
     WorkshopProject,
 )
+from app.services import learning
 from app.services.contributions import delete_recording
 from app.services.publishing import current_snapshot
 
@@ -167,11 +168,8 @@ def public_portfolio(slug: str, db: Db, lang: Lang):
         snap = current_snapshot(db, course) if course else None
         if snap:
             finished.append({"slug": course.slug, "title": pick(snap["title"], lang), "completed_at": aware(enrollment.completed_at)})
+    names = learning.benches(db, lang)
     return {
-        "name": user.full_name, "bio": profile.bio, "region": profile.region, "courses": finished,
-        "projects": [
-            {"id": p.id, "title": p.title, "workshop": p.simulation_slug, "challenge_id": p.challenge_id, "state": p.state,
-             "score": p.score, "passed": p.passed, "updated_at": aware(p.updated_at)}
-            for p in projects
-        ],
+        "name": user.full_name, "bio": profile.bio, "region": profile.region, "interests": profile.interests, "courses": finished,
+        "projects": [learning.piece_card(p, names, True) for p in projects],
     }
