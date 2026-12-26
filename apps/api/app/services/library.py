@@ -11,7 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import content_root
-from app.core.i18n import pick, pick_all
+from app.core.i18n import pick, pick_all, served
 from app.models.entities import (
     Course,
     Craft,
@@ -118,7 +118,8 @@ def course_card(course: Course, snap: dict[str, Any], lang: str) -> dict[str, An
     return {
         "id": course.id, "slug": course.slug, "title": pick(snap["title"], lang), "description": pick(snap["description"], lang),
         "difficulty": snap["difficulty"], "minutes": sum(l["minutes"] for l in lessons), "lesson_count": len(lessons),
-        "languages": snap["languages"], "origin": course.origin, "version": course.published_version,
+        "languages": snap["languages"], "served_language": served(snap["languages"], lang),
+        "origin": course.origin, "version": course.published_version,
         "workshop_slug": snap.get("workshop_slug"), "craft_id": course.craft_id,
         # the lessons in order, so a page can send a learner straight to the one they were in
         "outline": [{"id": l["id"], "slug": l["slug"]} for l in lessons],
