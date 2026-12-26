@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronDown, Languages, LogOut, Menu as MenuIcon, Moon, Sun, UserRound, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
-import { useTheme } from "@/components/Providers";
+import { useMissing, useTheme } from "@/components/Providers";
 import { LOCALES, LOCALE_NAMES, type Locale } from "@/i18n";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
@@ -138,6 +138,7 @@ export function Header() {
   const { theme, setTheme } = useTheme();
   const path = usePathname();
   const router = useRouter();
+  const missing = useMissing();
   const [drawer, setDrawer] = useState(false);
   useEffect(() => setDrawer(false), [path]);
   // the drawer belongs to narrow screens: a window widened past them leaves it behind
@@ -147,8 +148,8 @@ export function Header() {
     wide.addEventListener("change", shut);
     return () => wide.removeEventListener("change", shut);
   }, []);
-  // signing in from any page comes back to it; from the landing page there is nothing to come back to
-  const back = path && path !== "/" ? path : "";
+  // signing in from a page comes back to it; the landing page and a missing page are nowhere to come back to
+  const back = path && path !== "/" && !missing ? path : "";
   useEffect(() => {
     document.body.style.overflow = drawer ? "hidden" : "";
     return () => {
