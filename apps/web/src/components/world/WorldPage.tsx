@@ -5,6 +5,7 @@ import { Star } from "@/components/Logo";
 import { WorldCard } from "@/components/WorldCard";
 import { WorldMap } from "@/components/world/WorldMap";
 import { Crumbs, EnvPanel, EnvScope, LevelMark, Meter } from "@/components/ui";
+import { signInHref } from "@/lib/door";
 import { clock, cx } from "@/lib/format";
 import { getI18n } from "@/lib/server";
 import type { PathItem, World } from "@/lib/types";
@@ -90,7 +91,7 @@ export async function WorldPage({ world }: { world: World }) {
                   {next.type === "project" ? t("world.startProject") : next.reason === "start_path" ? t("action.start") : t("action.resume")}
                   <ArrowRight size={17} aria-hidden="true" className="rtl:rotate-180" />
                 </Link>
-                {!world.signed_in && <p className="mt-3 text-center text-xs opacity-70"><Link href="/login" className="underline underline-offset-4">{t("world.signInTrack")}</Link></p>}
+                {!world.signed_in && <p className="mt-3 text-center text-xs opacity-70"><Link href={signInHref(`/crafts/${world.slug}`)} className="underline underline-offset-4">{t("world.signInTrack")}</Link></p>}
               </>
             ) : taught ? (
               <>
@@ -368,7 +369,7 @@ export async function WorldPage({ world }: { world: World }) {
                   </li>
                 ))}
               </ul>
-              {!world.signed_in && <p className="mt-4 text-sm"><Link href="/login" className="font-semibold text-[var(--env-text)] underline underline-offset-4">{t("world.signInTrack")}</Link></p>}
+              {!world.signed_in && <p className="mt-4 text-sm"><Link href={signInHref(`/crafts/${world.slug}`)} className="font-semibold text-[var(--env-text)] underline underline-offset-4">{t("world.signInTrack")}</Link></p>}
             </div>
           )}
           {world.safety_notice && (

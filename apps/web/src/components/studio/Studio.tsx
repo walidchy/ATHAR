@@ -9,6 +9,7 @@ import { EnvScope, Spinner } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { signInHref } from "@/lib/door";
 import { cx } from "@/lib/format";
 import { readDraft, startState, writeDraft, type BenchProps, type Checked, type Reading, type Session, type Shop, type StudioChallenge } from "@/lib/studio";
 
@@ -75,6 +76,9 @@ export function Studio({ shop, challenge: wanted, project: wantedProject }: { sh
     window.history.replaceState(null, "", `?${query}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, projectSlug]);
+
+  /** Signing in from here comes back to this exercise, where the draft kept on this device is waiting. */
+  const door = signInHref(`/workshops/${shop.slug}?${new URLSearchParams({ challenge: id, ...(projectSlug ? { project: projectSlug } : {}) })}`);
 
   const set = useCallback((next: State, options?: { quiet?: boolean; group?: string }) => {
     const now = Date.now();
@@ -369,7 +373,7 @@ export function Studio({ shop, challenge: wanted, project: wantedProject }: { sh
                       <span className="display text-3xl tabular-nums">{Math.round(verdict.score)}</span>
                       <span className="text-sm leading-snug">
                         <span className="block font-semibold">{reading.summary}</span>
-                        {result && <span className="block text-xs text-muted">{result.saved ? t("studio.saved") : t("studio.notSaved")}{!result.saved && <> <Link href="/login" className="underline underline-offset-2">{t("studio.signIn")}</Link></>}</span>}
+                        {result && <span className="block text-xs text-muted">{result.saved ? t("studio.saved") : t("studio.notSaved")}{!result.saved && <> <Link href={door} className="underline underline-offset-2">{t("studio.signIn")}</Link></>}</span>}
                       </span>
                     </div>
                   )}
@@ -435,7 +439,7 @@ export function Studio({ shop, challenge: wanted, project: wantedProject }: { sh
                 <p className="eyebrow">{t("studio.keep")}</p>
                 <p className="mt-2 text-sm text-muted">{t("studio.keepBody")}</p>
                 {!user ? (
-                  <Link href="/login" className="btn btn-sm mt-3">{t("studio.signIn")}</Link>
+                  <Link href={door} className="btn btn-sm mt-3">{t("studio.signIn")}</Link>
                 ) : keeping.done ? (
                   <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-[var(--env-text)]"><Check size={15} aria-hidden="true" />{t("studio.kept")} <Link href="/dashboard#projects" className="underline underline-offset-4">{t("nav.dashboard")}</Link></p>
                 ) : (
