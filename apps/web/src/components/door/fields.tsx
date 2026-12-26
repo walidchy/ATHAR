@@ -59,8 +59,9 @@ export function PasswordField({ id, label, value, onChange, fresh = false, error
   ) : undefined;
   return (
     <Field id={id} label={label} help={help} error={error}>
-      <div className="relative">
-        <input id={id} name={id} type={shown ? "text" : "password"} className="field pe-12" dir="ltr" value={value} onChange={(e) => onChange(e.target.value)}
+      {/* the passphrase is typed left to right in every language: its button stays on its right, clear of the text */}
+      <div className="relative" dir="ltr">
+        <input id={id} name={id} type={shown ? "text" : "password"} className="field" style={{ paddingInlineEnd: "3rem" }} value={value} onChange={(e) => onChange(e.target.value)}
           autoComplete={fresh ? "new-password" : "current-password"} maxLength={128} required
           aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : fresh ? `${id}-help` : undefined} />
         <button type="button" onClick={() => setShown(!shown)} aria-pressed={shown} aria-label={shown ? t("auth.field.hide") : t("auth.field.show")}
