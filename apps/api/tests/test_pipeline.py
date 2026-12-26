@@ -158,6 +158,11 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
     assert {q["id"] for q in quiz["questions"]} == set(key) and "answer" not in str(quiz)
     wrong = learner.post(f"{API}/quizzes/{lesson['quiz_id']}/submit", json={"answers": {q: None for q in key}}).json()
     assert wrong["passed"] is False and wrong["course_percent"] == 0
+    # asked for a question, the mentor does not hand an English reader one that exists only in French; beside this course it asks this course's own
+    anywhere = learner.post(f"{API}/tutor/ask?lang=en", json={"mode": "quiz"}).json()["message"]["payload"]["question"]
+    assert anywhere["id"] not in key
+    beside = learner.post(f"{API}/tutor/ask?lang=en", json={"mode": "quiz", "course_slug": slug}).json()["message"]["payload"]["question"]
+    assert beside["id"] in key
     right = learner.post(f"{API}/quizzes/{lesson['quiz_id']}/submit", json={"answers": key}).json()
     assert right["score"] == 100 and right["course_percent"] == 100 and "course_finished" in right["earned"]
 
