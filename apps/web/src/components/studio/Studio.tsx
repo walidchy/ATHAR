@@ -15,6 +15,7 @@ import { readDraft, startState, writeDraft, type BenchProps, type Checked, type 
 
 type State = Record<string, unknown>;
 /** Each bench keeps its own shape of state; the shell only carries it. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the shell cannot name every bench's state
 type Bench = ComponentType<BenchProps<any>>;
 
 const waiting = () => <div className="grid h-full min-h-80 place-items-center"><Spinner label="…" /></div>;
@@ -210,10 +211,7 @@ export function Studio({ shop, challenge: wanted, project: wantedProject }: { sh
   const lesson = shop.lessons[id];
   const canKeep = Boolean(project) || challenge.level === "creative";
   const open = (challengeId: string, slug: string | null = null) => { setId(challengeId); setProjectSlug(slug); };
-  const pathItems = useMemo(() => [
-    ...challenges.map((c) => ({ key: c.id, challenge: c.id, project: null as string | null, label: title(c), level: c.level, minutes: c.minutes ?? 0, passed: Boolean(sessions[c.id]?.passed), best: sessions[c.id]?.best_score })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [challenges, sessions]);
+  const pathItems = challenges.map((c) => ({ key: c.id, challenge: c.id, project: null as string | null, label: title(c), level: c.level, minutes: c.minutes ?? 0, passed: Boolean(sessions[c.id]?.passed), best: sessions[c.id]?.best_score }));
 
   const body = (
     <div ref={root} data-immersive className={cx("flex flex-col bg-bg text-fg", full ? "h-dvh overflow-y-auto lg:overflow-hidden" : "lg:h-[calc(100dvh-4.05rem)]")}>
