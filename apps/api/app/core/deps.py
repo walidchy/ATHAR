@@ -18,10 +18,18 @@ Lang = Annotated[str, Depends(request_language)]
 
 
 def client_ip(request: Request) -> str:
-    if get_settings().trust_proxy_headers:
-        forwarded = request.headers.get("x-forwarded-for", "")
-        if forwarded:
-            return forwarded.split(",")[0].strip()[:64]
+    """The visitor's address, for the rate limits and the audit log.
+
+    The web app passes X-Forwarded-For on exactly as it arrived. Behind a proxy that is
+    whatever the visitor chose to send, followed by one entry per proxy. Only those last
+    entries can be believed, so the address is counted from the end and the first entry,
+    which anyone can write, is never used.
+    """
+    settings = get_settings()
+    if settings.trust_proxy_headers:
+        entries = [part.strip() for part in request.headers.get("x-forwarded-for", "").split(",") if part.strip()]
+        if len(entries) >= settings.trusted_proxy_count >= 1:
+            return entries[-settings.trusted_proxy_count][:64]
     return request.client.host if request.client else "unknown"
 
 

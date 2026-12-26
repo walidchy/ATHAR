@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     cookie_samesite: str = "lax"
     trust_proxy_headers: bool = False
+    trusted_proxy_count: int = 1  # proxies in front of the web app that add to X-Forwarded-For
 
     database_url: str = f"sqlite:///{(API_ROOT / 'athar.db').as_posix()}"
     storage_root: str = str(API_ROOT / "storage")
