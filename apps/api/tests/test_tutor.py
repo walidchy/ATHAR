@@ -78,6 +78,32 @@ def test_the_other_modes(learner):
     assert learner.post(f"{API}/tutor/ask", json={"question": "a", "mode": "explain"}).status_code == 422
 
 
+def test_a_learner_who_says_no_is_never_sent_to_a_language_model(monkeypatch):
+    from app.services import tutor
+    from app.services.ai.llm import Completion
+
+    sent: list[str] = []
+
+    def model(db, operation, system, prompt, schema, user_id=None):
+        sent.append(prompt)
+        return Completion({"answered": True, "answer": "Turn the second square by 45 degrees [1].", "used": [1]}, "model-under-test")
+
+    monkeypatch.setattr(tutor, "ask_llm", model)
+    client, _ = new_account()
+    question = "How many degrees do I turn the second square to draw the star?"
+    # by default the mentor may have a model word the answer, from the passages it found
+    worded = ask(client, question)
+    assert worded["engine"] == "model-under-test" and worded["grounding"] == "grounded" and len(sent) == 1 and question in sent[0]
+    # the learner withdraws that permission in their profile
+    assert client.patch(f"{API}/users/me/profile", json={"consent_ai_processing": False}).json()["consent_ai_processing"] is False
+    quoted = ask(client, question)
+    assert quoted["engine"] == "quotes" and quoted["grounding"] == "grounded" and quoted["citations"]
+    assert len(sent) == 1, "the question stayed on this server"
+    # and gives it back
+    client.patch(f"{API}/users/me/profile", json={"consent_ai_processing": True})
+    assert ask(client, question)["engine"] == "model-under-test" and len(sent) == 2
+
+
 def test_review_my_mistake_goes_back_to_the_last_wrong_answer():
     client, _ = new_account()
     nothing = client.post(f"{API}/tutor/ask", json={"mode": "mistake"}).json()["message"]

@@ -65,6 +65,8 @@ def _payload(user: User) -> dict:
         "interests": p.interests, "portfolio_public": p.portfolio_public, "portfolio_slug": p.portfolio_slug if p.portfolio_public else None,
         "consent_ai_processing": p.consent_ai_processing, "consent_training_data": p.consent_training_data,
         "email_verified": user.email_verified, "is_demo": user.is_demo, "created_at": aware(user.created_at),
+        # whether a language model is connected to this install: without one the mentor only quotes, whatever was consented to
+        "mentor_uses_model": get_settings().ai_llm_provider != "local",
     }
 
 

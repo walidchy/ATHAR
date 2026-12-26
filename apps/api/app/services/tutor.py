@@ -191,7 +191,15 @@ STYLE = {
 }
 
 
+def allows_model(user: User) -> bool:
+    """Whether this person's words may be handed to a language model: their own choice, kept in their profile."""
+    return user.profile is None or bool(user.profile.consent_ai_processing)
+
+
 def _with_model(db: Session, user: User, question: str, mode: str, lang: Lang, hits: list[Hit]) -> tuple[str, list[int], str] | None:
+    # Someone who said no is answered from the passages alone: their question never reaches a model.
+    if not allows_model(user):
+        return None
     names = {"en": "English", "fr": "French", "ar": "Modern Standard Arabic"}
     system = (
         "You are the tutor of ATHAR, a school of traditional crafts. Answer only from the numbered passages. "
