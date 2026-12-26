@@ -36,16 +36,25 @@ def rebuild_graph(db: Session, craft: Craft) -> int:
     def node(kind: str, slug: str, label: dict[str, str], ref_type: str = "", ref_id: str = "") -> KnowledgeEntity:
         key = (kind, slug)
         if key not in nodes:
-            nodes[key] = KnowledgeEntity(craft_id=craft.id, entity_type=kind, slug=slug, label=label, ref_type=ref_type, ref_id=ref_id)
+            nodes[key] = KnowledgeEntity(
+                craft_id=craft.id, entity_type=kind, slug=slug, label=label, ref_type=ref_type, ref_id=ref_id
+            )
             db.add(nodes[key])
             db.flush()
         return nodes[key]
 
-    def edge(a: KnowledgeEntity, relation: str, b: KnowledgeEntity, source_id: str | None = None, at: float | None = None) -> None:
+    def edge(
+        a: KnowledgeEntity, relation: str, b: KnowledgeEntity, source_id: str | None = None, at: float | None = None
+    ) -> None:
         key = (a.id, relation, b.id)
         if key not in edges:
             edges[key] = KnowledgeRelationship(
-                craft_id=craft.id, source_entity_id=a.id, relation_type=relation, target_entity_id=b.id, source_id=source_id, at_seconds=at
+                craft_id=craft.id,
+                source_entity_id=a.id,
+                relation_type=relation,
+                target_entity_id=b.id,
+                source_id=source_id,
+                at_seconds=at,
             )
 
     def term(tid: str) -> KnowledgeEntity | None:
@@ -59,7 +68,10 @@ def rebuild_graph(db: Session, craft: Craft) -> int:
     for tid in craft.materials:
         if (n := term(tid)) is not None:
             edge(root, "made_of", n)
-    skills = {s.slug: node("skill", s.slug, s.name, "skill", s.id) for s in db.scalars(select(Skill).where(Skill.craft_id == craft.id))}
+    skills = {
+        s.slug: node("skill", s.slug, s.name, "skill", s.id)
+        for s in db.scalars(select(Skill).where(Skill.craft_id == craft.id))
+    }
     for s in skills.values():
         edge(root, "requires", s)
 
@@ -82,16 +94,26 @@ def rebuild_graph(db: Session, craft: Craft) -> int:
                 edge(previous, "leads_to", n)
             previous = n
 
-    for sim in db.scalars(select(SimulationDefinition).where(SimulationDefinition.craft_id == craft.id, SimulationDefinition.is_published.is_(True))):
+    for sim in db.scalars(
+        select(SimulationDefinition).where(
+            SimulationDefinition.craft_id == craft.id, SimulationDefinition.is_published.is_(True)
+        )
+    ):
         shop = node("workshop", sim.slug, sim.title, "workshop", sim.slug)
         for slugs in (sim.challenge_skills or {}).values():
             for slug in slugs:
                 if slug in skills:
                     edge(shop, "practises", skills[slug])
 
-    approved = select(Source.id).where(Source.craft_id == craft.id, Source.review_status == "approved", Source.allow_publication.is_(True))
+    approved = select(Source.id).where(
+        Source.craft_id == craft.id, Source.review_status == "approved", Source.allow_publication.is_(True)
+    )
     before: KnowledgeEntity | None = None
-    for step in db.scalars(select(ProcessStep).where(ProcessStep.source_id.in_(approved)).order_by(ProcessStep.source_id, ProcessStep.order_index)):
+    for step in db.scalars(
+        select(ProcessStep)
+        .where(ProcessStep.source_id.in_(approved))
+        .order_by(ProcessStep.source_id, ProcessStep.order_index)
+    ):
         label: dict[str, Any] = {"en": step.title, "fr": step.title, "ar": step.title}
         n = node("step", f"{step.source_id[:8]}-{step.order_index}", label, "step", step.id)
         for tid in step.tools:

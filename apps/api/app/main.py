@@ -47,7 +47,9 @@ class Guard:
         self.app = app
         self.settings = get_settings()
 
-    async def _refuse(self, scope: Scope, receive: Receive, send: Send, code: int, detail: str, request_id: str) -> None:
+    async def _refuse(
+        self, scope: Scope, receive: Receive, send: Send, code: int, detail: str, request_id: str
+    ) -> None:
         response = JSONResponse({"detail": detail, "request_id": request_id}, status_code=code)
         self._headers(response.raw_headers, request_id)
         await response(scope, receive, send)
@@ -55,9 +57,13 @@ class Guard:
     def _headers(self, headers: list[tuple[bytes, bytes]], request_id: str) -> None:
         have = {k.lower() for k, _ in headers}
         extra = {
-            b"x-request-id": request_id.encode(), b"x-content-type-options": b"nosniff", b"x-frame-options": b"DENY",
-            b"referrer-policy": b"strict-origin-when-cross-origin", b"permissions-policy": b"camera=(), microphone=(), geolocation=()",
-            b"content-security-policy": b"default-src 'none'; frame-ancestors 'none'", b"cross-origin-resource-policy": b"same-site",
+            b"x-request-id": request_id.encode(),
+            b"x-content-type-options": b"nosniff",
+            b"x-frame-options": b"DENY",
+            b"referrer-policy": b"strict-origin-when-cross-origin",
+            b"permissions-policy": b"camera=(), microphone=(), geolocation=()",
+            b"content-security-policy": b"default-src 'none'; frame-ancestors 'none'",
+            b"cross-origin-resource-policy": b"same-site",
         }
         if self.settings.cookie_secure:
             extra[b"strict-transport-security"] = b"max-age=31536000; includeSubDomains"
@@ -136,18 +142,42 @@ async def lifespan(_app: FastAPI):
 def create_app() -> FastAPI:
     settings = get_settings()
     docs = None if settings.is_production else "/docs"
-    app = FastAPI(title="ATHAR — أثر", version="1.0.0", lifespan=lifespan, docs_url=docs, redoc_url=None,
-                  openapi_url=None if settings.is_production else "/openapi.json",
-                  description="Atlas of crafts, lessons, studios and the road from an artisan's recording to a reviewed lesson.")
+    app = FastAPI(
+        title="ATHAR — أثر",
+        version="1.0.0",
+        lifespan=lifespan,
+        docs_url=docs,
+        redoc_url=None,
+        openapi_url=None if settings.is_production else "/openapi.json",
+        description="Atlas of crafts, lessons, studios and the road from an artisan's recording to a reviewed lesson.",
+    )
     api = APIRouter(prefix="/api/v1")
 
     @api.get("/health", tags=["System"])
     def health():
         with SessionLocal() as db:
             db.execute(text("SELECT 1"))
-        return {"status": "ok", "database": "connected", "worker": worker.alive() if settings.worker_enabled else None, "version": app.version}
+        return {
+            "status": "ok",
+            "database": "connected",
+            "worker": worker.alive() if settings.worker_enabled else None,
+            "version": app.version,
+        }
 
-    for module in (auth, users, atlas, courses, learning, assessments, workshops, tutor, contributions, media, review, admin):
+    for module in (
+        auth,
+        users,
+        atlas,
+        courses,
+        learning,
+        assessments,
+        workshops,
+        tutor,
+        contributions,
+        media,
+        review,
+        admin,
+    ):
         api.include_router(module.router)
     app.include_router(api)
 

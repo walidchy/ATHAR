@@ -55,22 +55,45 @@ def _card(db: Db, course: Course, lang: str) -> dict:
     source = db.get(Source, course.source_id) if course.source_id else None
     author = db.get(User, source.created_by_id) if source and source.created_by_id else None
     craft = db.get(Craft, course.craft_id)
-    return {"id": course.id, "slug": course.slug, "title": pick(course.title, lang), "status": course.status, "origin": course.origin,
-            "version": course.published_version, "updated_at": aware(course.updated_at), "craft": pick(craft.name, lang) if craft else "",
-            "source_id": course.source_id, "contributor": author.full_name if author else None,
-            "checks": readiness(db, course)}
+    return {
+        "id": course.id,
+        "slug": course.slug,
+        "title": pick(course.title, lang),
+        "status": course.status,
+        "origin": course.origin,
+        "version": course.published_version,
+        "updated_at": aware(course.updated_at),
+        "craft": pick(craft.name, lang) if craft else "",
+        "source_id": course.source_id,
+        "contributor": author.full_name if author else None,
+        "checks": readiness(db, course),
+    }
 
 
 @router.get("/queue")
 def queue(db: Db, lang: Lang, _: Reviewer):
     waiting = db.scalars(select(Course).where(Course.status == "review_required").order_by(Course.updated_at))
-    nominations = db.scalars(select(CraftNomination).where(CraftNomination.status == "pending").order_by(CraftNomination.created_at))
+    nominations = db.scalars(
+        select(CraftNomination).where(CraftNomination.status == "pending").order_by(CraftNomination.created_at)
+    )
     return {
         "courses": [_card(db, c, lang) for c in waiting],
-        "nominations": [{"id": n.id, "name": n.name, "place": n.place, "description": n.description, "relation": n.relation,
-                         "evidence_url": n.evidence_url, "language": n.language, "has_recording": n.craft_id is not None,
-                         "created_at": aware(n.created_at)} for n in nominations],
-        "checklist": list(REVIEWER_CHECKLIST), "families": list(CRAFT_FAMILIES),
+        "nominations": [
+            {
+                "id": n.id,
+                "name": n.name,
+                "place": n.place,
+                "description": n.description,
+                "relation": n.relation,
+                "evidence_url": n.evidence_url,
+                "language": n.language,
+                "has_recording": n.craft_id is not None,
+                "created_at": aware(n.created_at),
+            }
+            for n in nominations
+        ],
+        "checklist": list(REVIEWER_CHECKLIST),
+        "families": list(CRAFT_FAMILIES),
     }
 
 
@@ -78,16 +101,49 @@ def queue(db: Db, lang: Lang, _: Reviewer):
 def course(course_id: str, db: Db, lang: Lang, _: Reviewer):
     row = _course(db, course_id)
     source = db.get(Source, row.source_id) if row.source_id else None
-    history = db.scalars(select(ContentReview).where(ContentReview.subject_type == "course", ContentReview.subject_id == row.id).order_by(ContentReview.created_at.desc()))
-    questions = db.scalars(select(Question).join(Quiz, Quiz.id == Question.quiz_id).where(Quiz.course_id == row.id).order_by(Question.order_index))
+    history = db.scalars(
+        select(ContentReview)
+        .where(ContentReview.subject_type == "course", ContentReview.subject_id == row.id)
+        .order_by(ContentReview.created_at.desc())
+    )
+    questions = db.scalars(
+        select(Question)
+        .join(Quiz, Quiz.id == Question.quiz_id)
+        .where(Quiz.course_id == row.id)
+        .order_by(Question.order_index)
+    )
     return _card(db, row, lang) | {
-        "description": pick(row.description, lang), "languages": row.languages, "unpublished_changes": has_unpublished_changes(db, row),
-        "lessons": [{"id": each.id, "slug": each.slug, "title": pick(each.title, lang), "blocks": library.lesson_blocks(each.blocks, lang)}
-                    for m in row.modules for each in m.lessons],
-        "questions": [{"id": q.id, "type": q.question_type, "prompt": pick(q.prompt, lang), "answer": q.answer, "origin": q.origin,
-                       "options": [{"key": o["key"], "label": pick(o["label"], lang)} for o in q.options]} for q in questions],
-        "recording": contributions.studio(db, source) if source and source.kind in ("video", "audio", "transcript") else None,
-        "history": [{"decision": r.decision, "notes": r.notes, "checklist": r.checklist, "at": aware(r.created_at)} for r in history],
+        "description": pick(row.description, lang),
+        "languages": row.languages,
+        "unpublished_changes": has_unpublished_changes(db, row),
+        "lessons": [
+            {
+                "id": each.id,
+                "slug": each.slug,
+                "title": pick(each.title, lang),
+                "blocks": library.lesson_blocks(each.blocks, lang),
+            }
+            for m in row.modules
+            for each in m.lessons
+        ],
+        "questions": [
+            {
+                "id": q.id,
+                "type": q.question_type,
+                "prompt": pick(q.prompt, lang),
+                "answer": q.answer,
+                "origin": q.origin,
+                "options": [{"key": o["key"], "label": pick(o["label"], lang)} for o in q.options],
+            }
+            for q in questions
+        ],
+        "recording": contributions.studio(db, source)
+        if source and source.kind in ("video", "audio", "transcript")
+        else None,
+        "history": [
+            {"decision": r.decision, "notes": r.notes, "checklist": r.checklist, "at": aware(r.created_at)}
+            for r in history
+        ],
     }
 
 
@@ -106,7 +162,10 @@ def decide(course_id: str, body: DecisionIn, db: Db, reviewer: Reviewer, request
         if craft is not None and not craft.is_published:
             failed.append("craft_not_in_atlas")
         if failed or unchecked:
-            raise HTTPException(status.HTTP_409_CONFLICT, detail={"message": "This lesson cannot be published yet.", "failed": failed, "unchecked": unchecked})
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                detail={"message": "This lesson cannot be published yet.", "failed": failed, "unchecked": unchecked},
+            )
         if source is not None:
             source.review_status = "approved"
             for bench in db.scalars(select(SimulationDefinition).where(SimulationDefinition.source_id == source.id)):
@@ -122,8 +181,16 @@ def decide(course_id: str, body: DecisionIn, db: Db, reviewer: Reviewer, request
         if source is not None and body.decision == "rejected":
             source.review_status = "rejected"
         version = row.published_version
-    db.add(ContentReview(subject_type="course", subject_id=row.id, reviewer_id=reviewer.id, decision=body.decision,
-                         checklist={k: bool(body.checklist.get(k)) for k in REVIEWER_CHECKLIST}, notes=clean_text(body.notes, 3000)))
+    db.add(
+        ContentReview(
+            subject_type="course",
+            subject_id=row.id,
+            reviewer_id=reviewer.id,
+            decision=body.decision,
+            checklist={k: bool(body.checklist.get(k)) for k in REVIEWER_CHECKLIST},
+            notes=clean_text(body.notes, 3000),
+        )
+    )
     audit(db, f"course.{body.decision}", "course", row.id, reviewer, request, version=version)
     db.commit()
     return {"status": row.status, "version": version}
@@ -143,7 +210,15 @@ def reopen(course_id: str, db: Db, reviewer: Reviewer, request: Request):
         forget_source(db, source.id)
         for bench in db.scalars(select(SimulationDefinition).where(SimulationDefinition.source_id == source.id)):
             bench.is_published = False
-    db.add(ContentReview(subject_type="course", subject_id=row.id, reviewer_id=reviewer.id, decision="changes_requested", notes="Reopened after publication."))
+    db.add(
+        ContentReview(
+            subject_type="course",
+            subject_id=row.id,
+            reviewer_id=reviewer.id,
+            decision="changes_requested",
+            notes="Reopened after publication.",
+        )
+    )
     audit(db, "course.reopened", "course", row.id, reviewer, request)
     db.commit()
     return {"status": row.status}
@@ -170,13 +245,22 @@ def decide_nomination(nomination_id: str, body: NominationDecision, db: Db, revi
         if body.family not in CRAFT_FAMILIES:
             raise HTTPException(422, "Choose the family this craft belongs to.")
         if craft is None:
-            base = "".join(ch if ch.isascii() and ch.isalnum() else "-" for ch in row.name.lower()).strip("-")[:40] or "craft"
+            base = (
+                "".join(ch if ch.isascii() and ch.isalnum() else "-" for ch in row.name.lower()).strip("-")[:40]
+                or "craft"
+            )
             slug, n = f"community-{base}", 1
             while db.scalar(select(Craft.id).where(Craft.slug == slug)):
                 n += 1
                 slug = f"community-{base}-{n}"
-            craft = Craft(slug=slug, name={row.language: row.name}, place={row.language: row.place} if row.place else {}, risk="at_risk",
-                          origin="community", display_order=900)
+            craft = Craft(
+                slug=slug,
+                name={row.language: row.name},
+                place={row.language: row.place} if row.place else {},
+                risk="at_risk",
+                origin="community",
+                display_order=900,
+            )
             db.add(craft)
         # the description is one person's account: it is kept as an open question, not printed as fact
         craft.family, craft.is_published, craft.summary = body.family, True, {}
@@ -185,7 +269,15 @@ def decide_nomination(nomination_id: str, body: NominationDecision, db: Db, revi
         row.craft_id = craft.id
         index_craft(db, craft)
         rebuild_graph(db, craft)
-    db.add(ContentReview(subject_type="nomination", subject_id=row.id, reviewer_id=reviewer.id, decision=body.decision, notes=row.reviewer_note))
+    db.add(
+        ContentReview(
+            subject_type="nomination",
+            subject_id=row.id,
+            reviewer_id=reviewer.id,
+            decision=body.decision,
+            notes=row.reviewer_note,
+        )
+    )
     audit(db, f"nomination.{body.decision}", "nomination", row.id, reviewer, request)
     db.commit()
     return {"status": row.status, "craft_slug": craft.slug if craft and body.decision == "accepted" else None}

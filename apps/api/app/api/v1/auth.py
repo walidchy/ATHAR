@@ -62,39 +62,71 @@ class ChangePasswordIn(BaseModel):
 MAIL = {
     "verify_email": {
         "en": ("Confirm your ATHAR address", "Open this link to confirm your address. It works for 48 hours:"),
-        "fr": ("Confirmez votre adresse ATHAR", "Ouvrez ce lien pour confirmer votre adresse. Il est valable 48 heures :"),
+        "fr": (
+            "Confirmez votre adresse ATHAR",
+            "Ouvrez ce lien pour confirmer votre adresse. Il est valable 48 heures :",
+        ),
         "ar": ("أكد عنوانك في أثر", "افتح هذا الرابط لتأكيد عنوانك. يبقى صالحاً 48 ساعة:"),
     },
     "reset_password": {
-        "en": ("Choose a new ATHAR password", "Open this link to choose a new password. It works for one hour. If you did not ask for it, ignore this message:"),
-        "fr": ("Choisissez un nouveau mot de passe ATHAR", "Ouvrez ce lien pour choisir un nouveau mot de passe. Il est valable une heure. Si vous n'avez rien demandé, ignorez ce message :"),
-        "ar": ("اختر كلمة مرور جديدة في أثر", "افتح هذا الرابط لاختيار كلمة مرور جديدة. يبقى صالحاً ساعة واحدة. إن لم تطلب ذلك فتجاهل الرسالة:"),
+        "en": (
+            "Choose a new ATHAR password",
+            "Open this link to choose a new password. It works for one hour. If you did not ask for it, ignore this message:",
+        ),
+        "fr": (
+            "Choisissez un nouveau mot de passe ATHAR",
+            "Ouvrez ce lien pour choisir un nouveau mot de passe. Il est valable une heure. Si vous n'avez rien demandé, ignorez ce message :",
+        ),
+        "ar": (
+            "اختر كلمة مرور جديدة في أثر",
+            "افتح هذا الرابط لاختيار كلمة مرور جديدة. يبقى صالحاً ساعة واحدة. إن لم تطلب ذلك فتجاهل الرسالة:",
+        ),
     },
 }
 
 
 def user_payload(user: User) -> dict:
     return {
-        "id": user.id, "email": user.email, "full_name": user.full_name, "language": user.preferred_language,
-        "roles": sorted(r.name for r in user.roles), "email_verified": user.email_verified, "is_demo": user.is_demo,
+        "id": user.id,
+        "email": user.email,
+        "full_name": user.full_name,
+        "language": user.preferred_language,
+        "roles": sorted(r.name for r in user.roles),
+        "email_verified": user.email_verified,
+        "is_demo": user.is_demo,
     }
 
 
 def _open_session(db: Db, user: User, request: Request, response: Response) -> None:
     s = get_settings()
     token = generate_token()
-    db.add(UserSession(user_id=user.id, token_hash=hash_token(token), expires_at=session_expiry(),
-                       user_agent=request.headers.get("user-agent", "")[:255]))
+    db.add(
+        UserSession(
+            user_id=user.id,
+            token_hash=hash_token(token),
+            expires_at=session_expiry(),
+            user_agent=request.headers.get("user-agent", "")[:255],
+        )
+    )
     response.set_cookie(
-        s.session_cookie_name, token, max_age=s.session_ttl_hours * 3600, httponly=True, secure=s.cookie_secure,
-        samesite=s.cookie_samesite, path="/",  # type: ignore[arg-type]
+        s.session_cookie_name,
+        token,
+        max_age=s.session_ttl_hours * 3600,
+        httponly=True,
+        secure=s.cookie_secure,
+        samesite=s.cookie_samesite,
+        path="/",  # type: ignore[arg-type]
     )
 
 
 def _send_token(db: Db, user: User, purpose: str, lang: str) -> str:
     """Queue a mail with a single-use link; returns the outbox id."""
     lang = lang if lang in ("en", "fr", "ar") else "en"
-    db.execute(update(AuthToken).where(AuthToken.user_id == user.id, AuthToken.purpose == purpose, AuthToken.used_at.is_(None)).values(used_at=utcnow()))
+    db.execute(
+        update(AuthToken)
+        .where(AuthToken.user_id == user.id, AuthToken.purpose == purpose, AuthToken.used_at.is_(None))
+        .values(used_at=utcnow())
+    )
     token = generate_token()
     life = timedelta(hours=48) if purpose == "verify_email" else timedelta(hours=1)
     db.add(AuthToken(user_id=user.id, purpose=purpose, token_hash=hash_token(token), expires_at=utcnow() + life))
@@ -123,7 +155,12 @@ def register(body: RegisterIn, request: Request, response: Response, db: Db):
     if db.scalar(select(User.id).where(User.email == email)):
         raise HTTPException(status.HTTP_409_CONFLICT, "An account already uses this address.")
     names = ["learner"] + (["artisan"] if body.is_artisan else [])
-    user = User(email=email, password_hash=hash_password(body.password), full_name=body.full_name, preferred_language=body.language)
+    user = User(
+        email=email,
+        password_hash=hash_password(body.password),
+        full_name=body.full_name,
+        preferred_language=body.language,
+    )
     user.roles = list(db.scalars(select(Role).where(Role.name.in_(names))))
     user.profile = UserProfile()
     db.add(user)
@@ -179,7 +216,10 @@ def options():
     if s.seed_demo_accounts and not s.is_production:
         from app.services.content import DEMO_ACCOUNTS
 
-        demo = [{"email": email, "password": password, "name": name, "roles": list(roles)} for email, password, name, roles in DEMO_ACCOUNTS]
+        demo = [
+            {"email": email, "password": password, "name": name, "roles": list(roles)}
+            for email, password, name, roles in DEMO_ACCOUNTS
+        ]
     return {"mail": bool(s.smtp_host), "demo": demo}
 
 
@@ -219,7 +259,11 @@ def reset_password(body: ResetIn, request: Request, db: Db):
     limit(request, "token", 20, 600)
     user = _redeem(db, body.token, "reset_password")
     user.password_hash = hash_password(body.password)
-    db.execute(update(UserSession).where(UserSession.user_id == user.id, UserSession.revoked_at.is_(None)).values(revoked_at=utcnow()))
+    db.execute(
+        update(UserSession)
+        .where(UserSession.user_id == user.id, UserSession.revoked_at.is_(None))
+        .values(revoked_at=utcnow())
+    )
     audit(db, "auth.password_reset", "user", user.id, user, request)
     db.commit()
     return {"changed": True}
@@ -234,7 +278,11 @@ def change_password(body: ChangePasswordIn, request: Request, user: CurrentUser,
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "The current password is wrong.")
     user.password_hash = hash_password(body.new_password)
     keep = hash_token(session_token(request) or "")
-    db.execute(update(UserSession).where(UserSession.user_id == user.id, UserSession.token_hash != keep, UserSession.revoked_at.is_(None)).values(revoked_at=utcnow()))
+    db.execute(
+        update(UserSession)
+        .where(UserSession.user_id == user.id, UserSession.token_hash != keep, UserSession.revoked_at.is_(None))
+        .values(revoked_at=utcnow())
+    )
     audit(db, "auth.password_changed", "user", user.id, user, request)
     db.commit()
     return {"changed": True}
@@ -243,10 +291,15 @@ def change_password(body: ChangePasswordIn, request: Request, user: CurrentUser,
 @router.get("/sessions")
 def sessions(request: Request, user: CurrentUser, db: Db):
     here = hash_token(session_token(request) or "")
-    rows = db.scalars(select(UserSession).where(UserSession.user_id == user.id, UserSession.revoked_at.is_(None)).order_by(UserSession.created_at.desc()))
+    rows = db.scalars(
+        select(UserSession)
+        .where(UserSession.user_id == user.id, UserSession.revoked_at.is_(None))
+        .order_by(UserSession.created_at.desc())
+    )
     return [
         {"id": r.id, "user_agent": r.user_agent, "created_at": aware(r.created_at), "current": r.token_hash == here}
-        for r in rows if aware(r.expires_at) > utcnow()
+        for r in rows
+        if aware(r.expires_at) > utcnow()
     ]
 
 

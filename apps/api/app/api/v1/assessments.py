@@ -56,9 +56,18 @@ def quiz(quiz_id: str, db: Db, lang: Lang, user: MaybeUser):
     row, _ = _live_quiz(db, quiz_id)
     best = None
     if user:
-        best = db.scalar(select(QuizAttempt.score_percent).where(QuizAttempt.quiz_id == row.id, QuizAttempt.user_id == user.id).order_by(QuizAttempt.score_percent.desc()))
-    return {"id": row.id, "title": pick(row.title, lang), "passing_score": row.passing_score, "best_score": best,
-            "questions": [public_question(q, lang) for q in row.questions]}
+        best = db.scalar(
+            select(QuizAttempt.score_percent)
+            .where(QuizAttempt.quiz_id == row.id, QuizAttempt.user_id == user.id)
+            .order_by(QuizAttempt.score_percent.desc())
+        )
+    return {
+        "id": row.id,
+        "title": pick(row.title, lang),
+        "passing_score": row.passing_score,
+        "best_score": best,
+        "questions": [public_question(q, lang) for q in row.questions],
+    }
 
 
 @router.post("/{quiz_id}/submit")
@@ -78,8 +87,15 @@ def submit(quiz_id: str, body: SubmitIn, user: CurrentUser, db: Db, lang: Lang, 
             learning.add_evidence(db, user.id, [q.skill_id], "question", q.id, 1.0 if ok else 0.0)
     right = sum(1 for r in results if r["correct"])
     score = round(100 * right / len(questions), 1)
-    attempt = QuizAttempt(quiz_id=row.id, user_id=user.id, score_percent=score, passed=score >= row.passing_score,
-                          total_questions=len(questions), correct_count=right, answers=stored)
+    attempt = QuizAttempt(
+        quiz_id=row.id,
+        user_id=user.id,
+        score_percent=score,
+        passed=score >= row.passing_score,
+        total_questions=len(questions),
+        correct_count=right,
+        answers=stored,
+    )
     db.add(attempt)
     db.flush()
     percent = None
@@ -90,8 +106,15 @@ def submit(quiz_id: str, body: SubmitIn, user: CurrentUser, db: Db, lang: Lang, 
         percent = learning.refresh_course_progress(db, user, course, row.lesson_id).progress_percent
     earned = learning.award(db, user)
     db.commit()
-    return {"score": score, "passed": attempt.passed, "correct": right, "total": len(questions), "results": results,
-            "course_percent": percent, "earned": earned}
+    return {
+        "score": score,
+        "passed": attempt.passed,
+        "correct": right,
+        "total": len(questions),
+        "results": results,
+        "course_percent": percent,
+        "earned": earned,
+    }
 
 
 @router.post("/questions/{question_id}/check")

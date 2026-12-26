@@ -17,7 +17,11 @@ VERSION = "1.0.0"
 
 # The two exercises every recording can give, named once for every page that lists them.
 TITLES = {
-    "order": {"en": "Put the gestures back in order", "fr": "Remettre les gestes dans l'ordre", "ar": "أعد الحركات إلى ترتيبها"},
+    "order": {
+        "en": "Put the gestures back in order",
+        "fr": "Remettre les gestes dans l'ordre",
+        "ar": "أعد الحركات إلى ترتيبها",
+    },
     "tools": {"en": "Give each gesture its tool", "fr": "Donner à chaque geste son outil", "ar": "أعطِ كل حركة أداتها"},
 }
 
@@ -26,9 +30,27 @@ def challenges(config: dict[str, Any]) -> list[dict[str, Any]]:
     steps = config.get("steps", [])
     out: list[dict[str, Any]] = []
     if len(steps) >= 3:
-        out.append({"id": "order", "title": TITLES["order"], "level": "beginner", "passScore": 80, "mustPass": [], "rubric": {"order": 80, "ends": 20}})
+        out.append(
+            {
+                "id": "order",
+                "title": TITLES["order"],
+                "level": "beginner",
+                "passScore": 80,
+                "mustPass": [],
+                "rubric": {"order": 80, "ends": 20},
+            }
+        )
     if len([s for s in steps if s.get("tools")]) >= 2:
-        out.append({"id": "tools", "title": TITLES["tools"], "level": "intermediate", "passScore": 80, "mustPass": [], "rubric": {"tools": 100}})
+        out.append(
+            {
+                "id": "tools",
+                "title": TITLES["tools"],
+                "level": "intermediate",
+                "passScore": 80,
+                "mustPass": [],
+                "rubric": {"tools": 100},
+            }
+        )
     return out
 
 
@@ -61,8 +83,13 @@ def validate(config: dict[str, Any], challenge_id: str, raw_state: Any, hints_us
         ranks = [ids.index(i) for i in given]
         chain = _longest_ordered(ranks)
         # one gesture alone is always "in order": it proves nothing
-        card.add("order", max(0.0, (chain - 1) / (len(ids) - 1)) if len(given) == len(ids) else 0.0,
-                 inOrder=chain, total=len(ids), placed=len(given))
+        card.add(
+            "order",
+            max(0.0, (chain - 1) / (len(ids) - 1)) if len(given) == len(ids) else 0.0,
+            inOrder=chain,
+            total=len(ids),
+            placed=len(given),
+        )
         ends = (bool(given) and given[0] == ids[0]) + (len(given) == len(ids) and given[-1] == ids[-1])
         card.add("ends", ends / 2, first=bool(given) and given[0] == ids[0])
         report = {"misplaced": [i for place, i in enumerate(given) if ids[place] != i]}

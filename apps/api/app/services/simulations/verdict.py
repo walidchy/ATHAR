@@ -23,7 +23,13 @@ class Scorecard:
             return
         ratio = max(0.0, min(1.0, ratio))
         self.criteria.append(
-            {"id": cid, "weight": weight, "earned": round_half_up(weight * ratio, 2), "ok": ratio >= 0.999, "data": data}
+            {
+                "id": cid,
+                "weight": weight,
+                "earned": round_half_up(weight * ratio, 2),
+                "ok": ratio >= 0.999,
+                "data": data,
+            }
         )
 
     def verdict(

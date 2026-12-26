@@ -38,15 +38,30 @@ def progress_of(db: Db, user: User | None, course: Course) -> dict[str, Any] | N
     row = db.scalar(select(Enrollment).where(Enrollment.user_id == user.id, Enrollment.course_id == course.id))
     if row is None:
         return None
-    done = db.scalars(select(LessonProgress.lesson_id).where(
-        LessonProgress.user_id == user.id, LessonProgress.course_id == course.id, LessonProgress.completed.is_(True))).all()
-    return {"percent": row.progress_percent, "completed_lessons": list(done), "last_lesson_id": row.last_lesson_id, "completed": row.completed_at is not None}
+    done = db.scalars(
+        select(LessonProgress.lesson_id).where(
+            LessonProgress.user_id == user.id, LessonProgress.course_id == course.id, LessonProgress.completed.is_(True)
+        )
+    ).all()
+    return {
+        "percent": row.progress_percent,
+        "completed_lessons": list(done),
+        "last_lesson_id": row.last_lesson_id,
+        "completed": row.completed_at is not None,
+    }
 
 
 def _saved(db: Db, user: User | None, kind: str, item_id: str) -> bool:
     if user is None:
         return False
-    return db.scalar(select(Bookmark.id).where(Bookmark.user_id == user.id, Bookmark.item_type == kind, Bookmark.item_id == item_id)) is not None
+    return (
+        db.scalar(
+            select(Bookmark.id).where(
+                Bookmark.user_id == user.id, Bookmark.item_type == kind, Bookmark.item_id == item_id
+            )
+        )
+        is not None
+    )
 
 
 def sample_sources(db: Db) -> set[str]:
@@ -57,15 +72,20 @@ def sample_sources(db: Db) -> set[str]:
 @router.get("")
 def list_courses(db: Db, lang: Lang, user: MaybeUser):
     samples = sample_sources(db)
-    return [library.course_card(c, s, lang) | {"progress": progress_of(db, user, c), "is_sample": c.source_id in samples}
-            for c, s in library.published_courses(db)]
+    return [
+        library.course_card(c, s, lang) | {"progress": progress_of(db, user, c), "is_sample": c.source_id in samples}
+        for c, s in library.published_courses(db)
+    ]
 
 
 @router.get("/{slug}")
 def course(slug: str, db: Db, lang: Lang, user: MaybeUser):
     row, snap = published(db, slug)
     return library.course_detail(db, row, snap, lang) | {
-        "progress": progress_of(db, user, row), "bookmarked": _saved(db, user, "course", row.slug), "is_sample": row.source_id in sample_sources(db)}
+        "progress": progress_of(db, user, row),
+        "bookmarked": _saved(db, user, "course", row.slug),
+        "is_sample": row.source_id in sample_sources(db),
+    }
 
 
 @router.post("/{slug}/enroll")
@@ -77,7 +97,12 @@ def enroll(slug: str, db: Db, user: CurrentUser):
 
 
 def video_payload(db: Db, source: Source, lang: str) -> dict[str, Any]:
-    assets = {a.kind: a for a in db.scalars(select(MediaAsset).where(MediaAsset.source_id == source.id, MediaAsset.kind.in_(("playback", "poster"))))}
+    assets = {
+        a.kind: a
+        for a in db.scalars(
+            select(MediaAsset).where(MediaAsset.source_id == source.id, MediaAsset.kind.in_(("playback", "poster")))
+        )
+    }
     transcript = db.scalar(select(SourceTranscript).where(SourceTranscript.source_id == source.id))
     playback = assets.get("playback")
     return {
@@ -88,9 +113,9 @@ def video_payload(db: Db, source: Source, lang: str) -> dict[str, Any]:
         "youtube_id": source.external_id if source.kind == "youtube" else None,
         "duration_seconds": source.duration_seconds,
         "language": transcript.language if transcript else source.language,
-        "transcript": [
-            {"start": s.start_seconds, "end": s.end_seconds, "text": s.text} for s in transcript.segments
-        ] if transcript else [],
+        "transcript": [{"start": s.start_seconds, "end": s.end_seconds, "text": s.text} for s in transcript.segments]
+        if transcript
+        else [],
     }
 
 
@@ -109,32 +134,72 @@ def lesson(slug: str, lesson_slug: str, db: Db, lang: Lang, user: MaybeUser):
     progress = None
     finished: set[str] = set()
     if user:
-        finished = set(db.scalars(select(LessonProgress.lesson_id).where(
-            LessonProgress.user_id == user.id, LessonProgress.course_id == row.id, LessonProgress.completed.is_(True))))
-        done = db.scalar(select(LessonProgress).where(LessonProgress.user_id == user.id, LessonProgress.lesson_id == item["id"]))
-        progress = {"completed": bool(done and done.completed), "playback_seconds": done.playback_seconds if done else 0,
-                    "quiz_passed": learning.quiz_passed(db, user.id, item["id"])}
+        finished = set(
+            db.scalars(
+                select(LessonProgress.lesson_id).where(
+                    LessonProgress.user_id == user.id,
+                    LessonProgress.course_id == row.id,
+                    LessonProgress.completed.is_(True),
+                )
+            )
+        )
+        done = db.scalar(
+            select(LessonProgress).where(LessonProgress.user_id == user.id, LessonProgress.lesson_id == item["id"])
+        )
+        progress = {
+            "completed": bool(done and done.completed),
+            "playback_seconds": done.playback_seconds if done else 0,
+            "quiz_passed": learning.quiz_passed(db, user.id, item["id"]),
+        }
     craft = library.course_detail(db, row, snap, lang)["craft"]
 
     def link(i: int) -> dict[str, str] | None:
         return {"slug": flat[i]["slug"], "title": pick(flat[i]["title"], lang)} if 0 <= i < len(flat) else None
 
     return {
-        "id": item["id"], "slug": item["slug"], "title": pick(item["title"], lang), "summary": pick(item["summary"], lang),
-        "minutes": item["minutes"], "position": index + 1, "total": len(flat),
+        "id": item["id"],
+        "slug": item["slug"],
+        "title": pick(item["title"], lang),
+        "summary": pick(item["summary"], lang),
+        "minutes": item["minutes"],
+        "position": index + 1,
+        "total": len(flat),
         # a recording may exist in one language; the page then says which
         "served_language": served(snap["languages"], lang),
         "blocks": library.lesson_blocks(item["blocks"], lang),
         "chapters": [{"title": pick(c["title"], lang), "start_seconds": c["start_seconds"]} for c in item["chapters"]],
         "video": video_payload(db, video, lang) if usable(video) else None,
-        "workshop": {"slug": item["workshop_slug"], "challenge": item["challenge_id"]} if item["workshop_slug"] else None,
-        "quiz_id": quiz_id, "progress": progress, "bookmarked": _saved(db, user, "lesson", item["id"]),
+        "workshop": {"slug": item["workshop_slug"], "challenge": item["challenge_id"]}
+        if item["workshop_slug"]
+        else None,
+        "quiz_id": quiz_id,
+        "progress": progress,
+        "bookmarked": _saved(db, user, "lesson", item["id"]),
         "citations": [
-            {**library.source_card(sources[c["source_id"]]), "note": pick(c["note"], lang), "start_seconds": c["start_seconds"]}
-            for c in item["citations"] if usable(sources.get(c["source_id"]))
+            {
+                **library.source_card(sources[c["source_id"]]),
+                "note": pick(c["note"], lang),
+                "start_seconds": c["start_seconds"],
+            }
+            for c in item["citations"]
+            if usable(sources.get(c["source_id"]))
         ],
-        "previous": link(index - 1), "next": link(index + 1),
-        "course": {"slug": row.slug, "id": row.id, "title": pick(snap["title"], lang), "craft": craft,
-                   "lessons": [{"id": each["id"], "slug": each["slug"], "title": pick(each["title"], lang), "minutes": each["minutes"],
-                                "done": each["id"] in finished} for each in flat]},
+        "previous": link(index - 1),
+        "next": link(index + 1),
+        "course": {
+            "slug": row.slug,
+            "id": row.id,
+            "title": pick(snap["title"], lang),
+            "craft": craft,
+            "lessons": [
+                {
+                    "id": each["id"],
+                    "slug": each["slug"],
+                    "title": pick(each["title"], lang),
+                    "minutes": each["minutes"],
+                    "done": each["id"] in finished,
+                }
+                for each in flat
+            ],
+        },
     }

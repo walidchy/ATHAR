@@ -406,8 +406,10 @@ def boundary_loops(tiles: Sequence[Tile], tol: float) -> tuple[list[Poly], int]:
                 base = math.atan2(pts[prev][1] - pts[cur][1], pts[prev][0] - pts[cur][0])
                 nxt = min(
                     options,
-                    key=lambda o: (base - math.atan2(pts[o][1] - pts[cur][1], pts[o][0] - pts[cur][0])) % (2 * math.pi)
-                    or 2 * math.pi,
+                    key=lambda o: (
+                        (base - math.atan2(pts[o][1] - pts[cur][1], pts[o][0] - pts[cur][0])) % (2 * math.pi)
+                        or 2 * math.pi
+                    ),
                 )
                 options.remove(nxt)
             if not options:
@@ -585,7 +587,13 @@ def validate(challenge_id: str, raw_tiles: Any, hints_used: int = 0) -> dict[str
             return
         ratio = max(0.0, min(1.0, ratio))
         criteria.append(
-            {"id": cid, "weight": weight, "earned": round_half_up(weight * ratio, 2), "ok": ratio >= 0.999, "data": data}
+            {
+                "id": cid,
+                "weight": weight,
+                "earned": round_half_up(weight * ratio, 2),
+                "ok": ratio >= 0.999,
+                "data": data,
+            }
         )
 
     if frame:
@@ -604,22 +612,34 @@ def validate(challenge_id: str, raw_tiles: Any, hints_used: int = 0) -> dict[str
         want = int(goal["rotation"])
         got = sym_colour["rotation"]
         partial = 0.5 if sym_shape["rotation"] >= want else 0.0
-        add("symmetry", (1.0 if got >= want else partial) if placed else 0.0, want=want, got=got, shape=sym_shape["rotation"])
+        add(
+            "symmetry",
+            (1.0 if got >= want else partial) if placed else 0.0,
+            want=want,
+            got=got,
+            shape=sym_shape["rotation"],
+        )
     if "maxGlazes" in goal or "minGlazes" in goal:
         used = len({t.glaze for t in tiles if t.shape != "blank"})
         lo, hi = int(goal.get("minGlazes", 1)), int(goal.get("maxGlazes", 99))
         add("palette", 1.0 if lo <= used <= hi and placed else 0.0, used=used, min=lo, max=hi)
     if goal.get("noSameNeighbours"):
-        clashes = [
-            [tiles[a].id, tiles[b].id] for a, b in adjacency(tiles) if tiles[a].glaze == tiles[b].glaze
-        ]
-        add("contrast", (1.0 if not clashes else max(0.0, 1.0 - len(clashes) * 0.2)) if placed else 0.0, clashes=clashes[:12])
+        clashes = [[tiles[a].id, tiles[b].id] for a, b in adjacency(tiles) if tiles[a].glaze == tiles[b].glaze]
+        add(
+            "contrast",
+            (1.0 if not clashes else max(0.0, 1.0 - len(clashes) * 0.2)) if placed else 0.0,
+            clashes=clashes[:12],
+        )
     if "minTiles" in goal:
         need = int(goal["minTiles"])
         add("ambition", len(placed) / need, need=need, placed=len(placed))
     if goal.get("connected"):
-        add("joined", 1.0 if report["components"] == 1 and report["holes"] == 0 and placed else 0.0,
-            components=report["components"], holes=report["holes"])
+        add(
+            "joined",
+            1.0 if report["components"] == 1 and report["holes"] == 0 and placed else 0.0,
+            components=report["components"],
+            holes=report["holes"],
+        )
 
     raw_score = sum(c["earned"] for c in criteria)
     penalty = min(15.0, max(0, int(hints_used)) * 5.0)

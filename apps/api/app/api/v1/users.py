@@ -62,10 +62,19 @@ def _profile(user: User) -> UserProfile:
 def _payload(user: User) -> dict:
     p = _profile(user)
     return {
-        "full_name": user.full_name, "email": user.email, "language": user.preferred_language, "bio": p.bio, "region": p.region,
-        "interests": p.interests, "portfolio_public": p.portfolio_public, "portfolio_slug": p.portfolio_slug if p.portfolio_public else None,
-        "consent_ai_processing": p.consent_ai_processing, "consent_training_data": p.consent_training_data,
-        "email_verified": user.email_verified, "is_demo": user.is_demo, "created_at": aware(user.created_at),
+        "full_name": user.full_name,
+        "email": user.email,
+        "language": user.preferred_language,
+        "bio": p.bio,
+        "region": p.region,
+        "interests": p.interests,
+        "portfolio_public": p.portfolio_public,
+        "portfolio_slug": p.portfolio_slug if p.portfolio_public else None,
+        "consent_ai_processing": p.consent_ai_processing,
+        "consent_training_data": p.consent_training_data,
+        "email_verified": user.email_verified,
+        "is_demo": user.is_demo,
+        "created_at": aware(user.created_at),
         # whether a language model is connected to this install: without one the mentor only quotes, whatever was consented to
         "mentor_uses_model": get_settings().ai_llm_provider != "local",
     }
@@ -97,7 +106,15 @@ def update_profile(body: ProfileIn, user: CurrentUser, db: Db, request: Request)
     if p.portfolio_public and not p.portfolio_slug:
         p.portfolio_slug = _slug(user.full_name)
     if {"consent_ai_processing", "consent_training_data", "portfolio_public"} & data.keys():
-        audit(db, "user.consent_changed", "user", user.id, user, request, **{k: data[k] for k in data if k.startswith(("consent", "portfolio"))})
+        audit(
+            db,
+            "user.consent_changed",
+            "user",
+            user.id,
+            user,
+            request,
+            **{k: data[k] for k in data if k.startswith(("consent", "portfolio"))},
+        )
     db.commit()
     return _payload(user)
 
@@ -113,15 +130,22 @@ def export_data(user: CurrentUser, db: Db):
         ]
 
     conversations = [
-        {"title": c.title, "created_at": c.created_at.isoformat(), "messages": [
-            {"role": m.role, "content": m.content, "created_at": m.created_at.isoformat()}
-            for m in db.scalars(select(TutorMessage).where(TutorMessage.conversation_id == c.id).order_by(TutorMessage.created_at))
-        ]}
+        {
+            "title": c.title,
+            "created_at": c.created_at.isoformat(),
+            "messages": [
+                {"role": m.role, "content": m.content, "created_at": m.created_at.isoformat()}
+                for m in db.scalars(
+                    select(TutorMessage).where(TutorMessage.conversation_id == c.id).order_by(TutorMessage.created_at)
+                )
+            ],
+        }
         for c in db.scalars(select(TutorConversation).where(TutorConversation.user_id == user.id))
     ]
     profile = _payload(user) | {"created_at": aware(user.created_at).isoformat()}
     return {
-        "format": "athar-export-1", "profile": profile,
+        "format": "athar-export-1",
+        "profile": profile,
         "enrollments": rows(Enrollment, "course_id", "progress_percent", "enrolled_at", "completed_at"),
         "lessons": rows(LessonProgress, "lesson_id", "completed", "playback_seconds", "updated_at"),
         "quiz_attempts": rows(QuizAttempt, "quiz_id", "score_percent", "answers", "submitted_at"),
@@ -132,7 +156,12 @@ def export_data(user: CurrentUser, db: Db):
         "achievements": rows(Achievement, "code", "earned_at"),
         "tutor": conversations,
         "recordings": [
-            {"title": s.title, "rights_status": s.rights_status, "review_status": s.review_status, "created_at": s.created_at.isoformat()}
+            {
+                "title": s.title,
+                "rights_status": s.rights_status,
+                "review_status": s.review_status,
+                "created_at": s.created_at.isoformat(),
+            }
             for s in db.scalars(select(Source).where(Source.created_by_id == user.id))
         ],
     }
@@ -155,21 +184,37 @@ def delete_account(body: DeleteIn, user: CurrentUser, db: Db, response: Response
 
 @router.get("/portfolios/{slug}")
 def public_portfolio(slug: str, db: Db, lang: Lang):
-    profile = db.scalar(select(UserProfile).where(UserProfile.portfolio_slug == slug, UserProfile.portfolio_public.is_(True)))
+    profile = db.scalar(
+        select(UserProfile).where(UserProfile.portfolio_slug == slug, UserProfile.portfolio_public.is_(True))
+    )
     if profile is None or not profile.user.is_active:
         raise HTTPException(404, "This portfolio is private or does not exist.")
     user = profile.user
     projects = db.scalars(
-        select(WorkshopProject).where(WorkshopProject.user_id == user.id, WorkshopProject.is_public.is_(True)).order_by(WorkshopProject.updated_at.desc())
+        select(WorkshopProject)
+        .where(WorkshopProject.user_id == user.id, WorkshopProject.is_public.is_(True))
+        .order_by(WorkshopProject.updated_at.desc())
     )
     finished = []
-    for enrollment in db.scalars(select(Enrollment).where(Enrollment.user_id == user.id, Enrollment.completed_at.is_not(None))):
+    for enrollment in db.scalars(
+        select(Enrollment).where(Enrollment.user_id == user.id, Enrollment.completed_at.is_not(None))
+    ):
         course = db.get(Course, enrollment.course_id)
         snap = current_snapshot(db, course) if course else None
         if snap:
-            finished.append({"slug": course.slug, "title": pick(snap["title"], lang), "completed_at": aware(enrollment.completed_at)})
+            finished.append(
+                {
+                    "slug": course.slug,
+                    "title": pick(snap["title"], lang),
+                    "completed_at": aware(enrollment.completed_at),
+                }
+            )
     names = learning.benches(db, lang)
     return {
-        "name": user.full_name, "bio": profile.bio, "region": profile.region, "interests": profile.interests, "courses": finished,
+        "name": user.full_name,
+        "bio": profile.bio,
+        "region": profile.region,
+        "interests": profile.interests,
+        "courses": finished,
         "projects": [learning.piece_card(p, names, True) for p in projects],
     }

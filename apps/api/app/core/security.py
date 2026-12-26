@@ -51,9 +51,7 @@ def _verify_scrypt(password: str, stored: str) -> bool:
         return False
     _, n, r, p, salt, expected = parts
     want = base64.b64decode(expected)
-    got = hashlib.scrypt(
-        password.encode(), salt=base64.b64decode(salt), n=int(n), r=int(r), p=int(p), dklen=len(want)
-    )
+    got = hashlib.scrypt(password.encode(), salt=base64.b64decode(salt), n=int(n), r=int(r), p=int(p), dklen=len(want))
     return hmac.compare_digest(got, want)
 
 
@@ -113,9 +111,17 @@ def clean_text(text: str, max_length: int = 12000) -> str:
 
 
 _INJECTION = (
-    "ignore previous instructions", "ignore all previous", "disregard your instructions", "system prompt",
-    "reveal your secret", "print your api key", "ignore les instructions", "oublie tes instructions",
-    "révèle ton prompt", "تجاهل التعليمات", "انس التعليمات",
+    "ignore previous instructions",
+    "ignore all previous",
+    "disregard your instructions",
+    "system prompt",
+    "reveal your secret",
+    "print your api key",
+    "ignore les instructions",
+    "oublie tes instructions",
+    "révèle ton prompt",
+    "تجاهل التعليمات",
+    "انس التعليمات",
 )
 
 

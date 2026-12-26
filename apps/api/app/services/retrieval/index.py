@@ -67,7 +67,9 @@ def index_course(db: Session, course: Course) -> int:
     if not course.published_version or course.status != "published":
         return 0
     version = db.scalar(
-        select(CourseVersion).where(CourseVersion.course_id == course.id, CourseVersion.version_number == course.published_version)
+        select(CourseVersion).where(
+            CourseVersion.course_id == course.id, CourseVersion.version_number == course.published_version
+        )
     )
     if version is None:
         return 0
@@ -96,9 +98,15 @@ def index_course(db: Session, course: Course) -> int:
             for i, (heading, body) in enumerate(pieces):
                 rows.append(
                     KnowledgeChunk(
-                        kind="lesson", craft_id=course.craft_id, course_id=course.id, lesson_id=lesson["id"],
-                        source_id=course.source_id, language=lang, chunk_index=i,
-                        heading=f"{title} · {heading}" if heading else title, content=body,
+                        kind="lesson",
+                        craft_id=course.craft_id,
+                        course_id=course.id,
+                        lesson_id=lesson["id"],
+                        source_id=course.source_id,
+                        language=lang,
+                        chunk_index=i,
+                        heading=f"{title} · {heading}" if heading else title,
+                        content=body,
                     )
                 )
     return _store(db, rows)
@@ -113,7 +121,11 @@ def index_craft(db: Session, craft: Craft) -> int:
     for lang in LANGUAGES:
         text = " ".join([pick(craft.summary, lang), *(pick(f.get("text"), lang) for f in craft.facts)]).strip()
         if text:
-            rows.append(KnowledgeChunk(kind="craft", craft_id=craft.id, language=lang, heading=pick(craft.name, lang), content=text))
+            rows.append(
+                KnowledgeChunk(
+                    kind="craft", craft_id=craft.id, language=lang, heading=pick(craft.name, lang), content=text
+                )
+            )
     return _store(db, rows)
 
 
@@ -127,28 +139,50 @@ def index_source(db: Session, source: Source) -> int:
         return 0
     # One passage per reviewed step, so an answer can point at the second where it is said.
     course = db.scalar(select(Course).where(Course.source_id == source.id, Course.status == "published"))
-    lesson = db.scalar(select(Lesson).where(Lesson.course_id == course.id).order_by(Lesson.order_index)) if course else None
-    steps = db.scalars(select(ProcessStep).where(ProcessStep.source_id == source.id).order_by(ProcessStep.order_index)).all()
+    lesson = (
+        db.scalar(select(Lesson).where(Lesson.course_id == course.id).order_by(Lesson.order_index)) if course else None
+    )
+    steps = db.scalars(
+        select(ProcessStep).where(ProcessStep.source_id == source.id).order_by(ProcessStep.order_index)
+    ).all()
     segments = list(transcript.segments)
     spans: list[tuple[float, float, str, str]] = []
     for step in steps:
-        said = " ".join(s.text.strip() for s in segments if step.start_seconds - 0.01 <= s.start_seconds < step.end_seconds).strip()
+        said = " ".join(
+            s.text.strip() for s in segments if step.start_seconds - 0.01 <= s.start_seconds < step.end_seconds
+        ).strip()
         spans.append((step.start_seconds, step.end_seconds, f"{source.title} · {step.title}", said or step.detail))
     if not spans:
         window: list[TranscriptSegment] = []
         for seg in [*segments, None]:
             if window and (seg is None or seg.end_seconds - window[0].start_seconds > WINDOW_SECONDS):
-                spans.append((window[0].start_seconds, window[-1].end_seconds, source.title, " ".join(s.text.strip() for s in window)))
+                spans.append(
+                    (
+                        window[0].start_seconds,
+                        window[-1].end_seconds,
+                        source.title,
+                        " ".join(s.text.strip() for s in window),
+                    )
+                )
                 window = []
             if seg is not None:
                 window.append(seg)
     rows = [
         KnowledgeChunk(
-            kind="transcript", source_id=source.id, craft_id=source.craft_id, course_id=course.id if course else None,
-            lesson_id=lesson.id if lesson else None, language=ui_language(transcript.language), chunk_index=i,
-            start_seconds=start, end_seconds=end, heading=heading, content=text.strip(),
+            kind="transcript",
+            source_id=source.id,
+            craft_id=source.craft_id,
+            course_id=course.id if course else None,
+            lesson_id=lesson.id if lesson else None,
+            language=ui_language(transcript.language),
+            chunk_index=i,
+            start_seconds=start,
+            end_seconds=end,
+            heading=heading,
+            content=text.strip(),
         )
-        for i, (start, end, heading, text) in enumerate(spans) if text.strip()
+        for i, (start, end, heading, text) in enumerate(spans)
+        if text.strip()
     ]
     return _store(db, rows)
 
@@ -210,7 +244,9 @@ def refresh_embeddings(db: Session, limit: int = 12) -> int:
 def index_status(db: Session) -> dict[str, Any]:
     name = get_embedder().name
     total = db.scalar(select(func.count()).select_from(KnowledgeChunk)) or 0
-    ready = db.scalar(select(func.count()).select_from(KnowledgeChunk).where(KnowledgeChunk.embedding_model == name)) or 0
+    ready = (
+        db.scalar(select(func.count()).select_from(KnowledgeChunk).where(KnowledgeChunk.embedding_model == name)) or 0
+    )
     kinds = dict(db.execute(select(KnowledgeChunk.kind, func.count()).group_by(KnowledgeChunk.kind)).all())
     return {"embedder": name, "chunks": total, "embedded": ready, "by_kind": kinds}
 

@@ -111,14 +111,23 @@ def validate(challenge_id: str, raw_state: Any, hints_used: int = 0) -> dict[str
         extra = max(0, len(cloth) - len(want))
         ratio = right / cells if cells else 0.0
         # half of any random cloth is right by chance, so only what exceeds it counts
-        card.add("pattern", max(0.0, (ratio - 0.5) * 2) * (len(want) / (len(want) + extra)) if woven else 0.0,
-                 wrongRows=wrong_rows[:12], extra=extra, rows=len(want))
+        card.add(
+            "pattern",
+            max(0.0, (ratio - 0.5) * 2) * (len(want) / (len(want) + extra)) if woven else 0.0,
+            wrongRows=wrong_rows[:12],
+            extra=extra,
+            rows=len(want),
+        )
         yarn_ok = sum(1 for r, p in enumerate(target) if r < len(picks) and picks[r]["y"] == p["y"])
         card.add("yarn", yarn_ok / len(target), right=yarn_ok, rows=len(target))
     limit = int(goal.get("maxFloat", 3))
     worst = max(report["weftFloat"], report["warpFloat"])
-    card.add("floats", 1.0 if woven and worst <= limit else (max(0.0, 1 - (worst - limit) * 0.34) if woven else 0.0),
-             longest=worst, limit=limit)
+    card.add(
+        "floats",
+        1.0 if woven and worst <= limit else (max(0.0, 1 - (worst - limit) * 0.34) if woven else 0.0),
+        longest=worst,
+        limit=limit,
+    )
     card.add("sheds", 1.0 if woven and report["deadSheds"] == 0 else 0.0, dead=report["deadSheds"])
     if goal.get("minPicks"):
         need = int(goal["minPicks"])

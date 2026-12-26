@@ -60,7 +60,10 @@ class OpenAICompatibleLLM:
         payload = {
             "model": self.model,
             "messages": [
-                {"role": "system", "content": f"{system}\nReply with one JSON object matching this schema: {json.dumps(schema)}"},
+                {
+                    "role": "system",
+                    "content": f"{system}\nReply with one JSON object matching this schema: {json.dumps(schema)}",
+                },
                 {"role": "user", "content": user},
             ],
             "response_format": {"type": "json_object"},
@@ -87,7 +90,11 @@ class AnthropicLLM:
 
         s = get_settings()
         self._sdk = anthropic
-        self.client = anthropic.Anthropic(api_key=s.anthropic_api_key, timeout=60.0) if s.anthropic_api_key else anthropic.Anthropic(timeout=60.0)
+        self.client = (
+            anthropic.Anthropic(api_key=s.anthropic_api_key, timeout=60.0)
+            if s.anthropic_api_key
+            else anthropic.Anthropic(timeout=60.0)
+        )
         self.model = s.anthropic_model
         self.price = ANTHROPIC_PRICES.get(self.model, (s.llm_input_usd_per_mtok, s.llm_output_usd_per_mtok))
 
@@ -137,10 +144,15 @@ def get_llm() -> OpenAICompatibleLLM | AnthropicLLM | None:
 
 def spent_today(db: Session) -> float:
     since = utcnow() - timedelta(hours=24)
-    return float(db.scalar(select(func.coalesce(func.sum(AIUsageRecord.cost_usd), 0.0)).where(AIUsageRecord.created_at >= since)) or 0)
+    return float(
+        db.scalar(select(func.coalesce(func.sum(AIUsageRecord.cost_usd), 0.0)).where(AIUsageRecord.created_at >= since))
+        or 0
+    )
 
 
-def ask_llm(db: Session, operation: str, system: str, user: str, schema: dict[str, Any], user_id: str | None = None) -> Completion | None:
+def ask_llm(
+    db: Session, operation: str, system: str, user: str, schema: dict[str, Any], user_id: str | None = None
+) -> Completion | None:
     """One metered call. ``None`` when no model is configured."""
     llm = get_llm()
     if llm is None:
@@ -155,20 +167,42 @@ def ask_llm(db: Session, operation: str, system: str, user: str, schema: dict[st
     finally:
         tokens_in, tokens_out = (done.input_tokens, done.output_tokens) if done else (0, 0)
         record_usage(
-            db, llm.provider, done.model if done else llm.model, operation, started,
-            tokens_in=tokens_in, tokens_out=tokens_out,
-            cost=(tokens_in * llm.price[0] + tokens_out * llm.price[1]) / 1e6, ok=done is not None, user_id=user_id,
+            db,
+            llm.provider,
+            done.model if done else llm.model,
+            operation,
+            started,
+            tokens_in=tokens_in,
+            tokens_out=tokens_out,
+            cost=(tokens_in * llm.price[0] + tokens_out * llm.price[1]) / 1e6,
+            ok=done is not None,
+            user_id=user_id,
         )
 
 
 def record_usage(
-    db: Session, provider: str, model: str, operation: str, started: float,
-    *, tokens_in: int = 0, tokens_out: int = 0, cost: float = 0.0, ok: bool = True, user_id: str | None = None,
+    db: Session,
+    provider: str,
+    model: str,
+    operation: str,
+    started: float,
+    *,
+    tokens_in: int = 0,
+    tokens_out: int = 0,
+    cost: float = 0.0,
+    ok: bool = True,
+    user_id: str | None = None,
 ) -> None:
     db.add(
         AIUsageRecord(
-            user_id=user_id, provider=provider, model=model, operation=operation,
+            user_id=user_id,
+            provider=provider,
+            model=model,
+            operation=operation,
             duration_ms=int((time.perf_counter() - started) * 1000),
-            input_tokens=tokens_in, output_tokens=tokens_out, cost_usd=round(cost, 6), success=ok,
+            input_tokens=tokens_in,
+            output_tokens=tokens_out,
+            cost_usd=round(cost, 6),
+            success=ok,
         )
     )

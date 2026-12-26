@@ -22,16 +22,26 @@ def send(client, video: Path, **changes) -> dict:
 
 def approve(reviewer, source_id: str) -> dict:
     waiting = next(c for c in reviewer.get(f"{API}/review/queue").json()["courses"] if c["source_id"] == source_id)
-    done = reviewer.post(f"{API}/review/courses/{waiting['id']}/decision", json={
-        "decision": "approved", "notes": "Checked against the recording.",
-        "checklist": {"accuracy": True, "safety": True, "sources": True, "respect": True}})
+    done = reviewer.post(
+        f"{API}/review/courses/{waiting['id']}/decision",
+        json={
+            "decision": "approved",
+            "notes": "Checked against the recording.",
+            "checklist": {"accuracy": True, "safety": True, "sources": True, "respect": True},
+        },
+    )
     assert done.status_code == 200, done.text
     return waiting | done.json()
 
 
 def verify_and_submit(client, studio: dict) -> dict:
     lines = [{"start": s["start"], "end": s["end"], "text": s["text"]} for s in studio["transcript"]["segments"]]
-    assert client.put(f"{API}/contributions/{studio['id']}/transcript", json={"segments": lines, "verified": True}).status_code == 200
+    assert (
+        client.put(
+            f"{API}/contributions/{studio['id']}/transcript", json={"segments": lines, "verified": True}
+        ).status_code
+        == 200
+    )
     sent = client.post(f"{API}/contributions/{studio['id']}/submit")
     assert sent.status_code == 200, sent.text
     return sent.json()
@@ -92,7 +102,9 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
     # 3 — nobody else sees an unpublished recording; the file that was sent is never served
     playback = studio["playback"]["src"]
     part = artisan.get(playback, headers={"Range": "bytes=0-99"})
-    assert part.status_code == 206 and part.headers["content-range"].startswith("bytes 0-99/") and len(part.content) == 100
+    assert (
+        part.status_code == 206 and part.headers["content-range"].startswith("bytes 0-99/") and len(part.content) == 100
+    )
     assert part.headers["cache-control"] == "private, no-store"
     assert visitor.get(playback).status_code == 404 and stranger.get(playback).status_code == 404
     assert reviewer.get(playback, headers={"Range": "bytes=0-9"}).status_code == 206
@@ -105,17 +117,35 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
     refused = artisan.post(f"{API}/contributions/{source_id}/submit")
     assert refused.status_code == 409 and refused.json()["detail"]["problems"] == ["transcript_not_checked"]
     edited = [dict(s, title="Tracer deux carrés égaux") if i == 0 else s for i, s in enumerate(steps)]
-    saved = artisan.put(f"{API}/contributions/{source_id}/steps", json={"steps": [
-        {k: s[k] for k in ("title", "detail", "start_seconds", "end_seconds", "tools", "materials", "cautions")} for s in edited]})
+    saved = artisan.put(
+        f"{API}/contributions/{source_id}/steps",
+        json={
+            "steps": [
+                {k: s[k] for k in ("title", "detail", "start_seconds", "end_seconds", "tools", "materials", "cautions")}
+                for s in edited
+            ]
+        },
+    )
     assert saved.status_code == 200 and saved.json()["steps"][0]["origin"] == "human"
     studio = verify_and_submit(artisan, saved.json())
     assert studio["course"]["status"] == "review_required" and studio["editable"] is False
-    assert artisan.put(f"{API}/contributions/{source_id}/steps", json={"steps": [{"title": "Late change", "start_seconds": 0, "end_seconds": 5}]}).status_code == 409
+    assert (
+        artisan.put(
+            f"{API}/contributions/{source_id}/steps",
+            json={"steps": [{"title": "Late change", "start_seconds": 0, "end_seconds": 5}]},
+        ).status_code
+        == 409
+    )
 
     # 5 — a reviewer has to tick every point by hand
     waiting = next(c for c in reviewer.get(f"{API}/review/queue").json()["courses"] if c["source_id"] == source_id)
-    assert learner.post(f"{API}/review/courses/{waiting['id']}/decision", json={"decision": "approved"}).status_code == 403
-    half = reviewer.post(f"{API}/review/courses/{waiting['id']}/decision", json={"decision": "approved", "checklist": {"accuracy": True, "safety": True}})
+    assert (
+        learner.post(f"{API}/review/courses/{waiting['id']}/decision", json={"decision": "approved"}).status_code == 403
+    )
+    half = reviewer.post(
+        f"{API}/review/courses/{waiting['id']}/decision",
+        json={"decision": "approved", "checklist": {"accuracy": True, "safety": True}},
+    )
     assert half.status_code == 409 and half.json()["detail"]["unchecked"] == ["sources", "respect"]
     detail = reviewer.get(f"{API}/review/courses/{waiting['id']}").json()
     assert detail["recording"]["transcript"]["is_verified"] and len(detail["questions"]) == 3
@@ -126,31 +156,65 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
     # 6 — the learner finds it, watches, reads
     assert slug in [c["slug"] for c in visitor.get(f"{API}/courses").json()]
     after = {c["slug"]: c["level"] for c in visitor.get(f"{API}/atlas").json()["crafts"]}
-    assert after["zellige-tetouan"] == "taught" and {k: v for k, v in after.items() if k != "zellige-tetouan"} == {k: v for k, v in before.items() if k != "zellige-tetouan"}
+    assert after["zellige-tetouan"] == "taught" and {k: v for k, v in after.items() if k != "zellige-tetouan"} == {
+        k: v for k, v in before.items() if k != "zellige-tetouan"
+    }
     assert learner.post(f"{API}/courses/{slug}/enroll").json()["percent"] == 0
     lesson = learner.get(f"{API}/courses/{slug}/lessons/recording?lang=en").json()
     assert lesson["served_language"] == "fr", "a recording is served in the language it was made in"
     assert lesson["video"]["src"] == playback and len(lesson["video"]["transcript"]) == 3
-    assert [c["start_seconds"] for c in lesson["chapters"]] == [0.0, 7.0, 14.0] and lesson["chapters"][0]["title"] == "Tracer deux carrés égaux"
+    assert [c["start_seconds"] for c in lesson["chapters"]] == [0.0, 7.0, 14.0] and lesson["chapters"][0][
+        "title"
+    ] == "Tracer deux carrés égaux"
     clips = [b for b in lesson["blocks"] if b["type"] == "clip"]
     said = [b for b in lesson["blocks"] if b["type"] == "warning" and b.get("origin") == "said"]
-    assert len(clips) == 3 and said[0]["body"] == "Attention aux éclats, portez toujours des lunettes." and said[0]["at_seconds"] == 14.0
+    assert (
+        len(clips) == 3
+        and said[0]["body"] == "Attention aux éclats, portez toujours des lunettes."
+        and said[0]["at_seconds"] == 14.0
+    )
     assert lesson["citations"][0]["id"] == source_id and lesson["workshop"]["challenge"] == "order"
     stream = visitor.get(playback, headers={"Range": "bytes=100-299"})
     assert stream.status_code == 206 and len(stream.content) == 200 and "public" in stream.headers["cache-control"]
     captions = visitor.get(lesson["video"]["captions"])
     assert captions.status_code == 200 and captions.text.startswith("WEBVTT") and "00:00:07.000 -->" in captions.text
-    assert visitor.get(clips[0]["keyframe"] if clips[0]["keyframe"].startswith("/") else f"{API}/media/{clips[0]['keyframe']}").status_code == 200
-    assert learner.post(f"{API}/lessons/{lesson['id']}/progress", json={"playback_seconds": 9.5}).json()["completed"] is False
+    assert (
+        visitor.get(
+            clips[0]["keyframe"] if clips[0]["keyframe"].startswith("/") else f"{API}/media/{clips[0]['keyframe']}"
+        ).status_code
+        == 200
+    )
+    assert (
+        learner.post(f"{API}/lessons/{lesson['id']}/progress", json={"playback_seconds": 9.5}).json()["completed"]
+        is False
+    )
 
     # 7 — the tutor answers from what the artisan said, and points at the second
-    answer = learner.post(f"{API}/tutor/ask?lang=fr", json={"question": "De combien de degrés tourne-t-on le deuxième carré ?", "course_slug": slug}).json()["message"]
+    answer = learner.post(
+        f"{API}/tutor/ask?lang=fr",
+        json={"question": "De combien de degrés tourne-t-on le deuxième carré ?", "course_slug": slug},
+    ).json()["message"]
     assert answer["grounding"] == "grounded", answer
     assert "45 degrés" in answer["content"]
-    assert answer["citations"][0]["href"] == f"/learn/{slug}/recording?t=7" and answer["citations"][0]["kind"] == "transcript", answer["citations"]
-    spoken = learner.post(f"{API}/tutor/ask?lang=fr", json={"question": "tourne le deuxième carré de 45 degrés étoile à huit pointes", "mode": "source", "course_slug": slug}).json()["message"]
+    assert (
+        answer["citations"][0]["href"] == f"/learn/{slug}/recording?t=7"
+        and answer["citations"][0]["kind"] == "transcript"
+    ), answer["citations"]
+    spoken = learner.post(
+        f"{API}/tutor/ask?lang=fr",
+        json={
+            "question": "tourne le deuxième carré de 45 degrés étoile à huit pointes",
+            "mode": "source",
+            "course_slug": slug,
+        },
+    ).json()["message"]
     heard = [c for c in spoken["citations"] if c["kind"] == "transcript"]
-    assert heard and heard[0]["href"].endswith("?t=7") and heard[0]["start_seconds"] == 7.0 and heard[0]["context"] == "Atelier de test"
+    assert (
+        heard
+        and heard[0]["href"].endswith("?t=7")
+        and heard[0]["start_seconds"] == 7.0
+        and heard[0]["context"] == "Atelier de test"
+    )
 
     # 8 — the assessment is marked on the server
     quiz = learner.get(f"{API}/quizzes/{lesson['quiz_id']}").json()
@@ -161,7 +225,9 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
     # asked for a question, the mentor does not hand an English reader one that exists only in French; beside this course it asks this course's own
     anywhere = learner.post(f"{API}/tutor/ask?lang=en", json={"mode": "quiz"}).json()["message"]["payload"]["question"]
     assert anywhere["id"] not in key
-    beside = learner.post(f"{API}/tutor/ask?lang=en", json={"mode": "quiz", "course_slug": slug}).json()["message"]["payload"]["question"]
+    beside = learner.post(f"{API}/tutor/ask?lang=en", json={"mode": "quiz", "course_slug": slug}).json()["message"][
+        "payload"
+    ]["question"]
     assert beside["id"] in key
     right = learner.post(f"{API}/quizzes/{lesson['quiz_id']}/submit", json={"answers": key}).json()
     assert right["score"] == 100 and right["course_percent"] == 100 and "course_finished" in right["earned"]
@@ -172,24 +238,43 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
     order = [s["id"] for s in studio["steps"]]
     assert sorted(s["id"] for s in shown) == sorted(order) and [s["id"] for s in shown] != order
     assert all(set(s) <= {"id", "title", "keyframe"} for s in shown), "times would give the order away"
-    backwards = learner.post(f"{API}/workshops/{bench['slug']}/validate", json={"challenge_id": "order", "state": {"order": order[::-1]}}).json()
+    backwards = learner.post(
+        f"{API}/workshops/{bench['slug']}/validate", json={"challenge_id": "order", "state": {"order": order[::-1]}}
+    ).json()
     assert backwards["passed"] is False and backwards["score"] < 50
-    good = learner.post(f"{API}/workshops/{bench['slug']}/validate", json={"challenge_id": "order", "state": {"order": order}}).json()
+    good = learner.post(
+        f"{API}/workshops/{bench['slug']}/validate", json={"challenge_id": "order", "state": {"order": order}}
+    ).json()
     assert good["passed"] is True and good["score"] == 100 and good["saved"] is True
-    tools = learner.post(f"{API}/workshops/{bench['slug']}/validate", json={"challenge_id": "tools", "state": {"tools": {
-        s["id"]: s["tools"][0] for s in studio["steps"] if s["tools"]}}}).json()
+    tools = learner.post(
+        f"{API}/workshops/{bench['slug']}/validate",
+        json={
+            "challenge_id": "tools",
+            "state": {"tools": {s["id"]: s["tools"][0] for s in studio["steps"] if s["tools"]}},
+        },
+    ).json()
     assert tools["passed"] is True
 
     # 10 — progress is what was really done
     board = learner.get(f"{API}/dashboard").json()
     assert {t["ref"] for t in board["tiles"]} == {"recording", f"{bench['slug']}/order", f"{bench['slug']}/tools"}
     # the two exercises cut from the recording are listed by name, and they are three pieces of this learner's wall
-    assert {t["label"] for t in board["tiles"] if t["kind"] == "challenge"} == {"Put the gestures back in order", "Give each gesture its tool"}
+    assert {t["label"] for t in board["tiles"] if t["kind"] == "challenge"} == {
+        "Put the gestures back in order",
+        "Give each gesture its tool",
+    }
     glazed = [p for p in board["wall"] if p["done"]]
-    assert {p["href"] for p in glazed} == {f"/learn/{slug}/recording", f"/workshops/{bench['slug']}?challenge=order", f"/workshops/{bench['slug']}?challenge=tools"}
+    assert {p["href"] for p in glazed} == {
+        f"/learn/{slug}/recording",
+        f"/workshops/{bench['slug']}?challenge=order",
+        f"/workshops/{bench['slug']}?challenge=tools",
+    }
     assert all(p["at"] and p["score"] == 100 for p in glazed)
     # the lesson and the bench keep the recording's French; the names of the two exercises are ATHAR's own words, in the reader's English
-    assert {(p["kind"], p["language"], p["within_language"]) for p in glazed} == {("lesson", "fr", "fr"), ("challenge", "en", "fr")}
+    assert {(p["kind"], p["language"], p["within_language"]) for p in glazed} == {
+        ("lesson", "fr", "fr"),
+        ("challenge", "en", "fr"),
+    }
     mine = next(c for c in board["courses"] if c["slug"] == slug)
     assert mine["percent"] == 100 and mine["completed"] is True
     skill = next(s for s in learner.get(f"{API}/skills").json() if s["slug"] == f"follow-{source_id[:8]}")
@@ -198,12 +283,21 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
 
     # 11 — the artisan changes their mind: everything goes, at once
     gone = artisan.post(f"{API}/contributions/{source_id}/withdraw")
-    assert gone.status_code == 200 and gone.json()["review_status"] == "withdrawn" and gone.json()["rights_status"] == "RESTRICTED"
+    assert (
+        gone.status_code == 200
+        and gone.json()["review_status"] == "withdrawn"
+        and gone.json()["rights_status"] == "RESTRICTED"
+    )
     assert visitor.get(f"{API}/courses/{slug}").status_code == 404
     assert visitor.get(playback).status_code == 404 and artisan.get(playback).status_code == 404
     assert visitor.get(f"{API}/workshops/{bench['slug']}").status_code == 404
-    assert visitor.get(f"{API}/atlas").json()["counts"]["by_level"] == {k: sum(1 for v in before.values() if v == k) for k in ("named", "sourced", "recorded", "taught")}
-    silent = learner.post(f"{API}/tutor/ask?lang=fr", json={"question": "tourne le deuxième carré de 45 degrés étoile à huit pointes", "mode": "source"}).json()["message"]
+    assert visitor.get(f"{API}/atlas").json()["counts"]["by_level"] == {
+        k: sum(1 for v in before.values() if v == k) for k in ("named", "sourced", "recorded", "taught")
+    }
+    silent = learner.post(
+        f"{API}/tutor/ask?lang=fr",
+        json={"question": "tourne le deuxième carré de 45 degrés étoile à huit pointes", "mode": "source"},
+    ).json()["message"]
     assert all(c["kind"] != "transcript" and "/recording" not in (c.get("href") or "") for c in silent["citations"])
     source = db.get(Source, source_id)
     db.refresh(source)
@@ -240,10 +334,22 @@ def test_nothing_is_processed_without_permission(video_file):
 def test_a_statement_of_rights_is_required(video_file):
     artisan, _ = new_account(artisan=True)
     upload_id = upload(artisan, video_file.read_bytes())
-    for change in ({"people_consented": False}, {"allow_training": True, "allow_processing": False}, {"craft_slug": None},
-                   {"holder_name": ""}, {"craft_slug": "zellige-fes", "new_craft": {"name": "Both", "family": "clay"}}):
-        assert artisan.post(f"{API}/contributions", json=contribution(upload_id=upload_id, **change)).status_code == 422, change
-    assert artisan.post(f"{API}/contributions", json=contribution(upload_id=upload_id, craft_slug="no-such-craft")).status_code == 404
+    for change in (
+        {"people_consented": False},
+        {"allow_training": True, "allow_processing": False},
+        {"craft_slug": None},
+        {"holder_name": ""},
+        {"craft_slug": "zellige-fes", "new_craft": {"name": "Both", "family": "clay"}},
+    ):
+        assert (
+            artisan.post(f"{API}/contributions", json=contribution(upload_id=upload_id, **change)).status_code == 422
+        ), change
+    assert (
+        artisan.post(
+            f"{API}/contributions", json=contribution(upload_id=upload_id, craft_slug="no-such-craft")
+        ).status_code
+        == 404
+    )
     words_only = artisan.post(f"{API}/contributions", json=contribution(transcript_text="trop court"))
     assert words_only.status_code == 422
 
@@ -259,18 +365,28 @@ def test_a_file_that_is_not_a_recording_is_refused():
 def test_words_alone_make_a_lesson_too(reviewer, visitor):
     """No camera: someone types what their mother does. Still a lesson, without a video."""
     artisan, _ = new_account(artisan=True)
-    made = artisan.post(f"{API}/contributions", json=contribution(craft_slug="rif-pottery", title="Monter un pot aux colombins"))
+    made = artisan.post(
+        f"{API}/contributions", json=contribution(craft_slug="rif-pottery", title="Monter un pot aux colombins")
+    )
     assert made.status_code == 201 and made.json()["kind"] == "transcript"
     run_jobs()
     studio = artisan.get(f"{API}/contributions/{made.json()['id']}").json()
     stages = {s["stage"]: s["status"] for s in studio["job"]["stages"]}
-    assert studio["job"]["status"] == "completed" and stages["make_playback"] == "skipped" and stages["find_scenes"] == "skipped"
-    assert studio["playback"] is None and len(studio["steps"]) == 3 and all(s["keyframe"] is None for s in studio["steps"])
+    assert (
+        studio["job"]["status"] == "completed"
+        and stages["make_playback"] == "skipped"
+        and stages["find_scenes"] == "skipped"
+    )
+    assert (
+        studio["playback"] is None and len(studio["steps"]) == 3 and all(s["keyframe"] is None for s in studio["steps"])
+    )
     verify_and_submit(artisan, studio)
     approve(reviewer, studio["id"])
     lesson = visitor.get(f"{API}/courses/{studio['course']['slug']}/lessons/recording").json()
     assert lesson["video"] is None and len(lesson["chapters"]) == 3
-    assert next(c for c in visitor.get(f"{API}/atlas").json()["crafts"] if c["slug"] == "rif-pottery")["level"] == "taught"
+    assert (
+        next(c for c in visitor.get(f"{API}/atlas").json()["crafts"] if c["slug"] == "rif-pottery")["level"] == "taught"
+    )
 
 
 def test_a_failed_job_says_why_and_starts_again_where_it_stopped(video_file):
@@ -279,10 +395,18 @@ def test_a_failed_job_says_why_and_starts_again_where_it_stopped(video_file):
     run_jobs()
     failed = artisan.get(f"{API}/contributions/{studio['id']}").json()["job"]
     # the film is silent: with the speech model there is nothing to hear, without it there is no way to listen
-    assert failed["status"] == "failed" and failed["error_code"] == ("no_speech" if speech.is_ready() else "speech_model_missing")
+    assert failed["status"] == "failed" and failed["error_code"] == (
+        "no_speech" if speech.is_ready() else "speech_model_missing"
+    )
     stages = {s["stage"]: s["status"] for s in failed["stages"]}
-    assert stages["make_playback"] == "completed" and stages["transcribe"] == "failed" and stages["find_steps"] == "pending"
-    typed = artisan.put(f"{API}/contributions/{studio['id']}/transcript", json={"text": contribution()["transcript_text"]})
+    assert (
+        stages["make_playback"] == "completed"
+        and stages["transcribe"] == "failed"
+        and stages["find_steps"] == "pending"
+    )
+    typed = artisan.put(
+        f"{API}/contributions/{studio['id']}/transcript", json={"text": contribution()["transcript_text"]}
+    )
     assert typed.status_code == 200
     again = artisan.post(f"{API}/contributions/{studio['id']}/process", json={})
     assert again.status_code == 200 and again.json()["job"]["status"] == "queued"
@@ -315,7 +439,10 @@ def test_a_reviewer_can_send_a_lesson_back_and_a_new_version_is_numbered(video_f
     run_jobs()
     studio = verify_and_submit(artisan, artisan.get(f"{API}/contributions/{studio['id']}").json())
     waiting = next(c for c in reviewer.get(f"{API}/review/queue").json()["courses"] if c["source_id"] == studio["id"])
-    back = reviewer.post(f"{API}/review/courses/{waiting['id']}/decision", json={"decision": "changes_requested", "notes": "Name the clay."})
+    back = reviewer.post(
+        f"{API}/review/courses/{waiting['id']}/decision",
+        json={"decision": "changes_requested", "notes": "Name the clay."},
+    )
     assert back.status_code == 200 and back.json()["status"] == "changes_requested"
     studio = artisan.get(f"{API}/contributions/{studio['id']}").json()
     assert studio["editable"] is True and visitor.get(f"{API}/courses/{studio['course']['slug']}").status_code == 404
@@ -324,10 +451,19 @@ def test_a_reviewer_can_send_a_lesson_back_and_a_new_version_is_numbered(video_f
     slug = studio["course"]["slug"]
     title = visitor.get(f"{API}/courses/{slug}/lessons/recording").json()["chapters"][0]["title"]
     # after publication nothing changes under the learner's eyes: it has to be reopened and reviewed again
-    assert artisan.put(f"{API}/contributions/{studio['id']}/steps", json={"steps": [{"title": "Sneaky", "start_seconds": 0, "end_seconds": 5}]}).status_code == 409
+    assert (
+        artisan.put(
+            f"{API}/contributions/{studio['id']}/steps",
+            json={"steps": [{"title": "Sneaky", "start_seconds": 0, "end_seconds": 5}]},
+        ).status_code
+        == 409
+    )
     assert reviewer.post(f"{API}/review/courses/{waiting['id']}/reopen").json() == {"status": "changes_requested"}
     assert visitor.get(f"{API}/courses/{slug}").status_code == 404
-    steps = [{k: s[k] for k in ("title", "detail", "start_seconds", "end_seconds")} for s in artisan.get(f"{API}/contributions/{studio['id']}").json()["steps"]]
+    steps = [
+        {k: s[k] for k in ("title", "detail", "start_seconds", "end_seconds")}
+        for s in artisan.get(f"{API}/contributions/{studio['id']}").json()["steps"]
+    ]
     steps[0]["title"] = "Préparer la terre"
     assert artisan.put(f"{API}/contributions/{studio['id']}/steps", json={"steps": steps}).status_code == 200
     verify_and_submit(artisan, artisan.get(f"{API}/contributions/{studio['id']}").json())
@@ -340,24 +476,41 @@ def test_a_reviewer_can_send_a_lesson_back_and_a_new_version_is_numbered(video_f
 
 def test_a_recording_of_a_craft_the_atlas_does_not_know(video_file, reviewer, visitor):
     artisan, _ = new_account(artisan=True)
-    studio = send(artisan, video_file, craft_slug=None, new_craft={"name": "Tadelakt", "place": "Marrakech", "family": "building"})
+    studio = send(
+        artisan, video_file, craft_slug=None, new_craft={"name": "Tadelakt", "place": "Marrakech", "family": "building"}
+    )
     assert studio["craft"]["is_published"] is False
     total = visitor.get(f"{API}/atlas").json()["counts"]["total"]
     run_jobs()
     studio = verify_and_submit(artisan, artisan.get(f"{API}/contributions/{studio['id']}").json())
     waiting = next(c for c in reviewer.get(f"{API}/review/queue").json()["courses"] if c["source_id"] == studio["id"])
-    early = reviewer.post(f"{API}/review/courses/{waiting['id']}/decision", json={
-        "decision": "approved", "checklist": {"accuracy": True, "safety": True, "sources": True, "respect": True}})
+    early = reviewer.post(
+        f"{API}/review/courses/{waiting['id']}/decision",
+        json={
+            "decision": "approved",
+            "checklist": {"accuracy": True, "safety": True, "sources": True, "respect": True},
+        },
+    )
     assert early.status_code == 409 and early.json()["detail"]["failed"] == ["craft_not_in_atlas"]
-    nomination = next(n for n in reviewer.get(f"{API}/review/queue").json()["nominations"] if n["name"] == "Tadelakt" and n["has_recording"])
-    accepted = reviewer.post(f"{API}/review/nominations/{nomination['id']}/decision", json={"decision": "accepted", "family": "building"}).json()
+    nomination = next(
+        n
+        for n in reviewer.get(f"{API}/review/queue").json()["nominations"]
+        if n["name"] == "Tadelakt" and n["has_recording"]
+    )
+    accepted = reviewer.post(
+        f"{API}/review/nominations/{nomination['id']}/decision", json={"decision": "accepted", "family": "building"}
+    ).json()
     assert accepted["craft_slug"] == studio["craft"]["slug"]
     approve(reviewer, studio["id"])
     atlas = visitor.get(f"{API}/atlas?lang=fr").json()
     card = next(c for c in atlas["crafts"] if c["slug"] == accepted["craft_slug"])
     assert atlas["counts"]["total"] == total + 1 and card["level"] == "taught" and card["name"] == "Tadelakt"
     page = visitor.get(f"{API}/crafts/{card['slug']}").json()
-    assert [r["id"] for r in page["recordings"]] == [studio["id"]] and len(page["courses"]) == 1 and len(page["workshops"]) == 1
+    assert (
+        [r["id"] for r in page["recordings"]] == [studio["id"]]
+        and len(page["courses"]) == 1
+        and len(page["workshops"]) == 1
+    )
 
 
 def test_scene_cuts_are_found_in_a_real_file(scratch):

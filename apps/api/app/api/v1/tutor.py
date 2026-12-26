@@ -32,8 +32,18 @@ class FeedbackIn(BaseModel):
 
 
 def _message(m: TutorMessage) -> dict[str, Any]:
-    return {"id": m.id, "role": m.role, "mode": m.mode, "content": m.content, "citations": m.citations, "grounding": m.grounding,
-            "engine": m.engine, "payload": m.payload, "helpful": m.helpful, "created_at": aware(m.created_at)}
+    return {
+        "id": m.id,
+        "role": m.role,
+        "mode": m.mode,
+        "content": m.content,
+        "citations": m.citations,
+        "grounding": m.grounding,
+        "engine": m.engine,
+        "payload": m.payload,
+        "helpful": m.helpful,
+        "created_at": aware(m.created_at),
+    }
 
 
 _UNASKED = ("quiz", "mistake")
@@ -56,9 +66,13 @@ def ask(body: AskIn, user: CurrentUser, db: Db, lang: Lang, request: Request):
         course = db.get(Course, lesson.course_id)
         if course and course.status == "published":
             scope = tutor.Scope(course.craft_id, course.id, lesson.id)
-    elif body.course_slug and (course := db.scalar(select(Course).where(Course.slug == body.course_slug, Course.status == "published"))):
+    elif body.course_slug and (
+        course := db.scalar(select(Course).where(Course.slug == body.course_slug, Course.status == "published"))
+    ):
         scope = tutor.Scope(course.craft_id, course.id)
-    elif body.craft_slug and (craft := db.scalar(select(Craft).where(Craft.slug == body.craft_slug, Craft.is_published.is_(True)))):
+    elif body.craft_slug and (
+        craft := db.scalar(select(Craft).where(Craft.slug == body.craft_slug, Craft.is_published.is_(True)))
+    ):
         scope = tutor.Scope(craft.id)
 
     question = clean_text(body.question, 600)
@@ -66,15 +80,25 @@ def ask(body: AskIn, user: CurrentUser, db: Db, lang: Lang, request: Request):
         conversation = _own(db, user, body.conversation_id)
         conversation.updated_at = utcnow()  # the list of conversations puts the one last spoken in first
     else:
-        conversation = TutorConversation(user_id=user.id, course_id=scope.course_id, lesson_id=scope.lesson_id, title=question[:120] or body.mode)
+        conversation = TutorConversation(
+            user_id=user.id, course_id=scope.course_id, lesson_id=scope.lesson_id, title=question[:120] or body.mode
+        )
         db.add(conversation)
         db.flush()
     asked = TutorMessage(conversation_id=conversation.id, role="user", mode=body.mode, content=question)
     db.add(asked)
     answer = tutor.reply(db, user, question, body.mode, lang, scope)
     payload = answer.payload | ({"question": question} if answer.grounding in ("not_found", "related") else {})
-    message = TutorMessage(conversation_id=conversation.id, role="assistant", mode=body.mode, content=answer.content, citations=answer.citations,
-                           grounding=answer.grounding, engine=answer.engine, payload=payload)
+    message = TutorMessage(
+        conversation_id=conversation.id,
+        role="assistant",
+        mode=body.mode,
+        content=answer.content,
+        citations=answer.citations,
+        grounding=answer.grounding,
+        engine=answer.engine,
+        payload=payload,
+    )
     db.add(message)
     db.commit()
     return {"conversation_id": conversation.id, "message": _message(message)}
@@ -92,28 +116,42 @@ def conversations(user: CurrentUser, db: Db, lang: Lang):
         .outerjoin(Lesson, Lesson.id == TutorConversation.lesson_id)
         .outerjoin(Course, Course.id == Lesson.course_id)
         .where(TutorConversation.user_id == user.id)
-        .order_by(TutorConversation.updated_at.desc()).limit(60)
+        .order_by(TutorConversation.updated_at.desc())
+        .limit(60)
     ).all()
     out = []
     for talk, lesson, course in rows:
         began = "question"
         if talk.title in _UNASKED:
             # a conversation begun without a typed question was named after its mode; a typed word of the same spelling is still a question
-            first = db.scalar(select(TutorMessage.content).where(TutorMessage.conversation_id == talk.id, TutorMessage.role == "user")
-                              .order_by(TutorMessage.created_at).limit(1))
+            first = db.scalar(
+                select(TutorMessage.content)
+                .where(TutorMessage.conversation_id == talk.id, TutorMessage.role == "user")
+                .order_by(TutorMessage.created_at)
+                .limit(1)
+            )
             began = "question" if first else talk.title
         readable = lesson is not None and course is not None and course.status == "published"
-        out.append({
-            "id": talk.id, "title": talk.title if began == "question" else "", "began": began, "updated_at": aware(talk.updated_at),
-            "lesson": {"title": pick(lesson.title, lang), "href": f"/learn/{course.slug}/{lesson.slug}"} if readable else None,
-        })
+        out.append(
+            {
+                "id": talk.id,
+                "title": talk.title if began == "question" else "",
+                "began": began,
+                "updated_at": aware(talk.updated_at),
+                "lesson": {"title": pick(lesson.title, lang), "href": f"/learn/{course.slug}/{lesson.slug}"}
+                if readable
+                else None,
+            }
+        )
     return out
 
 
 @router.get("/tutor/conversations/{conversation_id}")
 def conversation(conversation_id: str, user: CurrentUser, db: Db):
     row = _own(db, user, conversation_id)
-    messages = db.scalars(select(TutorMessage).where(TutorMessage.conversation_id == row.id).order_by(TutorMessage.created_at))
+    messages = db.scalars(
+        select(TutorMessage).where(TutorMessage.conversation_id == row.id).order_by(TutorMessage.created_at)
+    )
     return {"id": row.id, "title": row.title, "messages": [_message(m) for m in messages]}
 
 

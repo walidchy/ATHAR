@@ -93,7 +93,9 @@ class ProcessIn(BaseModel):
 
 def _own(db: Db, user: User, source_id: str, write: bool = True) -> Source:
     source = db.get(Source, source_id)
-    allowed = source is not None and (source.created_by_id == user.id or user.has_role("admin") or (not write and user.has_role("reviewer")))
+    allowed = source is not None and (
+        source.created_by_id == user.id or user.has_role("admin") or (not write and user.has_role("reviewer"))
+    )
     if not allowed or source.kind not in ("video", "audio", "transcript"):
         raise HTTPException(404, "Recording not found.")
     return source
@@ -104,7 +106,9 @@ def _editable(db: Db, source: Source) -> None:
     if source.review_status == "withdrawn":
         raise HTTPException(409, "This recording was withdrawn.")
     if course is not None and course.status not in drafts.EDITABLE:
-        raise HTTPException(409, "This lesson is with a reviewer or published. Ask for it to be sent back to change it.")
+        raise HTTPException(
+            409, "This lesson is with a reviewer or published. Ask for it to be sent back to change it."
+        )
 
 
 # -------------------------------------------------------------------- uploads
@@ -115,13 +119,24 @@ def open_upload(body: UploadIn, user: CurrentUser, db: Db, request: Request):
     limit(request, "upload-open", 12, 3600, subject=user.id)
     cap = get_settings().max_upload_size_mb * 1024 * 1024
     if body.size_bytes > cap:
-        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, f"Recordings are limited to {get_settings().max_upload_size_mb} MB.")
-    if (db.scalar(select(func.count()).select_from(Upload).where(Upload.user_id == user.id, Upload.status == "open")) or 0) >= 3:
+        raise HTTPException(
+            status.HTTP_413_CONTENT_TOO_LARGE, f"Recordings are limited to {get_settings().max_upload_size_mb} MB."
+        )
+    if (
+        db.scalar(select(func.count()).select_from(Upload).where(Upload.user_id == user.id, Upload.status == "open"))
+        or 0
+    ) >= 3:
         raise HTTPException(409, "Finish or cancel the uploads already in progress.")
     upload = Upload(user_id=user.id, filename=clean_text(body.filename, 255), size_bytes=body.size_bytes)
     db.add(upload)
     db.commit()
-    return {"id": upload.id, "received_bytes": 0, "size_bytes": upload.size_bytes, "chunk_bytes": CHUNK, "status": upload.status}
+    return {
+        "id": upload.id,
+        "received_bytes": 0,
+        "size_bytes": upload.size_bytes,
+        "chunk_bytes": CHUNK,
+        "status": upload.status,
+    }
 
 
 def _upload(db: Db, user: User, upload_id: str) -> Upload:
@@ -134,7 +149,13 @@ def _upload(db: Db, user: User, upload_id: str) -> Upload:
 @router.get("/uploads/{upload_id}")
 def upload_state(upload_id: str, user: CurrentUser, db: Db):
     u = _upload(db, user, upload_id)
-    return {"id": u.id, "received_bytes": u.received_bytes, "size_bytes": u.size_bytes, "chunk_bytes": CHUNK, "status": u.status}
+    return {
+        "id": u.id,
+        "received_bytes": u.received_bytes,
+        "size_bytes": u.size_bytes,
+        "chunk_bytes": CHUNK,
+        "status": u.status,
+    }
 
 
 @router.put("/uploads/{upload_id}")
@@ -144,7 +165,10 @@ async def send_chunk(upload_id: str, offset: int, request: Request, user: Curren
     if upload.status != "open":
         raise HTTPException(409, "This upload is already finished.")
     if offset != upload.received_bytes:
-        raise HTTPException(status.HTTP_409_CONFLICT, detail={"message": "Continue from the received size.", "received_bytes": upload.received_bytes})
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail={"message": "Continue from the received size.", "received_bytes": upload.received_bytes},
+        )
     path = service.upload_file(upload.id)
     written = 0
     with path.open("r+b" if path.exists() else "wb") as handle:
@@ -160,7 +184,12 @@ async def send_chunk(upload_id: str, offset: int, request: Request, user: Curren
     if upload.received_bytes == upload.size_bytes:
         upload.status = "complete"
     db.commit()
-    return {"id": upload.id, "received_bytes": upload.received_bytes, "size_bytes": upload.size_bytes, "status": upload.status}
+    return {
+        "id": upload.id,
+        "received_bytes": upload.received_bytes,
+        "size_bytes": upload.size_bytes,
+        "status": upload.status,
+    }
 
 
 @router.delete("/uploads/{upload_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -177,13 +206,23 @@ def cancel_upload(upload_id: str, user: CurrentUser, db: Db):
 @router.get("/contributions/form")
 def form(db: Db):
     """What the form needs: the statement to agree to and the words the lexicon knows."""
-    return {"statement_version": service.STATEMENT_VERSION, "license": service.LICENSE, "max_mb": get_settings().max_upload_size_mb,
-            "max_minutes": get_settings().max_video_minutes, "families": list(CRAFT_FAMILIES), "terms": [{"id": t["id"], "kind": t["kind"], "names": t["names"]} for t in lexicon_terms().values()]}
+    return {
+        "statement_version": service.STATEMENT_VERSION,
+        "license": service.LICENSE,
+        "max_mb": get_settings().max_upload_size_mb,
+        "max_minutes": get_settings().max_video_minutes,
+        "families": list(CRAFT_FAMILIES),
+        "terms": [{"id": t["id"], "kind": t["kind"], "names": t["names"]} for t in lexicon_terms().values()],
+    }
 
 
 @router.get("/contributions")
 def mine(user: CurrentUser, db: Db):
-    rows = db.scalars(select(Source).where(Source.created_by_id == user.id, Source.kind.in_(("video", "audio", "transcript"))).order_by(Source.created_at.desc()))
+    rows = db.scalars(
+        select(Source)
+        .where(Source.created_by_id == user.id, Source.kind.in_(("video", "audio", "transcript")))
+        .order_by(Source.created_at.desc())
+    )
     return [service.summary(db, s) for s in rows]
 
 
@@ -200,7 +239,14 @@ def create(body: ContributionIn, user: CurrentUser, db: Db, request: Request):
         if craft is None:
             raise HTTPException(404, "Craft not found.")
     else:
-        craft = service.new_craft(db, user, clean_text(body.new_craft.name, 160), clean_text(body.new_craft.place, 160), body.language, body.new_craft.family)
+        craft = service.new_craft(
+            db,
+            user,
+            clean_text(body.new_craft.name, 160),
+            clean_text(body.new_craft.place, 160),
+            body.language,
+            body.new_craft.family,
+        )
     try:
         source = service.create_recording(db, user, craft, body.model_dump(), upload)
     except service.NotMedia as exc:
@@ -224,7 +270,10 @@ def edit_transcript(source_id: str, body: TranscriptIn, user: CurrentUser, db: D
     source = _own(db, user, source_id)
     _editable(db, source)
     if body.segments is not None:
-        segments = [Seg(s.start, max(s.end, s.start + 0.2), clean_text(s.text, 2000)) for s in sorted(body.segments, key=lambda s: s.start)]
+        segments = [
+            Seg(s.start, max(s.end, s.start + 0.2), clean_text(s.text, 2000))
+            for s in sorted(body.segments, key=lambda s: s.start)
+        ]
         engine = None
     elif body.text and body.text.strip():
         segments, estimated = parse_transcript(clean_text(body.text, 60_000), source.duration_seconds)
@@ -234,7 +283,16 @@ def edit_transcript(source_id: str, body: TranscriptIn, user: CurrentUser, db: D
     if not segments:
         raise HTTPException(422, "The transcript is empty.")
     service.save_transcript(db, source, segments, verified=body.verified, engine=engine, verifier=user)
-    audit(db, "contribution.transcript_saved", "source", source.id, user, request, verified=body.verified, lines=len(segments))
+    audit(
+        db,
+        "contribution.transcript_saved",
+        "source",
+        source.id,
+        user,
+        request,
+        verified=body.verified,
+        lines=len(segments),
+    )
     db.commit()
     return service.studio(db, source)
 
@@ -264,7 +322,9 @@ def process(source_id: str, body: ProcessIn, user: CurrentUser, db: Db, request:
     _editable(db, source)
     if not source.allow_processing:
         raise HTTPException(409, "Processing was not allowed for this recording.")
-    job = db.scalar(select(IngestionJob).where(IngestionJob.source_id == source.id).order_by(IngestionJob.created_at.desc()))
+    job = db.scalar(
+        select(IngestionJob).where(IngestionJob.source_id == source.id).order_by(IngestionJob.created_at.desc())
+    )
     if job is None:
         job = pipeline.enqueue(db, source, user.id)
     elif job.status in ("queued", "running"):
@@ -286,7 +346,9 @@ def process(source_id: str, body: ProcessIn, user: CurrentUser, db: Db, request:
 @router.post("/contributions/{source_id}/cancel")
 def cancel(source_id: str, user: CurrentUser, db: Db):
     source = _own(db, user, source_id)
-    for job in db.scalars(select(IngestionJob).where(IngestionJob.source_id == source.id, IngestionJob.status.in_(("queued", "running")))):
+    for job in db.scalars(
+        select(IngestionJob).where(IngestionJob.source_id == source.id, IngestionJob.status.in_(("queued", "running")))
+    ):
         job.cancel_requested = True
         if job.status == "queued":
             job.status = "cancelled"
@@ -314,7 +376,9 @@ def submit(source_id: str, user: CurrentUser, db: Db, request: Request):
     problems = service.submit(db, source)
     if problems:
         db.rollback()
-        raise HTTPException(status.HTTP_409_CONFLICT, detail={"message": "Not ready to be reviewed yet.", "problems": problems})
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, detail={"message": "Not ready to be reviewed yet.", "problems": problems}
+        )
     audit(db, "contribution.submitted", "source", source.id, user, request)
     db.commit()
     return service.studio(db, source)
