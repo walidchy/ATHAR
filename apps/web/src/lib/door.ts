@@ -1,7 +1,7 @@
 /** The door of the site: where signing in may lead, and what a field must hold before it is sent. */
 
 /** Where a visitor lands after signing in when they came from nowhere in particular. */
-export const HOME = "/";
+export const HOME = "/dashboard";
 
 /** The pages a signed-in visitor is turned away from: nobody is sent back to them after signing in. */
 const DOOR = /^\/(login|register|forgot-password|reset-password)(\/|\?|#|$)/;
