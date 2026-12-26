@@ -132,6 +132,25 @@ def test_conversations_are_private_and_can_be_forgotten():
     assert a.get(f"{API}/tutor/conversations").json() == []
 
 
+def test_the_list_of_conversations_says_how_and_where_each_began():
+    client, _ = new_account()
+    lesson = client.get(f"{API}/courses/geometry-of-a-wall/lessons/two-squares").json()
+    typed = client.post(f"{API}/tutor/ask", json={"question": "What is a khatam?"}).json()["conversation_id"]
+    beside = client.post(f"{API}/tutor/ask", json={"mode": "quiz", "lesson_id": lesson["id"]}).json()["conversation_id"]
+    word = client.post(f"{API}/tutor/ask", json={"question": "quiz"}).json()["conversation_id"]
+    listed = {c["id"]: c for c in client.get(f"{API}/tutor/conversations").json()}
+    assert listed[typed]["began"] == "question" and listed[typed]["title"] == "What is a khatam?" and listed[typed]["lesson"] is None
+    assert listed[beside]["began"] == "quiz" and listed[beside]["title"] == ""
+    assert listed[beside]["lesson"] == {"title": lesson["title"], "href": "/learn/geometry-of-a-wall/two-squares"}
+    assert listed[word]["began"] == "question" and listed[word]["title"] == "quiz", "a typed word is a question, even when it spells a mode"
+    in_french = {c["id"]: c for c in client.get(f"{API}/tutor/conversations?lang=fr").json()}
+    assert in_french[beside]["lesson"]["title"] == client.get(f"{API}/courses/geometry-of-a-wall/lessons/two-squares?lang=fr").json()["title"]
+    # the one last spoken in comes first
+    assert client.get(f"{API}/tutor/conversations").json()[0]["id"] == word
+    client.post(f"{API}/tutor/ask", json={"question": "And how many points has it?", "conversation_id": typed})
+    assert client.get(f"{API}/tutor/conversations").json()[0]["id"] == typed
+
+
 def test_public_search_finds_crafts_and_lessons(visitor):
     found = visitor.get(f"{API}/search", params={"q": "eight-pointed star two squares", "lang": "en"}).json()
     assert found["hits"] and found["hits"][0]["href"].startswith("/learn/geometry-of-a-wall/")
