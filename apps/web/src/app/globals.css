@@ -430,20 +430,25 @@ button.chip:disabled {
   max-width: 62ch;
 }
 
+/* The title of a page: one size everywhere, growing with the window. */
+.title-page {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+}
+
 /* ------------------------------------------------------------ a page of text */
 /* The project and rules pages: one column, set to be read from top to bottom. */
 .doc {
   max-width: 66ch;
 }
-.doc h2 {
+.doc > h2 {
   margin-top: 2.6rem;
   font-size: var(--text-2xl);
 }
-.doc h3 {
+.doc > h3 {
   margin-top: 1.8rem;
   font-size: var(--text-xl);
 }
-.doc :is(p, ul, ol, dl) {
+.doc > :is(p, ul, ol, dl) {
   margin-top: 0.9rem;
 }
 .doc :is(ul, ol) {
@@ -461,7 +466,7 @@ button.chip:disabled {
 .doc li::marker {
   color: var(--env-accent2);
 }
-.doc a {
+.doc a:not(.btn) {
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -473,9 +478,14 @@ button.chip:disabled {
 .doc dd {
   color: var(--muted);
 }
+/* A list that draws its own marks. */
+.doc .plain {
+  padding-inline-start: 0;
+  list-style: none;
+}
 
 /* ------------------------------------------------------------ tabs */
-/* The same mark as the header: the current place is underlined in the craft's colour. */
+/* The same mark as the header: the current place is underlined in the craft's colour, as each theme can show it. */
 .tabs {
   display: flex;
   gap: 0.25rem;
@@ -489,6 +499,7 @@ button.chip:disabled {
   padding: 0.7rem 0.9rem;
   font-size: var(--text-ui);
   font-weight: 600;
+  white-space: nowrap;
   color: var(--muted);
   cursor: pointer;
 }
@@ -511,7 +522,29 @@ button.chip:disabled {
   inset-inline: 0.9rem;
   bottom: -1px;
   height: 3px;
-  background: var(--env-accent);
+  background: var(--env-text);
+}
+
+/* Beside a page of text the same tabs stand in a column. */
+@media (min-width: 64rem) {
+  .tabs-side {
+    flex-direction: column;
+    gap: 0;
+    overflow: visible;
+    border-bottom: 0;
+    border-inline-start: 1px solid var(--line);
+  }
+  .tabs-side .tab {
+    display: block;
+    padding: 0.45rem 1rem;
+    white-space: normal;
+  }
+  .tabs-side .tab[aria-current="page"]::after {
+    inset-block: 0.35rem;
+    inset-inline: -2px auto;
+    width: 3px;
+    height: auto;
+  }
 }
 
 /* ------------------------------------------------------------ tables */

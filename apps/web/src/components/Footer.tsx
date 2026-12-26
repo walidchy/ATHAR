@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
+import { DOC_PAGES } from "@/lib/project";
 import { getI18n } from "@/lib/server";
 
 export async function Footer() {
@@ -15,24 +16,8 @@ export async function Footer() {
         ["/contribute", t("nav.contribute")],
       ],
     },
-    {
-      title: t("footer.project"),
-      links: [
-        ["/about", t("footer.about")],
-        ["/mission", t("footer.mission")],
-        ["/roadmap", t("footer.roadmap")],
-        ["/contact", t("footer.contact")],
-      ],
-    },
-    {
-      title: t("footer.rules"),
-      links: [
-        ["/privacy", t("footer.privacy")],
-        ["/terms", t("footer.terms")],
-        ["/content-policy", t("footer.content")],
-        ["/accessibility", t("footer.accessibility")],
-      ],
-    },
+    { title: t("footer.project"), links: DOC_PAGES.project.map(([href, key]) => [href, t(key)]) },
+    { title: t("footer.rules"), links: DOC_PAGES.rules.map(([href, key]) => [href, t(key)]) },
   ];
   return (
     <footer className="mt-24 border-t border-line bg-card">
