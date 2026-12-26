@@ -20,10 +20,31 @@ const csp = [
   "form-action 'self'",
 ].join("; ");
 
+// Addresses people may expect, each kept in one place only: the page that really holds the thing.
+// Temporary on purpose: any of them may become a page of its own later.
+const MOVED: [from: string, to: string][] = [
+  ["/my-learning", "/dashboard"],
+  ["/skills", "/dashboard#skills"],
+  ["/achievements", "/dashboard#achievements"],
+  ["/projects", "/dashboard#projects"],
+  ["/bookmarks", "/dashboard#saved"],
+  ["/notes", "/dashboard#notes"],
+  ["/settings", "/profile"],
+  ["/practice", "/workshops"],
+  ["/learning-paths", "/paths"],
+  ["/knowledge-map", "/crafts"],
+  ["/learn", "/courses"],
+  ["/learn/:course", "/courses/:course"],
+  ["/mentor", "/tutor"],
+];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: { unoptimized: true },
+  async redirects() {
+    return MOVED.map(([source, destination]) => ({ source, destination, permanent: false }));
+  },
   async rewrites() {
     return [{ source: "/api/v1/:path*", destination: `${api}/api/v1/:path*` }];
   },
