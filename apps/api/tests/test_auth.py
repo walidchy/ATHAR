@@ -73,6 +73,44 @@ def test_the_door_says_what_this_install_really_does(monkeypatch):
     assert client.get(f"{API}/auth/options").json() == {"mail": True, "model": True, "demo": []}
 
 
+def test_a_message_that_was_sent_no_longer_holds_its_link(monkeypatch):
+    from app.core import mailer
+    from app.core.database import SessionLocal
+    from app.models.entities import OutboxMessage
+
+    delivered = []
+
+    class Post:
+        def __init__(self, host, port, timeout):
+            self.host = host
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *problem):
+            return False
+
+        def starttls(self):
+            pass
+
+        def send_message(self, mail):
+            delivered.append(mail)
+
+    live = Settings(_env_file=None, smtp_host="mail.tests.example")
+    monkeypatch.setattr(mailer, "get_settings", lambda: live)
+    monkeypatch.setattr(mailer.smtplib, "SMTP", Post)
+    link = "https://athar.tests.example/reset-password#single-use-token"
+    with SessionLocal() as db:
+        message_id = mailer.queue_mail(db, "someone@tests.example", "Reset your password", link).id
+        db.commit()
+    mailer._deliver(message_id)
+    assert link in delivered[0].get_content()
+    with SessionLocal() as db:
+        kept = db.get(OutboxMessage, message_id)
+        # the token is stored as a hash everywhere else: the outbox must not be the place it can be read
+        assert (kept.status, kept.body, kept.to_address) == ("sent", "", "someone@tests.example")
+
+
 def test_register_refuses_a_weak_password_and_a_second_account_on_one_address():
     client = TestClient(app)
     weak = client.post(

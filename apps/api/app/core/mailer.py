@@ -2,6 +2,7 @@
 
 Without SMTP settings nothing is sent and nothing pretends to be: the message
 stays ``queued`` and an administrator of a development install can read it.
+A message that was sent keeps its address, subject and date, and loses its text.
 """
 
 from __future__ import annotations
@@ -48,6 +49,8 @@ def _deliver(message_id: str) -> None:
                     smtp.login(s.smtp_username, s.smtp_password)
                 smtp.send_message(mail)
             row.status = "sent"
+            # The link in it is kept elsewhere as a hash only. Once delivered it has no reason to stay readable here.
+            row.body = ""
         except (OSError, smtplib.SMTPException) as exc:
             row.status, row.error = "failed", type(exc).__name__
             log.warning("mail delivery failed: %s", type(exc).__name__)
