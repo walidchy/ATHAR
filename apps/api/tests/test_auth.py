@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -258,6 +259,23 @@ def test_private_and_odd_addresses_are_refused(url):
 
 def test_public_addresses_are_accepted():
     assert validate_external_url("https://www.youtube.com/watch?v=rWCMDGdGcFI")[0] is True
+
+
+def test_the_example_settings_file_changes_nothing(monkeypatch):
+    """Copying .env.example to .env is the documented first step.
+
+    The file lists every setting at its built-in value, three of them as an empty line.
+    """
+    for name in Settings.model_fields:  # the test run sets some of these itself
+        monkeypatch.delenv(name.upper(), raising=False)
+    example = Path(__file__).resolve().parents[3] / ".env.example"
+    assert Settings(_env_file=example).model_dump() == Settings(_env_file=None).model_dump()
+
+
+def test_an_empty_secret_is_never_used_to_sign_a_session():
+    assert Settings(session_secret="  ").session_secret == Settings.model_fields["session_secret"].default
+    with pytest.raises(ValueError, match="SESSION_SECRET"):
+        Settings(app_env="production", session_secret="", cookie_secure=True, seed_demo_accounts=False)
 
 
 def test_production_refuses_development_settings():

@@ -3,7 +3,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import model_validator
+from pydantic import ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 API_ROOT = Path(__file__).resolve().parents[2]
@@ -79,6 +79,18 @@ class Settings(BaseSettings):
     worker_enabled: bool = True
     worker_concurrency: int = 1
     seed_demo_accounts: bool = True
+
+    @field_validator("session_secret", "database_url", "storage_root", mode="before")
+    @classmethod
+    def _empty_keeps_the_default(cls, value: object, info: ValidationInfo) -> object:
+        """`NAME=` with nothing after it, as in .env.example, means "not set".
+
+        Taken literally it would sign sessions with an empty secret, give SQLAlchemy an
+        empty address and store uploads in whatever folder the server was started from.
+        """
+        if isinstance(value, str) and not value.strip():
+            return cls.model_fields[info.field_name].default
+        return value
 
     @model_validator(mode="after")
     def _refuse_unsafe_production(self) -> Settings:
