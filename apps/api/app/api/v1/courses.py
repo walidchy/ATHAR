@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException
 from sqlalchemy import select
 
 from app.core.deps import CurrentUser, Db, Lang, MaybeUser
-from app.core.i18n import pick, ui_language
+from app.core.i18n import pick, served
 from app.models.entities import (
     Bookmark,
     Course,
@@ -114,7 +114,6 @@ def lesson(slug: str, lesson_slug: str, db: Db, lang: Lang, user: MaybeUser):
         done = db.scalar(select(LessonProgress).where(LessonProgress.user_id == user.id, LessonProgress.lesson_id == item["id"]))
         progress = {"completed": bool(done and done.completed), "playback_seconds": done.playback_seconds if done else 0,
                     "quiz_passed": learning.quiz_passed(db, user.id, item["id"])}
-    languages = [ui_language(code) for code in snap["languages"]]
     craft = library.course_detail(db, row, snap, lang)["craft"]
 
     def link(i: int) -> dict[str, str] | None:
@@ -124,7 +123,7 @@ def lesson(slug: str, lesson_slug: str, db: Db, lang: Lang, user: MaybeUser):
         "id": item["id"], "slug": item["slug"], "title": pick(item["title"], lang), "summary": pick(item["summary"], lang),
         "minutes": item["minutes"], "position": index + 1, "total": len(flat),
         # a recording may exist in one language; the page then says which
-        "served_language": lang if lang in languages else languages[0] if languages else lang,
+        "served_language": served(snap["languages"], lang),
         "blocks": library.lesson_blocks(item["blocks"], lang),
         "chapters": [{"title": pick(c["title"], lang), "start_seconds": c["start_seconds"]} for c in item["chapters"]],
         "video": video_payload(db, video, lang) if usable(video) else None,

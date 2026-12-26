@@ -26,6 +26,15 @@ def pick(value: Any, lang: Lang) -> str:
     return next((v for v in value.values() if v), "")
 
 
+def served(languages: list[str], lang: Lang) -> Lang:
+    """The language `pick` answers in for something written in `languages`: a page says which, when it is not the reader's."""
+    known = [ui_language(code) for code in languages]
+    for code in (lang, "en", "fr", "ar"):
+        if code in known:
+            return code
+    return known[0] if known else lang
+
+
 def pick_all(value: Any, lang: Lang) -> Any:
     """Localize every {"en": …} mapping inside a JSON document."""
     if isinstance(value, list):

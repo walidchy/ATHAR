@@ -36,6 +36,17 @@ def keys(value) -> set[str]:
     return set()
 
 
+def test_a_text_is_served_in_the_language_the_fallback_would_pick():
+    from app.core.i18n import pick, served
+
+    title = {"fr": "Tracer", "ar": "رسم"}
+    for lang in ("en", "fr", "ar"):
+        assert pick(title, lang) == title[served(list(title), lang)], lang
+    assert served(["ar", "fr"], "en") == "fr", "English is missing, so French comes before Arabic, as in pick"
+    assert served(["ary"], "fr") == "ar", "Darija is read with the Arabic interface"
+    assert served([], "fr") == "fr"
+
+
 def test_the_catalogue_is_what_the_content_folder_published(visitor):
     courses = visitor.get(f"{API}/courses").json()
     assert [c["slug"] for c in courses] == ["geometry-of-a-wall", "a-joint-that-holds", "reading-a-cloth"]
@@ -43,6 +54,9 @@ def test_the_catalogue_is_what_the_content_folder_published(visitor):
     assert [c["outline"][0]["slug"] for c in courses] == ["two-squares", "wood-keeps-moving", "over-under"]
     # written by the team from public sources: not a recording, so not a sample of one
     assert all(c["origin"] == "editorial" and c["is_sample"] is False for c in courses)
+    # each card says which language its words are in, so a page can mark words that are not in the reader's
+    assert {c["served_language"] for c in courses} == {"en"}
+    assert {c["served_language"] for c in visitor.get(f"{API}/courses?lang=ar").json()} == {"ar"}
     assert all(len(c["outline"]) == c["lesson_count"] and set(c["outline"][0]) == {"id", "slug"} for c in courses)
     assert all(c["languages"] == ["en", "fr", "ar"] and c["version"] == 1 and c["progress"] is None for c in courses)
 
