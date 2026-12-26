@@ -94,6 +94,9 @@
   :root:not([data-theme]), :root:not([data-theme]) .env { --env-text: color-mix(in oklab, var(--env-accent) 42%, #fff); --env-surface: #241e17; }
 }
 
+/* One easing for what answers a person: fast at the start, so the interface is seen to respond. */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
@@ -159,7 +162,7 @@ p { text-wrap: pretty; }
   line-height: 1.2;
   background: var(--fg);
   color: var(--bg);
-  transition: transform 0.15s ease, background 0.15s ease, filter 0.15s ease;
+  transition: transform 160ms var(--ease-out), background-color 150ms ease, filter 150ms ease;
   cursor: pointer;
   --cut: 10px;
   clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
@@ -167,13 +170,18 @@ p { text-wrap: pretty; }
 [dir="rtl"] .btn {
   clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
 }
-.btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
-.btn:active { transform: translateY(0); }
+/* A button answers the press itself. The lift on hover is for a pointer only: a finger has nothing to hover with. */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+}
+.btn:active { transform: scale(0.97); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; filter: none; }
 .btn-env { background: var(--env-accent); color: #fff; }
 .btn-gold { background: #d48e27; color: #1a140c; }
 .btn-ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; clip-path: none; border-radius: 2px; }
-.btn-ghost:hover { background: color-mix(in srgb, currentColor 9%, transparent); filter: none; }
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover { background: color-mix(in srgb, currentColor 9%, transparent); filter: none; }
+}
 .btn-sm { min-height: 2.2rem; padding: 0.35rem 0.85rem; font-size: 0.875rem; --cut: 7px; }
 
 .eyebrow {
@@ -216,6 +224,19 @@ button.chip:hover { border-color: var(--fg); }
 
 .prose-athar p + p { margin-top: 1em; }
 .prose-athar { max-width: 62ch; }
+
+/* ------------------------------------------------------------ a learner's wall */
+/* Each star is a link. It gives a little under the press; its ring shows where the pointer or the keyboard is. */
+.wall-star { transform-box: fill-box; transform-origin: center; transition: transform 160ms var(--ease-out); outline: none; cursor: pointer; }
+.wall-star:active { transform: scale(0.96); }
+.wall-star[data-on="true"] .wall-ring, .wall-star:focus-visible .wall-ring { stroke: currentColor; }
+/* The name of a star grows out of the star. It is animated the first time only: moving along the wall, and the keyboard, get it at once. */
+.wall-tip { transform-origin: var(--tip-origin, 50% 100%); transition: opacity 125ms var(--ease-out), transform 125ms var(--ease-out); }
+@starting-style { .wall-tip { opacity: 0; transform: scale(0.97); } }
+.wall-tip[data-instant="true"] { transition-duration: 0ms; }
+/* A star laid since the last visit catches the light once. */
+@keyframes star-glint { 0% { opacity: 0; } 30% { opacity: 0.62; } 100% { opacity: 0; } }
+.star-new { opacity: 0; animation: star-glint 620ms var(--ease-out) both; pointer-events: none; }
 
 .skeleton { background: linear-gradient(90deg, var(--line), transparent, var(--line)); background-size: 200% 100%; animation: sheen 1.4s linear infinite; border-radius: 2px; }
 @keyframes sheen { to { background-position: -200% 0; } }
