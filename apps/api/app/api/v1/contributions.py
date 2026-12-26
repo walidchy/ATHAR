@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Annotated, Any, Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, Field, StringConstraints, model_validator
@@ -49,7 +49,7 @@ class ContributionIn(BaseModel):
     allow_training: bool = False
 
     @model_validator(mode="after")
-    def _complete(self) -> "ContributionIn":
+    def _complete(self) -> ContributionIn:
         if bool(self.craft_slug) == bool(self.new_craft):
             raise ValueError("Choose a craft from the atlas, or name a new one.")
         if not self.upload_id and len(self.transcript_text.strip()) < 40:

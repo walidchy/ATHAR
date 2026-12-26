@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -157,7 +158,7 @@ def wall(db: Session, user: User, lang: str) -> list[dict[str, Any]]:
     pieces = []
     for course in db.scalars(select(Course).where(Course.status == "published", Course.published_version > 0).order_by(Course.display_order, Course.created_at)):
         snap = current_snapshot(db, course)
-        for lesson in (l for m in (snap or {"modules": []})["modules"] for l in m["lessons"]):
+        for lesson in (each for m in (snap or {"modules": []})["modules"] for each in m["lessons"]):
             done = finished.get(lesson["id"])
             pieces.append({"kind": "lesson", "craft_slug": crafts.get(course.craft_id), "title": pick(lesson["title"], lang),
                            "within": pick(snap["title"], lang), "language": served(snap["languages"], lang),
@@ -177,7 +178,7 @@ def wall(db: Session, user: User, lang: str) -> list[dict[str, Any]]:
 
 
 def lesson_ids(snapshot: dict[str, Any]) -> list[str]:
-    return [l["id"] for m in snapshot["modules"] for l in m["lessons"]]
+    return [each["id"] for m in snapshot["modules"] for each in m["lessons"]]
 
 
 def enroll(db: Session, user: User, course: Course) -> Enrollment:
@@ -273,7 +274,7 @@ def recommend(db: Session, user: User, lang: str, limit: int = 3) -> list[dict[s
     weak = [s for s in skill_report(db, user, lang) if s["tried"] and s["mastery"] < 0.5 and s["proven"] < s["tried"]]
     for skill in sorted(weak, key=lambda s: s["mastery"])[:1]:
         for course, snap in courses:
-            lesson = next((l for m in (snap or {"modules": []})["modules"] for l in m["lessons"] if skill["slug"] in l["skill_slugs"]), None)
+            lesson = next((each for m in (snap or {"modules": []})["modules"] for each in m["lessons"] if skill["slug"] in each["skill_slugs"]), None)
             if lesson:
                 out.append({"reason": "weak_skill", "skill": skill["name"], "title": pick(lesson["title"], lang),
                             "language": served(snap["languages"], lang), "href": f"/learn/{course.slug}/{lesson['slug']}"})
@@ -282,7 +283,7 @@ def recommend(db: Session, user: User, lang: str, limit: int = 3) -> list[dict[s
     for course, snap in sorted(courses, key=lambda x: x[0].id not in enrolled):
         if snap is None or course.id not in enrolled:
             continue
-        lesson = next((l for m in snap["modules"] for l in m["lessons"] if l["id"] not in done), None)
+        lesson = next((each for m in snap["modules"] for each in m["lessons"] if each["id"] not in done), None)
         if lesson:
             out.append({"reason": "continue", "course": pick(snap["title"], lang), "title": pick(lesson["title"], lang),
                         "language": served(snap["languages"], lang), "href": f"/learn/{course.slug}/{lesson['slug']}"})

@@ -9,9 +9,9 @@ from __future__ import annotations
 import logging
 import math
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
 from threading import Lock
-from typing import Callable
 
 from app.core.config import get_settings
 

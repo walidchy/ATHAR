@@ -11,9 +11,10 @@ import hashlib
 import logging
 import math
 from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from threading import Lock
-from typing import Protocol, Sequence
+from typing import Protocol
 
 import httpx
 import numpy as np

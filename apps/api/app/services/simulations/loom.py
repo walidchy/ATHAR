@@ -72,7 +72,7 @@ def longest_run(line: list[int], value: int) -> int:
 def analyse(cloth: list[list[int]]) -> dict[str, Any]:
     if not cloth:
         return {"picks": 0, "weftFloat": 0, "warpFloat": 0, "deadSheds": 0, "looseEnds": 0, "mirrorRows": False}
-    columns = [list(col) for col in zip(*cloth)]
+    columns = [list(col) for col in zip(*cloth, strict=False)]
     return {
         "picks": len(cloth),
         # a float is a stretch of thread that nothing holds down
@@ -103,7 +103,7 @@ def validate(challenge_id: str, raw_state: Any, hints_used: int = 0) -> dict[str
         wrong_rows: list[int] = []
         for r, row in enumerate(want):
             got = cloth[r] if r < len(cloth) else None
-            same = sum(1 for a, b in zip(row, got) if a == b) if got else 0
+            same = sum(1 for a, b in zip(row, got, strict=False) if a == b) if got else 0
             cells += len(row)
             right += same
             if same != len(row):

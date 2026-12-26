@@ -53,7 +53,7 @@ def solution(q: Question, lang: str) -> dict[str, Any]:
 
 @router.get("/{quiz_id}")
 def quiz(quiz_id: str, db: Db, lang: Lang, user: MaybeUser):
-    row, course = _live_quiz(db, quiz_id)
+    row, _ = _live_quiz(db, quiz_id)
     best = None
     if user:
         best = db.scalar(select(QuizAttempt.score_percent).where(QuizAttempt.quiz_id == row.id, QuizAttempt.user_id == user.id).order_by(QuizAttempt.score_percent.desc()))

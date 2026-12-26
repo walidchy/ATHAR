@@ -135,14 +135,14 @@ class Loader:
         course.title, course.description, course.difficulty = e["title"], e["description"], e["difficulty"]
         course.languages, course.objectives, course.safety_notice = e["languages"], e["objectives"], e["safety"]
         course.workshop_slug, course.origin, course.display_order = e["workshop"], "editorial", e["order"]
-        course.estimated_minutes = sum(l["minutes"] for l in e["lessons"])
+        course.estimated_minutes = sum(each["minutes"] for each in e["lessons"])
         craft.safety_notice = e["safety"]
         self.db.add(course)
         self.db.flush()
         module = course.modules[0] if course.modules else CourseModule(course_id=course.id, title=e["title"])
         self.db.add(module)
         self.db.flush()
-        kept = {l.slug: l for l in module.lessons}
+        kept = {each.slug: each for each in module.lessons}
         for i, item in enumerate(e["lessons"]):
             shop = next((b for b in item["blocks"] if b["type"] == "workshop"), None)
             lesson = kept.pop(item["slug"], None) or Lesson(slug=item["slug"], module_id=module.id, course_id=course.id)

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import Any, List, Optional
+from typing import Any
 
 from sqlalchemy import (
     JSON,
@@ -127,8 +127,8 @@ class User(Base):
     created_at: Mapped[datetime] = created()
     updated_at: Mapped[datetime] = touched()
 
-    roles: Mapped[List[Role]] = relationship(secondary="user_roles", lazy="selectin")
-    profile: Mapped[Optional["UserProfile"]] = relationship(
+    roles: Mapped[list[Role]] = relationship(secondary="user_roles", lazy="selectin")
+    profile: Mapped[UserProfile | None] = relationship(
         back_populates="user", uselist=False, cascade="all, delete-orphan"
     )
 
@@ -146,7 +146,7 @@ class UserProfile(Base):
     interests: Mapped[list[Any]] = json_list()
     learning_goals: Mapped[list[Any]] = json_list()
     portfolio_public: Mapped[bool] = mapped_column(Boolean, default=False)
-    portfolio_slug: Mapped[Optional[str]] = mapped_column(String(80), unique=True, nullable=True)
+    portfolio_slug: Mapped[str | None] = mapped_column(String(80), unique=True, nullable=True)
     consent_ai_processing: Mapped[bool] = mapped_column(Boolean, default=True)
     consent_training_data: Mapped[bool] = mapped_column(Boolean, default=False)
 
@@ -160,7 +160,7 @@ class UserSession(Base):
     user_id: Mapped[str] = fk("users.id")
     token_hash: Mapped[str] = mapped_column(String(128), unique=True, index=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     user_agent: Mapped[str] = mapped_column(String(255), default="")
     created_at: Mapped[datetime] = created()
 
@@ -175,7 +175,7 @@ class AuthToken(Base):
     purpose: Mapped[str] = mapped_column(String(24))  # verify_email | reset_password
     token_hash: Mapped[str] = mapped_column(String(128), unique=True, index=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    used_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = created()
 
 
@@ -209,10 +209,10 @@ class Craft(Base):
     name: Mapped[I18n] = i18n()
     summary: Mapped[I18n] = i18n()
     place: Mapped[I18n] = i18n()
-    latitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
-    longitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
     risk: Mapped[str] = mapped_column(String(24), default="at_risk", index=True)
-    programme_year: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    programme_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
     origin: Mapped[str] = mapped_column(String(24), default="editorial")  # programme | editorial | community
     facts: Mapped[list[Any]] = json_list()  # [{"text": I18n, "source": index}]
     open_questions: Mapped[list[Any]] = json_list()  # [I18n]
@@ -242,8 +242,8 @@ class CraftNomination(Base):
     language: Mapped[str] = mapped_column(String(8), default="fr")
     status: Mapped[str] = mapped_column(String(16), default="pending", index=True)  # pending | accepted | declined
     reviewer_note: Mapped[str] = mapped_column(Text, default="")
-    craft_id: Mapped[Optional[str]] = fk("crafts.id", ondelete="SET NULL", nullable=True)
-    submitted_by_id: Mapped[Optional[str]] = fk("users.id", ondelete="SET NULL", nullable=True)
+    craft_id: Mapped[str | None] = fk("crafts.id", ondelete="SET NULL", nullable=True)
+    submitted_by_id: Mapped[str | None] = fk("users.id", ondelete="SET NULL", nullable=True)
     created_at: Mapped[datetime] = created()
     updated_at: Mapped[datetime] = touched()
 
@@ -292,8 +292,8 @@ class KnowledgeRelationship(Base):
     relation_type: Mapped[str] = mapped_column(String(32))
     target_entity_id: Mapped[str] = fk("knowledge_entities.id")
     # Every edge says where it comes from: a source and, for recordings, a second.
-    source_id: Mapped[Optional[str]] = fk("sources.id", nullable=True)
-    at_seconds: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    source_id: Mapped[str | None] = fk("sources.id", nullable=True)
+    at_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
     confidence: Mapped[float] = mapped_column(Float, default=1.0)
 
 
@@ -305,7 +305,7 @@ class Source(Base):
     __table_args__ = (CheckConstraint(_in("rights_status", RIGHTS), name="ck_source_rights"),)
 
     id: Mapped[str] = pk()
-    craft_id: Mapped[Optional[str]] = fk("crafts.id", ondelete="SET NULL", nullable=True)
+    craft_id: Mapped[str | None] = fk("crafts.id", ondelete="SET NULL", nullable=True)
     kind: Mapped[str] = mapped_column(String(24), default="document")  # video | audio | transcript | document | youtube
     title: Mapped[str] = mapped_column(String(255))
     creator: Mapped[str] = mapped_column(String(180), default="")
@@ -324,11 +324,11 @@ class Source(Base):
     processing_status: Mapped[str] = mapped_column(String(24), default="unprocessed")
     content_hash: Mapped[str] = mapped_column(String(64), default="", index=True)
     is_fixture: Mapped[bool] = mapped_column(Boolean, default=False)
-    created_by_id: Mapped[Optional[str]] = fk("users.id", ondelete="SET NULL", nullable=True)
+    created_by_id: Mapped[str | None] = fk("users.id", ondelete="SET NULL", nullable=True)
     created_at: Mapped[datetime] = created()
     updated_at: Mapped[datetime] = touched()
 
-    media: Mapped[List["MediaAsset"]] = relationship(cascade="all, delete-orphan", order_by="MediaAsset.created_at")
+    media: Mapped[list[MediaAsset]] = relationship(cascade="all, delete-orphan", order_by="MediaAsset.created_at")
 
 
 class RightsDeclaration(Base):
@@ -338,7 +338,7 @@ class RightsDeclaration(Base):
 
     id: Mapped[str] = pk()
     source_id: Mapped[str] = fk("sources.id")
-    declared_by_id: Mapped[Optional[str]] = fk("users.id", ondelete="SET NULL", nullable=True)
+    declared_by_id: Mapped[str | None] = fk("users.id", ondelete="SET NULL", nullable=True)
     holder_name: Mapped[str] = mapped_column(String(180))
     holder_is_declarant: Mapped[bool] = mapped_column(Boolean, default=True)
     people_consented: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -348,7 +348,7 @@ class RightsDeclaration(Base):
     allow_training: Mapped[bool] = mapped_column(Boolean, default=False)
     statement_version: Mapped[str] = mapped_column(String(16), default="2026-12")
     declared_at: Mapped[datetime] = created()
-    withdrawn_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class MediaAsset(Base):
@@ -363,7 +363,7 @@ class MediaAsset(Base):
     sha256: Mapped[str] = mapped_column(String(64), default="")
     width: Mapped[int] = mapped_column(Integer, default=0)
     height: Mapped[int] = mapped_column(Integer, default=0)
-    at_seconds: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    at_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
     created_at: Mapped[datetime] = created()
 
 
@@ -391,11 +391,11 @@ class SourceTranscript(Base):
     origin: Mapped[str] = mapped_column(String(24), default="manual")  # speech | manual | subtitles
     engine: Mapped[str] = mapped_column(String(80), default="")
     is_verified: Mapped[bool] = mapped_column(Boolean, default=False)
-    verified_by_id: Mapped[Optional[str]] = fk("users.id", ondelete="SET NULL", nullable=True, index=False)
+    verified_by_id: Mapped[str | None] = fk("users.id", ondelete="SET NULL", nullable=True, index=False)
     created_at: Mapped[datetime] = created()
     updated_at: Mapped[datetime] = touched()
 
-    segments: Mapped[List["TranscriptSegment"]] = relationship(
+    segments: Mapped[list[TranscriptSegment]] = relationship(
         cascade="all, delete-orphan", order_by="TranscriptSegment.segment_index"
     )
 
@@ -429,7 +429,7 @@ class ProcessStep(Base):
     tools: Mapped[list[Any]] = json_list()
     materials: Mapped[list[Any]] = json_list()
     cautions: Mapped[list[Any]] = json_list()
-    keyframe_id: Mapped[Optional[str]] = fk("media_assets.id", ondelete="SET NULL", nullable=True, index=False)
+    keyframe_id: Mapped[str | None] = fk("media_assets.id", ondelete="SET NULL", nullable=True, index=False)
     origin: Mapped[str] = mapped_column(String(16), default="draft")  # draft (machine) | human
 
 
@@ -450,12 +450,12 @@ class IngestionJob(Base):
     idempotency_key: Mapped[str] = mapped_column(String(128), default="", index=True)
     pipeline_version: Mapped[str] = mapped_column(String(16), default="")
     cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
-    created_by_id: Mapped[Optional[str]] = fk("users.id", ondelete="SET NULL", nullable=True, index=False)
+    created_by_id: Mapped[str | None] = fk("users.id", ondelete="SET NULL", nullable=True, index=False)
     created_at: Mapped[datetime] = created()
-    started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
-    finished_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
-    steps: Mapped[List["IngestionJobStep"]] = relationship(
+    steps: Mapped[list[IngestionJobStep]] = relationship(
         cascade="all, delete-orphan", order_by="IngestionJobStep.order_index"
     )
 
@@ -471,8 +471,8 @@ class IngestionJobStep(Base):
     status: Mapped[str] = mapped_column(String(16), default="pending")  # pending | running | completed | skipped | failed
     message: Mapped[str] = mapped_column(Text, default="")
     data: Mapped[dict[str, Any]] = json_dict()
-    started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
-    finished_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 # ========================================================== courses & lessons
@@ -494,16 +494,16 @@ class Course(Base):
     estimated_minutes: Mapped[int] = mapped_column(Integer, default=0)
     objectives: Mapped[list[Any]] = json_list()  # [I18n]
     safety_notice: Mapped[I18n] = i18n()
-    workshop_slug: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    workshop_slug: Mapped[str | None] = mapped_column(String(80), nullable=True)
     status: Mapped[str] = mapped_column(String(24), default="draft", index=True)
     published_version: Mapped[int] = mapped_column(Integer, default=0)
     origin: Mapped[str] = mapped_column(String(24), default="editorial")  # editorial | recording
-    source_id: Mapped[Optional[str]] = fk("sources.id", ondelete="SET NULL", nullable=True)
+    source_id: Mapped[str | None] = fk("sources.id", ondelete="SET NULL", nullable=True)
     display_order: Mapped[int] = mapped_column(Integer, default=100)
     created_at: Mapped[datetime] = created()
     updated_at: Mapped[datetime] = touched()
 
-    modules: Mapped[List["CourseModule"]] = relationship(
+    modules: Mapped[list[CourseModule]] = relationship(
         back_populates="course", order_by="CourseModule.order_index", cascade="all, delete-orphan"
     )
 
@@ -517,7 +517,7 @@ class CourseVersion(Base):
     version_number: Mapped[int] = mapped_column(Integer)
     snapshot: Mapped[dict[str, Any]] = json_dict()
     change_note: Mapped[str] = mapped_column(String(255), default="")
-    created_by_id: Mapped[Optional[str]] = fk("users.id", ondelete="SET NULL", nullable=True, index=False)
+    created_by_id: Mapped[str | None] = fk("users.id", ondelete="SET NULL", nullable=True, index=False)
     created_at: Mapped[datetime] = created()
 
 
@@ -530,7 +530,7 @@ class CourseModule(Base):
     order_index: Mapped[int] = mapped_column(Integer, default=0)
 
     course: Mapped[Course] = relationship(back_populates="modules")
-    lessons: Mapped[List["Lesson"]] = relationship(
+    lessons: Mapped[list[Lesson]] = relationship(
         back_populates="module", order_by="Lesson.order_index", cascade="all, delete-orphan"
     )
 
@@ -547,14 +547,14 @@ class Lesson(Base):
     blocks: Mapped[list[Any]] = json_list()
     order_index: Mapped[int] = mapped_column(Integer, default=0)
     minutes: Mapped[int] = mapped_column(Integer, default=5)
-    video_source_id: Mapped[Optional[str]] = fk("sources.id", ondelete="SET NULL", nullable=True, index=False)
+    video_source_id: Mapped[str | None] = fk("sources.id", ondelete="SET NULL", nullable=True, index=False)
     chapters: Mapped[list[Any]] = json_list()  # [{"title": I18n, "start_seconds": float}]
-    workshop_slug: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
-    challenge_id: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    workshop_slug: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    challenge_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
     skill_slugs: Mapped[list[Any]] = json_list()
 
     module: Mapped[CourseModule] = relationship(back_populates="lessons")
-    citations: Mapped[List["LessonSource"]] = relationship(cascade="all, delete-orphan", order_by="LessonSource.order_index")
+    citations: Mapped[list[LessonSource]] = relationship(cascade="all, delete-orphan", order_by="LessonSource.order_index")
 
 
 class LessonSource(Base):
@@ -564,8 +564,8 @@ class LessonSource(Base):
     lesson_id: Mapped[str] = fk("lessons.id")
     source_id: Mapped[str] = fk("sources.id")
     order_index: Mapped[int] = mapped_column(Integer, default=0)
-    start_seconds: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
-    end_seconds: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    start_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
+    end_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
     note: Mapped[I18n] = i18n()
 
 
@@ -590,11 +590,11 @@ class Quiz(Base):
 
     id: Mapped[str] = pk()
     course_id: Mapped[str] = fk("courses.id")
-    lesson_id: Mapped[Optional[str]] = fk("lessons.id", nullable=True)
+    lesson_id: Mapped[str | None] = fk("lessons.id", nullable=True)
     title: Mapped[I18n] = i18n()
     passing_score: Mapped[int] = mapped_column(Integer, default=70)
 
-    questions: Mapped[List["Question"]] = relationship(
+    questions: Mapped[list[Question]] = relationship(
         back_populates="quiz", order_by="Question.order_index", cascade="all, delete-orphan"
     )
 
@@ -613,8 +613,8 @@ class Question(Base):
     tolerance: Mapped[float] = mapped_column(Float, default=0.0)
     unit: Mapped[str] = mapped_column(String(16), default="")
     figure: Mapped[str] = mapped_column(String(48), default="")
-    skill_id: Mapped[Optional[str]] = fk("skills.id", ondelete="SET NULL", nullable=True, index=False)
-    evidence_seconds: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    skill_id: Mapped[str | None] = fk("skills.id", ondelete="SET NULL", nullable=True, index=False)
+    evidence_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
     origin: Mapped[str] = mapped_column(String(16), default="human")  # human | draft (machine)
     order_index: Mapped[int] = mapped_column(Integer, default=0)
 
@@ -646,8 +646,8 @@ class Enrollment(Base):
     user_id: Mapped[str] = fk("users.id")
     course_id: Mapped[str] = fk("courses.id")
     progress_percent: Mapped[float] = mapped_column(Float, default=0.0)
-    completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
-    last_lesson_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_lesson_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     enrolled_at: Mapped[datetime] = created()
     last_accessed_at: Mapped[datetime] = created()
 
@@ -698,7 +698,7 @@ class LearnerNote(Base):
     id: Mapped[str] = pk()
     user_id: Mapped[str] = fk("users.id")
     lesson_id: Mapped[str] = fk("lessons.id")
-    at_seconds: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    at_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
     content: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = created()
     updated_at: Mapped[datetime] = touched()
@@ -721,18 +721,18 @@ class KnowledgeChunk(Base):
     __tablename__ = "knowledge_chunks"
 
     id: Mapped[str] = pk()
-    source_id: Mapped[Optional[str]] = fk("sources.id", nullable=True)
-    craft_id: Mapped[Optional[str]] = fk("crafts.id", nullable=True)
-    course_id: Mapped[Optional[str]] = fk("courses.id", nullable=True)
-    lesson_id: Mapped[Optional[str]] = fk("lessons.id", nullable=True)
+    source_id: Mapped[str | None] = fk("sources.id", nullable=True)
+    craft_id: Mapped[str | None] = fk("crafts.id", nullable=True)
+    course_id: Mapped[str | None] = fk("courses.id", nullable=True)
+    lesson_id: Mapped[str | None] = fk("lessons.id", nullable=True)
     kind: Mapped[str] = mapped_column(String(16), default="transcript")  # transcript | lesson | craft
     language: Mapped[str] = mapped_column(String(8), default="en", index=True)
     chunk_index: Mapped[int] = mapped_column(Integer, default=0)
-    start_seconds: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
-    end_seconds: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    start_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
+    end_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
     heading: Mapped[str] = mapped_column(String(220), default="")
     content: Mapped[str] = mapped_column(Text)
-    embedding: Mapped[Optional[bytes]] = mapped_column(LargeBinary, nullable=True)  # float32, unit length
+    embedding: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)  # float32, unit length
     embedding_model: Mapped[str] = mapped_column(String(80), default="")
     created_at: Mapped[datetime] = created()
 
@@ -742,8 +742,8 @@ class TutorConversation(Base):
 
     id: Mapped[str] = pk()
     user_id: Mapped[str] = fk("users.id")
-    course_id: Mapped[Optional[str]] = fk("courses.id", ondelete="SET NULL", nullable=True, index=False)
-    lesson_id: Mapped[Optional[str]] = fk("lessons.id", ondelete="SET NULL", nullable=True, index=False)
+    course_id: Mapped[str | None] = fk("courses.id", ondelete="SET NULL", nullable=True, index=False)
+    lesson_id: Mapped[str | None] = fk("lessons.id", ondelete="SET NULL", nullable=True, index=False)
     title: Mapped[str] = mapped_column(String(200), default="")
     created_at: Mapped[datetime] = created()
     updated_at: Mapped[datetime] = touched()
@@ -761,7 +761,7 @@ class TutorMessage(Base):
     grounding: Mapped[str] = mapped_column(String(16), default="")  # grounded | not_found | refused | error
     engine: Mapped[str] = mapped_column(String(80), default="")
     payload: Mapped[dict[str, Any]] = json_dict()  # e.g. the quiz question that was asked
-    helpful: Mapped[Optional[bool]] = mapped_column(Boolean, nullable=True)
+    helpful: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     created_at: Mapped[datetime] = created()
 
 
@@ -769,7 +769,7 @@ class AIUsageRecord(Base):
     __tablename__ = "ai_usage_records"
 
     id: Mapped[str] = pk()
-    user_id: Mapped[Optional[str]] = fk("users.id", ondelete="SET NULL", nullable=True)
+    user_id: Mapped[str | None] = fk("users.id", ondelete="SET NULL", nullable=True)
     provider: Mapped[str] = mapped_column(String(64))
     model: Mapped[str] = mapped_column(String(100))
     operation: Mapped[str] = mapped_column(String(48))
@@ -798,7 +798,7 @@ class SimulationDefinition(Base):
     # steps come from a reviewed recording and are stored here.
     config: Mapped[dict[str, Any]] = json_dict()
     challenge_skills: Mapped[dict[str, Any]] = json_dict()  # challenge id -> [skill slug]
-    source_id: Mapped[Optional[str]] = fk("sources.id", nullable=True)
+    source_id: Mapped[str | None] = fk("sources.id", nullable=True)
     is_published: Mapped[bool] = mapped_column(Boolean, default=True)
     display_order: Mapped[int] = mapped_column(Integer, default=0)
 
@@ -848,7 +848,7 @@ class ContentReview(Base):
     id: Mapped[str] = pk()
     subject_type: Mapped[str] = mapped_column(String(16))  # course | source | nomination
     subject_id: Mapped[str] = mapped_column(String(36))
-    reviewer_id: Mapped[Optional[str]] = fk("users.id", ondelete="SET NULL", nullable=True)
+    reviewer_id: Mapped[str | None] = fk("users.id", ondelete="SET NULL", nullable=True)
     decision: Mapped[str] = mapped_column(String(24))  # approved | changes_requested | rejected
     checklist: Mapped[dict[str, Any]] = json_dict()
     notes: Mapped[str] = mapped_column(Text, default="")
@@ -859,12 +859,12 @@ class AuditLog(Base):
     __tablename__ = "audit_logs"
 
     id: Mapped[str] = pk()
-    actor_id: Mapped[Optional[str]] = fk("users.id", ondelete="SET NULL", nullable=True)
+    actor_id: Mapped[str | None] = fk("users.id", ondelete="SET NULL", nullable=True)
     action: Mapped[str] = mapped_column(String(80), index=True)
     entity_type: Mapped[str] = mapped_column(String(64))
-    entity_id: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    entity_id: Mapped[str | None] = mapped_column(String(120), nullable=True)
     details: Mapped[dict[str, Any]] = json_dict()
-    ip_address: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    ip_address: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
 
 

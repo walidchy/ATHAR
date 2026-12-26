@@ -209,7 +209,7 @@ def _draft_quiz(db: Session, course: Course, lesson: Lesson, skill: Skill, steps
     pool = used + [t["id"] for t in terms.values() if t["kind"] == "tool" and t["id"] not in used]
     for s in [s for s in steps if len(s.tools) == 1][:2]:
         right = s.tools[0]
-        choices = [right] + [t for t in pool if t != right][:2]
+        choices = [right, *[t for t in pool if t != right][:2]]
         if len(choices) == 3:
             order = process.shuffled(choices, s.id)
             add("single", T["q_tool"][lang].format(step=s.title), T["q_tool_why"][lang],

@@ -69,7 +69,7 @@ class Standing:
 
 
 def _lessons(db: Session) -> dict[tuple[str, str], dict[str, Any]]:
-    return {(c.slug, l["slug"]): l for c, s in library.published_courses(db) for m in s["modules"] for l in m["lessons"]}
+    return {(c.slug, each["slug"]): each for c, s in library.published_courses(db) for m in s["modules"] for each in m["lessons"]}
 
 
 def _challenges(db: Session) -> dict[tuple[str, str], dict[str, Any]]:
@@ -104,19 +104,19 @@ def world(db: Session, craft: Craft, lang: Lang, user: User | None) -> dict[str,
 
     courses = []
     for card in base["courses"]:
-        mine = [l for (slug, _), l in lessons.items() if slug == card["slug"]]
-        done = sum(1 for l in mine if l["id"] in standing.lessons)
-        first = next((l for l in mine if l["id"] not in standing.lessons), mine[0] if mine else None)
+        mine = [each for (slug, _), each in lessons.items() if slug == card["slug"]]
+        done = sum(1 for each in mine if each["id"] in standing.lessons)
+        first = next((each for each in mine if each["id"] not in standing.lessons), mine[0] if mine else None)
         courses.append(card | {"done": done, "resume": f"/learn/{card['slug']}/{first['slug']}" if first else None,
-                               "figures": sum(1 for l in mine for b in l["blocks"] if b.get("type") == "figure")})
+                               "figures": sum(1 for each in mine for b in each["blocks"] if b.get("type") == "figure")})
 
     sims = db.scalars(
         select(SimulationDefinition).where(SimulationDefinition.craft_id == craft.id, SimulationDefinition.is_published.is_(True))
         .order_by(SimulationDefinition.display_order)
     ).all()
-    taught_by = {(l["workshop_slug"], l["challenge_id"]): (slug, l) for (slug, _), l in lessons.items() if l.get("workshop_slug")}
+    taught_by = {(each["workshop_slug"], each["challenge_id"]): (slug, each) for (slug, _), each in lessons.items() if each.get("workshop_slug")}
     workshops = []
-    for sim, card in zip(sims, base["workshops"]):
+    for sim, card in zip(sims, base["workshops"], strict=False):
         rows = []
         for c in registry.definition(sim)["challenges"]:
             session = standing.sessions.get((sim.slug, c["id"]))

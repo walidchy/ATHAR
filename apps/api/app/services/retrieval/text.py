@@ -17,22 +17,7 @@ _AR_MAP = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 
 STOP = frozenset(
-    """
-    a an the and or but if of in on at to for from by with as is are was were be been being it its this that these those there
-    what which who whom whose when where why how do does did done can could should would will shall may might must not no yes
-    i you he she we they me my your our their his her them us so than then too very just into about over under between
-    have has had having explain tell give show example please mean means meaning
-    le la les l un une des du de d et ou mais si en dans sur sous a au aux par pour avec sans ce cet cette ces c est sont etait
-    etre ete il elle on nous vous ils elles je tu me te se sa son ses mon ma mes ton ta tes notre votre leur leurs qui que quoi
-    dont ou quand comment pourquoi quel quelle quels quelles combien ne pas plus moins tres faire fait peut doit expliquez
-    explique donne donnez moi exemple veut dire signifie qu n s j m t y
-    في من على الى عن مع هذا هذه ذلك تلك التي الذي الذين هو هي هم ما ماذا لماذا كيف متى اين كم هل ان او ثم قد لا لم لن كل بين بعد
-    قبل عند حتى كان كانت يكون تكون اشرح اعط اعطني مثال معني ديال ديالها ديالو واش شنو شنا علاش كيفاش فين فوقاش هاد هادشي لي اللي
-    و ف ب ل ك غير بزاف
-    many much some any each every other such only own same both few more most while during also here again
-    pendant lors aussi comme tout tous toute toutes autre autres meme chaque quelque quelques vers chez donc alors
-    اثناء خلال ايضا بعض اي كذلك
-    """.split()
+    ["a", "an", "the", "and", "or", "but", "if", "of", "in", "on", "at", "to", "for", "from", "by", "with", "as", "is", "are", "was", "were", "be", "been", "being", "it", "its", "this", "that", "these", "those", "there", "what", "which", "who", "whom", "whose", "when", "where", "why", "how", "do", "does", "did", "done", "can", "could", "should", "would", "will", "shall", "may", "might", "must", "not", "no", "yes", "i", "you", "he", "she", "we", "they", "me", "my", "your", "our", "their", "his", "her", "them", "us", "so", "than", "then", "too", "very", "just", "into", "about", "over", "under", "between", "have", "has", "had", "having", "explain", "tell", "give", "show", "example", "please", "mean", "means", "meaning", "le", "la", "les", "l", "un", "une", "des", "du", "de", "d", "et", "ou", "mais", "si", "en", "dans", "sur", "sous", "a", "au", "aux", "par", "pour", "avec", "sans", "ce", "cet", "cette", "ces", "c", "est", "sont", "etait", "etre", "ete", "il", "elle", "on", "nous", "vous", "ils", "elles", "je", "tu", "me", "te", "se", "sa", "son", "ses", "mon", "ma", "mes", "ton", "ta", "tes", "notre", "votre", "leur", "leurs", "qui", "que", "quoi", "dont", "ou", "quand", "comment", "pourquoi", "quel", "quelle", "quels", "quelles", "combien", "ne", "pas", "plus", "moins", "tres", "faire", "fait", "peut", "doit", "expliquez", "explique", "donne", "donnez", "moi", "exemple", "veut", "dire", "signifie", "qu", "n", "s", "j", "m", "t", "y", "في", "من", "على", "الى", "عن", "مع", "هذا", "هذه", "ذلك", "تلك", "التي", "الذي", "الذين", "هو", "هي", "هم", "ما", "ماذا", "لماذا", "كيف", "متى", "اين", "كم", "هل", "ان", "او", "ثم", "قد", "لا", "لم", "لن", "كل", "بين", "بعد", "قبل", "عند", "حتى", "كان", "كانت", "يكون", "تكون", "اشرح", "اعط", "اعطني", "مثال", "معني", "ديال", "ديالها", "ديالو", "واش", "شنو", "شنا", "علاش", "كيفاش", "فين", "فوقاش", "هاد", "هادشي", "لي", "اللي", "و", "ف", "ب", "ل", "ك", "غير", "بزاف", "many", "much", "some", "any", "each", "every", "other", "such", "only", "own", "same", "both", "few", "more", "most", "while", "during", "also", "here", "again", "pendant", "lors", "aussi", "comme", "tout", "tous", "toute", "toutes", "autre", "autres", "meme", "chaque", "quelque", "quelques", "vers", "chez", "donc", "alors", "اثناء", "خلال", "ايضا", "بعض", "اي", "كذلك"]
 )
 
 
