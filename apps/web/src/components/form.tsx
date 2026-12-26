@@ -120,3 +120,39 @@ export function Tick({
     </label>
   );
 }
+
+/** One answer among a few, each with its own sentence. Wrap the group in a fieldset with a legend. */
+export function Choice({
+  id,
+  name,
+  checked,
+  onChange,
+  children,
+}: {
+  id: string;
+  name: string;
+  checked: boolean;
+  onChange: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <label
+      htmlFor={id}
+      className={cx(
+        "flex cursor-pointer items-center gap-3 border p-3",
+        checked ? "border-[var(--env-accent)]" : "border-line",
+      )}
+    >
+      <input
+        id={id}
+        name={name}
+        type="radio"
+        className="h-4 w-4 shrink-0"
+        checked={checked}
+        onChange={onChange}
+        style={{ accentColor: "var(--env-accent)" }}
+      />
+      <span className="font-medium">{children}</span>
+    </label>
+  );
+}
