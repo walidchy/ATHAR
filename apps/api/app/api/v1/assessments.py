@@ -39,7 +39,9 @@ def _live_quiz(db: Db, quiz_id: str) -> tuple[Quiz, Course]:
 def solution(q: Question, lang: str) -> dict[str, Any]:
     labels = {o["key"]: pick(o["label"], lang) for o in q.options}
     if q.question_type == "match":
-        shown: Any = [f"{labels[o['key']]} → {pick(o['match'], lang)}" for o in q.options]
+        # the arrow points the way the sentence is read
+        arrow = "←" if lang == "ar" else "→"
+        shown: Any = [f"{labels[o['key']]} {arrow} {pick(o['match'], lang)}" for o in q.options]
     elif q.question_type in ("multiple", "order"):
         shown = [labels[k] for k in q.answer]
     elif q.question_type == "number":

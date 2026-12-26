@@ -159,6 +159,11 @@ def test_wrong_answers_fail_and_show_the_explanation():
     assert all(r["explanation"] and r["solution"] for r in done["results"])
     assert client.get(f"{API}/courses/geometry-of-a-wall/lessons/one-measure").json()["progress"] == {
         "completed": False, "playback_seconds": 0, "quiz_passed": False}
+    # a pair is shown the way its language is read: the arrow turns round in Arabic
+    shown = next(r for r in done["results"] if r["question_id"] == match["id"])["solution"]
+    assert len(shown) == 3 and all(" → " in line for line in shown)
+    arabic = client.post(f"{API}/quizzes/questions/{match['id']}/check", json={"answer": swapped}, headers={"x-athar-lang": "ar"}).json()
+    assert arabic["correct"] is False and all(" ← " in line and "→" not in line for line in arabic["solution"])
 
 
 def test_a_lesson_with_a_quiz_is_finished_by_passing_it_not_by_a_click():
