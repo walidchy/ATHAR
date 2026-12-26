@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, Check, Clock, Hammer, MapPin, Mic, Package, ShieldAlert } from "lucide-react";
+import { ArrowRight, Check, Clock, Hammer, MapPin, Mic, Package, ShieldAlert } from "lucide-react";
 import { AskSources } from "@/components/AskSources";
+import { PathSteps } from "@/components/PathSteps";
 import { Star } from "@/components/Logo";
 import { WorldCard } from "@/components/WorldCard";
 import { WorldMap } from "@/components/world/WorldMap";
@@ -8,9 +9,7 @@ import { Crumbs, EnvPanel, EnvScope, LevelMark, Meter } from "@/components/ui";
 import { signInHref } from "@/lib/door";
 import { clock, cx } from "@/lib/format";
 import { getI18n } from "@/lib/server";
-import type { PathItem, World } from "@/lib/types";
-
-type T = Awaited<ReturnType<typeof getI18n>>["t"];
+import type { World } from "@/lib/types";
 
 function Section({ id, title, body, children }: { id?: string; title: string; body?: string; children: React.ReactNode }) {
   return (
@@ -19,28 +18,6 @@ function Section({ id, title, body, children }: { id?: string; title: string; bo
       {body && <p className="mt-2 max-w-[62ch] text-muted">{body}</p>}
       <div className="mt-6">{children}</div>
     </section>
-  );
-}
-
-/** Lessons and exercises in the order they are done, each one a link. */
-function Items({ items, t }: { items: PathItem[]; t: T }) {
-  return (
-    <ol className="divide-y divide-[var(--line)] border-y border-line">
-      {items.map((item, i) => (
-        <li key={item.href}>
-          <Link href={item.href} className="group flex items-center gap-3 py-2.5 transition-colors hover:bg-[var(--raise)]">
-            <span className={cx("grid h-7 w-7 shrink-0 place-items-center text-xs font-bold", item.done ? "bg-[var(--env-accent)] text-white" : "border border-line text-muted")}>
-              {item.done ? <Check size={14} aria-label={t("world.done")} /> : i + 1}
-            </span>
-            <span className="min-w-0 flex-1 font-medium group-hover:underline">{item.title}</span>
-            <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted">
-              {item.type === "lesson" ? <BookOpen size={13} aria-hidden="true" /> : <Hammer size={13} aria-hidden="true" />}
-              {item.type === "lesson" ? t("world.next.lesson") : t("world.next.challenge")} · {t("unit.min", { n: item.minutes })}
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ol>
   );
 }
 
@@ -165,7 +142,7 @@ export async function WorldPage({ world }: { world: World }) {
                         <span className="text-xs text-muted">{t("world.pathProgress", { done: path.done, total: path.items.length })}</span>
                       </div>
                     )}
-                    <div className="mt-4"><Items items={path.items} t={t} /></div>
+                    <div className="mt-4"><PathSteps items={path.items} t={t} /></div>
                   </article>
                 ))}
               </div>
@@ -261,7 +238,7 @@ export async function WorldPage({ world }: { world: World }) {
                     {project.prerequisites.length > 0 && (
                       <div className="border-t border-line p-5">
                         <h4 className="eyebrow">{t("world.before")}</h4>
-                        <div className="mt-3"><Items items={project.prerequisites} t={t} /></div>
+                        <div className="mt-3"><PathSteps items={project.prerequisites} t={t} /></div>
                       </div>
                     )}
                     <p className="border-t border-line p-5 text-sm">
