@@ -259,3 +259,22 @@ def test_a_path_shows_a_learner_the_steps_already_taken():
     assert [i["done"] for i in cloth["items"]] == [True] + [False] * (len(cloth["items"]) - 1)
     assert cloth["items"][1]["title"] == "One over, one under"
     assert client.get(f"{API}/paths?lang=fr").json()[3]["items"][1]["title"] != "One over, one under", "the name follows the reader's language"
+
+
+def test_the_wall_lists_everything_open_today_and_what_was_proved():
+    client, _ = new_account()
+    empty = client.get(f"{API}/dashboard").json()["wall"]
+    lessons = [p for p in empty if p["kind"] == "lesson"]
+    exercises = [p for p in empty if p["kind"] == "challenge"]
+    assert len(lessons) == 14 and not any(p["done"] or p["at"] or p["score"] for p in empty)
+    # the open bench and the open loom have nothing to pass, so they are not pieces of the wall
+    assert len(exercises) == 6 + 4 + 5 and not any("free" in p["href"] for p in exercises)
+    assert {p["craft_slug"] for p in empty} == {"zellige-fes", "cedar-woodwork", "hand-weaving"}
+    assert all(p["title"] and p["within"] and p["language"] == "en" and p["href"].startswith(("/learn/", "/workshops/")) for p in empty)
+    assert {p["within"] for p in exercises} == {"Zellige Studio", "Joinery Studio", "Loom Studio"}
+    assert {p["within"] for p in lessons} == {"The geometry of a wall", "A joint that holds", "Reading a cloth"}
+    pass_quiz(client, "reading-a-cloth", "over-under")
+    after = client.get(f"{API}/dashboard").json()
+    proved = [p for p in after["wall"] if p["done"]]
+    assert [(p["kind"], p["href"], p["score"]) for p in proved] == [("lesson", "/learn/reading-a-cloth/over-under", 100.0)] and proved[0]["at"]
+    assert [p["href"] for p in after["wall"]] == [p["href"] for p in empty], "the wall keeps its order: a piece is glazed where it already stood"

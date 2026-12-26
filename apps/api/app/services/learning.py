@@ -8,7 +8,7 @@ from typing import Any, Iterable
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.clock import utcnow
+from app.core.clock import aware, utcnow
 from app.core.i18n import pick, served
 from app.models.entities import (
     Achievement,
@@ -116,6 +116,30 @@ def passed_exercises(db: Session, user: User) -> dict[tuple[str, str], Simulatio
             .join(SimulationDefinition, SimulationDefinition.id == SimulationSession.simulation_id)
             .where(SimulationSession.user_id == user.id, SimulationSession.passed.is_(True)))
     }
+
+
+def wall(db: Session, user: User, lang: str) -> list[dict[str, Any]]:
+    """Everything a learner can prove today, lesson after lesson then exercise after exercise, with what they have proved.
+
+    `within` names the course or the bench a piece belongs to, and `language` the language that name and the lesson are written in.
+    """
+    crafts = {c.id: c.slug for c in db.scalars(select(Craft))}
+    finished = {p.lesson_id: p for p in db.scalars(select(LessonProgress).where(LessonProgress.user_id == user.id, LessonProgress.completed.is_(True)))}
+    passed = passed_exercises(db, user)
+    pieces = []
+    for course in db.scalars(select(Course).where(Course.status == "published", Course.published_version > 0).order_by(Course.display_order, Course.created_at)):
+        snap = current_snapshot(db, course)
+        for lesson in (l for m in (snap or {"modules": []})["modules"] for l in m["lessons"]):
+            done = finished.get(lesson["id"])
+            pieces.append({"kind": "lesson", "craft_slug": crafts.get(course.craft_id), "title": pick(lesson["title"], lang),
+                           "within": pick(snap["title"], lang), "language": served(snap["languages"], lang),
+                           "href": f"/learn/{course.slug}/{lesson['slug']}", "done": done is not None,
+                           "at": aware(done.updated_at) if done else None, "score": 100.0 if done else None})
+    for ex in exercises(db, lang):
+        done = passed.get((ex["workshop"], ex["challenge"]))
+        pieces.append({"kind": "challenge", "craft_slug": crafts.get(ex["craft_id"]), "title": ex["title"],
+                       "within": ex["bench"], "language": ex["bench_language"], "href": ex["href"], "done": done is not None, "at": aware(done.updated_at) if done else None, "score": done.best_score if done else None})
+    return pieces
 
 
 # ------------------------------------------------------------------- lessons
