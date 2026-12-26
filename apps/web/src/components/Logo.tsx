@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 /** The mark: one khatam, half raw clay and half glazed. What ATHAR does to a craft. */
 const STAR = (() => {
   const points: string[] = [];
@@ -10,20 +12,22 @@ const STAR = (() => {
 })();
 
 export function Mark({ size = 28, className }: { size?: number; className?: string }) {
+  // the mark is drawn several times on a page (header, menu, footer): each copy names its own clips
+  const id = useId();
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className={className}>
       <defs>
-        <clipPath id="athar-raw">
+        <clipPath id={`${id}-raw`}>
           <path d="M0 0H48L0 48Z" />
         </clipPath>
-        <clipPath id="athar-glazed">
+        <clipPath id={`${id}-glazed`}>
           <path d="M48 0V48H0Z" />
         </clipPath>
       </defs>
-      <polygon points={STAR} fill="#A65C39" clipPath="url(#athar-raw)" />
-      <polygon points={STAR} fill="#1B6A54" clipPath="url(#athar-glazed)" />
-      <path d="M41.5 6.5 6.5 41.5" stroke="var(--bg, #F5EFE4)" strokeWidth="2.2" />
-      <circle cx="24" cy="24" r="3.4" fill="#D48E27" />
+      <polygon points={STAR} fill="var(--color-terra)" clipPath={`url(#${id}-raw)`} />
+      <polygon points={STAR} fill="var(--color-emerald)" clipPath={`url(#${id}-glazed)`} />
+      <path d="M41.5 6.5 6.5 41.5" stroke="var(--bg)" strokeWidth="2.2" />
+      <circle cx="24" cy="24" r="3.4" fill="var(--color-saffron)" />
     </svg>
   );
 }
