@@ -208,6 +208,9 @@ def test_finishing_a_course_shows_on_the_dashboard_and_in_the_skills():
     board = client.get(f"{API}/dashboard").json()
     course = next(c for c in board["courses"] if c["slug"] == "reading-a-cloth")
     assert course["percent"] == 100 and course["completed"] is True
+    # the card is the catalogue's: where the learner stands lesson by lesson, and whether the course is a sample
+    assert course["progress"]["completed"] is True and len(course["progress"]["completed_lessons"]) == 4 and course["is_sample"] is False
+    assert set(course["progress"]["completed_lessons"]) == {l["id"] for l in course["outline"]}
     assert sorted(t["ref"] for t in board["tiles"]) == sorted(["over-under", "the-walking-line", "the-cloth-tells", "there-and-back"])
     skills = [s for s in client.get(f"{API}/skills").json() if s["craft_slug"] == "hand-weaving"]
     assert skills and all(0 <= s["mastery"] <= 1 and s["proven"] <= s["tried"] <= s["exercises"] for s in skills)
