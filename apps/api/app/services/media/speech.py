@@ -47,7 +47,9 @@ def _load():
         if _model is None or _model_name != s.stt_model:
             from faster_whisper import WhisperModel
 
-            _model = WhisperModel(str(model_dir()), device="cpu", compute_type="int8", cpu_threads=s.stt_threads, local_files_only=True)
+            _model = WhisperModel(
+                str(model_dir()), device="cpu", compute_type="int8", cpu_threads=s.stt_threads, local_files_only=True
+            )
             _model_name = s.stt_model
         return _model
 
@@ -58,22 +60,48 @@ def _samples(path: Path):
     import numpy as np
 
     done = subprocess.run(
-        [imageio_ffmpeg.get_ffmpeg_exe(), "-nostdin", "-hide_banner", "-loglevel", "error", "-i", str(path), "-vn", "-ac", "1", "-ar", "16000",
-         "-f", "f32le", "-"],
-        capture_output=True, check=False,
+        [
+            imageio_ffmpeg.get_ffmpeg_exe(),
+            "-nostdin",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-i",
+            str(path),
+            "-vn",
+            "-ac",
+            "1",
+            "-ar",
+            "16000",
+            "-f",
+            "f32le",
+            "-",
+        ],
+        capture_output=True,
+        check=False,
     )
     if done.returncode != 0:
         raise SpeechUnavailable("The sound of this recording could not be read.")
     return np.frombuffer(done.stdout, dtype=np.float32)
 
 
-def transcribe(path: Path, language: str | None, hint: str = "", progress: Callable[[float], None] | None = None,
-               cancelled: Callable[[], bool] | None = None) -> tuple[str, str, list[dict]]:
+def transcribe(
+    path: Path,
+    language: str | None,
+    hint: str = "",
+    progress: Callable[[float], None] | None = None,
+    cancelled: Callable[[], bool] | None = None,
+) -> tuple[str, str, list[dict]]:
     """Returns (language, engine, segments). ``hint`` is a list of craft words that helps spelling."""
     model = _load()
     segments, info = model.transcribe(
-        _samples(path), language=language or None, vad_filter=True, vad_parameters={"min_silence_duration_ms": 600},
-        beam_size=5, initial_prompt=hint or None, condition_on_previous_text=False,
+        _samples(path),
+        language=language or None,
+        vad_filter=True,
+        vad_parameters={"min_silence_duration_ms": 600},
+        beam_size=5,
+        initial_prompt=hint or None,
+        condition_on_previous_text=False,
     )
     out: list[dict] = []
     for seg in segments:  # a generator: the work happens here
@@ -81,8 +109,14 @@ def transcribe(path: Path, language: str | None, hint: str = "", progress: Calla
             return info.language, engine_name(), []
         text = seg.text.strip()
         if text:
-            out.append({"start": round(seg.start, 2), "end": round(seg.end, 2), "text": text,
-                        "confidence": round(max(0.0, min(1.0, math.exp(seg.avg_logprob))), 3)})
+            out.append(
+                {
+                    "start": round(seg.start, 2),
+                    "end": round(seg.end, 2),
+                    "text": text,
+                    "confidence": round(max(0.0, min(1.0, math.exp(seg.avg_logprob))), 3),
+                }
+            )
         if progress and info.duration:
             progress(min(1.0, seg.end / info.duration))
     return info.language, engine_name(), out

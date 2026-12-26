@@ -40,9 +40,19 @@ def valid_question(kind: str, options: list[dict[str, Any]], answer: Any) -> str
     if kind == "multiple":
         return None if isinstance(answer, list) and answer and set(answer) <= set(keys) else "answers must be options"
     if kind == "order":
-        return None if isinstance(answer, list) and sorted(answer) == sorted(keys) and len(keys) >= 3 else "the order must use every option once"
+        return (
+            None
+            if isinstance(answer, list) and sorted(answer) == sorted(keys) and len(keys) >= 3
+            else "the order must use every option once"
+        )
     if kind == "match":
-        return None if isinstance(answer, dict) and set(answer) == set(keys) and len(keys) >= 2 else "every option needs a match"
+        return (
+            None
+            if isinstance(answer, dict) and set(answer) == set(keys) and len(keys) >= 2
+            else "every option needs a match"
+        )
     if kind == "number":
-        return None if isinstance(answer, (int, float)) and not isinstance(answer, bool) else "the answer must be a number"
+        return (
+            None if isinstance(answer, (int, float)) and not isinstance(answer, bool) else "the answer must be a number"
+        )
     return "unknown question type"

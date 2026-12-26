@@ -78,7 +78,8 @@ def replay(ops: Any) -> dict[str, Any]:
 
     def closing(moving: set[str], fixed: set[str]) -> list[int]:
         return [
-            i for i, j in enumerate(_joints())
+            i
+            for i, j in enumerate(_joints())
             if i not in closed and ((j["a"] in moving and j["b"] in fixed) or (j["b"] in moving and j["a"] in fixed))
         ]
 
@@ -173,21 +174,31 @@ def validate(challenge_id: str, raw_state: Any, hints_used: int = 0) -> dict[str
             a, b = b, a
         third = goal["thickness"] / 3
         size = None if a is None or b is None else b - a
-        card.add("thickness", _near(size, third, goal["tolerance"]), want=round_half_up(third, 2),
-                 got=None if size is None else round_half_up(size, 2))
+        card.add(
+            "thickness",
+            _near(size, third, goal["tolerance"]),
+            want=round_half_up(third, 2),
+            got=None if size is None else round_half_up(size, 2),
+        )
         centre = None if a is None or b is None else (a + b) / 2
-        card.add("centred", _near(centre, goal["thickness"] / 2, goal["tolerance"]),
-                 off=None if centre is None else round_half_up(centre - goal["thickness"] / 2, 2))
+        card.add(
+            "centred",
+            _near(centre, goal["thickness"] / 2, goal["tolerance"]),
+            off=None if centre is None else round_half_up(centre - goal["thickness"] / 2, 2),
+        )
         report = {"near": a, "far": b, "third": round_half_up(third, 3)}
     elif challenge_id == "square-frame":
         lean = _number(state, "lean", -200, 200)
         d1, d2 = diagonals(goal["width"], goal["height"], goal["startLean"] if lean is None else lean)
         gap = abs(d1 - d2)
-        card.add("diagonals", _near(None if lean is None else gap, 0, goal["tolerance"]),
-                 difference=round_half_up(gap, 2), limit=goal["tolerance"])
+        card.add(
+            "diagonals",
+            _near(None if lean is None else gap, 0, goal["tolerance"]),
+            difference=round_half_up(gap, 2),
+            limit=goal["tolerance"],
+        )
         answer = _number(state, "diagonal", 0, 5000)
-        card.add("reading", _near(answer, math.hypot(goal["width"], goal["height"]), goal["readTolerance"]),
-                 got=answer)
+        card.add("reading", _near(answer, math.hypot(goal["width"], goal["height"]), goal["readTolerance"]), got=answer)
         report = {"d1": round_half_up(d1, 2), "d2": round_half_up(d2, 2)}
     elif challenge_id == "panel-movement":
         cut = state.get("cut")

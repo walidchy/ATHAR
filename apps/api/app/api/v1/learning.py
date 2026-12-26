@@ -81,17 +81,26 @@ def save_progress(lesson_id: str, body: ProgressIn, user: CurrentUser, db: Db):
 def dashboard(user: CurrentUser, db: Db, lang: Lang):
     courses = []
     samples = sample_sources(db)
-    for e in db.scalars(select(Enrollment).where(Enrollment.user_id == user.id).order_by(Enrollment.last_accessed_at.desc())):
+    for e in db.scalars(
+        select(Enrollment).where(Enrollment.user_id == user.id).order_by(Enrollment.last_accessed_at.desc())
+    ):
         course = db.get(Course, e.course_id)
         snap = current_snapshot(db, course) if course and course.status == "published" else None
         if snap:
             flat = [each for m in snap["modules"] for each in m["lessons"]]
             last = next((each for each in flat if each["id"] == e.last_lesson_id), flat[0] if flat else None)
             # the same card as the catalogue, so a page finds the next lesson the same way in both places
-            courses.append(library.course_card(course, snap, lang) | {
-                "progress": progress_of(db, user, course), "is_sample": course.source_id in samples,
-                "percent": e.progress_percent, "resume": f"/learn/{course.slug}/{last['slug']}" if last else None,
-                "last_accessed_at": aware(e.last_accessed_at), "completed": e.completed_at is not None})
+            courses.append(
+                library.course_card(course, snap, lang)
+                | {
+                    "progress": progress_of(db, user, course),
+                    "is_sample": course.source_id in samples,
+                    "percent": e.progress_percent,
+                    "resume": f"/learn/{course.slug}/{last['slug']}" if last else None,
+                    "last_accessed_at": aware(e.last_accessed_at),
+                    "completed": e.completed_at is not None,
+                }
+            )
     skills = learning.skill_report(db, user, lang)
     names = {(ex["workshop"], ex["challenge"]): ex["title"] for ex in learning.exercises(db, lang)}
 
@@ -99,24 +108,39 @@ def dashboard(user: CurrentUser, db: Db, lang: Lang):
     tiles = [
         {"kind": "lesson", "ref": slug, "label": pick(title, lang), "at": aware(at), "score": 100.0}
         for slug, title, at in db.execute(
-            select(Lesson.slug, Lesson.title, LessonProgress.updated_at).join(Lesson, Lesson.id == LessonProgress.lesson_id)
-            .where(LessonProgress.user_id == user.id, LessonProgress.completed.is_(True)))
+            select(Lesson.slug, Lesson.title, LessonProgress.updated_at)
+            .join(Lesson, Lesson.id == LessonProgress.lesson_id)
+            .where(LessonProgress.user_id == user.id, LessonProgress.completed.is_(True))
+        )
     ] + [
         {"kind": "challenge", "ref": f"{slug}/{ch}", "label": names.get((slug, ch), ch), "at": aware(at), "score": best}
         for slug, ch, at, best in db.execute(
-            select(SimulationDefinition.slug, SimulationSession.challenge_id, SimulationSession.updated_at, SimulationSession.best_score)
+            select(
+                SimulationDefinition.slug,
+                SimulationSession.challenge_id,
+                SimulationSession.updated_at,
+                SimulationSession.best_score,
+            )
             .join(SimulationDefinition, SimulationDefinition.id == SimulationSession.simulation_id)
-            .where(SimulationSession.user_id == user.id, SimulationSession.passed.is_(True)))
+            .where(SimulationSession.user_id == user.id, SimulationSession.passed.is_(True))
+        )
     ]
     tiles.sort(key=lambda t: t["at"])
-    achievements = {a.code: aware(a.earned_at) for a in db.scalars(select(Achievement).where(Achievement.user_id == user.id))}
+    achievements = {
+        a.code: aware(a.earned_at) for a in db.scalars(select(Achievement).where(Achievement.user_id == user.id))
+    }
     return {
-        "courses": courses, "skills": skills, "tiles": tiles,
+        "courses": courses,
+        "skills": skills,
+        "tiles": tiles,
         # the whole wall: every lesson and exercise open today, proved or not yet
         "wall": learning.wall(db, user, lang),
         "recommendations": learning.recommend(db, user, lang),
         "achievements": [{"code": c, "earned_at": achievements.get(c)} for c in learning.ACHIEVEMENTS],
-        "projects": db.scalar(select(func.count()).select_from(WorkshopProject).where(WorkshopProject.user_id == user.id)) or 0,
+        "projects": db.scalar(
+            select(func.count()).select_from(WorkshopProject).where(WorkshopProject.user_id == user.id)
+        )
+        or 0,
         "notes": db.scalar(select(func.count()).select_from(LearnerNote).where(LearnerNote.user_id == user.id)) or 0,
     }
 
@@ -124,13 +148,24 @@ def dashboard(user: CurrentUser, db: Db, lang: Lang):
 @router.get("/paths")
 def paths(db: Db, lang: Lang, user: MaybeUser):
     """Each path is a walk through real lessons and real exercises. A learner sees which steps they have already taken."""
-    lessons = {(c.slug, each["slug"]): each for c, s in library.published_courses(db) for m in s["modules"] for each in m["lessons"]}
+    lessons = {
+        (c.slug, each["slug"]): each
+        for c, s in library.published_courses(db)
+        for m in s["modules"]
+        for each in m["lessons"]
+    }
     benches = {(ex["workshop"], ex["challenge"]): ex for ex in learning.exercises(db, lang)}
     crafts = {c.id: c for c in db.scalars(select(Craft))}
     finished: set[str] = set()
     passed: set[tuple[str, str]] = set()
     if user:
-        finished = set(db.scalars(select(LessonProgress.lesson_id).where(LessonProgress.user_id == user.id, LessonProgress.completed.is_(True))))
+        finished = set(
+            db.scalars(
+                select(LessonProgress.lesson_id).where(
+                    LessonProgress.user_id == user.id, LessonProgress.completed.is_(True)
+                )
+            )
+        )
         passed = set(learning.passed_exercises(db, user))
     out = []
     for p in db.scalars(select(LearningPath).order_by(LearningPath.order_index)):
@@ -138,15 +173,39 @@ def paths(db: Db, lang: Lang, user: MaybeUser):
         for it in p.items:
             if it["type"] == "lesson":
                 lesson = lessons.get((it["course"], it["ref"]))
-                items.append({"type": "lesson", "title": pick(lesson["title"], lang) if lesson else it["ref"], "minutes": lesson["minutes"] if lesson else 0,
-                              "href": f"/learn/{it['course']}/{it['ref']}", "done": bool(lesson and lesson["id"] in finished)})
+                items.append(
+                    {
+                        "type": "lesson",
+                        "title": pick(lesson["title"], lang) if lesson else it["ref"],
+                        "minutes": lesson["minutes"] if lesson else 0,
+                        "href": f"/learn/{it['course']}/{it['ref']}",
+                        "done": bool(lesson and lesson["id"] in finished),
+                    }
+                )
             else:
                 bench = benches.get((it["course"], it["ref"]))
-                items.append({"type": "challenge", "title": bench["title"] if bench else it["ref"], "minutes": bench["minutes"] if bench else 0,
-                              "workshop": it["course"], "challenge": it["ref"], "href": f"/workshops/{it['course']}?challenge={it['ref']}",
-                              "done": (it["course"], it["ref"]) in passed})
-        out.append({"slug": p.slug, "title": pick(p.title, lang), "description": pick(p.description, lang), "difficulty": p.difficulty,
-                    "craft_slug": crafts[p.craft_id].slug, "craft_family": crafts[p.craft_id].family, "items": items})
+                items.append(
+                    {
+                        "type": "challenge",
+                        "title": bench["title"] if bench else it["ref"],
+                        "minutes": bench["minutes"] if bench else 0,
+                        "workshop": it["course"],
+                        "challenge": it["ref"],
+                        "href": f"/workshops/{it['course']}?challenge={it['ref']}",
+                        "done": (it["course"], it["ref"]) in passed,
+                    }
+                )
+        out.append(
+            {
+                "slug": p.slug,
+                "title": pick(p.title, lang),
+                "description": pick(p.description, lang),
+                "difficulty": p.difficulty,
+                "craft_slug": crafts[p.craft_id].slug,
+                "craft_family": crafts[p.craft_id].family,
+                "items": items,
+            }
+        )
     return out
 
 
@@ -159,19 +218,32 @@ def skills(user: CurrentUser, db: Db, lang: Lang):
 
 
 def _note(n: LearnerNote, title: str = "", href: str = "") -> dict:
-    return {"id": n.id, "lesson_id": n.lesson_id, "content": n.content, "at_seconds": n.at_seconds, "updated_at": aware(n.updated_at),
-            "lesson_title": title, "href": href}
+    return {
+        "id": n.id,
+        "lesson_id": n.lesson_id,
+        "content": n.content,
+        "at_seconds": n.at_seconds,
+        "updated_at": aware(n.updated_at),
+        "lesson_title": title,
+        "href": href,
+    }
 
 
 @router.get("/notes")
 def list_notes(user: CurrentUser, db: Db, lang: Lang, lesson_id: str | None = None):
     query = (
-        select(LearnerNote, Lesson, Course).join(Lesson, Lesson.id == LearnerNote.lesson_id).join(Course, Course.id == Lesson.course_id)
-        .where(LearnerNote.user_id == user.id).order_by(LearnerNote.at_seconds.is_(None), LearnerNote.at_seconds, LearnerNote.created_at)
+        select(LearnerNote, Lesson, Course)
+        .join(Lesson, Lesson.id == LearnerNote.lesson_id)
+        .join(Course, Course.id == Lesson.course_id)
+        .where(LearnerNote.user_id == user.id)
+        .order_by(LearnerNote.at_seconds.is_(None), LearnerNote.at_seconds, LearnerNote.created_at)
     )
     if lesson_id:
         query = query.where(LearnerNote.lesson_id == lesson_id)
-    return [_note(note, pick(lesson.title, lang), f"/learn/{course.slug}/{lesson.slug}") for note, lesson, course in db.execute(query)]
+    return [
+        _note(note, pick(lesson.title, lang), f"/learn/{course.slug}/{lesson.slug}")
+        for note, lesson, course in db.execute(query)
+    ]
 
 
 @router.post("/notes", status_code=status.HTTP_201_CREATED)
@@ -179,7 +251,9 @@ def add_note(body: NoteIn, user: CurrentUser, db: Db):
     lesson, _ = _live_lesson(db, body.lesson_id)
     if (db.scalar(select(func.count()).select_from(LearnerNote).where(LearnerNote.user_id == user.id)) or 0) >= 2000:
         raise HTTPException(409, "Too many notes.")
-    note = LearnerNote(user_id=user.id, lesson_id=lesson.id, content=clean_text(body.content, 4000), at_seconds=body.at_seconds)
+    note = LearnerNote(
+        user_id=user.id, lesson_id=lesson.id, content=clean_text(body.content, 4000), at_seconds=body.at_seconds
+    )
     db.add(note)
     db.commit()
     return _note(note)
@@ -214,13 +288,19 @@ def bookmarks(user: CurrentUser, db: Db, lang: Lang):
     out = []
     for b in db.scalars(select(Bookmark).where(Bookmark.user_id == user.id).order_by(Bookmark.created_at.desc())):
         title = href = None
-        if b.item_type == "craft" and (c := db.scalar(select(Craft).where(Craft.slug == b.item_id, Craft.is_published.is_(True)))):
+        if b.item_type == "craft" and (
+            c := db.scalar(select(Craft).where(Craft.slug == b.item_id, Craft.is_published.is_(True)))
+        ):
             title, href = pick(c.name, lang), f"/crafts/{c.slug}"
-        elif b.item_type == "course" and (c := db.scalar(select(Course).where(Course.slug == b.item_id, Course.status == "published"))):
+        elif b.item_type == "course" and (
+            c := db.scalar(select(Course).where(Course.slug == b.item_id, Course.status == "published"))
+        ):
             title, href = pick(c.title, lang), f"/courses/{c.slug}"
         elif b.item_type == "lesson" and (lesson := db.get(Lesson, b.item_id)):
             title, href = pick(lesson.title, lang), f"/learn/{db.get(Course, lesson.course_id).slug}/{lesson.slug}"
-        elif b.item_type == "workshop" and (s := db.scalar(select(SimulationDefinition).where(SimulationDefinition.slug == b.item_id))):
+        elif b.item_type == "workshop" and (
+            s := db.scalar(select(SimulationDefinition).where(SimulationDefinition.slug == b.item_id))
+        ):
             title, href = pick(s.title, lang), f"/workshops/{s.slug}"
         if title:
             out.append({"id": b.id, "item_type": b.item_type, "item_id": b.item_id, "title": title, "href": href})
@@ -230,7 +310,11 @@ def bookmarks(user: CurrentUser, db: Db, lang: Lang):
 @router.post("/bookmarks")
 def toggle_bookmark(body: BookmarkIn, user: CurrentUser, db: Db):
     """One call to add, the same call to remove."""
-    row = db.scalar(select(Bookmark).where(Bookmark.user_id == user.id, Bookmark.item_type == body.item_type, Bookmark.item_id == body.item_id))
+    row = db.scalar(
+        select(Bookmark).where(
+            Bookmark.user_id == user.id, Bookmark.item_type == body.item_type, Bookmark.item_id == body.item_id
+        )
+    )
     if row:
         db.delete(row)
     else:

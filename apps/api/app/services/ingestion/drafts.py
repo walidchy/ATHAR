@@ -50,7 +50,11 @@ T = {
         "fr": "Regarder un enregistrement n'est pas une formation. Les vrais outils et matériaux s'apprennent auprès d'un artisan.",
         "ar": "مشاهدة تسجيل ليست تكويناً. الأدوات والمواد الحقيقية تُتعلم بجانب صانع.",
     },
-    "skill": {"en": "Following the gestures: {title}", "fr": "Suivre les gestes : {title}", "ar": "تتبع الحركات: {title}"},
+    "skill": {
+        "en": "Following the gestures: {title}",
+        "fr": "Suivre les gestes : {title}",
+        "ar": "تتبع الحركات: {title}",
+    },
     "q_order": {
         "en": "Put the gestures in the order shown in the recording.",
         "fr": "Remettez les gestes dans l'ordre de l'enregistrement.",
@@ -61,9 +65,21 @@ T = {
         "fr": "C'est l'ordre dans lequel ils sont montrés.",
         "ar": "هذا هو الترتيب الذي ظهرت به.",
     },
-    "q_tool": {"en": "Which tool is used here: “{step}”?", "fr": "Quel outil sert ici : « {step} » ?", "ar": "أي أداة تُستعمل هنا: «{step}»؟"},
-    "q_tool_why": {"en": "It is named at this moment of the recording.", "fr": "Il est nommé à ce moment de l'enregistrement.", "ar": "ذُكرت في هذه اللحظة من التسجيل."},
-    "q_number": {"en": "Complete what is said in the recording: “{sentence}”", "fr": "Complétez ce qui est dit dans l'enregistrement : « {sentence} »", "ar": "أكمل ما قيل في التسجيل: «{sentence}»"},
+    "q_tool": {
+        "en": "Which tool is used here: “{step}”?",
+        "fr": "Quel outil sert ici : « {step} » ?",
+        "ar": "أي أداة تُستعمل هنا: «{step}»؟",
+    },
+    "q_tool_why": {
+        "en": "It is named at this moment of the recording.",
+        "fr": "Il est nommé à ce moment de l'enregistrement.",
+        "ar": "ذُكرت في هذه اللحظة من التسجيل.",
+    },
+    "q_number": {
+        "en": "Complete what is said in the recording: “{sentence}”",
+        "fr": "Complétez ce qui est dit dans l'enregistrement : « {sentence} »",
+        "ar": "أكمل ما قيل في التسجيل: «{sentence}»",
+    },
     "bench": {"en": "Bench: {title}", "fr": "Établi : {title}", "ar": "طاولة: {title}"},
     "bench_about": {
         "en": "Put the gestures of the recording back in order, then choose the tool of each one.",
@@ -75,7 +91,11 @@ T = {
         "fr": "Il vérifie que vous retenez l'enchaînement. Il ne peut pas vérifier vos mains.",
         "ar": "تتحقق من أنك تتذكر التسلسل، ولا تستطيع التحقق من يديك.",
     },
-    "bench_go": {"en": "Now put the gestures back in order.", "fr": "À vous de remettre les gestes dans l'ordre.", "ar": "الآن رتّب الحركات."},
+    "bench_go": {
+        "en": "Now put the gestures back in order.",
+        "fr": "À vous de remettre les gestes dans l'ordre.",
+        "ar": "الآن رتّب الحركات.",
+    },
     "cite": {"en": "The recording itself", "fr": "L'enregistrement lui-même", "ar": "التسجيل نفسه"},
 }
 EDITABLE = ("draft", "changes_requested")
@@ -94,11 +114,20 @@ def _spread(items: list[Any], count: int) -> list[Any]:
 def draft_course(db: Session, source: Source) -> Course:
     """Create or refresh the draft made from a recording. Refuses to touch a lesson under review or published."""
     lang = ui_language(source.language)
-    steps = db.scalars(select(ProcessStep).where(ProcessStep.source_id == source.id).order_by(ProcessStep.order_index)).all()
+    steps = db.scalars(
+        select(ProcessStep).where(ProcessStep.source_id == source.id).order_by(ProcessStep.order_index)
+    ).all()
     who = source.creator or source.title
     course = db.scalar(select(Course).where(Course.source_id == source.id))
     if course is None:
-        course = Course(slug=f"recording-{source.id[:8]}", craft_id=source.craft_id, source_id=source.id, origin="recording", status="draft", display_order=500)
+        course = Course(
+            slug=f"recording-{source.id[:8]}",
+            craft_id=source.craft_id,
+            source_id=source.id,
+            origin="recording",
+            status="draft",
+            display_order=500,
+        )
         db.add(course)
     elif course.status not in EDITABLE:
         raise ValueError("This lesson is under review or published; it can no longer be rebuilt.")
@@ -122,26 +151,51 @@ def draft_course(db: Session, source: Source) -> Course:
     db.add(module)
     db.flush()
     lesson = module.lessons[0] if module.lessons else Lesson(module_id=module.id, course_id=course.id, slug="recording")
-    lesson.title, lesson.summary = {lang: source.title}, {lang: source.description or T["description"][lang].format(who=who)}
+    lesson.title, lesson.summary = (
+        {lang: source.title},
+        {lang: source.description or T["description"][lang].format(who=who)},
+    )
     lesson.video_source_id = source.id if source.kind in ("video", "audio") else None
     lesson.minutes, lesson.skill_slugs = course.estimated_minutes, [skill.slug]
     lesson.chapters = [{"title": {lang: s.title}, "start_seconds": s.start_seconds} for s in steps]
 
     terms = lexicon_terms()
-    blocks: list[dict[str, Any]] = [{"type": "text", "body": {lang: T["intro"][lang].format(who=who, length=_clock(source.duration_seconds))}}]
+    blocks: list[dict[str, Any]] = [
+        {"type": "text", "body": {lang: T["intro"][lang].format(who=who, length=_clock(source.duration_seconds))}}
+    ]
     for s in steps:
-        blocks.append({"type": "clip", "step": s.id, "title": {lang: s.title}, "body": {lang: s.detail}, "start_seconds": s.start_seconds,
-                       "end_seconds": s.end_seconds, "keyframe": s.keyframe_id, "tools": s.tools, "materials": s.materials})
-        blocks += [{"type": "warning", "origin": "said", "at_seconds": s.start_seconds, "body": {lang: quote}} for quote in s.cautions]
+        blocks.append(
+            {
+                "type": "clip",
+                "step": s.id,
+                "title": {lang: s.title},
+                "body": {lang: s.detail},
+                "start_seconds": s.start_seconds,
+                "end_seconds": s.end_seconds,
+                "keyframe": s.keyframe_id,
+                "tools": s.tools,
+                "materials": s.materials,
+            }
+        )
+        blocks += [
+            {"type": "warning", "origin": "said", "at_seconds": s.start_seconds, "body": {lang: quote}}
+            for quote in s.cautions
+        ]
     named = list(dict.fromkeys(t for s in steps for t in [*s.tools, *s.materials]))
     # cautions written by people in the lexicon, shown as such; never generated
-    blocks += [{"type": "warning", "origin": "lexicon", "body": terms[t]["caution"]} for t in named if terms.get(t, {}).get("caution")]
+    blocks += [
+        {"type": "warning", "origin": "lexicon", "body": terms[t]["caution"]}
+        for t in named
+        if terms.get(t, {}).get("caution")
+    ]
     if named:
         blocks.append({"type": "terms", "ids": named})
 
     bench = _draft_bench(db, source, steps, lang)
     if bench is not None:
-        blocks.append({"type": "workshop", "slug": bench.slug, "challenge": "order", "body": {lang: T["bench_go"][lang]}})
+        blocks.append(
+            {"type": "workshop", "slug": bench.slug, "challenge": "order", "body": {lang: T["bench_go"][lang]}}
+        )
         lesson.workshop_slug, lesson.challenge_id = bench.slug, "order"
         course.workshop_slug = bench.slug
     else:
@@ -160,18 +214,38 @@ def draft_course(db: Session, source: Source) -> Course:
 def _draft_bench(db: Session, source: Source, steps: list[ProcessStep], lang: str) -> SimulationDefinition | None:
     slug = f"bench-{source.id[:8]}"
     bench = db.scalar(select(SimulationDefinition).where(SimulationDefinition.slug == slug))
-    config = {"steps": [{"id": s.id, "title": s.title, "start_seconds": s.start_seconds, "end_seconds": s.end_seconds,
-                         "keyframe": s.keyframe_id, "tools": s.tools} for s in steps]}
+    config = {
+        "steps": [
+            {
+                "id": s.id,
+                "title": s.title,
+                "start_seconds": s.start_seconds,
+                "end_seconds": s.end_seconds,
+                "keyframe": s.keyframe_id,
+                "tools": s.tools,
+            }
+            for s in steps
+        ]
+    }
     used = {t for s in steps for t in s.tools}
     # a few tools of the same craft that were not used make the choice a real one
-    config["distractors"] = [t["id"] for t in lexicon_terms().values() if t["kind"] == "tool" and t["id"] not in used][: max(0, 4 - len(used))]
+    config["distractors"] = [t["id"] for t in lexicon_terms().values() if t["kind"] == "tool" and t["id"] not in used][
+        : max(0, 4 - len(used))
+    ]
     if not process.challenges(config):
         if bench is not None:
             bench.is_published = False
             bench.config = config
         return None
     if bench is None:
-        bench = SimulationDefinition(slug=slug, kind="process", craft_id=source.craft_id, source_id=source.id, is_published=False, display_order=500)
+        bench = SimulationDefinition(
+            slug=slug,
+            kind="process",
+            craft_id=source.craft_id,
+            source_id=source.id,
+            is_published=False,
+            display_order=500,
+        )
         db.add(bench)
     bench.title = {lang: T["bench"][lang].format(title=source.title)}
     bench.description, bench.limitation = {lang: T["bench_about"][lang]}, {lang: T["bench_limit"][lang]}
@@ -194,16 +268,37 @@ def _draft_quiz(db: Session, course: Course, lesson: Lesson, skill: Skill, steps
     terms = lexicon_terms()
     drafts: list[Question] = []
 
-    def add(kind: str, prompt: str, why: str, options: list[dict[str, Any]], answer: Any, at: float, **extra: Any) -> None:
-        drafts.append(Question(quiz_id=quiz.id, question_type=kind, prompt={lang: prompt}, explanation={lang: why}, options=options,
-                               answer=answer, skill_id=skill.id, evidence_seconds=at, origin="draft", order_index=kept + len(drafts), **extra))
+    def add(
+        kind: str, prompt: str, why: str, options: list[dict[str, Any]], answer: Any, at: float, **extra: Any
+    ) -> None:
+        drafts.append(
+            Question(
+                quiz_id=quiz.id,
+                question_type=kind,
+                prompt={lang: prompt},
+                explanation={lang: why},
+                options=options,
+                answer=answer,
+                skill_id=skill.id,
+                evidence_seconds=at,
+                origin="draft",
+                order_index=kept + len(drafts),
+                **extra,
+            )
+        )
 
     if len(steps) >= 3:
         chosen = _spread(steps, 5)
         shuffled = process.shuffled([s.id for s in chosen], quiz.id)
         by_id = {s.id: s for s in chosen}
-        add("order", T["q_order"][lang], T["q_order_why"][lang], [{"key": i, "label": {lang: by_id[i].title}} for i in shuffled],
-            [s.id for s in chosen], chosen[0].start_seconds)
+        add(
+            "order",
+            T["q_order"][lang],
+            T["q_order_why"][lang],
+            [{"key": i, "label": {lang: by_id[i].title}} for i in shuffled],
+            [s.id for s in chosen],
+            chosen[0].start_seconds,
+        )
 
     used = list(dict.fromkeys(t for s in steps for t in s.tools))
     pool = used + [t["id"] for t in terms.values() if t["kind"] == "tool" and t["id"] not in used]
@@ -212,8 +307,14 @@ def _draft_quiz(db: Session, course: Course, lesson: Lesson, skill: Skill, steps
         choices = [right, *[t for t in pool if t != right][:2]]
         if len(choices) == 3:
             order = process.shuffled(choices, s.id)
-            add("single", T["q_tool"][lang].format(step=s.title), T["q_tool_why"][lang],
-                [{"key": t, "label": terms[t]["names"]} for t in order], right, s.start_seconds)
+            add(
+                "single",
+                T["q_tool"][lang].format(step=s.title),
+                T["q_tool_why"][lang],
+                [{"key": t, "label": terms[t]["names"]} for t in order],
+                right,
+                s.start_seconds,
+            )
 
     seen: set[tuple[float, str]] = set()
     for s in steps:
@@ -222,6 +323,14 @@ def _draft_quiz(db: Session, course: Course, lesson: Lesson, skill: Skill, steps
                 continue
             seen.add((m["value"], m["unit"]))
             blank = m["sentence"].replace(m["number"], "…", 1)
-            add("number", T["q_number"][lang].format(sentence=blank), m["sentence"], [], m["value"], s.start_seconds,
-                unit=m["unit"], tolerance=0.0 if float(m["value"]).is_integer() else 0.05)
+            add(
+                "number",
+                T["q_number"][lang].format(sentence=blank),
+                m["sentence"],
+                [],
+                m["value"],
+                s.start_seconds,
+                unit=m["unit"],
+                tolerance=0.0 if float(m["value"]).is_integer() else 0.05,
+            )
     db.add_all(drafts)

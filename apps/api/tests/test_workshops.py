@@ -8,8 +8,10 @@ from app.core.config import content_root
 from tests.conftest import API, new_account
 from tests.test_courses import keys
 
-GOLDEN = {name: json.loads((content_root() / "simulations" / "golden" / f"{name}.json").read_text(encoding="utf-8"))["cases"]
-          for name in ("zellige", "loom", "woodworking")}
+GOLDEN = {
+    name: json.loads((content_root() / "simulations" / "golden" / f"{name}.json").read_text(encoding="utf-8"))["cases"]
+    for name in ("zellige", "loom", "woodworking")
+}
 CASES = [(shop, case) for shop, cases in GOLDEN.items() for case in cases]
 
 
@@ -47,7 +49,9 @@ def test_a_studio_never_sends_its_solutions(visitor, shop):
 @pytest.mark.parametrize("shop,case", CASES, ids=[f"{s}:{c['challenge']}:{c['name']}" for s, c in CASES])
 def test_the_server_gives_the_recorded_verdict(visitor, shop, case):
     """The same vectors are checked by the browser engine: both must agree with these numbers."""
-    verdict = visitor.post(f"{API}/workshops/{shop}/validate", json={"challenge_id": case["challenge"], "state": state_of(shop, case)})
+    verdict = visitor.post(
+        f"{API}/workshops/{shop}/validate", json={"challenge_id": case["challenge"], "state": state_of(shop, case)}
+    )
     assert verdict.status_code == 200, verdict.text
     body = verdict.json()
     assert body["score"] == case["score"] and body["passed"] is case["passed"]
@@ -60,12 +64,18 @@ def test_work_is_kept_only_for_a_signed_in_learner():
     client, _ = new_account()
     good = next(c for c in GOLDEN["loom"] if c["challenge"] == "plain-weave" and c["passed"])
     bad = next(c for c in GOLDEN["loom"] if c["challenge"] == "plain-weave" and not c["passed"])
-    first = client.post(f"{API}/workshops/loom/validate", json={"challenge_id": "plain-weave", "state": bad["state"]}).json()
+    first = client.post(
+        f"{API}/workshops/loom/validate", json={"challenge_id": "plain-weave", "state": bad["state"]}
+    ).json()
     assert first["saved"] is True and first["passed"] is False and first["earned"] == []
-    second = client.post(f"{API}/workshops/loom/validate", json={"challenge_id": "plain-weave", "state": good["state"]}).json()
+    second = client.post(
+        f"{API}/workshops/loom/validate", json={"challenge_id": "plain-weave", "state": good["state"]}
+    ).json()
     assert second["passed"] is True and second["best_score"] == 100 and second["earned"] == ["first_cloth"]
     # a later, worse attempt does not take the pass away
-    third = client.post(f"{API}/workshops/loom/validate", json={"challenge_id": "plain-weave", "state": bad["state"]}).json()
+    third = client.post(
+        f"{API}/workshops/loom/validate", json={"challenge_id": "plain-weave", "state": bad["state"]}
+    ).json()
     assert third["passed"] is False and third["best_score"] == 100
     session = client.get(f"{API}/workshops/loom").json()["sessions"]["plain-weave"]
     assert session["passed"] is True and session["attempts"] == 3 and session["state"] == bad["state"]
@@ -77,31 +87,54 @@ def test_work_is_kept_only_for_a_signed_in_learner():
 def test_hints_cost_points_and_are_remembered_by_the_server():
     client, _ = new_account()
     good = next(c for c in GOLDEN["woodworking"] if c["challenge"] == "mark-tenon" and c["score"] == 100)
-    with_hints = client.post(f"{API}/workshops/woodworking/validate", json={"challenge_id": "mark-tenon", "state": good["state"], "hints_used": 2}).json()
+    with_hints = client.post(
+        f"{API}/workshops/woodworking/validate",
+        json={"challenge_id": "mark-tenon", "state": good["state"], "hints_used": 2},
+    ).json()
     assert with_hints["score"] == 90 and with_hints["hintPenalty"] == 10
     # claiming zero hints afterwards changes nothing
-    again = client.post(f"{API}/workshops/woodworking/validate", json={"challenge_id": "mark-tenon", "state": good["state"], "hints_used": 0}).json()
+    again = client.post(
+        f"{API}/workshops/woodworking/validate",
+        json={"challenge_id": "mark-tenon", "state": good["state"], "hints_used": 0},
+    ).json()
     assert again["score"] == 90
 
 
 def test_a_draft_is_saved_and_found_again():
     client, _ = new_account()
     state = {"picks": [{"t": 0, "y": "indigo"}, {"t": 1, "y": "ivory"}]}
-    assert client.put(f"{API}/workshops/loom/draft", json={"challenge_id": "twill", "state": state}).json() == {"saved": True}
+    assert client.put(f"{API}/workshops/loom/draft", json={"challenge_id": "twill", "state": state}).json() == {
+        "saved": True
+    }
     session = client.get(f"{API}/workshops/loom").json()["sessions"]["twill"]
     assert session["state"] == state and session["attempts"] == 0 and session["passed"] is False
     assert client.put(f"{API}/workshops/loom/draft", json={"challenge_id": "nope", "state": state}).status_code == 404
 
 
 def test_strange_input_is_refused_not_scored(visitor):
-    assert visitor.post(f"{API}/workshops/zellige/validate", json={"challenge_id": "nope", "state": {"tiles": []}}).status_code == 404
+    assert (
+        visitor.post(
+            f"{API}/workshops/zellige/validate", json={"challenge_id": "nope", "state": {"tiles": []}}
+        ).status_code
+        == 404
+    )
     assert visitor.post(f"{API}/workshops/nope/validate", json={"challenge_id": "x", "state": {}}).status_code == 404
-    for state in ({"tiles": "many"}, {"tiles": [{"shape": "dragon", "x": 0, "y": 0}]}, {"tiles": [{"shape": "khatam"}]}, {"tiles": [[1, 2, 3]]}):
+    for state in (
+        {"tiles": "many"},
+        {"tiles": [{"shape": "dragon", "x": 0, "y": 0}]},
+        {"tiles": [{"shape": "khatam"}]},
+        {"tiles": [[1, 2, 3]]},
+    ):
         answer = visitor.post(f"{API}/workshops/zellige/validate", json={"challenge_id": "almond-ring", "state": state})
         assert answer.status_code in (200, 422), state
         if answer.status_code == 200:
             assert answer.json()["passed"] is False and answer.json()["score"] < 50
-    for state in ({"picks": "x"}, {"picks": [{"t": 99, "y": "ivory"}]}, {"picks": [{"t": 0, "y": "neon"}]}, {"picks": [1, 2]}):
+    for state in (
+        {"picks": "x"},
+        {"picks": [{"t": 99, "y": "ivory"}]},
+        {"picks": [{"t": 0, "y": "neon"}]},
+        {"picks": [1, 2]},
+    ):
         answer = visitor.post(f"{API}/workshops/loom/validate", json={"challenge_id": "plain-weave", "state": state})
         assert answer.status_code in (200, 422), state
         if answer.status_code == 200:
@@ -112,19 +145,35 @@ def test_strange_input_is_refused_not_scored(visitor):
         if answer.status_code == 200:
             assert answer.json()["passed"] is False
     huge = {"tiles": [{"shape": "khatam", "x": 0, "y": 0, "rot": 0, "glaze": "x" * 300}] * 800}
-    assert visitor.post(f"{API}/workshops/zellige/validate", json={"challenge_id": "free", "state": huge}).status_code == 413
+    assert (
+        visitor.post(f"{API}/workshops/zellige/validate", json={"challenge_id": "free", "state": huge}).status_code
+        == 413
+    )
 
 
 def test_projects_are_scored_by_the_server_and_private_by_default(visitor):
     owner, _ = new_account("Maker One")
     other, _ = new_account("Maker Two")
     good = next(c for c in GOLDEN["zellige"] if c["challenge"] == "almond-ring" and c["passed"])
-    made = owner.post(f"{API}/projects", json={"workshop": "zellige", "challenge_id": "almond-ring", "title": "My first star", "state": {"tiles": good["tiles"]}})
+    made = owner.post(
+        f"{API}/projects",
+        json={
+            "workshop": "zellige",
+            "challenge_id": "almond-ring",
+            "title": "My first star",
+            "state": {"tiles": good["tiles"]},
+        },
+    )
     assert made.status_code == 201
     project = made.json()
     assert project["score"] == good["score"] and project["passed"] is True and project["is_public"] is False
     # a kept piece says where it was made, in the reader's language
-    assert (project["bench"], project["exercise"], project["kind"], project["craft_slug"]) == ("Zellige Studio", "Set the eight almonds", "zellige", "zellige-fes")
+    assert (project["bench"], project["exercise"], project["kind"], project["craft_slug"]) == (
+        "Zellige Studio",
+        "Set the eight almonds",
+        "zellige",
+        "zellige-fes",
+    )
     assert owner.get(f"{API}/projects?lang=fr").json()[0]["exercise"] != "Set the eight almonds"
     assert other.get(f"{API}/projects/{project['id']}").status_code == 404
     assert other.patch(f"{API}/projects/{project['id']}", json={"title": "stolen"}).status_code == 404
@@ -137,6 +186,8 @@ def test_projects_are_scored_by_the_server_and_private_by_default(visitor):
     slug = owner.get(f"{API}/users/me/profile").json()["portfolio_slug"]
     shown = visitor.get(f"{API}/portfolios/{slug}").json()
     assert [p["title"] for p in shown["projects"]] == ["Emptied"] and shown["name"] == "Maker One"
-    assert shown["projects"][0]["bench"] == "Zellige Studio" and shown["projects"][0]["state"] == {"tiles": good["tiles"]}
+    assert shown["projects"][0]["bench"] == "Zellige Studio" and shown["projects"][0]["state"] == {
+        "tiles": good["tiles"]
+    }
     assert owner.delete(f"{API}/projects/{project['id']}").status_code == 204
     assert owner.get(f"{API}/projects").json() == []

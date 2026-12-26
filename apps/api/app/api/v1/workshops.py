@@ -49,7 +49,11 @@ def shown(db: Db, sim: SimulationDefinition) -> bool:
 
 
 def live(db: Db, slug: str) -> SimulationDefinition:
-    sim = db.scalar(select(SimulationDefinition).where(SimulationDefinition.slug == slug, SimulationDefinition.is_published.is_(True)))
+    sim = db.scalar(
+        select(SimulationDefinition).where(
+            SimulationDefinition.slug == slug, SimulationDefinition.is_published.is_(True)
+        )
+    )
     if sim is None or not shown(db, sim):
         raise HTTPException(404, "Workshop not found.")
     return sim
@@ -73,11 +77,18 @@ def judge(sim: SimulationDefinition, challenge_id: str, state: dict[str, Any], h
 @router.get("/workshops")
 def workshops(db: Db, lang: Lang):
     out = []
-    for sim in db.scalars(select(SimulationDefinition).where(SimulationDefinition.is_published.is_(True)).order_by(SimulationDefinition.display_order)):
+    for sim in db.scalars(
+        select(SimulationDefinition)
+        .where(SimulationDefinition.is_published.is_(True))
+        .order_by(SimulationDefinition.display_order)
+    ):
         if not shown(db, sim):
             continue
         levels = [c.get("level", "beginner") for c in registry.definition(sim)["challenges"]]
-        out.append(library.workshop_card(sim, lang) | {"challenge_count": len(levels), "levels": sorted(set(levels), key=levels.index)})
+        out.append(
+            library.workshop_card(sim, lang)
+            | {"challenge_count": len(levels), "levels": sorted(set(levels), key=levels.index)}
+        )
     return out
 
 
@@ -87,16 +98,32 @@ def workshop(slug: str, db: Db, lang: Lang, user: MaybeUser):
     data = registry.definition(sim)
     sessions = {}
     if user:
-        for s in db.scalars(select(SimulationSession).where(SimulationSession.user_id == user.id, SimulationSession.simulation_id == sim.id)):
-            sessions[s.challenge_id] = {"state": s.state, "best_score": s.best_score, "passed": s.passed, "attempts": s.attempts, "hints_used": s.hints_used}
+        for s in db.scalars(
+            select(SimulationSession).where(
+                SimulationSession.user_id == user.id, SimulationSession.simulation_id == sim.id
+            )
+        ):
+            sessions[s.challenge_id] = {
+                "state": s.state,
+                "best_score": s.best_score,
+                "passed": s.passed,
+                "attempts": s.attempts,
+                "hints_used": s.hints_used,
+            }
     skills = {s.slug: s for s in db.scalars(select(Skill).where(Skill.craft_id == sim.craft_id))}
     return library.workshop_card(sim, lang) | {
-        "definition": pick_all(data, lang), "sessions": sessions,
-        "challenge_skills": {ch: [pick_all(skills[s].name, lang) for s in slugs if s in skills] for ch, slugs in (sim.challenge_skills or {}).items()},
+        "definition": pick_all(data, lang),
+        "sessions": sessions,
+        "challenge_skills": {
+            ch: [pick_all(skills[s].name, lang) for s in slugs if s in skills]
+            for ch, slugs in (sim.challenge_skills or {}).items()
+        },
         "source_id": sim.source_id,
         "labels": coach.labels(sim.kind, lang),
         "projects": worlds.brief_for(sim.slug, lang),
-        "craft": library.craft_card(craft, library.craft_levels(db)[craft.id], lang) if (craft := db.get(Craft, sim.craft_id)) else None,
+        "craft": library.craft_card(craft, library.craft_levels(db)[craft.id], lang)
+        if (craft := db.get(Craft, sim.craft_id))
+        else None,
         "lessons": taught_in(db, sim, lang),
     }
 
@@ -107,15 +134,31 @@ def taught_in(db: Db, sim: SimulationDefinition, lang: str) -> dict[str, dict[st
     for course, snap in library.published_courses(db, sim.craft_id):
         for lesson in (each for m in snap["modules"] for each in m["lessons"]):
             if lesson.get("workshop_slug") == sim.slug and lesson.get("challenge_id"):
-                found.setdefault(lesson["challenge_id"], {"title": pick(lesson["title"], lang), "href": f"/learn/{course.slug}/{lesson['slug']}"})
+                found.setdefault(
+                    lesson["challenge_id"],
+                    {"title": pick(lesson["title"], lang), "href": f"/learn/{course.slug}/{lesson['slug']}"},
+                )
     return found
 
 
 def _session(db: Db, user_id: str, sim: SimulationDefinition, challenge_id: str) -> SimulationSession:
-    row = db.scalar(select(SimulationSession).where(
-        SimulationSession.user_id == user_id, SimulationSession.simulation_id == sim.id, SimulationSession.challenge_id == challenge_id))
+    row = db.scalar(
+        select(SimulationSession).where(
+            SimulationSession.user_id == user_id,
+            SimulationSession.simulation_id == sim.id,
+            SimulationSession.challenge_id == challenge_id,
+        )
+    )
     if row is None:
-        row = SimulationSession(user_id=user_id, simulation_id=sim.id, challenge_id=challenge_id, attempts=0, best_score=0.0, hints_used=0, passed=False)
+        row = SimulationSession(
+            user_id=user_id,
+            simulation_id=sim.id,
+            challenge_id=challenge_id,
+            attempts=0,
+            best_score=0.0,
+            hints_used=0,
+            passed=False,
+        )
         db.add(row)
     return row
 
@@ -132,7 +175,9 @@ def save_draft(slug: str, body: DraftIn, user: CurrentUser, db: Db):
     return {"saved": True}
 
 
-def explain(db: Db, sim: SimulationDefinition, challenge_id: str, verdict: dict[str, Any], lang: str, state: dict[str, Any]) -> dict[str, Any]:
+def explain(
+    db: Db, sim: SimulationDefinition, challenge_id: str, verdict: dict[str, Any], lang: str, state: dict[str, Any]
+) -> dict[str, Any]:
     """The verdict put into words by the coach, with the lesson that teaches this exercise."""
     challenge = next(c for c in registry.definition(sim)["challenges"] if c["id"] == challenge_id)
     return coach.read(sim.kind, challenge, verdict, lang, state) | {
@@ -149,7 +194,11 @@ def validate(slug: str, body: AttemptIn, db: Db, lang: Lang, user: MaybeUser, re
     state = bounded(body.state)
     if user is None:
         verdict = judge(sim, body.challenge_id, state, body.hints_used)
-        return verdict | {"saved": False, "earned": [], "coach": explain(db, sim, body.challenge_id, verdict, lang, state)}
+        return verdict | {
+            "saved": False,
+            "earned": [],
+            "coach": explain(db, sim, body.challenge_id, verdict, lang, state),
+        }
     row = _session(db, user.id, sim, body.challenge_id)
     # hints are remembered here, so reloading the page does not erase them
     row.hints_used = max(row.hints_used or 0, body.hints_used)
@@ -160,12 +209,26 @@ def validate(slug: str, body: AttemptIn, db: Db, lang: Lang, user: MaybeUser, re
     row.attempts = (row.attempts or 0) + 1
     db.flush()
     slugs = (sim.challenge_skills or {}).get(body.challenge_id, [])
-    ids = list(db.scalars(select(Skill.id).where(Skill.craft_id == sim.craft_id, Skill.slug.in_(slugs)))) if slugs else []
-    learning.add_evidence(db, user.id, ids, "challenge", f"{sim.slug}:{body.challenge_id}", verdict["score"] / 100 if verdict["passed"] else min(0.6, verdict["score"] / 100))
+    ids = (
+        list(db.scalars(select(Skill.id).where(Skill.craft_id == sim.craft_id, Skill.slug.in_(slugs)))) if slugs else []
+    )
+    learning.add_evidence(
+        db,
+        user.id,
+        ids,
+        "challenge",
+        f"{sim.slug}:{body.challenge_id}",
+        verdict["score"] / 100 if verdict["passed"] else min(0.6, verdict["score"] / 100),
+    )
     earned = learning.award(db, user)
     db.commit()
-    return verdict | {"saved": True, "best_score": row.best_score, "attempts": row.attempts, "earned": earned,
-                      "coach": explain(db, sim, body.challenge_id, verdict, lang, state)}
+    return verdict | {
+        "saved": True,
+        "best_score": row.best_score,
+        "attempts": row.attempts,
+        "earned": earned,
+        "coach": explain(db, sim, body.challenge_id, verdict, lang, state),
+    }
 
 
 @router.post("/workshops/{slug}/coach")
@@ -191,18 +254,30 @@ def _own(db: Db, user: CurrentUser, project_id: str) -> WorkshopProject:
 @router.get("/projects")
 def projects(user: CurrentUser, db: Db, lang: Lang):
     names = learning.benches(db, lang)
-    rows = db.scalars(select(WorkshopProject).where(WorkshopProject.user_id == user.id).order_by(WorkshopProject.updated_at.desc()))
+    rows = db.scalars(
+        select(WorkshopProject).where(WorkshopProject.user_id == user.id).order_by(WorkshopProject.updated_at.desc())
+    )
     return [learning.piece_card(p, names, True) for p in rows]
 
 
 @router.post("/projects", status_code=status.HTTP_201_CREATED)
 def create_project(body: ProjectIn, user: CurrentUser, db: Db, lang: Lang):
-    if (db.scalar(select(func.count()).select_from(WorkshopProject).where(WorkshopProject.user_id == user.id)) or 0) >= 200:
+    if (
+        db.scalar(select(func.count()).select_from(WorkshopProject).where(WorkshopProject.user_id == user.id)) or 0
+    ) >= 200:
         raise HTTPException(409, "Too many projects.")
     sim = live(db, body.workshop)
     verdict = judge(sim, body.challenge_id, bounded(body.state))
-    row = WorkshopProject(user_id=user.id, simulation_slug=sim.slug, challenge_id=body.challenge_id, title=clean_text(body.title, 120), state=body.state,
-                          score=verdict["score"], passed=verdict["passed"], is_public=body.is_public)
+    row = WorkshopProject(
+        user_id=user.id,
+        simulation_slug=sim.slug,
+        challenge_id=body.challenge_id,
+        title=clean_text(body.title, 120),
+        state=body.state,
+        score=verdict["score"],
+        passed=verdict["passed"],
+        is_public=body.is_public,
+    )
     db.add(row)
     db.commit()
     return learning.piece_card(row, learning.benches(db, lang), True)

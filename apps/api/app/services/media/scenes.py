@@ -28,8 +28,13 @@ def _frames(path: Path, every: float):
                 yield t, frame
 
 
-def find_cuts(path: Path, duration: float, progress: Callable[[float], None] | None = None,
-              cancelled: Callable[[], bool] | None = None, min_gap: float = 3.0) -> list[float]:
+def find_cuts(
+    path: Path,
+    duration: float,
+    progress: Callable[[float], None] | None = None,
+    cancelled: Callable[[], bool] | None = None,
+    min_gap: float = 3.0,
+) -> list[float]:
     """Seconds at which a new shot starts. A cut is a change far above the film's own usual change."""
     times: list[float] = []
     diffs: list[float] = []
@@ -66,7 +71,9 @@ def _sharpness(gray: np.ndarray) -> float:
     return float(np.abs(np.diff(gray, axis=0)).mean() + np.abs(np.diff(gray, axis=1)).mean())
 
 
-def grab_stills(path: Path, moments: list[tuple[float, float]], folder: Path, width: int = 960) -> list[tuple[float, Path, int, int]]:
+def grab_stills(
+    path: Path, moments: list[tuple[float, float]], folder: Path, width: int = 960
+) -> list[tuple[float, Path, int, int]]:
     """For each (start, end) pick the sharpest of a few frames after the start. Returns (seconds, file, w, h)."""
     folder.mkdir(parents=True, exist_ok=True)
     out: list[tuple[float, Path, int, int]] = []

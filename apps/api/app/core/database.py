@@ -17,7 +17,7 @@ def _normalise(url: str) -> str:
     """Accept the usual postgres:// spelling and use the installed driver."""
     for prefix in ("postgres://", "postgresql://"):
         if url.startswith(prefix):
-            return "postgresql+psycopg://" + url[len(prefix):]
+            return "postgresql+psycopg://" + url[len(prefix) :]
     return url
 
 

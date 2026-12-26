@@ -35,25 +35,47 @@ def test_the_door_says_what_this_install_really_does(monkeypatch):
     door = client.get(f"{API}/auth/options").json()
     # no mail server in the tests: the pages must not promise a message
     assert door["mail"] is False
-    assert [a["email"] for a in door["demo"]] == ["admin@athar.example", "reviewer@athar.example", "artisan@athar.example", "learner@athar.example"]
+    assert [a["email"] for a in door["demo"]] == [
+        "admin@athar.example",
+        "reviewer@athar.example",
+        "artisan@athar.example",
+        "learner@athar.example",
+    ]
     # what it lists really opens: a demo account is never advertised with a password that fails
     for account in door["demo"]:
-        signed = TestClient(app).post(f"{API}/auth/login", json={"email": account["email"], "password": account["password"]})
-        assert signed.status_code == 200 and signed.json()["roles"] == sorted(account["roles"]) and signed.json()["is_demo"] is True
+        signed = TestClient(app).post(
+            f"{API}/auth/login", json={"email": account["email"], "password": account["password"]}
+        )
+        assert (
+            signed.status_code == 200
+            and signed.json()["roles"] == sorted(account["roles"])
+            and signed.json()["is_demo"] is True
+        )
 
     from app.api.v1 import auth
 
-    live = Settings(app_env="production", session_secret="s" * 40, cookie_secure=True, seed_demo_accounts=False, smtp_host="mail.tests.example")
+    live = Settings(
+        app_env="production",
+        session_secret="s" * 40,
+        cookie_secure=True,
+        seed_demo_accounts=False,
+        smtp_host="mail.tests.example",
+    )
     monkeypatch.setattr(auth, "get_settings", lambda: live)
     assert client.get(f"{API}/auth/options").json() == {"mail": True, "demo": []}
 
 
 def test_register_refuses_a_weak_password_and_a_second_account_on_one_address():
     client = TestClient(app)
-    weak = client.post(f"{API}/auth/register", json={"full_name": "Weak One", "email": "weak@tests.example", "password": "short"})
+    weak = client.post(
+        f"{API}/auth/register", json={"full_name": "Weak One", "email": "weak@tests.example", "password": "short"}
+    )
     assert weak.status_code == 422
     _, user = new_account()
-    again = client.post(f"{API}/auth/register", json={"full_name": "Second", "email": user["email"].upper(), "password": "a-long-passphrase-42"})
+    again = client.post(
+        f"{API}/auth/register",
+        json={"full_name": "Second", "email": user["email"].upper(), "password": "a-long-passphrase-42"},
+    )
     assert again.status_code == 409
 
 
@@ -67,7 +89,10 @@ def test_wrong_password_and_unknown_address_look_the_same():
 
 def test_too_many_wrong_passwords_are_slowed_down():
     client = TestClient(app)
-    codes = [client.post(f"{API}/auth/login", json={"email": "slow@tests.example", "password": "x"}).status_code for _ in range(10)]
+    codes = [
+        client.post(f"{API}/auth/login", json={"email": "slow@tests.example", "password": "x"}).status_code
+        for _ in range(10)
+    ]
     assert codes[:8] == [401] * 8 and codes[-1] == 429
 
 
@@ -117,27 +142,52 @@ def test_password_reset_ends_every_session(admin):
     client, user = new_account()
     assert TestClient(app).post(f"{API}/auth/forgot-password", json={"email": user["email"]}).status_code == 202
     # the answer is the same for an address nobody uses
-    assert TestClient(app).post(f"{API}/auth/forgot-password", json={"email": "ghost@tests.example"}).json() == {"queued": True}
-    mail = next(m for m in admin.get(f"{API}/admin/outbox").json() if m["to"] == user["email"] and "reset-password" in m["body"])
+    assert TestClient(app).post(f"{API}/auth/forgot-password", json={"email": "ghost@tests.example"}).json() == {
+        "queued": True
+    }
+    mail = next(
+        m for m in admin.get(f"{API}/admin/outbox").json() if m["to"] == user["email"] and "reset-password" in m["body"]
+    )
     token = re.search(r"/reset-password#(\S+)", mail["body"]).group(1)
-    assert TestClient(app).post(f"{API}/auth/reset-password", json={"token": token, "password": "another-long-passphrase-7"}).status_code == 200
+    assert (
+        TestClient(app)
+        .post(f"{API}/auth/reset-password", json={"token": token, "password": "another-long-passphrase-7"})
+        .status_code
+        == 200
+    )
     assert client.get(f"{API}/auth/me").json() == {"user": None}
     sign_in(user["email"], "another-long-passphrase-7")
-    assert TestClient(app).post(f"{API}/auth/login", json={"email": user["email"], "password": user["password"]}).status_code == 401
+    assert (
+        TestClient(app)
+        .post(f"{API}/auth/login", json={"email": user["email"], "password": user["password"]})
+        .status_code
+        == 401
+    )
 
 
 def test_change_password_keeps_this_session_and_ends_the_others():
     client, user = new_account()
     other = sign_in(user["email"], user["password"])
-    wrong = client.post(f"{API}/auth/change-password", json={"current_password": "nope", "new_password": "brand-new-passphrase-9"})
+    wrong = client.post(
+        f"{API}/auth/change-password", json={"current_password": "nope", "new_password": "brand-new-passphrase-9"}
+    )
     assert wrong.status_code == 400
-    assert client.post(f"{API}/auth/change-password", json={"current_password": user["password"], "new_password": "brand-new-passphrase-9"}).status_code == 200
+    assert (
+        client.post(
+            f"{API}/auth/change-password",
+            json={"current_password": user["password"], "new_password": "brand-new-passphrase-9"},
+        ).status_code
+        == 200
+    )
     assert client.get(f"{API}/auth/me").json()["user"] is not None
     assert other.get(f"{API}/auth/me").json() == {"user": None}
 
 
 def test_demo_accounts_keep_their_password(learner):
-    answer = learner.post(f"{API}/auth/change-password", json={"current_password": "AtharLearn!2026", "new_password": "something-else-long-1"})
+    answer = learner.post(
+        f"{API}/auth/change-password",
+        json={"current_password": "AtharLearn!2026", "new_password": "something-else-long-1"},
+    )
     assert answer.status_code == 403
 
 
@@ -153,14 +203,21 @@ def test_sessions_can_be_listed_and_ended_one_by_one():
 
 def test_profile_export_and_account_deletion():
     client, user = new_account("Exported Person")
-    saved = client.patch(f"{API}/users/me/profile", json={"bio": "I weave.", "region": "Fès", "interests": ["weaving"], "language": "fr"})
+    saved = client.patch(
+        f"{API}/users/me/profile", json={"bio": "I weave.", "region": "Fès", "interests": ["weaving"], "language": "fr"}
+    )
     assert saved.status_code == 200 and saved.json()["bio"] == "I weave."
     assert saved.json()["mentor_uses_model"] is False, "the test install has no language model, and the profile says so"
     export = client.get(f"{API}/users/me/export").json()
     assert export["profile"]["email"] == user["email"] and "password_hash" not in str(export)
     assert client.request("DELETE", f"{API}/users/me", json={"password": "wrong"}).status_code in (400, 403)
     assert client.request("DELETE", f"{API}/users/me", json={"password": user["password"]}).status_code == 204
-    assert TestClient(app).post(f"{API}/auth/login", json={"email": user["email"], "password": user["password"]}).status_code == 401
+    assert (
+        TestClient(app)
+        .post(f"{API}/auth/login", json={"email": user["email"], "password": user["password"]})
+        .status_code
+        == 401
+    )
 
 
 def test_portfolio_is_private_until_its_owner_says_otherwise(visitor):
@@ -179,10 +236,22 @@ def test_passwords_are_hashed_with_argon2id():
     assert not verify_password("a-long-passphrase-43", digest) and not verify_password("x", None)
 
 
-@pytest.mark.parametrize("url", [
-    "http://127.0.0.1/admin", "http://localhost:8000", "http://169.254.169.254/latest/meta-data", "http://10.0.0.5/", "http://[::1]/",
-    "file:///etc/passwd", "ftp://example.org/x", "http://user:pass@example.org/", "http://0x7f.1/", "http://2130706433/", "javascript:alert(1)",
-])
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://127.0.0.1/admin",
+        "http://localhost:8000",
+        "http://169.254.169.254/latest/meta-data",
+        "http://10.0.0.5/",
+        "http://[::1]/",
+        "file:///etc/passwd",
+        "ftp://example.org/x",
+        "http://user:pass@example.org/",
+        "http://0x7f.1/",
+        "http://2130706433/",
+        "javascript:alert(1)",
+    ],
+)
 def test_private_and_odd_addresses_are_refused(url):
     assert validate_external_url(url)[0] is False
 

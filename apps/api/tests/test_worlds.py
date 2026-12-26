@@ -14,7 +14,20 @@ from tests.test_workshops import CASES, GOLDEN, state_of
 BRIEFS = json.loads((content_root() / "projects.json").read_text(encoding="utf-8"))["projects"]
 COACHING = json.loads((content_root() / "simulations" / "coaching.json").read_text(encoding="utf-8"))
 ENVIRONMENTS = json.loads((content_root() / "atlas" / "environments.json").read_text(encoding="utf-8"))
-PATTERNS = {"rings", "grain", "weave", "stitch", "hammer", "courses", "plait", "arc", "pages", "strings", "khatam", "spiral"}
+PATTERNS = {
+    "rings",
+    "grain",
+    "weave",
+    "stitch",
+    "hammer",
+    "courses",
+    "plait",
+    "arc",
+    "pages",
+    "strings",
+    "khatam",
+    "spiral",
+}
 HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 
@@ -44,7 +57,18 @@ def test_every_craft_has_a_workshop_of_its_own_to_be_shown_in(visitor):
 def test_a_world_says_what_is_open_and_what_is_still_missing(visitor):
     full = visitor.get(f"{API}/crafts/zellige-fes/world").json()
     steps = {c["step"]: c for c in full["cycle"]}
-    assert list(steps) == ["discover", "understand", "watch", "explore", "ask", "practise", "feedback", "challenge", "project", "track"]
+    assert list(steps) == [
+        "discover",
+        "understand",
+        "watch",
+        "explore",
+        "ask",
+        "practise",
+        "feedback",
+        "challenge",
+        "project",
+        "track",
+    ]
     for step in ("discover", "understand", "explore", "ask", "practise", "feedback", "challenge", "project", "track"):
         assert steps[step]["open"] and steps[step]["count"] > 0 and steps[step]["href"], step
     assert full["open_steps"] == sum(1 for c in full["cycle"] if c["open"])
@@ -52,8 +76,15 @@ def test_a_world_says_what_is_open_and_what_is_still_missing(visitor):
     assert [len(w["challenges"]) for w in full["workshops"]] == [7]
     assert [p["slug"] for p in full["paths"]] == ["discover-zellige", "compose-a-panel"]
     assert full["signed_in"] is False and full["mentor"]["open"]
-    assert full["next"] == {"reason": "start_path", "path": full["paths"][0]["title"], "title": full["paths"][0]["items"][0]["title"],
-                            "type": "lesson", "href": "/learn/geometry-of-a-wall/two-squares", "position": 1, "of": 4}
+    assert full["next"] == {
+        "reason": "start_path",
+        "path": full["paths"][0]["title"],
+        "title": full["paths"][0]["items"][0]["title"],
+        "type": "lesson",
+        "href": "/learn/geometry-of-a-wall/two-squares",
+        "position": 1,
+        "of": 4,
+    }
 
     bare = visitor.get(f"{API}/crafts/damascening/world").json()
     closed = {c["step"] for c in bare["cycle"] if not c["open"]}
@@ -70,13 +101,22 @@ def test_a_world_follows_the_learner_who_works_in_it():
     assert before["signed_in"] and before["next"]["reason"] == "start_path" and before["paths"][0]["done"] == 0
     assert all(s["state"] == "untouched" and s["mastery"] == 0 for s in before["skills"])
     good = next(c for c in GOLDEN["loom"] if c["challenge"] == "plain-weave" and c["passed"])
-    assert client.post(f"{API}/workshops/loom/validate", json={"challenge_id": "plain-weave", "state": good["state"]}).json()["passed"]
+    assert client.post(
+        f"{API}/workshops/loom/validate", json={"challenge_id": "plain-weave", "state": good["state"]}
+    ).json()["passed"]
     after = client.get(f"{API}/crafts/hand-weaving/world").json()
     path = after["paths"][0]
     assert [i["done"] for i in path["items"]][:2] == [False, True] and path["done"] == 1
     # the lesson before it is still to do, so that is what comes next
-    assert after["next"] | {"href": None} == {"reason": "continue_path", "path": path["title"], "title": path["items"][0]["title"],
-                                             "type": "lesson", "href": None, "position": 2, "of": len(path["items"])}
+    assert after["next"] | {"href": None} == {
+        "reason": "continue_path",
+        "path": path["title"],
+        "title": path["items"][0]["title"],
+        "type": "lesson",
+        "href": None,
+        "position": 2,
+        "of": len(path["items"]),
+    }
     shop = after["workshops"][0]
     first = next(c for c in shop["challenges"] if c["id"] == "plain-weave")
     assert first["passed"] and first["best_score"] == 100 and first["attempts"] == 1
@@ -96,14 +136,18 @@ def test_every_step_of_a_project_is_proved_by_a_line_of_the_verdict(visitor, bri
     shop = visitor.get(f"{API}/workshops/{brief['workshop']}").json()
     challenge = next(c for c in shop["definition"]["challenges"] if c["id"] == brief["challenge"])
     shown = next(p for p in shop["projects"] if p["slug"] == brief["slug"])
-    assert {s["criterion"] for s in shown["steps"]} == set(challenge["rubric"]), "a step nobody checks, or a check nobody explains"
+    assert {s["criterion"] for s in shown["steps"]} == set(challenge["rubric"]), (
+        "a step nobody checks, or a check nobody explains"
+    )
     assert all(isinstance(s["title"], str) and s["title"] and s["body"] for s in shown["steps"])
     for lang in ("en", "fr", "ar"):
         for field in ("title", "brief", "result"):
             assert brief[field][lang].strip(), (field, lang)
     world = visitor.get(f"{API}/crafts/{brief['craft']}/world").json()
     listed = next(p for p in world["projects"] if p["slug"] == brief["slug"])
-    assert len(listed["prerequisites"]) == len(brief["prerequisites"]), "a prerequisite points at a lesson or challenge that does not exist"
+    assert len(listed["prerequisites"]) == len(brief["prerequisites"]), (
+        "a prerequisite points at a lesson or challenge that does not exist"
+    )
     assert listed["href"] == f"/workshops/{brief['workshop']}?challenge={brief['challenge']}&project={brief['slug']}"
     assert listed["kept"] == 0 and listed["passed"] is False
 
@@ -112,12 +156,28 @@ def test_a_project_counts_once_the_piece_is_kept():
     client, _ = new_account()
     good = next(c for c in GOLDEN["woodworking"] if c["challenge"] == "stool" and c["passed"])
     bad = next(c for c in GOLDEN["woodworking"] if c["challenge"] == "stool" and not c["passed"])
-    made = client.post(f"{API}/projects", json={"workshop": "woodworking", "challenge_id": "stool", "title": "Too fast", "state": bad["state"]})
+    made = client.post(
+        f"{API}/projects",
+        json={"workshop": "woodworking", "challenge_id": "stool", "title": "Too fast", "state": bad["state"]},
+    )
     assert made.status_code == 201 and made.json()["passed"] is False
-    project = next(p for p in client.get(f"{API}/crafts/cedar-woodwork/world").json()["projects"] if p["slug"] == "a-stool-assembled-dry")
-    assert project["kept"] == 1 and project["passed"] is False, "a kept piece that does not pass is not a finished project"
-    client.post(f"{API}/projects", json={"workshop": "woodworking", "challenge_id": "stool", "title": "My stool", "state": good["state"]})
-    project = next(p for p in client.get(f"{API}/crafts/cedar-woodwork/world").json()["projects"] if p["slug"] == "a-stool-assembled-dry")
+    project = next(
+        p
+        for p in client.get(f"{API}/crafts/cedar-woodwork/world").json()["projects"]
+        if p["slug"] == "a-stool-assembled-dry"
+    )
+    assert project["kept"] == 1 and project["passed"] is False, (
+        "a kept piece that does not pass is not a finished project"
+    )
+    client.post(
+        f"{API}/projects",
+        json={"workshop": "woodworking", "challenge_id": "stool", "title": "My stool", "state": good["state"]},
+    )
+    project = next(
+        p
+        for p in client.get(f"{API}/crafts/cedar-woodwork/world").json()["projects"]
+        if p["slug"] == "a-stool-assembled-dry"
+    )
     assert project["kept"] == 2 and project["passed"] is True
 
 
@@ -135,7 +195,10 @@ def test_every_line_a_studio_can_score_has_a_name_in_three_languages(visitor):
             if part in entry:
                 assert all(entry[part][lang].strip() for lang in ("en", "fr", "ar"))
                 # the same numbers are filled in every language
-                assert len({tuple(sorted(re.findall(r"\{(\w+)\}", entry[part][lang]))) for lang in ("en", "fr", "ar")}) == 1
+                assert (
+                    len({tuple(sorted(re.findall(r"\{(\w+)\}", entry[part][lang]))) for lang in ("en", "fr", "ar")})
+                    == 1
+                )
 
 
 @pytest.mark.parametrize("shop,case", CASES, ids=[f"{s}:{c['challenge']}:{c['name']}" for s, c in CASES])
@@ -163,17 +226,34 @@ def test_the_coach_says_only_what_the_engine_saw(visitor, shop, case):
 
 
 def test_the_coach_explains_a_refused_move_and_points_to_the_lesson(visitor):
-    too_early = {"ops": [{"op": "place", "part": "seat", "slot": "seat", "bench": "A"},
-                         {"op": "place", "part": "leg", "slot": "leg-fl", "turn": 2, "bench": "A"}]}
-    said = visitor.post(f"{API}/workshops/woodworking/coach?lang=fr", json={"challenge_id": "stool", "state": too_early}).json()
+    too_early = {
+        "ops": [
+            {"op": "place", "part": "seat", "slot": "seat", "bench": "A"},
+            {"op": "place", "part": "leg", "slot": "leg-fl", "turn": 2, "bench": "A"},
+        ]
+    }
+    said = visitor.post(
+        f"{API}/workshops/woodworking/coach?lang=fr", json={"challenge_id": "stool", "state": too_early}
+    ).json()
     faults = {f["key"]: f for f in said["findings"] if f["criterion"] == "clean"}
     assert set(faults) == {"woodworking.fault.seat_too_early", "woodworking.fault.mortise_outside"}
-    assert faults["woodworking.fault.seat_too_early"]["text"].startswith("Geste 1") and faults["woodworking.fault.seat_too_early"]["move"] == 0
-    assert faults["woodworking.fault.mortise_outside"]["text"].startswith("Geste 2") and faults["woodworking.fault.mortise_outside"]["fix"]
+    assert (
+        faults["woodworking.fault.seat_too_early"]["text"].startswith("Geste 1")
+        and faults["woodworking.fault.seat_too_early"]["move"] == 0
+    )
+    assert (
+        faults["woodworking.fault.mortise_outside"]["text"].startswith("Geste 2")
+        and faults["woodworking.fault.mortise_outside"]["fix"]
+    )
     assert said["lesson"]["href"] == "/learn/a-joint-that-holds/order-of-hands"
     assert said["labels"]["clean"] == "Aucun geste refusé"
-    arabic = visitor.post(f"{API}/workshops/woodworking/coach?lang=ar", json={"challenge_id": "mark-tenon", "state": {"near": 4, "far": 20}}).json()
-    assert [f["key"] for f in arabic["findings"]] == ["woodworking.thickness.thick"] and "16" in arabic["findings"][0]["text"]
+    arabic = visitor.post(
+        f"{API}/workshops/woodworking/coach?lang=ar",
+        json={"challenge_id": "mark-tenon", "state": {"near": 4, "far": 20}},
+    ).json()
+    assert [f["key"] for f in arabic["findings"]] == ["woodworking.thickness.thick"] and "16" in arabic["findings"][0][
+        "text"
+    ]
 
 
 def test_a_checked_piece_comes_back_with_the_coach():
@@ -185,13 +265,17 @@ def test_a_checked_piece_comes_back_with_the_coach():
     assert checked["coach"]["summary"].startswith("Pas encore") and checked["coach"]["learn"] == ""
     asked = client.post(f"{API}/workshops/woodworking/coach?lang=fr", json=body).json()
     assert asked["findings"] == checked["coach"]["findings"], "checking and asking read the same verdict"
-    right = client.post(f"{API}/workshops/woodworking/validate", json={"challenge_id": "mark-tenon", "state": {"near": 8, "far": 16}}).json()
+    right = client.post(
+        f"{API}/workshops/woodworking/validate", json={"challenge_id": "mark-tenon", "state": {"near": 8, "far": 16}}
+    ).json()
     assert right["passed"] is True and right["coach"]["learn"] and right["attempts"] == 2
 
 
 def test_an_empty_bench_is_called_empty_and_asking_leaves_no_trace():
     client, _ = new_account()
-    said = client.post(f"{API}/workshops/zellige/coach", json={"challenge_id": "almond-ring", "state": {"tiles": []}}).json()
+    said = client.post(
+        f"{API}/workshops/zellige/coach", json={"challenge_id": "almond-ring", "state": {"tiles": []}}
+    ).json()
     assert [f["key"] for f in said["findings"]] == ["zellige.empty"] and said["verdict"]["passed"] is False
     assert client.get(f"{API}/workshops/zellige").json()["sessions"] == {}, "asking the coach is not an attempt"
     assert client.post(f"{API}/workshops/zellige/coach", json={"challenge_id": "nope", "state": {}}).status_code == 404
@@ -203,5 +287,7 @@ def test_the_tutor_goes_over_a_failed_piece_in_the_engine_s_words():
     client.post(f"{API}/workshops/loom/validate", json={"challenge_id": "twill", "state": bad["state"]})
     answer = client.post(f"{API}/tutor/ask", json={"mode": "mistake"}).json()["message"]
     assert answer["payload"]["href"] == "/workshops/loom?challenge=twill"
-    assert answer["payload"]["findings"] and {f["criterion"] for f in answer["payload"]["findings"]} <= set(answer["payload"]["failed"])
+    assert answer["payload"]["findings"] and {f["criterion"] for f in answer["payload"]["findings"]} <= set(
+        answer["payload"]["failed"]
+    )
     assert answer["payload"]["findings"][0]["text"] in answer["content"]

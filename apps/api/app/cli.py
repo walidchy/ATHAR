@@ -76,8 +76,19 @@ def main() -> int:
             from app.services.retrieval.index import index_status
             from app.services.tutor import engine_info
 
-            print(json.dumps({"database": db.get_bind().dialect.name, "storage": str(settings.storage_path), "speech_model": speech.is_ready(),
-                              "engines": engine_info(), "index": index_status(db), "mail": bool(settings.smtp_host)}, indent=1))
+            print(
+                json.dumps(
+                    {
+                        "database": db.get_bind().dialect.name,
+                        "storage": str(settings.storage_path),
+                        "speech_model": speech.is_ready(),
+                        "engines": engine_info(),
+                        "index": index_status(db),
+                        "mail": bool(settings.smtp_host),
+                    },
+                    indent=1,
+                )
+            )
         elif args.command == "create-admin":
             from app.core.security import hash_password
             from app.models.entities import Role, User, UserProfile

@@ -9,8 +9,21 @@ from pathlib import Path
 import av
 
 # container families PyAV reports -> extension we store the original under
-CONTAINERS = {"mov": ".mp4", "mp4": ".mp4", "m4a": ".m4a", "3gp": ".3gp", "matroska": ".mkv", "webm": ".webm", "avi": ".avi",
-              "mp3": ".mp3", "wav": ".wav", "ogg": ".ogg", "flac": ".flac", "mpegts": ".ts", "asf": ".wmv"}
+CONTAINERS = {
+    "mov": ".mp4",
+    "mp4": ".mp4",
+    "m4a": ".m4a",
+    "3gp": ".3gp",
+    "matroska": ".mkv",
+    "webm": ".webm",
+    "avi": ".avi",
+    "mp3": ".mp3",
+    "wav": ".wav",
+    "ogg": ".ogg",
+    "flac": ".flac",
+    "mpegts": ".ts",
+    "asf": ".wmv",
+}
 
 
 class NotMedia(ValueError):
@@ -48,14 +61,21 @@ def probe(path: Path) -> MediaInfo:
             if duration <= 0:
                 stream = video or audio
                 duration = float(stream.duration * stream.time_base) if stream and stream.duration else 0.0
-            info = MediaInfo(container=family, extension=CONTAINERS[family], duration=round(duration, 3),
-                             has_video=video is not None, has_audio=audio is not None)
+            info = MediaInfo(
+                container=family,
+                extension=CONTAINERS[family],
+                duration=round(duration, 3),
+                has_video=video is not None,
+                has_audio=audio is not None,
+            )
             if video is not None:
                 ctx = video.codec_context
                 info.width, info.height, info.video_codec = ctx.width, ctx.height, ctx.name
                 info.fps = float(video.average_rate) if video.average_rate else 0.0
                 # a single still picture inside an audio file is a cover, not a film
-                if video.frames == 1 or (info.fps == 0 and video.frames in (0, 1) and audio is not None and duration > 2):
+                if video.frames == 1 or (
+                    info.fps == 0 and video.frames in (0, 1) and audio is not None and duration > 2
+                ):
                     info.has_video = video.frames != 1 and info.fps > 0
             if audio is not None:
                 info.audio_codec = audio.codec_context.name

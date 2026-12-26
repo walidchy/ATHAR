@@ -32,8 +32,14 @@ def captions(source_id: str, db: Db, user: MaybeUser):
         raise HTTPException(404, "Not found.")
     lines = ["WEBVTT", ""]
     for s in transcript.segments:
-        lines += [f"{_clock(s.start_seconds)} --> {_clock(max(s.end_seconds, s.start_seconds + 0.3))}", s.text.replace("-->", "→"), ""]
-    return Response("\n".join(lines), media_type="text/vtt; charset=utf-8", headers={"Cache-Control": "private, max-age=60"})
+        lines += [
+            f"{_clock(s.start_seconds)} --> {_clock(max(s.end_seconds, s.start_seconds + 0.3))}",
+            s.text.replace("-->", "→"),
+            "",
+        ]
+    return Response(
+        "\n".join(lines), media_type="text/vtt; charset=utf-8", headers={"Cache-Control": "private, max-age=60"}
+    )
 
 
 @router.get("/{asset_id}")
@@ -47,5 +53,11 @@ def media(asset_id: str, db: Db, user: MaybeUser):
     if root not in path.parents or not path.is_file():
         raise HTTPException(404, "Not found.")
     public = usable(db.get(Source, asset.source_id))
-    return FileResponse(path, media_type=asset.mime, headers={
-        "Cache-Control": "public, max-age=86400" if public else "private, no-store", "Content-Disposition": "inline"})
+    return FileResponse(
+        path,
+        media_type=asset.mime,
+        headers={
+            "Cache-Control": "public, max-age=86400" if public else "private, no-store",
+            "Content-Disposition": "inline",
+        },
+    )

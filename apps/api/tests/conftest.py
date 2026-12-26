@@ -111,7 +111,16 @@ def new_account(name: str = "Test Person", artisan: bool = False, language: str 
     """A brand-new account with its own session."""
     client = TestClient(app)
     email = f"person{next(_counter)}@tests.example"
-    response = client.post(f"{API}/auth/register", json={"full_name": name, "email": email, "password": "a-long-passphrase-42", "language": language, "is_artisan": artisan})
+    response = client.post(
+        f"{API}/auth/register",
+        json={
+            "full_name": name,
+            "email": email,
+            "password": "a-long-passphrase-42",
+            "language": language,
+            "is_artisan": artisan,
+        },
+    )
     assert response.status_code == 201, response.text
     return client, response.json() | {"password": "a-long-passphrase-42"}
 
@@ -138,15 +147,37 @@ FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 SHOTS = ("0xA65C39", "0x27594D", "0xE8CBA1")
 
 
-def make_video(path: Path, seconds_per_shot: int = 7, shots: tuple[str, ...] = SHOTS, audio: Path | None = None) -> Path:
+def make_video(
+    path: Path, seconds_per_shot: int = 7, shots: tuple[str, ...] = SHOTS, audio: Path | None = None
+) -> Path:
     """Three flat-coloured shots with hard cuts. Silent unless a sound file is given."""
     args = [FFMPEG, "-hide_banner", "-loglevel", "error", "-y"]
     for colour in shots:
         args += ["-f", "lavfi", "-i", f"color=c={colour}:s=320x240:d={seconds_per_shot}:r=10"]
-    args += ["-i", str(audio)] if audio else ["-f", "lavfi", "-i", f"anullsrc=r=16000:cl=mono:d={seconds_per_shot * len(shots)}"]
+    args += (
+        ["-i", str(audio)]
+        if audio
+        else ["-f", "lavfi", "-i", f"anullsrc=r=16000:cl=mono:d={seconds_per_shot * len(shots)}"]
+    )
     joined = "".join(f"[{i}:v]" for i in range(len(shots))) + f"concat=n={len(shots)}:v=1:a=0[v]"
-    args += ["-filter_complex", joined, "-map", "[v]", "-map", f"{len(shots)}:a", "-c:v", "libx264", "-preset", "ultrafast",
-             "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(path)]
+    args += [
+        "-filter_complex",
+        joined,
+        "-map",
+        "[v]",
+        "-map",
+        f"{len(shots)}:a",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "ultrafast",
+        "-pix_fmt",
+        "yuv420p",
+        "-c:a",
+        "aac",
+        "-shortest",
+        str(path),
+    ]
     subprocess.run(args, check=True, capture_output=True)
     return path
 
@@ -183,9 +214,17 @@ TRANSCRIPT_FR = """[0:00] D'abord, on trace deux carrés égaux avec la règle e
 
 def contribution(**changes) -> dict:
     body = {
-        "craft_slug": "zellige-tetouan", "title": "Tracer une étoile à huit pointes", "creator": "Atelier de test",
-        "description": "Trois gestes filmés pour les tests.", "language": "fr", "holder_name": "Atelier de test",
-        "holder_is_declarant": True, "people_consented": True, "allow_processing": True, "allow_publication": True, "allow_training": False,
+        "craft_slug": "zellige-tetouan",
+        "title": "Tracer une étoile à huit pointes",
+        "creator": "Atelier de test",
+        "description": "Trois gestes filmés pour les tests.",
+        "language": "fr",
+        "holder_name": "Atelier de test",
+        "holder_is_declarant": True,
+        "people_consented": True,
+        "allow_processing": True,
+        "allow_publication": True,
+        "allow_training": False,
         "transcript_text": TRANSCRIPT_FR,
     }
     return body | changes

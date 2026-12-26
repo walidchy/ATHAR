@@ -92,9 +92,11 @@ def _title(text: str, lang: str) -> str:
     marker = _starts_with(chosen, lex["sequence"].get(lang, []))
     if marker:
         # drop "Ensuite, " but keep the sentence as it was said
-        cut = re.match(r"^\W*" + r"\W+".join(re.escape(w) for w in marker.split()) + r"[\s,،:;-]*", chosen, flags=re.IGNORECASE)
+        cut = re.match(
+            r"^\W*" + r"\W+".join(re.escape(w) for w in marker.split()) + r"[\s,،:;-]*", chosen, flags=re.IGNORECASE
+        )
         if cut and len(chosen) - cut.end() >= 12:
-            chosen = chosen[cut.end():]
+            chosen = chosen[cut.end() :]
     chosen = chosen.strip().rstrip(".!؟?…")
     if len(chosen) > 84:
         chosen = chosen[:84].rsplit(" ", 1)[0] + "…"
@@ -110,8 +112,15 @@ def find_measures(text: str, at: float) -> list[dict[str, Any]]:
                 pattern = _NUMBER + r"\s*" + re.escape(fold(form)) + (r"(?![^\W\d_])" if form[-1].isalpha() else "")
                 match = re.search(pattern, folded)
                 if match:
-                    out.append({"value": float(match.group(1).replace(",", ".")), "unit": unit["id"], "sentence": sentence.strip(),
-                                "number": match.group(1), "at": at})
+                    out.append(
+                        {
+                            "value": float(match.group(1).replace(",", ".")),
+                            "unit": unit["id"],
+                            "sentence": sentence.strip(),
+                            "number": match.group(1),
+                            "at": at,
+                        }
+                    )
                     break
             else:
                 continue
@@ -146,11 +155,18 @@ def build_steps(segments: Sequence[Seg], cuts: Sequence[float], language: str) -
     for group in groups:
         text = " ".join(s.text.strip() for s in group).strip()
         tools, materials = find_terms(text)
-        steps.append(StepDraft(
-            start=group[0].start, end=group[-1].end, text=text, title=_title(text, lang), tools=tools, materials=materials,
-            cautions=[s.strip() for s in sentences(text) if _contains(s, safety)],
-            measures=[m for seg in group for m in find_measures(seg.text, seg.start)],
-        ))
+        steps.append(
+            StepDraft(
+                start=group[0].start,
+                end=group[-1].end,
+                text=text,
+                title=_title(text, lang),
+                tools=tools,
+                materials=materials,
+                cautions=[s.strip() for s in sentences(text) if _contains(s, safety)],
+                measures=[m for seg in group for m in find_measures(seg.text, seg.start)],
+            )
+        )
     return steps
 
 
@@ -167,11 +183,20 @@ def parse_transcript(text: str, duration: float) -> tuple[list[Seg], bool]:
             timed = []
             break
         h, mnt, sec, frac, body = m.groups()
-        timed.append((int(h or 0) * 3600 + int(mnt) * 60 + int(sec) + (int(frac) / 10 ** len(frac) if frac else 0.0), body.strip()))
+        timed.append(
+            (
+                int(h or 0) * 3600 + int(mnt) * 60 + int(sec) + (int(frac) / 10 ** len(frac) if frac else 0.0),
+                body.strip(),
+            )
+        )
     if timed and all(b[0] >= a[0] for a, b in pairwise(timed)):
         out = []
         for i, (start, body) in enumerate(timed):
-            following = timed[i + 1][0] if i + 1 < len(timed) else (duration if duration > start else start + max(2.0, len(body) / 14))
+            following = (
+                timed[i + 1][0]
+                if i + 1 < len(timed)
+                else (duration if duration > start else start + max(2.0, len(body) / 14))
+            )
             out.append(Seg(round(start, 2), round(max(start + 0.5, following - 0.05), 2), body))
         return out, False
     # no usable times: spread sentences over the recording by their length

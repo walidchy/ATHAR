@@ -69,12 +69,29 @@ class Corpus:
             bag = Counter(tokens(f"{r.heading} {r.heading} {r.content}"))
             index = len(self.rows)
             self.rows.append(
-                Row(r.id, r.kind, r.language, r.craft_id, r.course_id, r.lesson_id, r.source_id, r.heading, r.content,
-                    r.start_seconds, r.end_seconds, bag, sum(bag.values()))
+                Row(
+                    r.id,
+                    r.kind,
+                    r.language,
+                    r.craft_id,
+                    r.course_id,
+                    r.lesson_id,
+                    r.source_id,
+                    r.heading,
+                    r.content,
+                    r.start_seconds,
+                    r.end_seconds,
+                    bag,
+                    sum(bag.values()),
+                )
             )
             for tok in bag:
                 self.postings[tok].append(index)
-            vectors.append(np.frombuffer(r.embedding, dtype=np.float32) if r.embedding and r.embedding_model == embedder_name else None)
+            vectors.append(
+                np.frombuffer(r.embedding, dtype=np.float32)
+                if r.embedding and r.embedding_model == embedder_name
+                else None
+            )
         dim = next((len(v) for v in vectors if v is not None), 1)
         self.matrix = np.zeros((len(vectors), dim), dtype=np.float32)
         for i, v in enumerate(vectors):
@@ -103,15 +120,22 @@ def get_corpus(db: Session) -> Corpus:
 
 
 def search(
-    db: Session, query: str, *, lang: str, craft_id: str | None = None, course_id: str | None = None,
-    lesson_id: str | None = None, k: int = 6,
+    db: Session,
+    query: str,
+    *,
+    lang: str,
+    craft_id: str | None = None,
+    course_id: str | None = None,
+    lesson_id: str | None = None,
+    k: int = 6,
 ) -> Result:
     corpus = get_corpus(db)
     asked = list(dict.fromkeys(tokens(query)))
     if not asked or not corpus.rows:
         return Result()
     allowed = [
-        i for i, r in enumerate(corpus.rows)
+        i
+        for i, r in enumerate(corpus.rows)
         # a recording exists in one language only, so it is offered in all of them
         if (r.language == lang or r.kind == "transcript")
         and (craft_id is None or r.craft_id == craft_id)

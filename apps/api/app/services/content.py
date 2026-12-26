@@ -92,8 +92,21 @@ class Loader:
                 continue
             craft = self.db.scalar(select(Craft).where(Craft.slug == entry["slug"])) or Craft(slug=entry["slug"])
             for key in (
-                "family", "name", "summary", "place", "latitude", "longitude", "risk", "programme_year", "origin",
-                "facts", "open_questions", "sources", "tools", "materials", "is_flagship",
+                "family",
+                "name",
+                "summary",
+                "place",
+                "latitude",
+                "longitude",
+                "risk",
+                "programme_year",
+                "origin",
+                "facts",
+                "open_questions",
+                "sources",
+                "tools",
+                "materials",
+                "is_flagship",
             ):
                 setattr(craft, key, entry[key])
             craft.display_order = order
@@ -104,9 +117,16 @@ class Loader:
     def sources(self, entries: dict[str, dict[str, str]]) -> dict[str, Source]:
         found = {}
         for key, e in entries.items():
-            source = self.db.scalar(select(Source).where(Source.external_id == f"ref:{key}")) or Source(external_id=f"ref:{key}")
+            source = self.db.scalar(select(Source).where(Source.external_id == f"ref:{key}")) or Source(
+                external_id=f"ref:{key}"
+            )
             # Cited and linked, never copied or processed.
-            source.kind, source.title, source.creator, source.original_url = "document", e["title"], e["creator"], e["url"]
+            source.kind, source.title, source.creator, source.original_url = (
+                "document",
+                e["title"],
+                e["creator"],
+                e["url"],
+            )
             source.license_info, source.language = e["license"], e["language"]
             source.attribution_text = f"{e['creator']}, “{e['title']}”, {e['license']}"
             source.rights_status, source.review_status = "EMBED_ONLY", "approved"
@@ -119,9 +139,16 @@ class Loader:
         for e in entries:
             if not self.fresh(f"workshop:{e['slug']}", e):
                 continue
-            sim = self.db.scalar(select(SimulationDefinition).where(SimulationDefinition.slug == e["slug"])) or SimulationDefinition(slug=e["slug"])
+            sim = self.db.scalar(
+                select(SimulationDefinition).where(SimulationDefinition.slug == e["slug"])
+            ) or SimulationDefinition(slug=e["slug"])
             sim.craft_id = self._craft(e["craft"]).id
-            sim.kind, sim.title, sim.description, sim.limitation = e["kind"], e["title"], e["description"], e["limitation"]
+            sim.kind, sim.title, sim.description, sim.limitation = (
+                e["kind"],
+                e["title"],
+                e["description"],
+                e["limitation"],
+            )
             sim.challenge_skills, sim.display_order, sim.is_published = e["skills"], e["order"], True
             self.db.add(sim)
         self.db.flush()
@@ -131,7 +158,9 @@ class Loader:
             return
         craft = self._craft(e["craft"])
         skills = self._skills(craft, e["skills"])
-        course = self.db.scalar(select(Course).where(Course.slug == e["slug"])) or Course(slug=e["slug"], craft_id=craft.id)
+        course = self.db.scalar(select(Course).where(Course.slug == e["slug"])) or Course(
+            slug=e["slug"], craft_id=craft.id
+        )
         course.title, course.description, course.difficulty = e["title"], e["description"], e["difficulty"]
         course.languages, course.objectives, course.safety_notice = e["languages"], e["objectives"], e["safety"]
         course.workshop_slug, course.origin, course.display_order = e["workshop"], "editorial", e["order"]
@@ -146,13 +175,19 @@ class Loader:
         for i, item in enumerate(e["lessons"]):
             shop = next((b for b in item["blocks"] if b["type"] == "workshop"), None)
             lesson = kept.pop(item["slug"], None) or Lesson(slug=item["slug"], module_id=module.id, course_id=course.id)
-            lesson.title, lesson.summary, lesson.blocks, lesson.minutes = item["title"], item["summary"], item["blocks"], item["minutes"]
+            lesson.title, lesson.summary, lesson.blocks, lesson.minutes = (
+                item["title"],
+                item["summary"],
+                item["blocks"],
+                item["minutes"],
+            )
             lesson.order_index, lesson.skill_slugs = i, item["skills"]
             lesson.workshop_slug, lesson.challenge_id = (shop["slug"], shop["challenge"]) if shop else (None, None)
             self.db.add(lesson)
             self.db.flush()
             lesson.citations = [
-                LessonSource(source_id=sources[key].id, order_index=n, note=note) for n, (key, note) in enumerate(item["sources"])
+                LessonSource(source_id=sources[key].id, order_index=n, note=note)
+                for n, (key, note) in enumerate(item["sources"])
             ]
             self._quiz(course, lesson, item, skills)
         for gone in kept.values():
@@ -163,7 +198,9 @@ class Loader:
         publish(self.db, course, None, "Loaded from content files")
 
     def _quiz(self, course: Course, lesson: Lesson, item: dict[str, Any], skills: dict[str, Skill]) -> None:
-        quiz = self.db.scalar(select(Quiz).where(Quiz.lesson_id == lesson.id)) or Quiz(course_id=course.id, lesson_id=lesson.id)
+        quiz = self.db.scalar(select(Quiz).where(Quiz.lesson_id == lesson.id)) or Quiz(
+            course_id=course.id, lesson_id=lesson.id
+        )
         quiz.title = item["title"]
         self.db.add(quiz)
         self.db.flush()
@@ -171,19 +208,34 @@ class Loader:
         old = list(quiz.questions)
         for i, entry in enumerate(item["quiz"]):
             question = old[i] if i < len(old) else Question(quiz_id=quiz.id)
-            question.question_type, question.prompt, question.explanation = entry["type"], entry["prompt"], entry["explanation"]
-            question.options, question.answer, question.tolerance = entry["options"], entry["answer"], entry["tolerance"]
+            question.question_type, question.prompt, question.explanation = (
+                entry["type"],
+                entry["prompt"],
+                entry["explanation"],
+            )
+            question.options, question.answer, question.tolerance = (
+                entry["options"],
+                entry["answer"],
+                entry["tolerance"],
+            )
             question.unit, question.figure, question.order_index = entry["unit"], entry["figure"], i
             question.skill_id = skills[entry["skill"]].id
             self.db.add(question)
-        for extra in old[len(item["quiz"]):]:
+        for extra in old[len(item["quiz"]) :]:
             self.db.delete(extra)
 
     def _skills(self, craft: Craft, entries: list[dict[str, Any]]) -> dict[str, Skill]:
         out = {}
         for i, e in enumerate(entries):
-            skill = self.db.scalar(select(Skill).where(Skill.craft_id == craft.id, Skill.slug == e["slug"])) or Skill(craft_id=craft.id, slug=e["slug"])
-            skill.name, skill.difficulty, skill.common_mistakes, skill.order_index = e["name"], e["difficulty"], e["mistakes"], i
+            skill = self.db.scalar(select(Skill).where(Skill.craft_id == craft.id, Skill.slug == e["slug"])) or Skill(
+                craft_id=craft.id, slug=e["slug"]
+            )
+            skill.name, skill.difficulty, skill.common_mistakes, skill.order_index = (
+                e["name"],
+                e["difficulty"],
+                e["mistakes"],
+                i,
+            )
             skill.description = EMPTY
             self.db.add(skill)
             out[e["slug"]] = skill
@@ -194,10 +246,16 @@ class Loader:
         for i, e in enumerate(entries):
             if not self.fresh(f"path:{e['slug']}", e):
                 continue
-            path = self.db.scalar(select(LearningPath).where(LearningPath.slug == e["slug"])) or LearningPath(slug=e["slug"])
+            path = self.db.scalar(select(LearningPath).where(LearningPath.slug == e["slug"])) or LearningPath(
+                slug=e["slug"]
+            )
             path.craft_id = self._craft(e["craft"]).id
             path.title, path.description, path.difficulty, path.items, path.order_index = (
-                e["title"], e["description"], e["difficulty"], e["items"], i,
+                e["title"],
+                e["description"],
+                e["difficulty"],
+                e["items"],
+                i,
             )
             self.db.add(path)
 
@@ -223,7 +281,9 @@ def seed_demo_accounts(db: Session) -> None:
     for email, password, name, names in DEMO_ACCOUNTS:
         if db.scalar(select(User.id).where(User.email == email)):
             continue
-        user = User(email=email, password_hash=hash_password(password), full_name=name, email_verified=True, is_demo=True)
+        user = User(
+            email=email, password_hash=hash_password(password), full_name=name, email_verified=True, is_demo=True
+        )
         user.roles = [roles[n] for n in names]
         user.profile = UserProfile()
         db.add(user)

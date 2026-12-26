@@ -124,7 +124,9 @@ def get_embedder() -> Embedder:
             s = get_settings()
             if s.ai_embedding_provider == "openai_compatible" and s.embedding_api_base_url and s.embedding_model:
                 _current = OpenAICompatibleEmbedder(s.embedding_api_base_url, s.embedding_api_key, s.embedding_model)
-            elif s.ai_embedding_provider in ("auto", "ollama") and _ollama_ready(s.ollama_url, s.ollama_embedding_model):
+            elif s.ai_embedding_provider in ("auto", "ollama") and _ollama_ready(
+                s.ollama_url, s.ollama_embedding_model
+            ):
                 _current = OllamaEmbedder(s.ollama_url, s.ollama_embedding_model)
             else:
                 if s.ai_embedding_provider not in ("auto", "local"):
@@ -135,7 +137,9 @@ def get_embedder() -> Embedder:
                     c, sc, sv, fc, fv = (float(x) for x in s.embedding_gate.split(","))
                     _current.gate = replace(_current.gate, certain=c, strong=(sc, sv), fair=(fc, fv))  # type: ignore[misc]
                 except ValueError:
-                    log.warning("EMBEDDING_GATE must be five numbers: certain,strong_cos,strong_words,fair_cos,fair_words")
+                    log.warning(
+                        "EMBEDDING_GATE must be five numbers: certain,strong_cos,strong_words,fair_cos,fair_words"
+                    )
             log.info("embeddings: %s", _current.name)
         return _current
 

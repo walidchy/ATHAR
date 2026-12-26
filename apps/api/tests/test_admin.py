@@ -10,7 +10,9 @@ from tests.test_pipeline import approve, send, verify_and_submit
 def test_overview_numbers_are_counted_from_the_database(admin, db):
     before = admin.get(f"{API}/admin/overview").json()
     assert before["people"]["accounts"] == db.scalar(select(func.count()).select_from(User))
-    assert before["content"]["courses_published"] == db.scalar(select(func.count()).select_from(Course).where(Course.status == "published"))
+    assert before["content"]["courses_published"] == db.scalar(
+        select(func.count()).select_from(Course).where(Course.status == "published")
+    )
     assert before["learning"]["enrollments"] == db.scalar(select(func.count()).select_from(Enrollment))
     assert sum(before["atlas"]["by_level"].values()) == before["atlas"]["crafts"]
     client, _ = new_account()
@@ -33,7 +35,11 @@ def test_an_admin_gives_and_takes_roles_and_it_is_written_down(admin):
     assert changed["roles"] == ["learner", "reviewer"]
     assert client.get(f"{API}/review/queue").status_code == 200
     entry = admin.get(f"{API}/admin/audit", params={"action": "user.updated"}).json()[0]
-    assert entry["entity_id"] == user["id"] and entry["actor"] == "admin@athar.example" and entry["details"]["roles"] == ["reviewer"]
+    assert (
+        entry["entity_id"] == user["id"]
+        and entry["actor"] == "admin@athar.example"
+        and entry["details"]["roles"] == ["reviewer"]
+    )
     # switching an account off ends its sessions at once
     admin.patch(f"{API}/admin/users/{user['id']}", json={"is_active": False})
     assert client.get(f"{API}/auth/me").json() == {"user": None}
@@ -43,22 +49,56 @@ def test_an_admin_gives_and_takes_roles_and_it_is_written_down(admin):
 
 
 def test_a_video_link_is_embedded_never_copied(admin, visitor):
-    made = admin.post(f"{API}/admin/sources", json={
-        "craft_slug": "zellige-fes", "title": "Morocco In Motion - L'art du zellige", "creator": "NOW Maroc",
-        "url": "https://www.youtube.com/watch?v=rWCMDGdGcFI", "language": "fr"})
+    made = admin.post(
+        f"{API}/admin/sources",
+        json={
+            "craft_slug": "zellige-fes",
+            "title": "Morocco In Motion - L'art du zellige",
+            "creator": "NOW Maroc",
+            "url": "https://www.youtube.com/watch?v=rWCMDGdGcFI",
+            "language": "fr",
+        },
+    )
     assert made.status_code == 201
     source = made.json()
-    assert source["kind"] == "youtube" and source["external_id"] == "rWCMDGdGcFI" and source["rights_status"] == "EMBED_ONLY"
+    assert (
+        source["kind"] == "youtube"
+        and source["external_id"] == "rWCMDGdGcFI"
+        and source["rights_status"] == "EMBED_ONLY"
+    )
     assert source["embeddable_verified"] is None, "no API key here, so nothing was checked and nothing is claimed"
     shown = visitor.get(f"{API}/crafts/zellige-fes").json()["recordings"]
     assert [r["external_id"] for r in shown if r["kind"] == "youtube"] == ["rWCMDGdGcFI"]
     # it cannot be given processing rights, by any road
-    assert admin.patch(f"{API}/admin/sources/{source['id']}", json={"rights_status": "AUTHORIZED_PROCESSING"}).status_code == 422
-    assert admin.post(f"{API}/admin/sources", json={
-        "craft_slug": "zellige-fes", "title": "Same", "creator": "Someone", "url": "https://youtu.be/rWCMDGdGcFI",
-        "rights_status": "AUTHORIZED_TRANSCRIPT"}).status_code == 422
-    assert admin.post(f"{API}/admin/sources", json={
-        "craft_slug": "zellige-fes", "title": "Inside", "creator": "Someone", "url": "http://192.168.1.10/film.mp4"}).status_code == 422
+    assert (
+        admin.patch(f"{API}/admin/sources/{source['id']}", json={"rights_status": "AUTHORIZED_PROCESSING"}).status_code
+        == 422
+    )
+    assert (
+        admin.post(
+            f"{API}/admin/sources",
+            json={
+                "craft_slug": "zellige-fes",
+                "title": "Same",
+                "creator": "Someone",
+                "url": "https://youtu.be/rWCMDGdGcFI",
+                "rights_status": "AUTHORIZED_TRANSCRIPT",
+            },
+        ).status_code
+        == 422
+    )
+    assert (
+        admin.post(
+            f"{API}/admin/sources",
+            json={
+                "craft_slug": "zellige-fes",
+                "title": "Inside",
+                "creator": "Someone",
+                "url": "http://192.168.1.10/film.mp4",
+            },
+        ).status_code
+        == 422
+    )
     assert admin.delete(f"{API}/admin/sources/{source['id']}").status_code == 204
     assert visitor.get(f"{API}/crafts/zellige-fes").json()["recordings"] == []
 
@@ -83,7 +123,12 @@ def test_taking_rights_away_takes_the_lesson_down(admin, reviewer, visitor, vide
     # the bench cut from the same recording goes down with it, and cannot be switched back on
     (bench,) = benches - {w["slug"] for w in visitor.get(f"{API}/workshops").json()}
     assert visitor.get(f"{API}/workshops/{bench}").status_code == 404
-    assert visitor.post(f"{API}/workshops/{bench}/validate", json={"challenge_id": "order", "state": {"order": []}}).status_code == 404
+    assert (
+        visitor.post(
+            f"{API}/workshops/{bench}/validate", json={"challenge_id": "order", "state": {"order": []}}
+        ).status_code
+        == 404
+    )
     assert admin.patch(f"{API}/admin/workshops/{bench}", json={"is_published": True}).status_code == 409
     assert not [s for s in new_account()[0].get(f"{API}/skills").json() if s["slug"] == f"follow-{studio['id'][:8]}"]
     assert visitor.get(studio["playback"]["src"]).status_code == 404
@@ -109,7 +154,11 @@ def test_jobs_are_listed_and_can_be_retried(admin, video_file):
 
 def test_search_quality_is_measured_and_stored(admin, db):
     report = admin.post(f"{API}/admin/knowledge/evaluate").json()
-    assert report["embedder"] == "local-hash-512" and report["overall"]["answerable"] == 33 and report["overall"]["unanswerable"] == 16
+    assert (
+        report["embedder"] == "local-hash-512"
+        and report["overall"]["answerable"] == 33
+        and report["overall"]["unanswerable"] == 16
+    )
     outcomes = report["overall"]["answerable_outcomes"]
     assert abs(sum(outcomes.values()) - 1) < 0.01
     # The bar the built-in embedder has to clear on the lessons that ship with ATHAR. Recordings
@@ -140,7 +189,10 @@ def test_system_page_tells_the_truth_about_what_is_installed(admin):
 
 def test_catalogue_switches(admin, visitor):
     assert len(admin.get(f"{API}/admin/crafts").json()) >= 46
-    assert admin.patch(f"{API}/admin/crafts/bellows", json={"is_published": False}).json() == {"slug": "bellows", "is_published": False}
+    assert admin.patch(f"{API}/admin/crafts/bellows", json={"is_published": False}).json() == {
+        "slug": "bellows",
+        "is_published": False,
+    }
     assert visitor.get(f"{API}/crafts/bellows").status_code == 404
     admin.patch(f"{API}/admin/crafts/bellows", json={"is_published": True})
     assert visitor.get(f"{API}/crafts/bellows").status_code == 200

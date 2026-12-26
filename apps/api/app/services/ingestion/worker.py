@@ -65,8 +65,17 @@ class Worker:
 
     def claim(self) -> str | None:
         with SessionLocal() as db:
-            for job_id in db.scalars(select(IngestionJob.id).where(IngestionJob.status == "queued").order_by(IngestionJob.created_at).limit(5)):
-                won = db.execute(update(IngestionJob).where(IngestionJob.id == job_id, IngestionJob.status == "queued").values(status="running"))
+            for job_id in db.scalars(
+                select(IngestionJob.id)
+                .where(IngestionJob.status == "queued")
+                .order_by(IngestionJob.created_at)
+                .limit(5)
+            ):
+                won = db.execute(
+                    update(IngestionJob)
+                    .where(IngestionJob.id == job_id, IngestionJob.status == "queued")
+                    .values(status="running")
+                )
                 db.commit()
                 if won.rowcount == 1:
                     return job_id

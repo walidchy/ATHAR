@@ -59,8 +59,13 @@ def nominate(body: NominationIn, request: Request, db: Db, user: MaybeUser):
         if not ok:
             raise HTTPException(422, reason)
     row = CraftNomination(
-        name=clean_text(body.name, 160), place=clean_text(body.place, 160), description=clean_text(body.description, 3000),
-        relation=body.relation, evidence_url=body.evidence_url.strip(), language=body.language, submitted_by_id=user.id if user else None,
+        name=clean_text(body.name, 160),
+        place=clean_text(body.place, 160),
+        description=clean_text(body.description, 3000),
+        relation=body.relation,
+        evidence_url=body.evidence_url.strip(),
+        language=body.language,
+        submitted_by_id=user.id if user else None,
     )
     db.add(row)
     db.flush()

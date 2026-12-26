@@ -45,7 +45,8 @@ def test_a_craft_page_shows_facts_with_their_sources(visitor):
     assert all(s["url"].startswith("https://") for s in craft["sources"])
     # what is not known yet is said openly, on the crafts where something is missing
     assert visitor.get(f"{API}/crafts/rammed-earth?lang=en").json()["open_questions"] or any(
-        c["open_questions"] for c in ATLAS["crafts"])
+        c["open_questions"] for c in ATLAS["crafts"]
+    )
     assert craft["programme_year"] == 2026 and craft["risk"] in ("safeguarded", "in_training")
 
 
@@ -66,16 +67,29 @@ def test_an_unknown_craft_is_not_found(visitor):
 
 
 def test_a_visitor_can_name_a_missing_craft_and_a_reviewer_adds_it(visitor, reviewer):
-    sent = visitor.post(f"{API}/nominations", json={
-        "name": "Tadelakt de Marrakech", "place": "Marrakech", "relation": "witness", "language": "fr",
-        "description": "Enduit de chaux poli au galet et au savon noir, utilisé dans les hammams et les bassins.",
-    })
+    sent = visitor.post(
+        f"{API}/nominations",
+        json={
+            "name": "Tadelakt de Marrakech",
+            "place": "Marrakech",
+            "relation": "witness",
+            "language": "fr",
+            "description": "Enduit de chaux poli au galet et au savon noir, utilisé dans les hammams et les bassins.",
+        },
+    )
     assert sent.status_code == 201 and sent.json()["status"] == "pending"
     before = visitor.get(f"{API}/atlas").json()["counts"]["total"]
-    waiting = next(n for n in reviewer.get(f"{API}/review/queue").json()["nominations"] if n["name"] == "Tadelakt de Marrakech")
+    waiting = next(
+        n for n in reviewer.get(f"{API}/review/queue").json()["nominations"] if n["name"] == "Tadelakt de Marrakech"
+    )
     # a family has to be chosen by a person
-    assert reviewer.post(f"{API}/review/nominations/{waiting['id']}/decision", json={"decision": "accepted"}).status_code == 422
-    done = reviewer.post(f"{API}/review/nominations/{waiting['id']}/decision", json={"decision": "accepted", "family": "building"})
+    assert (
+        reviewer.post(f"{API}/review/nominations/{waiting['id']}/decision", json={"decision": "accepted"}).status_code
+        == 422
+    )
+    done = reviewer.post(
+        f"{API}/review/nominations/{waiting['id']}/decision", json={"decision": "accepted", "family": "building"}
+    )
     assert done.status_code == 200
     slug = done.json()["craft_slug"]
     atlas = visitor.get(f"{API}/atlas?lang=fr").json()
@@ -89,12 +103,23 @@ def test_a_visitor_can_name_a_missing_craft_and_a_reviewer_adds_it(visitor, revi
 
 
 def test_a_nomination_with_a_private_link_is_refused(visitor):
-    bad = visitor.post(f"{API}/nominations", json={
-        "name": "Something", "description": "A long enough description of a craft.", "evidence_url": "http://127.0.0.1:8000/secret"})
+    bad = visitor.post(
+        f"{API}/nominations",
+        json={
+            "name": "Something",
+            "description": "A long enough description of a craft.",
+            "evidence_url": "http://127.0.0.1:8000/secret",
+        },
+    )
     assert bad.status_code == 422
 
 
 def test_a_learner_cannot_decide_a_nomination(visitor):
     client, _ = new_account()
-    sent = visitor.post(f"{API}/nominations", json={"name": "Another craft", "description": "A long enough description of a craft."})
-    assert client.post(f"{API}/review/nominations/{sent.json()['id']}/decision", json={"decision": "declined"}).status_code == 403
+    sent = visitor.post(
+        f"{API}/nominations", json={"name": "Another craft", "description": "A long enough description of a craft."}
+    )
+    assert (
+        client.post(f"{API}/review/nominations/{sent.json()['id']}/decision", json={"decision": "declined"}).status_code
+        == 403
+    )

@@ -81,7 +81,11 @@ TEXT: dict[str, dict[Lang, str]] = {
         "fr": "Je ne vois pas encore d'erreur à revoir. Faites d'abord un quiz ou un défi.",
         "ar": "لا أرى خطأً لمراجعته بعد. أجب عن اختبار أو جرّب تحدياً أولاً.",
     },
-    "mistake_quiz": {"en": "Your last wrong answer was to:", "fr": "Votre dernière erreur portait sur :", "ar": "آخر إجابة خاطئة كانت عن:"},
+    "mistake_quiz": {
+        "en": "Your last wrong answer was to:",
+        "fr": "Votre dernière erreur portait sur :",
+        "ar": "آخر إجابة خاطئة كانت عن:",
+    },
     "mistake_shop": {
         "en": "Your last attempt on the bench did not pass. What fell short:",
         "fr": "Votre dernier essai sur l'établi n'est pas passé. Ce qui a manqué :",
@@ -118,7 +122,13 @@ def cite(db: Session, hits: list[Hit], lang: Lang) -> list[dict[str, Any]]:
     out = []
     for n, hit in enumerate(hits, 1):
         row = hit.row
-        item: dict[str, Any] = {"n": n, "kind": row.kind, "title": row.heading, "quote": row.content[:420], "relevance": round(hit.score, 3)}
+        item: dict[str, Any] = {
+            "n": n,
+            "kind": row.kind,
+            "title": row.heading,
+            "quote": row.content[:420],
+            "relevance": round(hit.score, 3),
+        }
         if row.kind == "lesson" and row.lesson_id and row.course_id:
             course, lesson = db.get(Course, row.course_id), db.get(Lesson, row.lesson_id)
             if course and lesson:
@@ -126,9 +136,15 @@ def cite(db: Session, hits: list[Hit], lang: Lang) -> list[dict[str, Any]]:
         elif row.kind == "transcript" and row.source_id:
             source = db.get(Source, row.source_id)
             course = db.scalar(select(Course).where(Course.source_id == row.source_id, Course.status == "published"))
-            lesson = db.scalar(select(Lesson).where(Lesson.course_id == course.id).order_by(Lesson.order_index)) if course else None
+            lesson = (
+                db.scalar(select(Lesson).where(Lesson.course_id == course.id).order_by(Lesson.order_index))
+                if course
+                else None
+            )
             item |= {
-                "start_seconds": row.start, "end_seconds": row.end, "context": source.creator if source else "",
+                "start_seconds": row.start,
+                "end_seconds": row.end,
+                "context": source.creator if source else "",
                 "href": f"/learn/{course.slug}/{lesson.slug}?t={int(row.start or 0)}" if course and lesson else None,
             }
         elif row.kind == "craft" and row.craft_id:
@@ -177,8 +193,15 @@ def _quote(question: str, hits: list[Hit], limit: int = 4) -> tuple[str, list[in
 SCHEMA = {
     "type": "object",
     "properties": {
-        "answer": {"type": "string", "description": "Two to six sentences, each ending with its passage number like [1]"},
-        "used": {"type": "array", "items": {"type": "integer"}, "description": "Numbers of the passages the answer relies on"},
+        "answer": {
+            "type": "string",
+            "description": "Two to six sentences, each ending with its passage number like [1]",
+        },
+        "used": {
+            "type": "array",
+            "items": {"type": "integer"},
+            "description": "Numbers of the passages the answer relies on",
+        },
         "answered": {"type": "boolean", "description": "False when the passages do not contain the answer"},
     },
     "required": ["answer", "used", "answered"],
@@ -196,7 +219,9 @@ def allows_model(user: User) -> bool:
     return user.profile is None or bool(user.profile.consent_ai_processing)
 
 
-def _with_model(db: Session, user: User, question: str, mode: str, lang: Lang, hits: list[Hit]) -> tuple[str, list[int], str] | None:
+def _with_model(
+    db: Session, user: User, question: str, mode: str, lang: Lang, hits: list[Hit]
+) -> tuple[str, list[int], str] | None:
     # Someone who said no is answered from the passages alone: their question never reaches a model.
     if not allows_model(user):
         return None
@@ -209,7 +234,14 @@ def _with_model(db: Session, user: User, question: str, mode: str, lang: Lang, h
     )
     passages = "\n\n".join(f"[{i}] {h.row.heading}\n{h.row.content}" for i, h in enumerate(hits, 1))
     try:
-        done = ask_llm(db, f"tutor.{mode}", system, f"<passages>\n{passages}\n</passages>\n\n<question>\n{question}\n</question>", SCHEMA, user.id)
+        done = ask_llm(
+            db,
+            f"tutor.{mode}",
+            system,
+            f"<passages>\n{passages}\n</passages>\n\n<question>\n{question}\n</question>",
+            SCHEMA,
+            user.id,
+        )
     except LLMError as exc:
         log.info("model answer unavailable (%s); quoting instead", exc)
         return None
@@ -232,21 +264,31 @@ def public_question(q: Question, lang: Lang) -> dict[str, Any]:
     """A question without anything that reveals its answer."""
     options = [{"key": o["key"], "label": pick(o["label"], lang)} for o in q.options]
     item: dict[str, Any] = {
-        "id": q.id, "type": q.question_type, "prompt": pick(q.prompt, lang), "options": options,
-        "unit": q.unit, "figure": q.figure,
+        "id": q.id,
+        "type": q.question_type,
+        "prompt": pick(q.prompt, lang),
+        "options": options,
+        "unit": q.unit,
+        "figure": q.figure,
     }
     if q.question_type == "match":
         # right-hand labels in alphabetical order, so position gives nothing away
         item["targets"] = sorted(
-            ({"key": q.answer[o["key"]], "label": pick(o["match"], lang)} for o in q.options), key=lambda t: fold(t["label"])
+            ({"key": q.answer[o["key"]], "label": pick(o["match"], lang)} for o in q.options),
+            key=lambda t: fold(t["label"]),
         )
     return item
 
 
 def _quiz(db: Session, user: User, scope: Scope, lang: Lang) -> Reply:
     """A question to try, from the narrowest place asked for: the lesson, else the course, else the craft, else anywhere."""
-    every = (select(Question).join(Quiz, Quiz.id == Question.quiz_id).join(Course, Course.id == Quiz.course_id)
-             .where(Course.status == "published").order_by(Quiz.course_id, Question.order_index))
+    every = (
+        select(Question)
+        .join(Quiz, Quiz.id == Question.quiz_id)
+        .join(Course, Course.id == Quiz.course_id)
+        .where(Course.status == "published")
+        .order_by(Quiz.course_id, Question.order_index)
+    )
     if scope.lesson_id:
         questions = db.scalars(every.where(Quiz.lesson_id == scope.lesson_id)).all()
     elif scope.course_id:
@@ -260,7 +302,8 @@ def _quiz(db: Session, user: User, scope: Scope, lang: Lang) -> Reply:
     known = {
         a["question_id"]
         for attempt in db.scalars(select(QuizAttempt).where(QuizAttempt.user_id == user.id))
-        for a in attempt.answers if a.get("correct")
+        for a in attempt.answers
+        if a.get("correct")
     }
 
     def later(q: Question) -> tuple[bool, bool]:
@@ -273,9 +316,14 @@ def _quiz(db: Session, user: User, scope: Scope, lang: Lang) -> Reply:
 
 
 def _mistake(db: Session, user: User, lang: Lang) -> Reply:
-    attempt = db.scalar(select(QuizAttempt).where(QuizAttempt.user_id == user.id).order_by(QuizAttempt.submitted_at.desc()))
+    attempt = db.scalar(
+        select(QuizAttempt).where(QuizAttempt.user_id == user.id).order_by(QuizAttempt.submitted_at.desc())
+    )
     session = db.scalar(
-        select(SimulationSession).where(SimulationSession.user_id == user.id, SimulationSession.attempts > 0, SimulationSession.passed.is_(False))
+        select(SimulationSession)
+        .where(
+            SimulationSession.user_id == user.id, SimulationSession.attempts > 0, SimulationSession.passed.is_(False)
+        )
         .order_by(SimulationSession.updated_at.desc())
     )
     wrong = next((a for a in (attempt.answers if attempt else []) if not a.get("correct")), None)
@@ -283,9 +331,17 @@ def _mistake(db: Session, user: User, lang: Lang) -> Reply:
         sim = db.get(SimulationDefinition, session.simulation_id)
         verdict = session.last_verdict or {}
         failed = [c["id"] for c in verdict.get("criteria", []) if not c.get("ok")]
-        payload: dict[str, Any] = {"verdict": verdict, "failed": failed, "href": f"/workshops/{sim.slug}?challenge={session.challenge_id}" if sim else None}
+        payload: dict[str, Any] = {
+            "verdict": verdict,
+            "failed": failed,
+            "href": f"/workshops/{sim.slug}?challenge={session.challenge_id}" if sim else None,
+        }
         body = say("mistake_shop", lang)
-        challenge = next((c for c in registry.definition(sim)["challenges"] if c["id"] == session.challenge_id), None) if sim else None
+        challenge = (
+            next((c for c in registry.definition(sim)["challenges"] if c["id"] == session.challenge_id), None)
+            if sim
+            else None
+        )
         if challenge and verdict.get("criteria"):
             # the engine saw it; the coach only puts it into words
             read = coach.read(sim.kind, challenge, verdict, lang)
@@ -307,8 +363,17 @@ def _mistake(db: Session, user: User, lang: Lang) -> Reply:
         lines.append(pick(skill.common_mistakes[0]["remedy"], lang))
     citations = []
     if lesson and course:
-        citations = [{"n": 1, "kind": "lesson", "title": pick(lesson.title, lang), "href": f"/learn/{course.slug}/{lesson.slug}",
-                      "context": pick(course.title, lang), "quote": pick(lesson.summary, lang), "relevance": 1.0}]
+        citations = [
+            {
+                "n": 1,
+                "kind": "lesson",
+                "title": pick(lesson.title, lang),
+                "href": f"/learn/{course.slug}/{lesson.slug}",
+                "context": pick(course.title, lang),
+                "quote": pick(lesson.summary, lang),
+                "relevance": 1.0,
+            }
+        ]
     return Reply("\n\n".join(lines), "grounded", citations)
 
 
@@ -321,7 +386,9 @@ def _lesson_check(db: Session, hit: Hit) -> tuple[dict[str, Any] | None, dict[st
     for lesson in (each for m in (snap or {"modules": []})["modules"] for each in m["lessons"]):
         if lesson["id"] == hit.row.lesson_id:
             blocks = lesson["blocks"]
-            return next((b for b in blocks if b["type"] == "check"), None), next((b for b in blocks if b["type"] == "workshop"), None)
+            return next((b for b in blocks if b["type"] == "check"), None), next(
+                (b for b in blocks if b["type"] == "workshop"), None
+            )
     return None, None
 
 
@@ -337,7 +404,9 @@ def reply(db: Session, user: User, question: str, mode: str, lang: Lang, scope: 
         return Reply(say("refused", lang), "refused")
 
     k = get_settings().ai_max_context_chunks
-    result = search(db, question, lang=lang, craft_id=scope.craft_id, course_id=scope.course_id, lesson_id=scope.lesson_id, k=k)
+    result = search(
+        db, question, lang=lang, craft_id=scope.craft_id, course_id=scope.course_id, lesson_id=scope.lesson_id, k=k
+    )
     prefix = ""
     if not result.grounded and (scope.craft_id or scope.course_id):
         wider = search(db, question, lang=lang, k=k)
@@ -377,7 +446,9 @@ def reply(db: Session, user: User, question: str, mode: str, lang: Lang, scope: 
             body = f"{say('guide', lang)}\n\n{body}"
         if check:
             payload["check"] = {
-                "prompt": pick(check["prompt"], lang), "answer": check["answer"], "explain": pick(check["explain"], lang),
+                "prompt": pick(check["prompt"], lang),
+                "answer": check["answer"],
+                "explain": pick(check["explain"], lang),
                 "options": [{"key": o["key"], "label": pick(o["label"], lang)} for o in check["options"]],
             }
     if mode == "example" and shop:
@@ -402,7 +473,9 @@ def unanswered(db: Session, limit: int = 20) -> list[dict[str, Any]]:
     asked = db.execute(
         select(TutorMessage.payload, func.max(TutorMessage.created_at))
         .where(TutorMessage.role == "assistant", TutorMessage.grounding.in_(("not_found", "related")))
-        .group_by(TutorMessage.id).order_by(func.max(TutorMessage.created_at).desc()).limit(200)
+        .group_by(TutorMessage.id)
+        .order_by(func.max(TutorMessage.created_at).desc())
+        .limit(200)
     ).all()
     grouped: dict[str, dict[str, Any]] = {}
     for payload, when in asked:

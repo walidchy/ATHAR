@@ -52,7 +52,16 @@ COURSE_STATUS = ("draft", "review_required", "changes_requested", "approved", "p
 JOB_STATUS = ("queued", "running", "completed", "failed", "cancelled")
 CRAFT_RISK = ("at_risk", "in_training", "safeguarded", "living")
 CRAFT_FAMILIES = (
-    "textile", "leather", "metal", "wood", "clay", "building", "fibre", "equestrian", "paper", "music",
+    "textile",
+    "leather",
+    "metal",
+    "wood",
+    "clay",
+    "building",
+    "fibre",
+    "equestrian",
+    "paper",
+    "music",
 )
 QUESTION_TYPES = ("single", "multiple", "true_false", "order", "match", "number")
 
@@ -320,7 +329,9 @@ class Source(Base):
     allow_processing: Mapped[bool] = mapped_column(Boolean, default=False)
     allow_publication: Mapped[bool] = mapped_column(Boolean, default=False)
     allow_training: Mapped[bool] = mapped_column(Boolean, default=False)
-    review_status: Mapped[str] = mapped_column(String(24), default="pending", index=True)  # pending | approved | rejected | withdrawn
+    review_status: Mapped[str] = mapped_column(
+        String(24), default="pending", index=True
+    )  # pending | approved | rejected | withdrawn
     processing_status: Mapped[str] = mapped_column(String(24), default="unprocessed")
     content_hash: Mapped[str] = mapped_column(String(64), default="", index=True)
     is_fixture: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -468,7 +479,9 @@ class IngestionJobStep(Base):
     job_id: Mapped[str] = fk("ingestion_jobs.id")
     order_index: Mapped[int] = mapped_column(Integer, default=0)
     stage: Mapped[str] = mapped_column(String(48))
-    status: Mapped[str] = mapped_column(String(16), default="pending")  # pending | running | completed | skipped | failed
+    status: Mapped[str] = mapped_column(
+        String(16), default="pending"
+    )  # pending | running | completed | skipped | failed
     message: Mapped[str] = mapped_column(Text, default="")
     data: Mapped[dict[str, Any]] = json_dict()
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -554,7 +567,9 @@ class Lesson(Base):
     skill_slugs: Mapped[list[Any]] = json_list()
 
     module: Mapped[CourseModule] = relationship(back_populates="lessons")
-    citations: Mapped[list[LessonSource]] = relationship(cascade="all, delete-orphan", order_by="LessonSource.order_index")
+    citations: Mapped[list[LessonSource]] = relationship(
+        cascade="all, delete-orphan", order_by="LessonSource.order_index"
+    )
 
 
 class LessonSource(Base):
