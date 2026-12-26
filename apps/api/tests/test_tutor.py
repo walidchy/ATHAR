@@ -78,6 +78,22 @@ def test_the_other_modes(learner):
     assert learner.post(f"{API}/tutor/ask", json={"question": "a", "mode": "explain"}).status_code == 422
 
 
+def test_the_mentor_asks_from_the_craft_that_was_chosen(learner):
+    course = learner.get(f"{API}/courses/a-joint-that-holds").json()
+    cedar: set[str] = set()
+    for module in course["modules"]:
+        for lesson in module["lessons"]:
+            page = learner.get(f"{API}/courses/a-joint-that-holds/lessons/{lesson['slug']}").json()
+            if page.get("quiz_id"):
+                cedar |= {q["id"] for q in learner.get(f"{API}/quizzes/{page['quiz_id']}").json()["questions"]}
+    assert cedar
+    asked = learner.post(f"{API}/tutor/ask", json={"mode": "quiz", "craft_slug": "cedar-woodwork"}).json()["message"]
+    assert asked["payload"]["question"]["id"] in cedar
+    # a craft with no question of its own yet does not leave the learner empty-handed
+    elsewhere = learner.post(f"{API}/tutor/ask", json={"mode": "quiz", "craft_slug": "brocade-fes"}).json()["message"]
+    assert elsewhere["grounding"] == "info" and elsewhere["payload"]["question"]["id"]
+
+
 def test_a_learner_who_says_no_is_never_sent_to_a_language_model(monkeypatch):
     from app.services import tutor
     from app.services.ai.llm import Completion

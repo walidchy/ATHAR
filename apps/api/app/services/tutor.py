@@ -244,12 +244,17 @@ def public_question(q: Question, lang: Lang) -> dict[str, Any]:
 
 
 def _quiz(db: Session, user: User, scope: Scope, lang: Lang) -> Reply:
-    query = select(Question).join(Quiz, Quiz.id == Question.quiz_id).join(Course, Course.id == Quiz.course_id).where(Course.status == "published")
+    """A question to try, from the narrowest place asked for: the lesson, else the course, else the craft, else anywhere."""
+    every = (select(Question).join(Quiz, Quiz.id == Question.quiz_id).join(Course, Course.id == Quiz.course_id)
+             .where(Course.status == "published").order_by(Quiz.course_id, Question.order_index))
     if scope.lesson_id:
-        query = query.where(Quiz.lesson_id == scope.lesson_id)
+        questions = db.scalars(every.where(Quiz.lesson_id == scope.lesson_id)).all()
     elif scope.course_id:
-        query = query.where(Quiz.course_id == scope.course_id)
-    questions = db.scalars(query.order_by(Quiz.course_id, Question.order_index)).all()
+        questions = db.scalars(every.where(Quiz.course_id == scope.course_id)).all()
+    else:
+        questions = db.scalars(every.where(Course.craft_id == scope.craft_id)).all() if scope.craft_id else []
+        # a craft with no question yet does not leave the learner empty-handed
+        questions = questions or db.scalars(every).all()
     if not questions:
         return Reply(say("quiz_none", lang), "info")
     known = {
@@ -257,7 +262,13 @@ def _quiz(db: Session, user: User, scope: Scope, lang: Lang) -> Reply:
         for attempt in db.scalars(select(QuizAttempt).where(QuizAttempt.user_id == user.id))
         for a in attempt.answers if a.get("correct")
     }
-    chosen = next((q for q in questions if q.id not in known), questions[0])
+
+    def later(q: Question) -> tuple[bool, bool]:
+        # one written in the learner's language comes before one that exists only in another;
+        # among those, one not yet answered right comes before one already known
+        return (not (isinstance(q.prompt, dict) and lang in q.prompt), q.id in known)
+
+    chosen = min(questions, key=later)
     return Reply(pick(chosen.prompt, lang), "info", payload={"question": public_question(chosen, lang)})
 
 
