@@ -10,6 +10,7 @@ import { LOCALES, LOCALE_NAMES, type Locale } from "@/i18n";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { signInHref } from "@/lib/door";
 import { cx } from "@/lib/format";
 
 function Popover({ label, button, children, align = "end" }: { label: string; button: ReactNode; children: (close: () => void) => ReactNode; align?: "start" | "end" }) {
@@ -51,6 +52,8 @@ export function Header() {
   const router = useRouter();
   const [drawer, setDrawer] = useState(false);
   useEffect(() => setDrawer(false), [path]);
+  // signing in from any page comes back to it; from the landing page there is nothing to come back to
+  const back = path && path !== "/" ? path : "";
   useEffect(() => {
     document.body.style.overflow = drawer ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
@@ -124,8 +127,8 @@ export function Header() {
             </div>
           ) : (
             <div className="hidden items-center gap-2 lg:flex">
-              <Link href="/login" className="px-3 py-2 text-[0.95rem] font-semibold hover:underline">{t("nav.signIn")}</Link>
-              <Link href="/register" className="btn btn-sm">{t("nav.register")}</Link>
+              <Link href={signInHref(back)} className="px-3 py-2 text-[0.95rem] font-semibold hover:underline">{t("nav.signIn")}</Link>
+              <Link href={signInHref(back, "register")} className="btn btn-sm">{t("nav.register")}</Link>
             </div>
           )}
           <button type="button" className="flex h-10 w-10 items-center justify-center hover:bg-[var(--line)] lg:hidden" aria-label={t("nav.menu")} aria-expanded={drawer} onClick={() => setDrawer(true)}>
@@ -152,8 +155,8 @@ export function Header() {
                 <button onClick={leave} className="btn btn-ghost"><LogOut size={16} aria-hidden="true" />{t("nav.signOut")}</button>
               ) : (
                 <>
-                  <Link href="/register" className="btn">{t("nav.register")}</Link>
-                  <Link href="/login" className="btn btn-ghost">{t("nav.signIn")}</Link>
+                  <Link href={signInHref(back, "register")} className="btn">{t("nav.register")}</Link>
+                  <Link href={signInHref(back)} className="btn btn-ghost">{t("nav.signIn")}</Link>
                 </>
               )}
             </div>
