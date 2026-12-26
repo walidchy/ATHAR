@@ -7,7 +7,14 @@ export default async function PortfolioNotFound() {
   const { t } = await getI18n();
   return (
     <div className="wrap-narrow py-20">
-      <Empty title={t("space.portfolio.private")} action={<Link href="/" className="btn btn-env">{t("state.goHome")}</Link>} />
+      <Empty
+        title={t("space.portfolio.private")}
+        action={
+          <Link href="/" className="btn btn-env">
+            {t("state.goHome")}
+          </Link>
+        }
+      />
     </div>
   );
 }

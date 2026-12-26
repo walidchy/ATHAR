@@ -32,13 +32,20 @@ export async function getTheme(): Promise<"light" | "dark" | undefined> {
  * Reads the API for the first paint. `status` is 0 when the API could not be reached.
  * With `asUser`, the visitor's session is passed on, so the answer is theirs alone.
  */
-export async function serverRead<T>(path: string, { asUser = false }: { asUser?: boolean } = {}): Promise<{ data: T | null; status: number }> {
+export async function serverRead<T>(
+  path: string,
+  { asUser = false }: { asUser?: boolean } = {},
+): Promise<{ data: T | null; status: number }> {
   const session = asUser ? (await cookies()).get(SESSION)?.value : undefined;
   const headers = { "x-athar-lang": await getLocale(), ...(session ? { authorization: `Bearer ${session}` } : {}) };
   // These are reads, so one more try is safe when the first never got an answer.
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const response = await fetch(`${API}/api/v1${path}`, { headers, cache: "no-store", signal: AbortSignal.timeout(8000) });
+      const response = await fetch(`${API}/api/v1${path}`, {
+        headers,
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      });
       return { data: response.ok ? ((await response.json()) as T) : null, status: response.status };
     } catch {
       if (attempt === 0) await new Promise((r) => setTimeout(r, 200));

@@ -6,7 +6,17 @@ import { cx } from "@/lib/format";
 import type { Point } from "@/lib/figures";
 
 /** The inks of a figure. They follow the craft the lesson belongs to, and the theme. */
-export const INK = { fg: "var(--fg)", muted: "var(--muted)", line: "var(--line)", a: "var(--env-accent)", b: "var(--env-accent2)", text: "var(--env-text)", ok: "var(--ok)", warn: "var(--warn)", paper: "var(--raise)" };
+export const INK = {
+  fg: "var(--fg)",
+  muted: "var(--muted)",
+  line: "var(--line)",
+  a: "var(--env-accent)",
+  b: "var(--env-accent2)",
+  text: "var(--env-text)",
+  ok: "var(--ok)",
+  warn: "var(--warn)",
+  paper: "var(--raise)",
+};
 export const tint = (ink: string, percent: number) => `color-mix(in srgb, ${ink} ${percent}%, transparent)`;
 
 /**
@@ -22,7 +32,8 @@ export const px = (value: number) => Math.round(value * 100) / 100;
 export const ltr = (text: string | number) => `\u2066${text}\u2069`;
 
 /** "x,y x,y …" for a polygon. Figures are worked out with y going up; the screen has it going down. */
-export const path = (points: readonly Point[], flip = true) => points.map(([x, y]) => `${x.toFixed(2)},${(flip ? -y : y).toFixed(2)}`).join(" ");
+export const path = (points: readonly Point[], flip = true) =>
+  points.map(([x, y]) => `${x.toFixed(2)},${(flip ? -y : y).toFixed(2)}`).join(" ");
 
 /** Where a pointer is, in the units of the drawing. */
 export function at(svg: SVGSVGElement | null, event: { clientX: number; clientY: number }): Point {
@@ -50,37 +61,97 @@ export function Shell({ stage, controls, children }: { stage: ReactNode; control
   return (
     <div className="grid gap-4 sm:grid-cols-[minmax(0,5fr)_minmax(0,4fr)] sm:items-start">
       {/* a drawing keeps its left and its right in every language: only its words are translated */}
-      <div dir="ltr" className="border border-line bg-[var(--env-surface)]">{stage}</div>
+      <div dir="ltr" className="border border-line bg-[var(--env-surface)]">
+        {stage}
+      </div>
       <div className="min-w-0 space-y-4">
         {controls}
-        <div aria-live="polite" className="space-y-3 text-[0.95rem]">{children}</div>
+        <div aria-live="polite" className="space-y-3 text-[0.95rem]">
+          {children}
+        </div>
       </div>
     </div>
   );
 }
 
-export function Range({ label, value, min, max, step = 1, onChange, shown, low, high }: {
-  label: string; value: number; min: number; max: number; step?: number; onChange: (value: number) => void; shown: string; low?: string; high?: string;
+export function Range({
+  label,
+  value,
+  min,
+  max,
+  step = 1,
+  onChange,
+  shown,
+  low,
+  high,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  onChange: (value: number) => void;
+  shown: string;
+  low?: string;
+  high?: string;
 }) {
   const id = useId();
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="text-sm font-semibold">{label}</label>
-        <output htmlFor={id} className="text-sm tabular-nums"><bdi>{shown}</bdi></output>
+        <label htmlFor={id} className="text-sm font-semibold">
+          {label}
+        </label>
+        <output htmlFor={id} className="text-sm tabular-nums">
+          <bdi>{shown}</bdi>
+        </output>
       </div>
-      <input id={id} type="range" className="mt-1.5 block w-full" style={{ accentColor: "var(--env-accent)" }} min={min} max={max} step={step} value={value}
-        onChange={(event) => onChange(Number(event.target.value))} aria-valuetext={shown} />
-      {(low || high) && <div className="flex justify-between text-xs text-muted"><span>{low}</span><span>{high}</span></div>}
+      <input
+        id={id}
+        type="range"
+        className="mt-1.5 block w-full"
+        style={{ accentColor: "var(--env-accent)" }}
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+        aria-valuetext={shown}
+      />
+      {(low || high) && (
+        <div className="flex justify-between text-xs text-muted">
+          <span>{low}</span>
+          <span>{high}</span>
+        </div>
+      )}
     </div>
   );
 }
 
-export function Pill({ pressed, onClick, disabled, children }: { pressed?: boolean; onClick: () => void; disabled?: boolean; children: ReactNode }) {
+export function Pill({
+  pressed,
+  onClick,
+  disabled,
+  children,
+}: {
+  pressed?: boolean;
+  onClick: () => void;
+  disabled?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} aria-pressed={pressed}
-      className={cx("border px-3 py-1.5 text-sm font-semibold transition-colors disabled:opacity-40",
-        pressed ? "border-[var(--env-text)] bg-[var(--env-text)] text-[var(--bg)]" : "border-line bg-[var(--raise)] hover:border-fg")}>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={pressed}
+      className={cx(
+        "border px-3 py-1.5 text-sm font-semibold transition-colors disabled:opacity-40",
+        pressed
+          ? "border-[var(--env-text)] bg-[var(--env-text)] text-[var(--bg)]"
+          : "border-line bg-[var(--raise)] hover:border-fg",
+      )}
+    >
       {children}
     </button>
   );
@@ -106,14 +177,18 @@ export function Fact({ label, wide, children }: { label: string; wide?: boolean;
     return (
       <div className="col-span-2">
         <dt className="text-muted">{label}</dt>
-        <dd className="font-semibold tabular-nums"><bdi>{children}</bdi></dd>
+        <dd className="font-semibold tabular-nums">
+          <bdi>{children}</bdi>
+        </dd>
       </div>
     );
   }
   return (
     <>
       <dt className="text-muted">{label}</dt>
-      <dd className="font-semibold tabular-nums"><bdi>{children}</bdi></dd>
+      <dd className="font-semibold tabular-nums">
+        <bdi>{children}</bdi>
+      </dd>
     </>
   );
 }
@@ -124,7 +199,9 @@ export function Verdict({ tone, children }: { tone?: "ok" | "warn"; children: Re
   const Mark = tone === "ok" ? Check : tone === "warn" ? TriangleAlert : null;
   return (
     <p className="flex gap-2 border-s-4 ps-3" style={{ borderColor: ink }}>
-      {Mark && <Mark size={16} strokeWidth={2.4} aria-hidden="true" className="mt-[0.3em] shrink-0" style={{ color: ink }} />}
+      {Mark && (
+        <Mark size={16} strokeWidth={2.4} aria-hidden="true" className="mt-[0.3em] shrink-0" style={{ color: ink }} />
+      )}
       <span className="min-w-0">{children}</span>
     </p>
   );

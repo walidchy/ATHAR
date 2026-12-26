@@ -15,12 +15,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function TutorPage() {
   const [{ t }, profile, talks, atlas] = await Promise.all([
-    getI18n(), serverRead<Profile>("/users/me/profile", { asUser: true }), serverApi<Talk[]>("/tutor/conversations", { asUser: true }), serverApi<Atlas>("/atlas"),
+    getI18n(),
+    serverRead<Profile>("/users/me/profile", { asUser: true }),
+    serverApi<Talk[]>("/tutor/conversations", { asUser: true }),
+    serverApi<Atlas>("/atlas"),
   ]);
   if (profile.status === 401) redirect(signInHref("/tutor"));
   if (!profile.data) return <Offline />;
   // a craft that is only named has nothing yet for the mentor to read first
-  const crafts = (atlas?.crafts ?? []).filter((craft) => craft.level !== "named").map((craft) => ({ slug: craft.slug, name: craft.name, env: craft.environment }));
+  const crafts = (atlas?.crafts ?? [])
+    .filter((craft) => craft.level !== "named")
+    .map((craft) => ({ slug: craft.slug, name: craft.name, env: craft.environment }));
   const engine = !profile.data.mentor_uses_model ? "quotes" : profile.data.consent_ai_processing ? "model" : "declined";
   return (
     <Words of={["space", "learn"]}>

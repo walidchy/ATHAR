@@ -22,10 +22,15 @@ const TILES: Record<PatternId, { size: [number, number]; draw: React.ReactNode }
     size: [80, 80],
     draw: (
       <g fill="none" stroke="currentColor" strokeWidth="1">
-        {[6, 13, 21, 30, 40].map((r) => <circle key={r} cx="40" cy="40" r={r} />)}
+        {[6, 13, 21, 30, 40].map((r) => (
+          <circle key={r} cx="40" cy="40" r={r} />
+        ))}
         {[8, 18].map((r) => (
           <g key={r}>
-            <circle cx="0" cy="0" r={r} /><circle cx="80" cy="0" r={r} /><circle cx="0" cy="80" r={r} /><circle cx="80" cy="80" r={r} />
+            <circle cx="0" cy="0" r={r} />
+            <circle cx="80" cy="0" r={r} />
+            <circle cx="0" cy="80" r={r} />
+            <circle cx="80" cy="80" r={r} />
           </g>
         ))}
       </g>
@@ -119,8 +124,10 @@ const TILES: Record<PatternId, { size: [number, number]; draw: React.ReactNode }
     size: [56, 72],
     draw: (
       <g fill="none" stroke="currentColor">
-        <path d="M8 0v72" strokeWidth="1.8" /><path d="M22 0v72" strokeWidth="1.4" />
-        <path d="M36 0v72" strokeWidth="1" /><path d="M50 0v72" strokeWidth=".7" />
+        <path d="M8 0v72" strokeWidth="1.8" />
+        <path d="M22 0v72" strokeWidth="1.4" />
+        <path d="M36 0v72" strokeWidth="1" />
+        <path d="M50 0v72" strokeWidth=".7" />
         <path d="M0 18h56M0 54h56" strokeWidth=".8" opacity=".6" />
       </g>
     ),
@@ -142,7 +149,13 @@ export function Pattern({ id, className, scale = 1 }: { id: PatternId; className
   return (
     <svg className={className} aria-hidden="true" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
       <defs>
-        <pattern id={ref} width={tile.size[0]} height={tile.size[1]} patternUnits="userSpaceOnUse" patternTransform={`scale(${scale})`}>
+        <pattern
+          id={ref}
+          width={tile.size[0]}
+          height={tile.size[1]}
+          patternUnits="userSpaceOnUse"
+          patternTransform={`scale(${scale})`}
+        >
           {tile.draw}
         </pattern>
       </defs>

@@ -31,7 +31,14 @@ function AlmondRing() {
     <svg viewBox="-8 -8 64 64" className="h-auto w-full max-w-sm" aria-hidden="true">
       <polygon points={STAR_POINTS} fill="#1C4F9C" stroke="#F1E9DA" strokeWidth="0.5" />
       {almonds.map((points, i) => (
-        <polygon key={i} points={points} fill={i < 5 ? "#D48E27" : "none"} stroke={i < 5 ? "#F1E9DA" : "currentColor"} strokeWidth="0.5" strokeDasharray={i < 5 ? undefined : "1.4 1.2"} />
+        <polygon
+          key={i}
+          points={points}
+          fill={i < 5 ? "#D48E27" : "none"}
+          stroke={i < 5 ? "#F1E9DA" : "currentColor"}
+          strokeWidth="0.5"
+          strokeDasharray={i < 5 ? undefined : "1.4 1.2"}
+        />
       ))}
     </svg>
   );
@@ -41,7 +48,9 @@ export default async function Home() {
   const { t, locale } = await getI18n();
   const atlas = await serverApi<Atlas>("/atlas");
   const flagships = atlas?.crafts.filter((c) => c.is_flagship) ?? [];
-  const worlds = (await Promise.all(flagships.map((c) => serverApi<World>(`/crafts/${c.slug}/world`)))).filter((w): w is World => w !== null);
+  const worlds = (await Promise.all(flagships.map((c) => serverApi<World>(`/crafts/${c.slug}/world`)))).filter(
+    (w): w is World => w !== null,
+  );
   const counts = atlas?.counts;
   const programme = atlas?.programme;
   const steps = [
@@ -59,17 +68,35 @@ export default async function Home() {
           <div className="wrap flex h-full flex-col justify-center py-12 lg:py-0">
             <div className="hero-words max-w-[30rem]">
               <p className="rise display text-lg text-[var(--env-text)]">{t("brand.meaning")}</p>
-              <h1 className="rise mt-4 text-[clamp(2.3rem,4.5vw,3.9rem)]" style={{ animationDelay: "80ms" }}>{t("landing.hero.title")}</h1>
-              <p className="rise mt-6 max-w-[27rem] text-lg" style={{ animationDelay: "160ms" }}>{t("landing.hero.body")}</p>
+              <h1 className="rise mt-4 text-[clamp(2.3rem,4.5vw,3.9rem)]" style={{ animationDelay: "80ms" }}>
+                {t("landing.hero.title")}
+              </h1>
+              <p className="rise mt-6 max-w-[27rem] text-lg" style={{ animationDelay: "160ms" }}>
+                {t("landing.hero.body")}
+              </p>
               <div className="rise pointer-events-auto mt-8 flex flex-wrap gap-3" style={{ animationDelay: "240ms" }}>
-                <Link href="/crafts" className="btn btn-env">{t("landing.hero.explore")}<ArrowRight size={17} aria-hidden="true" className="rtl:rotate-180" /></Link>
-                <Link href="/workshops" className="btn btn-ghost">{t("landing.hero.enter")}</Link>
+                <Link href="/crafts" className="btn btn-env">
+                  {t("landing.hero.explore")}
+                  <ArrowRight size={17} aria-hidden="true" className="rtl:rotate-180" />
+                </Link>
+                <Link href="/workshops" className="btn btn-ghost">
+                  {t("landing.hero.enter")}
+                </Link>
               </div>
             </div>
           </div>
         </div>
         <div className="relative h-[24rem] lg:h-[min(46rem,calc(100dvh-4rem))] lg:min-h-[34rem]">
-          {atlas ? <WallHero crafts={atlas.crafts.map((c) => ({ slug: c.slug, name: c.name, level: c.level, place: c.latitude == null ? "" : c.place }))} /> : null}
+          {atlas ? (
+            <WallHero
+              crafts={atlas.crafts.map((c) => ({
+                slug: c.slug,
+                name: c.name,
+                level: c.level,
+                place: c.latitude == null ? "" : c.place,
+              }))}
+            />
+          ) : null}
         </div>
         {counts && (
           <div className="hero-legend relative z-10 border-t border-line lg:absolute lg:inset-x-0 lg:bottom-0">
@@ -89,7 +116,11 @@ export default async function Home() {
         )}
       </section>
 
-      {!atlas && <div className="wrap mt-8"><Notice tone="warn" title={t("state.offline")} /></div>}
+      {!atlas && (
+        <div className="wrap mt-8">
+          <Notice tone="warn" title={t("state.offline")} />
+        </div>
+      )}
 
       {/* ---------------------------------------------------------------- why */}
       <section className="wrap grid gap-12 py-20 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-28">
@@ -99,7 +130,11 @@ export default async function Home() {
           <p className="mt-6 max-w-[58ch] text-lg text-muted">{t("landing.problem.body")}</p>
           {counts && (
             <p className="mt-6 max-w-[58ch] border-s-4 border-[var(--env-accent2)] ps-4 font-medium">
-              {t("landing.hero.count", { total: counts.total, taught: counts.by_level.taught, raw: counts.by_level.named })}
+              {t("landing.hero.count", {
+                total: counts.total,
+                taught: counts.by_level.taught,
+                raw: counts.by_level.named,
+              })}
             </p>
           )}
         </div>
@@ -113,17 +148,32 @@ export default async function Home() {
                 [programme.apprentices, t("landing.problem.apprentices")],
               ].map(([value, label]) => (
                 <div key={label as string} className="bg-bg p-5">
-                  <dd className="text-[2.6rem] font-semibold leading-none tabular-nums">{number(value as number, locale)}</dd>
+                  <dd className="text-[2.6rem] font-semibold leading-none tabular-nums">
+                    {number(value as number, locale)}
+                  </dd>
                   <dt className="mt-2 text-sm text-muted">{label}</dt>
                 </div>
               ))}
             </dl>
             <p className="mt-4 text-sm text-muted">
-              {t("landing.problem.source", { name: programme.name, operator: programme.operator, date: programme.as_of })}
+              {t("landing.problem.source", {
+                name: programme.name,
+                operator: programme.operator,
+                date: programme.as_of,
+              })}
             </p>
             <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
               {programme.sources.map((s) => (
-                <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-[var(--env-text)]">{s.publisher}, {s.date}</a></li>
+                <li key={s.url}>
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-4 hover:text-[var(--env-text)]"
+                  >
+                    {s.publisher}, {s.date}
+                  </a>
+                </li>
               ))}
             </ul>
           </div>
@@ -140,16 +190,23 @@ export default async function Home() {
                 <h2 className="mt-4 text-[clamp(1.9rem,3.6vw,3rem)]">{t("landing.worlds.title")}</h2>
                 <p className="mt-5 text-lg text-muted">{t("landing.worlds.body")}</p>
               </div>
-              <Link href="/crafts" className="btn btn-ghost">{t("landing.worlds.all", { n: counts?.total ?? worlds.length })}</Link>
+              <Link href="/crafts" className="btn btn-ghost">
+                {t("landing.worlds.all", { n: counts?.total ?? worlds.length })}
+              </Link>
             </div>
             <div className="mt-12 grid gap-6 lg:grid-cols-3">
               {worlds.map((w) => (
-                <WorldCard key={w.slug} craft={w} level={t(`level.${w.level}`)} enter={t("landing.worlds.enter")}
+                <WorldCard
+                  key={w.slug}
+                  craft={w}
+                  level={t(`level.${w.level}`)}
+                  enter={t("landing.worlds.enter")}
                   facts={[
                     t("unit.lessons", { n: w.courses.reduce((s, c) => s + c.lesson_count, 0) }),
                     t("unit.challenges", { n: w.workshops.reduce((s, x) => s + x.challenges.length, 0) }),
                     t("landing.worlds.open", { n: w.open_steps }),
-                  ]} />
+                  ]}
+                />
               ))}
             </div>
           </div>
@@ -182,9 +239,14 @@ export default async function Home() {
               <Eyebrow>{t("landing.bench.eyebrow")}</Eyebrow>
               <h2 className="mt-4 text-3xl">{t("landing.bench.title")}</h2>
               <p className="mt-4 text-muted">{t("landing.bench.body")}</p>
-              <Link href="/workshops/zellige?challenge=almond-ring" className="btn mt-6">{t("landing.bench.cta")}<ArrowRight size={17} aria-hidden="true" className="rtl:rotate-180" /></Link>
+              <Link href="/workshops/zellige?challenge=almond-ring" className="btn mt-6">
+                {t("landing.bench.cta")}
+                <ArrowRight size={17} aria-hidden="true" className="rtl:rotate-180" />
+              </Link>
             </div>
-            <div className="w-44 justify-self-center text-muted sm:w-52"><AlmondRing /></div>
+            <div className="w-44 justify-self-center text-muted sm:w-52">
+              <AlmondRing />
+            </div>
           </div>
           <div className="bg-card py-16 lg:ps-12">
             <Eyebrow>{t("landing.ask.eyebrow")}</Eyebrow>
@@ -200,7 +262,13 @@ export default async function Home() {
         <Eyebrow>{t("landing.human.eyebrow")}</Eyebrow>
         <h2 className="mt-4 max-w-3xl text-[clamp(1.9rem,3.6vw,3rem)]">{t("landing.human.title")}</h2>
         <div className="mt-12 grid gap-10 md:grid-cols-3">
-          {([["b1t", "b1"], ["b2t", "b2"], ["b3t", "b3"]] as const).map(([title, body]) => (
+          {(
+            [
+              ["b1t", "b1"],
+              ["b2t", "b2"],
+              ["b3t", "b3"],
+            ] as const
+          ).map(([title, body]) => (
             <div key={title} className="border-t-2 border-fg pt-5">
               <h3 className="text-xl">{t(`landing.human.${title}`)}</h3>
               <p className="mt-3 text-muted">{t(`landing.human.${body}`)}</p>
@@ -217,8 +285,12 @@ export default async function Home() {
             <p className="mt-3 text-[#F5EFE4]/75">{t("landing.give.body")}</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/contribute?tab=name" className="btn btn-gold">{t("landing.give.name")}</Link>
-            <Link href="/contribute" className="btn btn-ghost">{t("landing.give.record")}</Link>
+            <Link href="/contribute?tab=name" className="btn btn-gold">
+              {t("landing.give.name")}
+            </Link>
+            <Link href="/contribute" className="btn btn-ghost">
+              {t("landing.give.record")}
+            </Link>
           </div>
         </div>
       </section>

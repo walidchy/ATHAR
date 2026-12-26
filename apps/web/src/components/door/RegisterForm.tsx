@@ -55,7 +55,13 @@ export function RegisterForm({ next, mail }: { next: string; mail: boolean }) {
     setBusy(true);
     setError("");
     try {
-      await api.post("/auth/register", { full_name: name.trim(), email: email.trim(), password, language: locale, is_artisan: artisan });
+      await api.post("/auth/register", {
+        full_name: name.trim(),
+        email: email.trim(),
+        password,
+        language: locale,
+        is_artisan: artisan,
+      });
       await refresh();
       toast(t(mail ? "auth.register.doneMail" : "auth.register.doneNoMail"));
       router.replace(next);
@@ -69,35 +75,88 @@ export function RegisterForm({ next, mail }: { next: string; mail: boolean }) {
   const link = "font-semibold underline underline-offset-4";
   return (
     <>
-      <form onSubmit={submit} noValidate className="space-y-5" aria-describedby={error ? "register-problem" : undefined}>
+      <form
+        onSubmit={submit}
+        noValidate
+        className="space-y-5"
+        aria-describedby={error ? "register-problem" : undefined}
+      >
         <Field id="name" label={t("auth.field.name")} help={t("auth.field.nameHelp")} error={wrong.name}>
-          <input id="name" name="name" className="field" autoComplete="name" required maxLength={120} value={name} onChange={(e) => edit("name", setName)(e.target.value)}
-            aria-invalid={wrong.name ? true : undefined} aria-describedby={wrong.name ? "name-error" : "name-help"} />
+          <input
+            id="name"
+            name="name"
+            className="field"
+            autoComplete="name"
+            required
+            maxLength={120}
+            value={name}
+            onChange={(e) => edit("name", setName)(e.target.value)}
+            aria-invalid={wrong.name ? true : undefined}
+            aria-describedby={wrong.name ? "name-error" : "name-help"}
+          />
         </Field>
         <Field id="email" label={t("auth.field.email")} error={wrong.email}>
-          <input id="email" name="email" type="email" inputMode="email" autoComplete="email" dir="ltr" className="field" required maxLength={254} value={email}
-            onChange={(e) => edit("email", setEmail)(e.target.value)} aria-invalid={wrong.email ? true : undefined} aria-describedby={wrong.email ? "email-error" : undefined} />
+          <input
+            id="email"
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            dir="ltr"
+            className="field"
+            required
+            maxLength={254}
+            value={email}
+            onChange={(e) => edit("email", setEmail)(e.target.value)}
+            aria-invalid={wrong.email ? true : undefined}
+            aria-describedby={wrong.email ? "email-error" : undefined}
+          />
         </Field>
-        <PasswordField id="password" label={t("auth.field.password")} value={password} onChange={edit("password", setPassword)} fresh error={wrong.password} />
+        <PasswordField
+          id="password"
+          label={t("auth.field.password")}
+          value={password}
+          onChange={edit("password", setPassword)}
+          fresh
+          error={wrong.password}
+        />
         <label className="flex cursor-pointer items-start gap-3 border border-line p-3">
-          <input type="checkbox" className="mt-1 h-4 w-4 shrink-0" checked={artisan} onChange={(e) => setArtisan(e.target.checked)} style={{ accentColor: "var(--env-accent)" }} />
+          <input
+            type="checkbox"
+            className="mt-1 h-4 w-4 shrink-0"
+            checked={artisan}
+            onChange={(e) => setArtisan(e.target.checked)}
+            style={{ accentColor: "var(--env-accent)" }}
+          />
           <span>
             <span className="block font-semibold">{t("auth.register.artisan")}</span>
             <span className="block text-sm text-muted">{t("auth.register.artisanHelp")}</span>
           </span>
         </label>
         <Problem id="register-problem">{error}</Problem>
-        <button className="btn" disabled={busy}>{busy ? t("auth.register.busy") : t("auth.register.submit")}</button>
+        <button className="btn" disabled={busy}>
+          {busy ? t("auth.register.busy") : t("auth.register.submit")}
+        </button>
         <p className="text-sm text-muted">
           {weave(t("auth.register.rules"), {
-            terms: <Link href="/terms" className={link}>{t("auth.register.terms")}</Link>,
-            privacy: <Link href="/privacy" className={link}>{t("auth.register.privacy")}</Link>,
+            terms: (
+              <Link href="/terms" className={link}>
+                {t("auth.register.terms")}
+              </Link>
+            ),
+            privacy: (
+              <Link href="/privacy" className={link}>
+                {t("auth.register.privacy")}
+              </Link>
+            ),
           })}
         </p>
       </form>
       <p className="mt-8 border-t border-line pt-5 text-sm">
         <span className="text-muted">{t("auth.register.have")}</span>{" "}
-        <Link href={signInHref(next)} className={link}>{t("nav.signIn")}</Link>
+        <Link href={signInHref(next)} className={link}>
+          {t("nav.signIn")}
+        </Link>
       </p>
     </>
   );

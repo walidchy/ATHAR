@@ -34,7 +34,8 @@ describe("where signing in may lead", () => {
   });
 
   it("never sends a visitor back to the door they just came through", () => {
-    for (const page of ["/login", "/login?next=/crafts", "/register", "/forgot-password", "/reset-password#abc"]) expect(safeNext(page)).toBe(HOME);
+    for (const page of ["/login", "/login?next=/crafts", "/register", "/forgot-password", "/reset-password#abc"])
+      expect(safeNext(page)).toBe(HOME);
     // a page whose name only starts like one of the door's is an ordinary page
     expect(safeNext("/login-help")).toBe("/login-help");
     // confirming an address is where a signed-in visitor asks for a new link
@@ -48,7 +49,9 @@ describe("where signing in may lead", () => {
 
 describe("the address that brings a visitor back", () => {
   it("carries the page to return to", () => {
-    expect(signInHref("/workshops/zellige?challenge=swirl")).toBe("/login?next=%2Fworkshops%2Fzellige%3Fchallenge%3Dswirl");
+    expect(signInHref("/workshops/zellige?challenge=swirl")).toBe(
+      "/login?next=%2Fworkshops%2Fzellige%3Fchallenge%3Dswirl",
+    );
     expect(signInHref("/crafts", "register")).toBe("/register?next=%2Fcrafts");
   });
 
@@ -87,10 +90,20 @@ describe("the token of a single-use link", () => {
 
 describe("a slip of the hand in an address", () => {
   it("lets ordinary addresses through", () => {
-    for (const email of ["learner@athar.example", " fatima.zahra+atelier@example.ma ", "a@b.co"]) expect(looksLikeEmail(email)).toBe(true);
+    for (const email of ["learner@athar.example", " fatima.zahra+atelier@example.ma ", "a@b.co"])
+      expect(looksLikeEmail(email)).toBe(true);
   });
 
   it("catches what cannot be an address", () => {
-    for (const email of ["", "learner", "learner@", "@athar.example", "learner@athar", "lear ner@athar.example", "learner@@athar.example"]) expect(looksLikeEmail(email)).toBe(false);
+    for (const email of [
+      "",
+      "learner",
+      "learner@",
+      "@athar.example",
+      "learner@athar",
+      "lear ner@athar.example",
+      "learner@@athar.example",
+    ])
+      expect(looksLikeEmail(email)).toBe(false);
   });
 });

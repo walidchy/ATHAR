@@ -13,9 +13,12 @@ export const MOST_PICKS = 240;
 export const MOST_THREADS = 96;
 const SHAFTS = 16;
 
-const own = (object: object, key: unknown): key is string => typeof key === "string" && Object.prototype.hasOwnProperty.call(object, key);
-const real = (value: unknown, most: number): value is number => typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= most;
-const whole = (value: unknown, below: number): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0 && value < below;
+const own = (object: object, key: unknown): key is string =>
+  typeof key === "string" && Object.prototype.hasOwnProperty.call(object, key);
+const real = (value: unknown, most: number): value is number =>
+  typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= most;
+const whole = (value: unknown, below: number): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0 && value < below;
 const round = (value: number) => String(Math.round(value * 1000) / 1000);
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -38,14 +41,19 @@ export function panelOf(state: unknown): PanelPicture | null {
     if (!tile || !own(SHAPES, tile.shape) || !own(GLAZES, tile.glaze)) continue;
     if (!real(tile.x, 400) || !real(tile.y, 400) || !real(tile.r, 64) || !Number.isInteger(tile.r)) continue;
     // the bench draws y upwards, a picture draws it downwards
-    const corners = tilePolygon({ shape: tile.shape as ShapeId, x: tile.x, y: tile.y, r: tile.r }).map(([x, y]) => [x, -y] as const);
+    const corners = tilePolygon({ shape: tile.shape as ShapeId, x: tile.x, y: tile.y, r: tile.r }).map(
+      ([x, y]) => [x, -y] as const,
+    );
     for (const [x, y] of corners) {
       if (x < minX) minX = x;
       if (y < minY) minY = y;
       if (x > maxX) maxX = x;
       if (y > maxY) maxY = y;
     }
-    drawn.push({ points: corners.map(([x, y]) => `${round(x)},${round(y)}`).join(" "), fill: GLAZES[tile.glaze as GlazeId].hex });
+    drawn.push({
+      points: corners.map(([x, y]) => `${round(x)},${round(y)}`).join(" "),
+      fill: GLAZES[tile.glaze as GlazeId].hex,
+    });
   }
   if (drawn.length === 0) return null;
   const room = 0.5;
@@ -67,7 +75,9 @@ export interface ClothPicture {
 }
 
 const numbers = (value: unknown, most: number, below: number): number[] | null =>
-  Array.isArray(value) && value.length > 0 && value.length <= most && value.every((item) => whole(item, below)) ? (value as number[]) : null;
+  Array.isArray(value) && value.length > 0 && value.length <= most && value.every((item) => whole(item, below))
+    ? (value as number[])
+    : null;
 
 /**
  * A cloth as it was kept. On the open loom the weaver chose the threading and the tie-up, so they come with the
@@ -83,11 +93,15 @@ export function clothOf(state: unknown, challenge: string, loom: LoomRef | undef
   const picks: { t: number; y: string }[] = [];
   for (const raw of work.picks.slice(0, MOST_PICKS)) {
     const pick = raw as { t?: unknown; y?: unknown } | null;
-    if (!pick || !whole(pick.t, tieup.length) || !own(loom.yarns, pick.y) || !HEX.test(loom.yarns[pick.y].hex)) continue;
+    if (!pick || !whole(pick.t, tieup.length) || !own(loom.yarns, pick.y) || !HEX.test(loom.yarns[pick.y].hex))
+      continue;
     picks.push({ t: pick.t, y: pick.y });
   }
   if (picks.length === 0) return null;
-  const rows = drawdown(threading, tieup, picks).map((row, i) => ({ colour: loom.yarns[picks[i].y].hex, up: row.map((cell) => cell === 1) }));
+  const rows = drawdown(threading, tieup, picks).map((row, i) => ({
+    colour: loom.yarns[picks[i].y].hex,
+    up: row.map((cell) => cell === 1),
+  }));
   return { threads: threading.length, rows: rows.reverse() };
 }
 
@@ -101,7 +115,13 @@ export function loomRef(definition: unknown): LoomRef | undefined {
   }
   const challenges: LoomRef["challenges"] = {};
   for (const raw of def.challenges as ({ id?: unknown; threading?: unknown; tieup?: unknown } | null)[]) {
-    if (raw && typeof raw.id === "string" && raw.id !== "__proto__" && Array.isArray(raw.threading) && Array.isArray(raw.tieup)) {
+    if (
+      raw &&
+      typeof raw.id === "string" &&
+      raw.id !== "__proto__" &&
+      Array.isArray(raw.threading) &&
+      Array.isArray(raw.tieup)
+    ) {
       challenges[raw.id] = { threading: raw.threading as number[], tieup: raw.tieup as number[] };
     }
   }

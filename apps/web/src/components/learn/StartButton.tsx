@@ -13,7 +13,17 @@ import { lessonHref } from "@/lib/learn";
  * Opens the lesson a learner should read next. The first time a signed-in learner starts a
  * course it is written down, so the course shows on their wall before any lesson is finished.
  */
-export function StartButton({ course, lesson, label, enrol }: { course: string; lesson: string; label: string; enrol: boolean }) {
+export function StartButton({
+  course,
+  lesson,
+  label,
+  enrol,
+}: {
+  course: string;
+  lesson: string;
+  label: string;
+  enrol: boolean;
+}) {
   const { t } = useT();
   const router = useRouter();
   const toast = useToast();
@@ -21,7 +31,13 @@ export function StartButton({ course, lesson, label, enrol }: { course: string; 
   const href = lessonHref(course, lesson);
   const arrow = <ArrowRight size={17} aria-hidden="true" className="rtl:rotate-180" />;
 
-  if (!enrol) return <Link href={href} className="btn btn-env w-full justify-center">{label}{arrow}</Link>;
+  if (!enrol)
+    return (
+      <Link href={href} className="btn btn-env w-full justify-center">
+        {label}
+        {arrow}
+      </Link>
+    );
   const start = async () => {
     setBusy(true);
     try {
@@ -34,5 +50,10 @@ export function StartButton({ course, lesson, label, enrol }: { course: string; 
       setBusy(false);
     }
   };
-  return <button type="button" className="btn btn-env w-full justify-center" onClick={start} disabled={busy}>{label}{arrow}</button>;
+  return (
+    <button type="button" className="btn btn-env w-full justify-center" onClick={start} disabled={busy}>
+      {label}
+      {arrow}
+    </button>
+  );
 }

@@ -6,7 +6,9 @@ export async function Offline() {
   const { t } = await getI18n();
   return (
     <div className="wrap-narrow py-20">
-      <Notice tone="warn" title={t("state.failed")}>{t("state.offline")}</Notice>
+      <Notice tone="warn" title={t("state.failed")}>
+        {t("state.offline")}
+      </Notice>
     </div>
   );
 }

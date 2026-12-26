@@ -19,7 +19,12 @@ export interface WallCraft {
 
 const lin = hexToLinear;
 const TILE = { ivory: lin("#EFE6D2"), pearl: lin("#DCE5D5"), black: lin("#251C20"), sand: lin("#E3CDA6") };
-const HEART: Record<Level, Rgb> = { named: lin("#A65C39"), sourced: lin("#D48E27"), recorded: lin("#1C4F9C"), taught: lin("#1B6A54") };
+const HEART: Record<Level, Rgb> = {
+  named: lin("#A65C39"),
+  sourced: lin("#D48E27"),
+  recorded: lin("#1C4F9C"),
+  taught: lin("#1B6A54"),
+};
 const FOV_HALF = Math.tan(0.3);
 
 /** Spread the crafts over the wall so the glazed ones are not all in one corner. */
@@ -61,7 +66,13 @@ export function WallHero({ crafts }: { crafts: WallCraft[] }) {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frame = 0;
     let layout = { cols: 0, rows: 0, at: new Map<string, WallCraft>() };
-    const view: WallView = { eye: [0, 0, 40], target: [0, 0, 0], lamp: [0, 0, 6], flip: still ? 2 : 0, hover: { x: 0, y: 0, strength: 0, radius: 3.4 } };
+    const view: WallView = {
+      eye: [0, 0, 40],
+      target: [0, 0, 0],
+      lamp: [0, 0, 6],
+      flip: still ? 2 : 0,
+      hover: { x: 0, y: 0, strength: 0, radius: 3.4 },
+    };
     let hoverGoal = 0;
     let started = 0;
 
@@ -78,11 +89,18 @@ export function WallHero({ crafts }: { crafts: WallCraft[] }) {
             rows: [0, rows - 1],
             style: (i, j) => {
               const craft = at.get(`${i},${j}`);
-              return { heart: craft ? HEART[craft.level] : TILE.ivory, raw: craft?.level === "named", point: TILE.ivory, almond: TILE.black, saft: [TILE.pearl, TILE.sand] };
+              return {
+                heart: craft ? HEART[craft.level] : TILE.ivory,
+                raw: craft?.level === "named",
+                point: TILE.ivory,
+                almond: TILE.black,
+                saft: [TILE.pearl, TILE.sand],
+              };
             },
             // a place with no craft keeps its bare plaster: the wall is not finished
             laid: (x, y, role) => role !== "heart" || at.has(`${Math.round(x / PITCH)},${Math.round(y / PITCH)}`),
-            delay: (x, y) => Math.max(0, Math.min(0.8, ((rtl ? span - x : x) / span) * 0.62 + (y / (rows * PITCH)) * 0.18)),
+            delay: (x, y) =>
+              Math.max(0, Math.min(0.8, ((rtl ? span - x : x) / span) * 0.62 + (y / (rows * PITCH)) * 0.18)),
           }),
         );
         const drafted: [number, number][] = [];
@@ -120,7 +138,9 @@ export function WallHero({ crafts }: { crafts: WallCraft[] }) {
       renderer.render(view);
       if (again) frame = requestAnimationFrame(paint);
     };
-    const ask = () => { if (!frame) frame = requestAnimationFrame(paint); };
+    const ask = () => {
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
 
     const fit = () => {
       renderer.resize(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -136,7 +156,8 @@ export function WallHero({ crafts }: { crafts: WallCraft[] }) {
       const [wx, wy] = renderer.unproject(e.clientX - box.left, e.clientY - box.top, view);
       const i = Math.round(wx / PITCH);
       const j = Math.round(wy / PITCH);
-      const inside = i >= 0 && j >= 0 && i < layout.cols && j < layout.rows && Math.hypot(wx - i * PITCH, wy - j * PITCH) < 1.35;
+      const inside =
+        i >= 0 && j >= 0 && i < layout.cols && j < layout.rows && Math.hypot(wx - i * PITCH, wy - j * PITCH) < 1.35;
       return { wx, wy, i, j, inside };
     };
     const move = (e: PointerEvent) => {
@@ -155,7 +176,12 @@ export function WallHero({ crafts }: { crafts: WallCraft[] }) {
       }
       ask();
     };
-    const leave = () => { hoverGoal = 0; el.style.cursor = ""; setTip(null); ask(); };
+    const leave = () => {
+      hoverGoal = 0;
+      el.style.cursor = "";
+      setTip(null);
+      ask();
+    };
     const click = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return; // on touch the label that appears is the link
       const { i, j, inside } = cellAt(e);
@@ -164,7 +190,10 @@ export function WallHero({ crafts }: { crafts: WallCraft[] }) {
       router.push(craft ? `/crafts/${craft.slug}` : "/contribute");
     };
     // a weak machine can take the drawing surface back: the plain stars take over
-    const lost = (e: Event) => { e.preventDefault(); setSupported(false); };
+    const lost = (e: Event) => {
+      e.preventDefault();
+      setSupported(false);
+    };
     el.addEventListener("webglcontextlost", lost);
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerdown", move);
@@ -199,17 +228,26 @@ export function WallHero({ crafts }: { crafts: WallCraft[] }) {
 
   return (
     <>
-      <canvas ref={canvas} className="block h-full w-full touch-pan-y" role="img" aria-label={t("landing.hero.wallLabel")} />
+      <canvas
+        ref={canvas}
+        className="block h-full w-full touch-pan-y"
+        role="img"
+        aria-label={t("landing.hero.wallLabel")}
+      />
       {tip && (
-        <Link href={tip.craft ? `/crafts/${tip.craft.slug}` : "/contribute"} tabIndex={-1}
+        <Link
+          href={tip.craft ? `/crafts/${tip.craft.slug}` : "/contribute"}
+          tabIndex={-1}
           className="cut cut-sm absolute z-10 max-w-60 -translate-x-1/2 -translate-y-full bg-[#201B15] px-3 py-2 text-sm text-[#F5EFE4] shadow-xl"
-          style={{ left: tip.x, top: tip.y }}>
+          style={{ left: tip.x, top: tip.y }}
+        >
           {tip.craft ? (
             <>
               <span className="block font-semibold">{tip.craft.name}</span>
               <span className="flex items-center gap-1.5 text-xs opacity-80">
                 <LevelStar level={tip.craft.level} size={12} onDark />
-                {t(`level.${tip.craft.level}`)}{tip.craft.place ? ` · ${tip.craft.place}` : ""}
+                {t(`level.${tip.craft.level}`)}
+                {tip.craft.place ? ` · ${tip.craft.place}` : ""}
               </span>
             </>
           ) : (
@@ -220,7 +258,11 @@ export function WallHero({ crafts }: { crafts: WallCraft[] }) {
       {/* the same wall for people who do not use a pointer */}
       <ul className="sr-only" aria-label={t("landing.hero.listLabel")}>
         {sorted.map((c) => (
-          <li key={c.slug}><Link href={`/crafts/${c.slug}`}>{c.name}, {t(`level.${c.level}`)}</Link></li>
+          <li key={c.slug}>
+            <Link href={`/crafts/${c.slug}`}>
+              {c.name}, {t(`level.${c.level}`)}
+            </Link>
+          </li>
         ))}
       </ul>
     </>

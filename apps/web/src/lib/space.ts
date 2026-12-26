@@ -47,19 +47,32 @@ export function runs(pieces: readonly WallPiece[]): CraftRun[] {
 
 export const laidOrder = (pieces: readonly WallPiece[]): WallPiece[] => runs(pieces).flatMap((run) => run.pieces);
 
-export interface WallCount { total: number; done: number; lessons: [number, number]; exercises: [number, number] }
+export interface WallCount {
+  total: number;
+  done: number;
+  lessons: [number, number];
+  exercises: [number, number];
+}
 
 export function countWall(pieces: readonly WallPiece[]): WallCount {
   const of = (kind: WallPiece["kind"]): [number, number] => {
     const mine = pieces.filter((p) => p.kind === kind);
     return [mine.filter((p) => p.done).length, mine.length];
   };
-  return { total: pieces.length, done: pieces.filter((p) => p.done).length, lessons: of("lesson"), exercises: of("challenge") };
+  return {
+    total: pieces.length,
+    done: pieces.filter((p) => p.done).length,
+    lessons: of("lesson"),
+    exercises: of("challenge"),
+  };
 }
 
 /** The pieces proved last, newest first. */
 export function lately(pieces: readonly WallPiece[], most = 3): WallPiece[] {
-  return pieces.filter((p) => p.done && p.at).sort((a, b) => (a.at! < b.at! ? 1 : a.at! > b.at! ? -1 : 0)).slice(0, most);
+  return pieces
+    .filter((p) => p.done && p.at)
+    .sort((a, b) => (a.at! < b.at! ? 1 : a.at! > b.at! ? -1 : 0))
+    .slice(0, most);
 }
 
 // --------------------------------------------------------------------- advice
@@ -77,7 +90,8 @@ export interface Advice {
 export const ADVICE = ["weak_skill", "continue", "unfinished_challenge", "new_course"] as const;
 
 /** An unknown reason is still shown, as plain advice: the page never drops what the server recommends. */
-export const adviceKind = (reason: string): Advice["reason"] | "other" => ((ADVICE as readonly string[]).includes(reason) ? (reason as Advice["reason"]) : "other");
+export const adviceKind = (reason: string): Advice["reason"] | "other" =>
+  (ADVICE as readonly string[]).includes(reason) ? (reason as Advice["reason"]) : "other";
 
 // -------------------------------------------------------------------- courses
 
@@ -118,12 +132,24 @@ export interface SkillRow {
   mistakes: { text: string; remedy: string }[];
 }
 
-export interface SkillGroup { craft: string; name: string; skills: SkillRow[]; solid: number; growing: number }
+export interface SkillGroup {
+  craft: string;
+  name: string;
+  skills: SkillRow[];
+  solid: number;
+  growing: number;
+}
 
 export function skillGroups(skills: readonly SkillRow[]): SkillGroup[] {
   const out = new Map<string, SkillGroup>();
   for (const skill of skills) {
-    const group = out.get(skill.craft_slug) ?? { craft: skill.craft_slug, name: skill.craft_name, skills: [], solid: 0, growing: 0 };
+    const group = out.get(skill.craft_slug) ?? {
+      craft: skill.craft_slug,
+      name: skill.craft_name,
+      skills: [],
+      solid: 0,
+      growing: 0,
+    };
     group.skills.push(skill);
     if (skill.state === "solid") group.solid++;
     else if (skill.state === "growing") group.growing++;
@@ -135,11 +161,16 @@ export function skillGroups(skills: readonly SkillRow[]): SkillGroup[] {
 
 // ---------------------------------------------------------------------- board
 
-export interface Earned { code: string; earned_at: string | null }
+export interface Earned {
+  code: string;
+  earned_at: string | null;
+}
 
 /** The exercise a milestone is named after, as a bench and an exercise of it. */
 const MARK_EXERCISE: Record<string, readonly [string, string]> = {
-  first_star: ["zellige", "almond-ring"], first_cloth: ["loom", "plain-weave"], first_joint: ["woodworking", "stool"],
+  first_star: ["zellige", "almond-ring"],
+  first_cloth: ["loom", "plain-weave"],
+  first_joint: ["woodworking", "stool"],
 };
 const MARK_RULE = ["course_finished", "curious", "keeper"] as const;
 
@@ -206,7 +237,8 @@ export function standing(items: readonly PathItem[]): PathStanding {
   const done = items.filter((item) => item.done).length;
   const index = items.findIndex((item) => !item.done);
   return {
-    done, total: items.length,
+    done,
+    total: items.length,
     minutes: items.reduce((sum, item) => sum + (item.minutes || 0), 0),
     left: items.reduce((sum, item) => sum + (item.done ? 0 : item.minutes || 0), 0),
     next: index === -1 ? null : items[index],
@@ -235,7 +267,12 @@ export interface Profile {
   created_at: string;
 }
 
-export interface SessionRow { id: string; user_agent: string; created_at: string; current: boolean }
+export interface SessionRow {
+  id: string;
+  user_agent: string;
+  created_at: string;
+  current: boolean;
+}
 
 export const BIO_MAX = 600;
 export const INTERESTS_MAX = 12;
@@ -259,10 +296,28 @@ export function interestsFrom(text: string): string[] {
 /** A browser as people name it, from what it sent when the session was opened. Unknown ones are shown as sent. */
 export function device(agent: string): { browser: string; system: string } {
   const text = agent || "";
-  const browser = /Edg\//.test(text) ? "Edge" : /OPR\/|Opera/.test(text) ? "Opera" : /Firefox\//.test(text) ? "Firefox"
-    : /Chrome\//.test(text) ? "Chrome" : /Safari\//.test(text) ? "Safari" : "";
-  const system = /Windows/.test(text) ? "Windows" : /Android/.test(text) ? "Android" : /iPhone|iPad|iOS/.test(text) ? "iOS"
-    : /Mac OS X|Macintosh/.test(text) ? "macOS" : /Linux/.test(text) ? "Linux" : "";
+  const browser = /Edg\//.test(text)
+    ? "Edge"
+    : /OPR\/|Opera/.test(text)
+      ? "Opera"
+      : /Firefox\//.test(text)
+        ? "Firefox"
+        : /Chrome\//.test(text)
+          ? "Chrome"
+          : /Safari\//.test(text)
+            ? "Safari"
+            : "";
+  const system = /Windows/.test(text)
+    ? "Windows"
+    : /Android/.test(text)
+      ? "Android"
+      : /iPhone|iPad|iOS/.test(text)
+        ? "iOS"
+        : /Mac OS X|Macintosh/.test(text)
+          ? "macOS"
+          : /Linux/.test(text)
+            ? "Linux"
+            : "";
   return { browser, system };
 }
 
@@ -287,7 +342,13 @@ export interface KeptPiece {
   state?: Record<string, unknown>;
 }
 
-export interface SavedItem { id: string; item_type: "craft" | "course" | "lesson" | "workshop"; item_id: string; title: string; href: string }
+export interface SavedItem {
+  id: string;
+  item_type: "craft" | "course" | "lesson" | "workshop";
+  item_id: string;
+  title: string;
+  href: string;
+}
 
 /** A conversation with the mentor, as the list of earlier ones gives it. */
 export interface Talk {
@@ -300,4 +361,12 @@ export interface Talk {
   lesson: { title: string; href: string } | null;
 }
 
-export interface NoteRow { id: string; lesson_id: string; content: string; at_seconds: number | null; updated_at: string; lesson_title: string; href: string }
+export interface NoteRow {
+  id: string;
+  lesson_id: string;
+  content: string;
+  at_seconds: number | null;
+  updated_at: string;
+  lesson_title: string;
+  href: string;
+}

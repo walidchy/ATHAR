@@ -12,7 +12,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function WorkshopsPage() {
-  const [{ t }, shops, atlas] = await Promise.all([getI18n(), serverApi<WorkshopCard[]>("/workshops"), serverApi<Atlas>("/atlas")]);
+  const [{ t }, shops, atlas] = await Promise.all([
+    getI18n(),
+    serverApi<WorkshopCard[]>("/workshops"),
+    serverApi<Atlas>("/atlas"),
+  ]);
   if (!shops || !atlas) return <Offline />;
   const crafts = new Map(atlas.crafts.map((c) => [c.id, c]));
   return (
@@ -35,18 +39,40 @@ export default async function WorkshopsPage() {
           return (
             <li key={shop.id} className="panel flex flex-col">
               <Link href={`/workshops/${shop.slug}`} className="group block focus-visible:outline-offset-4">
-                {craft ? <EnvPanel env={craft.environment} className="flex min-h-[11rem] flex-col p-6" strength={0.32}>{card}</EnvPanel> : <div className="flex min-h-[11rem] flex-col bg-[var(--fg)] p-6 text-[var(--bg)]">{card}</div>}
+                {craft ? (
+                  <EnvPanel env={craft.environment} className="flex min-h-[11rem] flex-col p-6" strength={0.32}>
+                    {card}
+                  </EnvPanel>
+                ) : (
+                  <div className="flex min-h-[11rem] flex-col bg-[var(--fg)] p-6 text-[var(--bg)]">{card}</div>
+                )}
               </Link>
               <div className="flex flex-1 flex-col p-6">
                 <p>{shop.description}</p>
                 <ul className="mt-4 flex flex-wrap gap-1.5 text-sm">
                   <li className="chip">{t("unit.exercises", { n: shop.challenge_count ?? 0 })}</li>
-                  {levels.map((level) => <li key={level} className="chip">{t(`difficulty.${level}` as "difficulty.beginner")}</li>)}
-                  {shop.kind === "process" && <li className="chip"><Film size={13} aria-hidden="true" className="me-1 inline" />{t("studio.fromRecording")}</li>}
+                  {levels.map((level) => (
+                    <li key={level} className="chip">
+                      {t(`difficulty.${level}` as "difficulty.beginner")}
+                    </li>
+                  ))}
+                  {shop.kind === "process" && (
+                    <li className="chip">
+                      <Film size={13} aria-hidden="true" className="me-1 inline" />
+                      {t("studio.fromRecording")}
+                    </li>
+                  )}
                 </ul>
-                <p className="mt-4 text-sm text-muted"><span className="font-semibold text-fg">{t("studio.cannot")}.</span> {shop.limitation}</p>
-                <Link href={`/workshops/${shop.slug}`} className="btn mt-6 self-start" style={craft ? { background: craft.environment.accent, color: "#fff" } : undefined}>
-                  {t("studio.enter")}<ArrowRight size={16} aria-hidden="true" className="rtl:rotate-180" />
+                <p className="mt-4 text-sm text-muted">
+                  <span className="font-semibold text-fg">{t("studio.cannot")}.</span> {shop.limitation}
+                </p>
+                <Link
+                  href={`/workshops/${shop.slug}`}
+                  className="btn mt-6 self-start"
+                  style={craft ? { background: craft.environment.accent, color: "#fff" } : undefined}
+                >
+                  {t("studio.enter")}
+                  <ArrowRight size={16} aria-hidden="true" className="rtl:rotate-180" />
                 </Link>
               </div>
             </li>

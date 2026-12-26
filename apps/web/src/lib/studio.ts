@@ -16,7 +16,13 @@ export interface StudioChallenge {
   [key: string]: unknown;
 }
 
-export interface Criterion { id: string; weight: number; earned: number; ok: boolean; data: Record<string, unknown> }
+export interface Criterion {
+  id: string;
+  weight: number;
+  earned: number;
+  ok: boolean;
+  data: Record<string, unknown>;
+}
 
 /** What an engine measured. Nothing in the studio decides a result by itself. */
 export interface Verdict {
@@ -31,7 +37,16 @@ export interface Verdict {
 }
 
 /** One line of a verdict, put into words by the coach. */
-export interface Finding { criterion: string | null; label: string; required: boolean; lost: number; key: string; text: string; fix?: string; move?: number }
+export interface Finding {
+  criterion: string | null;
+  label: string;
+  required: boolean;
+  lost: number;
+  key: string;
+  text: string;
+  fix?: string;
+  move?: number;
+}
 
 export interface Coaching {
   summary: string;
@@ -42,9 +57,21 @@ export interface Coaching {
 }
 
 export type Reading = Coaching & { verdict: Verdict };
-export type Checked = Verdict & { saved: boolean; best_score?: number; attempts?: number; earned: string[]; coach: Coaching };
+export type Checked = Verdict & {
+  saved: boolean;
+  best_score?: number;
+  attempts?: number;
+  earned: string[];
+  coach: Coaching;
+};
 
-export interface Session { state: Record<string, unknown> | null; best_score: number; passed: boolean; attempts: number; hints_used: number }
+export interface Session {
+  state: Record<string, unknown> | null;
+  best_score: number;
+  passed: boolean;
+  attempts: number;
+  hints_used: number;
+}
 
 export interface ProjectBrief {
   slug: string;

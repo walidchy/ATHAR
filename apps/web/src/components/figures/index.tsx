@@ -7,9 +7,20 @@ import { Cell, Family, Khatam, Layers, Symmetry, Vertex } from "./zellige";
 
 /** The figures a lesson can name. A lesson is written once; its figure is drawn here. */
 const FIGURES: Record<string, ComponentType> = {
-  khatam: Khatam, family: Family, vertex: Vertex, symmetry: Symmetry, layers: Layers, cell: Cell,
-  moisture: Moisture, tenon: Tenon, diagonals: Diagonals, closing: Closing,
-  crossing: Crossing, walking: Walking, stumble: Stumble, point: PointTwill,
+  khatam: Khatam,
+  family: Family,
+  vertex: Vertex,
+  symmetry: Symmetry,
+  layers: Layers,
+  cell: Cell,
+  moisture: Moisture,
+  tenon: Tenon,
+  diagonals: Diagonals,
+  closing: Closing,
+  crossing: Crossing,
+  walking: Walking,
+  stumble: Stumble,
+  point: PointTwill,
 };
 
 export const FIGURE_NAMES = Object.keys(FIGURES);

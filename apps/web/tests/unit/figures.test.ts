@@ -1,10 +1,36 @@
 import { describe, expect, it } from "vitest";
 import {
-  FRAME_ORDERS, OAK, PIECES, angleCounts, aroundPoint, canEnter, floats, gap, isPlain, leaning, movement, plain, pointThreading, pointTreadling,
-  round, stepped, stuckAt, stumbled, tenon, treadled, twoSquares, walk, wallStars, type FramePart, type Point,
+  FRAME_ORDERS,
+  OAK,
+  PIECES,
+  angleCounts,
+  aroundPoint,
+  canEnter,
+  floats,
+  gap,
+  isPlain,
+  leaning,
+  movement,
+  plain,
+  pointThreading,
+  pointTreadling,
+  round,
+  stepped,
+  stuckAt,
+  stumbled,
+  tenon,
+  treadled,
+  twoSquares,
+  walk,
+  wallStars,
+  type FramePart,
+  type Point,
 } from "@/lib/figures";
 
-const lengths = (points: Point[]) => points.map((p, i) => Math.hypot(points[(i + 1) % points.length][0] - p[0], points[(i + 1) % points.length][1] - p[1]));
+const lengths = (points: Point[]) =>
+  points.map((p, i) =>
+    Math.hypot(points[(i + 1) % points.length][0] - p[0], points[(i + 1) % points.length][1] - p[1]),
+  );
 
 describe("two squares on one centre", () => {
   it("makes a regular star at 45° and only there", () => {
@@ -56,13 +82,23 @@ describe("the pieces of an eight-fold wall", () => {
   });
 
   it("has the angles a shape of that many sides must have", () => {
-    for (const angles of Object.values(PIECES)) expect(angles.reduce((a, b) => a + b, 0)).toBe((angles.length - 2) * 180);
+    for (const angles of Object.values(PIECES))
+      expect(angles.reduce((a, b) => a + b, 0)).toBe((angles.length - 2) * 180);
   });
 
   it("counts the angles the lesson gives", () => {
-    expect(angleCounts(PIECES.louza)).toEqual([[45, 2], [135, 2]]);
-    expect(angleCounts(PIECES.saft)).toEqual([[90, 2], [135, 4]]);
-    expect(angleCounts(PIECES.khatam)).toEqual([[90, 8], [225, 8]]);
+    expect(angleCounts(PIECES.louza)).toEqual([
+      [45, 2],
+      [135, 2],
+    ]);
+    expect(angleCounts(PIECES.saft)).toEqual([
+      [90, 2],
+      [135, 4],
+    ]);
+    expect(angleCounts(PIECES.khatam)).toEqual([
+      [90, 8],
+      [225, 8],
+    ]);
     expect(angleCounts(PIECES.octagon)).toEqual([[135, 8]]);
   });
 });
@@ -121,7 +157,12 @@ describe("a tenon marked on a rail", () => {
   });
 
   it("always accounts for the whole thickness", () => {
-    for (const [near, far] of [[3, 9], [8, 16], [0, 24], [11.5, 12.5]]) {
+    for (const [near, far] of [
+      [3, 9],
+      [8, 16],
+      [0, 24],
+      [11.5, 12.5],
+    ]) {
       const { tongue, walls } = tenon(24, near, far);
       expect(tongue + walls[0] + walls[1]).toBeCloseTo(24, 9);
     }

@@ -11,7 +11,19 @@ import { signInHref } from "@/lib/door";
 import { cx } from "@/lib/format";
 
 /** Keeps a course or a lesson on the learner's wall. One press saves it, the same press lets it go. */
-export function SaveButton({ kind, id, initial, back, className }: { kind: "course" | "lesson"; id: string; initial: boolean; back: string; className?: string }) {
+export function SaveButton({
+  kind,
+  id,
+  initial,
+  back,
+  className,
+}: {
+  kind: "course" | "lesson";
+  id: string;
+  initial: boolean;
+  back: string;
+  className?: string;
+}) {
   const { user } = useAuth();
   const { t } = useT();
   const toast = useToast();
@@ -20,7 +32,12 @@ export function SaveButton({ kind, id, initial, back, className }: { kind: "cour
   const look = cx("btn btn-ghost btn-sm", className);
 
   if (!user) {
-    return <Link href={signInHref(back)} className={look} title={t("learn.save.signIn")}><Bookmark size={15} aria-hidden="true" />{t("learn.save.save")}</Link>;
+    return (
+      <Link href={signInHref(back)} className={look} title={t("learn.save.signIn")}>
+        <Bookmark size={15} aria-hidden="true" />
+        {t("learn.save.save")}
+      </Link>
+    );
   }
   const toggle = async () => {
     setBusy(true);

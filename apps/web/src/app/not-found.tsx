@@ -9,7 +9,9 @@ export default async function NotFound() {
       <Star size={56} className="text-[var(--level-named)]" />
       <h1 className="mt-6 text-4xl">{t("state.notFound")}</h1>
       <p className="mt-3 text-muted">{t("state.notFoundBody")}</p>
-      <Link href="/" className="btn mt-8">{t("state.goHome")}</Link>
+      <Link href="/" className="btn mt-8">
+        {t("state.goHome")}
+      </Link>
     </div>
   );
 }

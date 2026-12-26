@@ -6,7 +6,10 @@
 export type Point = [number, number];
 
 const RAD = Math.PI / 180;
-const polar = (radius: number, degrees: number): Point => [radius * Math.cos(degrees * RAD), radius * Math.sin(degrees * RAD)];
+const polar = (radius: number, degrees: number): Point => [
+  radius * Math.cos(degrees * RAD),
+  radius * Math.sin(degrees * RAD),
+];
 export const round = (value: number, digits = 1) => Math.round(value * 10 ** digits) / 10 ** digits;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 
@@ -27,7 +30,10 @@ export function twoSquares(turn: number, side = 100) {
     outline.push(polar(a / Math.cos((turn / 2) * RAD), base + 45 + turn / 2));
   }
   // at the two ends of the turn one edge shrinks to nothing: never to "minus nothing"
-  const edges: [number, number] = [Math.max(0, a * (1 - 1 / Math.tan((45 + turn / 2) * RAD))), Math.max(0, a * (1 - Math.tan((turn / 2) * RAD)))];
+  const edges: [number, number] = [
+    Math.max(0, a * (1 - 1 / Math.tan((45 + turn / 2) * RAD))),
+    Math.max(0, a * (1 - Math.tan((turn / 2) * RAD))),
+  ];
   return {
     outline,
     /** The two edge lengths of the outline: eight of each. */
@@ -43,7 +49,9 @@ export function twoSquares(turn: number, side = 100) {
 /** Walks round a shape whose edges all have one length, turning by what each inside angle leaves. */
 export function walk(angles: readonly number[], edge = 1): Point[] {
   const points: Point[] = [];
-  let x = 0, y = 0, heading = 0;
+  let x = 0,
+    y = 0,
+    heading = 0;
   for (const angle of angles) {
     points.push([x, y]);
     x += edge * Math.cos(heading * RAD);
@@ -65,7 +73,9 @@ export type PieceId = keyof typeof PIECES;
 
 /** How far the walk ends from where it began: zero for a shape that closes. */
 export function gap(angles: readonly number[]): number {
-  let x = 0, y = 0, heading = 0;
+  let x = 0,
+    y = 0,
+    heading = 0;
   for (const angle of angles) {
     x += Math.cos(heading * RAD);
     y += Math.sin(heading * RAD);
@@ -84,7 +94,11 @@ export function angleCounts(angles: readonly number[]): [number, number][] {
 /** Corners meeting at one point: what they add up to, and what is left of the full turn. */
 export function aroundPoint(corners: readonly number[]) {
   const sum = corners.reduce((total, corner) => total + corner, 0);
-  return { sum, left: 360 - sum, state: sum === 360 ? ("closed" as const) : sum < 360 ? ("open" as const) : ("over" as const) };
+  return {
+    sum,
+    left: 360 - sum,
+    state: sum === 360 ? ("closed" as const) : sum < 360 ? ("open" as const) : ("over" as const),
+  };
 }
 
 /** A wall of `columns` × `rows` cells, each with a star at its heart and a quarter star at every corner. */
@@ -102,23 +116,34 @@ export const movement = (width: number, ratePercent: number, points: number) => 
 
 /** A tenon marked on a rail: the tongue and the two walls of the mortise that receives it. */
 export function tenon(thickness: number, near: number, far: number) {
-  const first = Math.min(near, far), second = Math.max(near, far);
+  const first = Math.min(near, far),
+    second = Math.max(near, far);
   const tongue = second - first;
   const walls: [number, number] = [first, thickness - second];
   const third = thickness / 3;
   const close = (value: number, target: number) => Math.abs(value - target) <= 0.25;
-  const state = close(tongue, third) && close(walls[0], third) ? ("thirds" as const)
-    : tongue < third * 0.75 ? ("thin" as const)
-    : Math.min(...walls) < third * 0.75 ? ("weakWall" as const)
-    : Math.abs(walls[0] - walls[1]) > 0.5 ? ("offCentre" as const)
-    : ("near" as const);
+  const state =
+    close(tongue, third) && close(walls[0], third)
+      ? ("thirds" as const)
+      : tongue < third * 0.75
+        ? ("thin" as const)
+        : Math.min(...walls) < third * 0.75
+          ? ("weakWall" as const)
+          : Math.abs(walls[0] - walls[1]) > 0.5
+            ? ("offCentre" as const)
+            : ("near" as const);
   return { tongue, walls, third, state };
 }
 
 /** A frame whose top edge was pushed sideways by `push` mm: its sides keep their length, it leans. */
 export function leaning(width: number, height: number, push: number) {
   const rise = Math.sqrt(Math.max(0, height * height - push * push));
-  const corners: Point[] = [[0, 0], [width, 0], [width + push, rise], [push, rise]];
+  const corners: Point[] = [
+    [0, 0],
+    [width, 0],
+    [width + push, rise],
+    [push, rise],
+  ];
   const diagonals: [number, number] = [Math.hypot(width + push, rise), Math.hypot(width - push, rise)];
   return { corners, diagonals, difference: Math.abs(diagonals[0] - diagonals[1]), square: Math.abs(push) < 1e-9 };
 }
@@ -132,21 +157,27 @@ export const FRAME_ORDERS: Record<"round" | "ladders", FramePart[][]> = {
   ladders: [["leg-fl"], ["rail-f"], ["leg-fr"], ["leg-bl"], ["rail-b"], ["leg-br"], ["rail-l", "rail-r"]],
 };
 const RAIL_ENDS: Partial<Record<FramePart, [FramePart, FramePart]>> = {
-  "rail-f": ["leg-fl", "leg-fr"], "rail-r": ["leg-fr", "leg-br"], "rail-b": ["leg-br", "leg-bl"], "rail-l": ["leg-bl", "leg-fl"],
+  "rail-f": ["leg-fl", "leg-fr"],
+  "rail-r": ["leg-fr", "leg-br"],
+  "rail-b": ["leg-br", "leg-bl"],
+  "rail-l": ["leg-bl", "leg-fl"],
 };
 /** Front and back rails run one way, side rails the other. */
-const runs = (part: FramePart) => (part === "rail-f" || part === "rail-b" ? "across" : part === "rail-l" || part === "rail-r" ? "along" : null);
+const runs = (part: FramePart) =>
+  part === "rail-f" || part === "rail-b" ? "across" : part === "rail-l" || part === "rail-r" ? "along" : null;
 
 /** Whether two legs are already held together by the rails in place. */
 function tied(placed: readonly FramePart[], from: FramePart, to: FramePart): boolean {
   const reached = new Set<FramePart>([from]);
-  for (let grew = true; grew; ) {
+  for (let grew = true; grew;) {
     grew = false;
     for (const rail of placed) {
       const pair = RAIL_ENDS[rail];
       if (!pair || !placed.includes(pair[0]) || !placed.includes(pair[1])) continue;
       if (reached.has(pair[0]) !== reached.has(pair[1])) {
-        reached.add(pair[0]); reached.add(pair[1]); grew = true;
+        reached.add(pair[0]);
+        reached.add(pair[1]);
+        grew = true;
       }
     }
   }
@@ -194,7 +225,8 @@ export const treadled = (columns: number, treadles: readonly number[], threading
   treadles.map((t) => Array.from({ length: columns }, (_, c) => mod((threading ? threading[c] : c) - t, 4) < 2));
 
 const longestRun = (line: readonly boolean[], value: boolean) => {
-  let best = 0, run = 0;
+  let best = 0,
+    run = 0;
   for (const cell of line) {
     run = cell === value ? run + 1 : 0;
     if (run > best) best = run;
@@ -206,13 +238,23 @@ const longestRun = (line: readonly boolean[], value: boolean) => {
 export function floats(cloth: Cloth) {
   const columns = cloth[0]?.length ?? 0;
   const weft = Math.max(0, ...cloth.map((row) => longestRun(row, false)));
-  const warp = Math.max(0, ...Array.from({ length: columns }, (_, c) => longestRun(cloth.map((row) => row[c]), true)));
+  const warp = Math.max(
+    0,
+    ...Array.from({ length: columns }, (_, c) =>
+      longestRun(
+        cloth.map((row) => row[c]),
+        true,
+      ),
+    ),
+  );
   return { weft, warp };
 }
 
 /** Plain weave: every crossing is the opposite of its neighbours. */
 export const isPlain = (cloth: Cloth) =>
-  cloth.every((row, r) => row.every((cell, c) => (c === 0 || cell !== row[c - 1]) && (r === 0 || cell !== cloth[r - 1][c])));
+  cloth.every((row, r) =>
+    row.every((cell, c) => (c === 0 || cell !== row[c - 1]) && (r === 0 || cell !== cloth[r - 1][c])),
+  );
 
 /** A straight run of treadles in which one pick was woven twice: the row where the count was lost. */
 export function stumbled(rows: number, wrong: number): number[] {
@@ -222,7 +264,8 @@ export function stumbled(rows: number, wrong: number): number[] {
 }
 
 /** Shafts threaded there and back: 0 1 2 3 2 1 0 1 2 … */
-export const pointThreading = (columns: number): number[] => Array.from({ length: columns }, (_, c) => 3 - Math.abs(mod(c, 6) - 3));
+export const pointThreading = (columns: number): number[] =>
+  Array.from({ length: columns }, (_, c) => 3 - Math.abs(mod(c, 6) - 3));
 
 /**
  * Treadles that climb, turn back at `first`, and (with `second`) turn again as many picks later.
@@ -230,7 +273,8 @@ export const pointThreading = (columns: number): number[] => Array.from({ length
  */
 export function pointTreadling(rows: number, first: number, second: boolean, twice = false): number[] {
   const steps: number[] = [];
-  let value = 0, direction = 1;
+  let value = 0,
+    direction = 1;
   const turns = second ? [first, first * 2] : [first];
   for (let i = 0; steps.length < rows; i++) {
     steps.push(value);

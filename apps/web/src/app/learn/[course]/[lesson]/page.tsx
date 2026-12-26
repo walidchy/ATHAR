@@ -7,7 +7,10 @@ import { Words } from "@/i18n/Words";
 import { HOUSE, startTime, type LessonPage } from "@/lib/learn";
 import { serverRead } from "@/lib/server";
 
-type Props = { params: Promise<{ course: string; lesson: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+type Props = {
+  params: Promise<{ course: string; lesson: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 const read = (course: string, lesson: string, asUser: boolean) =>
   serverRead<LessonPage>(`/courses/${encodeURIComponent(course)}/lessons/${encodeURIComponent(lesson)}`, { asUser });

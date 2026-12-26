@@ -2,11 +2,23 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { startState, type StudioChallenge } from "@/lib/studio";
-import { apart, cutList, mortiseFaces, partsLeft, quarterTurns, solids, tapes, type PartId, type StoolDef, type StoolReport } from "@/lib/wood";
+import {
+  apart,
+  cutList,
+  mortiseFaces,
+  partsLeft,
+  quarterTurns,
+  solids,
+  tapes,
+  type PartId,
+  type StoolDef,
+  type StoolReport,
+} from "@/lib/wood";
 
 const repo = resolve(__dirname, "../../../..");
 const wood = JSON.parse(readFileSync(resolve(repo, "content/simulations/woodworking.json"), "utf8")) as {
-  stool: StoolDef; challenges: { id: string; goal: Record<string, number> }[];
+  stool: StoolDef;
+  challenges: { id: string; goal: Record<string, number> }[];
 };
 const golden = JSON.parse(readFileSync(resolve(repo, "content/simulations/golden/woodworking.json"), "utf8")) as {
   cases: { challenge: string; name: string; state: Record<string, unknown>; report: Record<string, unknown> }[];
@@ -33,12 +45,15 @@ describe("two tapes across a frame", () => {
     }
   });
 
-  it.each(golden.cases.filter((c) => c.challenge === "square-frame").map((c) => [c.name, c] as const))("show what the engine measured: %s", (_, c) => {
-    const lean = typeof c.state.lean === "number" ? c.state.lean : frame.startLean;
-    const [d1, d2] = tapes(frame.width, frame.height, lean);
-    expect(Math.round(d1 * 100) / 100).toBe(c.report.d1);
-    expect(Math.round(d2 * 100) / 100).toBe(c.report.d2);
-  });
+  it.each(golden.cases.filter((c) => c.challenge === "square-frame").map((c) => [c.name, c] as const))(
+    "show what the engine measured: %s",
+    (_, c) => {
+      const lean = typeof c.state.lean === "number" ? c.state.lean : frame.startLean;
+      const [d1, d2] = tapes(frame.width, frame.height, lean);
+      expect(Math.round(d1 * 100) / 100).toBe(c.report.d1);
+      expect(Math.round(d2 * 100) / 100).toBe(c.report.d2);
+    },
+  );
 });
 
 describe("the legs of the stool", () => {
@@ -74,7 +89,8 @@ describe("the legs of the stool", () => {
     expect(a.at[0]).toBeGreaterThan(stool.parts.leg.size[0] / 2);
     expect(b.at[2]).toBeLessThan(-stool.parts.leg.size[2] / 2);
     // both sit at the height of the rails
-    const railHeight = stool.slots.find((s) => s.part === "rail")!.at[1] - stool.slots.find((s) => s.part === "leg")!.at[1];
+    const railHeight =
+      stool.slots.find((s) => s.part === "rail")!.at[1] - stool.slots.find((s) => s.part === "leg")!.at[1];
     expect(a.at[1]).toBe(railHeight);
     expect(b.at[1]).toBe(railHeight);
   });
@@ -96,7 +112,12 @@ describe("the other parts", () => {
     expect(along("rail-f")).toBe(0);
     expect(along("rail-l")).toBe(1);
     expect(along("leg-br")).toBe(2);
-    expect(quarterTurns(stool.slots.find((s) => s.id === "leg-fl")!, 3)).toBe(3);
+    expect(
+      quarterTurns(
+        stool.slots.find((s) => s.id === "leg-fl")!,
+        3,
+      ),
+    ).toBe(3);
   });
 
   it("stay where they are until the stool is drawn apart, then move outwards", () => {
@@ -151,18 +172,22 @@ describe("what is left on the floor", () => {
     expect(partsLeft(stool, [])).toEqual({ leg: 4, rail: 4, stretcher: 2, seat: 1 });
   });
 
-  it.each(golden.cases.filter((c) => c.challenge === "stool").map((c) => [c.name, c] as const))("follows the engine's report: %s", (_, c) => {
-    const report = c.report as unknown as StoolReport;
-    const filled = [...report.placed, ...report.aside];
-    const left = partsLeft(stool, filled);
-    expect(Object.values(left).reduce((a, b) => a + b, 0)).toBe(stool.slots.length - filled.length);
-    for (const n of Object.values(left)) expect(n).toBeGreaterThanOrEqual(0);
-    expect(report.totalJoints).toBe(stool.joints.length);
-  });
+  it.each(golden.cases.filter((c) => c.challenge === "stool").map((c) => [c.name, c] as const))(
+    "follows the engine's report: %s",
+    (_, c) => {
+      const report = c.report as unknown as StoolReport;
+      const filled = [...report.placed, ...report.aside];
+      const left = partsLeft(stool, filled);
+      expect(Object.values(left).reduce((a, b) => a + b, 0)).toBe(stool.slots.length - filled.length);
+      for (const n of Object.values(left)) expect(n).toBeGreaterThanOrEqual(0);
+      expect(report.totalJoints).toBe(stool.joints.length);
+    },
+  );
 });
 
 describe("where a joinery exercise starts", () => {
-  const start = (id: string) => startState("woodworking", wood.challenges.find((c) => c.id === id) as unknown as StudioChallenge);
+  const start = (id: string) =>
+    startState("woodworking", wood.challenges.find((c) => c.id === id) as unknown as StudioChallenge);
 
   it("starts from a gauge that is wrong, a frame that leans, a panel with no room, an empty bench", () => {
     expect(start("mark-tenon")).toEqual({ near: 3, far: 19 });

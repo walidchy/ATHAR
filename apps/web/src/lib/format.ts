@@ -6,7 +6,10 @@ export function formatDate(value: string | number | Date | null | undefined, loc
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat(TAG[locale], withTime ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" }).format(date);
+  return new Intl.DateTimeFormat(
+    TAG[locale],
+    withTime ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" },
+  ).format(date);
 }
 
 /** 75 → "1:15", 3725 → "1:02:05" */

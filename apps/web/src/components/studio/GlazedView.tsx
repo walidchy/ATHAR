@@ -22,7 +22,9 @@ export function GlazedView({ tiles, onClose }: { tiles: readonly Tile[]; onClose
 
   useEffect(() => {
     close.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
@@ -33,7 +35,10 @@ export function GlazedView({ tiles, onClose }: { tiles: readonly Tile[]; onClose
     const night = theme === "dark";
     let renderer: WallRenderer;
     try {
-      renderer = new WallRenderer(el, { ...(night ? NIGHT : DAY), plaster: hexToLinear(night ? "#1F1914" : "#EFE5D3") });
+      renderer = new WallRenderer(el, {
+        ...(night ? NIGHT : DAY),
+        plaster: hexToLinear(night ? "#1F1914" : "#EFE5D3"),
+      });
     } catch {
       setFlat(true);
       return;
@@ -53,7 +58,13 @@ export function GlazedView({ tiles, onClose }: { tiles: readonly Tile[]; onClose
     }));
     renderer.setTiles(wall);
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const view: WallView = { eye: [cx, cy, 20], target: [cx, cy, 0], lamp: [cx + 3, cy + 3, night ? 5 : 7], flip: still ? 2 : 0, hover: { x: cx, y: cy, strength: 0, radius: 3 } };
+    const view: WallView = {
+      eye: [cx, cy, 20],
+      target: [cx, cy, 0],
+      lamp: [cx + 3, cy + 3, night ? 5 : 7],
+      flip: still ? 2 : 0,
+      hover: { x: cx, y: cy, strength: 0, radius: 3 },
+    };
     let frame = 0;
     let alive = true;
     const started = performance.now();
@@ -77,7 +88,10 @@ export function GlazedView({ tiles, onClose }: { tiles: readonly Tile[]; onClose
       const [wx, wy] = renderer.unproject(e.clientX - box.left, e.clientY - box.top, view);
       view.lamp = [wx, wy, night ? 5 : 7];
     };
-    const lost = (e: Event) => { e.preventDefault(); setFlat(true); };
+    const lost = (e: Event) => {
+      e.preventDefault();
+      setFlat(true);
+    };
     el.addEventListener("pointermove", onMove);
     el.addEventListener("webglcontextlost", lost);
     return () => {
@@ -90,20 +104,36 @@ export function GlazedView({ tiles, onClose }: { tiles: readonly Tile[]; onClose
   }, [tiles, theme, flat]);
 
   return (
-    <div className="absolute inset-0 z-20 bg-bg" role="dialog" aria-modal="true" aria-label={t("studio.zellige.reveal")}>
+    <div
+      className="absolute inset-0 z-20 bg-bg"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("studio.zellige.reveal")}
+    >
       {flat ? (
         <div className="grid h-full place-items-center p-10">
           {/* the engine's own drawing of the panel, built here from numbers only */}
-          <div className="max-h-full max-w-full [&>svg]:h-auto [&>svg]:max-h-[70vh] [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: panelSvg(tiles, { background: "transparent" }) }} />
+          <div
+            className="max-h-full max-w-full [&>svg]:h-auto [&>svg]:max-h-[70vh] [&>svg]:w-full"
+            dangerouslySetInnerHTML={{ __html: panelSvg(tiles, { background: "transparent" }) }}
+          />
         </div>
       ) : (
         <canvas ref={canvas} className="h-full w-full" aria-hidden="true" />
       )}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-4">
-        <p className="max-w-md bg-card/90 p-3 text-sm">{flat ? t("studio.zellige.noWebgl") : t("studio.zellige.revealBody")}</p>
+        <p className="max-w-md bg-card/90 p-3 text-sm">
+          {flat ? t("studio.zellige.noWebgl") : t("studio.zellige.revealBody")}
+        </p>
       </div>
-      <button ref={close} type="button" onClick={onClose} className="absolute end-3 top-3 inline-flex items-center gap-1.5 border border-line bg-card px-3 py-2 text-sm font-semibold hover:border-fg">
-        <X size={16} aria-hidden="true" />{t("studio.zellige.close")}
+      <button
+        ref={close}
+        type="button"
+        onClick={onClose}
+        className="absolute end-3 top-3 inline-flex items-center gap-1.5 border border-line bg-card px-3 py-2 text-sm font-semibold hover:border-fg"
+      >
+        <X size={16} aria-hidden="true" />
+        {t("studio.zellige.close")}
       </button>
     </div>
   );

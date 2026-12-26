@@ -1,21 +1,85 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { Copy, Download, FlipVertical2, ListChecks, Minus, Plus, RotateCcw, RotateCw, Scan, Trash2, X } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
+import {
+  Copy,
+  Download,
+  FlipVertical2,
+  ListChecks,
+  Minus,
+  Plus,
+  RotateCcw,
+  RotateCw,
+  Scan,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useT } from "@/i18n/client";
 import { cx, number } from "@/lib/format";
 import type { BenchProps } from "@/lib/studio";
-import { analyse, area, GLAZES, SHAPES, snap, tilePolygon, type GlazeId, type ShapeId, type Snap, type Tile, type Vec } from "@/lib/zellige/engine";
-import { cuttingList, drawPanel, freeSpot, GLAZE_ORDER, panelBox, panelSize, panelSvg, SHAPE_ORDER, trayLeft, waitingSpot } from "@/lib/zellige/panel";
+import {
+  analyse,
+  area,
+  GLAZES,
+  SHAPES,
+  snap,
+  tilePolygon,
+  type GlazeId,
+  type ShapeId,
+  type Snap,
+  type Tile,
+  type Vec,
+} from "@/lib/zellige/engine";
+import {
+  cuttingList,
+  drawPanel,
+  freeSpot,
+  GLAZE_ORDER,
+  panelBox,
+  panelSize,
+  panelSvg,
+  SHAPE_ORDER,
+  trayLeft,
+  waitingSpot,
+} from "@/lib/zellige/panel";
 
 const GlazedView = dynamic(() => import("./GlazedView").then((m) => m.GlazedView), { ssr: false });
 
-interface ZState { tiles: Tile[] }
-interface Words { shapes: Record<ShapeId, { names: string; note?: string }>; glazes: Record<GlazeId, { names: string; hex: string }> }
-interface View { x: number; y: number; w: number; h: number }
-interface Drag { tile: Tile; dx: number; dy: number; fresh: boolean; moved: boolean; from: Vec }
-interface Ghost { tile: Tile; snap: Snap | null; over: boolean }
+interface ZState {
+  tiles: Tile[];
+}
+interface Words {
+  shapes: Record<ShapeId, { names: string; note?: string }>;
+  glazes: Record<GlazeId, { names: string; hex: string }>;
+}
+interface View {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+interface Drag {
+  tile: Tile;
+  dx: number;
+  dy: number;
+  fresh: boolean;
+  moved: boolean;
+  from: Vec;
+}
+interface Ghost {
+  tile: Tile;
+  snap: Snap | null;
+  over: boolean;
+}
 
 const JOINT = "#2b2219";
 const points = (poly: readonly Vec[]) => poly.map(([x, y]) => `${x},${-y}`).join(" ");
@@ -32,7 +96,10 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
   const { t, locale } = useT();
   const frame = (challenge.frame ?? null) as Vec[] | null;
   const assist = Boolean(challenge.assist);
-  const fixedTiles = useMemo(() => ((challenge.fixed ?? []) as Tile[]).map((tile) => ({ ...tile, fixed: true })), [challenge]);
+  const fixedTiles = useMemo(
+    () => ((challenge.fixed ?? []) as Tile[]).map((tile) => ({ ...tile, fixed: true })),
+    [challenge],
+  );
   const placed = useMemo(() => (Array.isArray(state.tiles) ? state.tiles : []), [state.tiles]);
   const all = useMemo(() => [...fixedTiles, ...placed], [fixedTiles, placed]);
   const names = shop.definition as unknown as Words;
@@ -43,16 +110,22 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
   const [glaze, setGlaze] = useState<GlazeId>("cobalt");
   const [ghost, showGhost] = useState<Ghost | null>(null);
   const held = useRef<Ghost | null>(null);
-  const setGhost = (next: Ghost | null) => { held.current = next; showGhost(next); };
+  const setGhost = (next: Ghost | null) => {
+    held.current = next;
+    showGhost(next);
+  };
   const carried = useRef(false);
   const [panel, setPanel] = useState<"list" | "reveal" | null>(null);
   const [edge, setEdge] = useState(3);
-  const around = useCallback((tiles: readonly Tile[]): View => {
-    const [a, b, c, d] = panelBox(tiles, frame, frame ? 1.3 : 1.2, 5.5);
-    // under a frame there is a strip where new pieces wait
-    const under = frame ? Math.max(0, panelBox([], frame)[1] - 2.6 - b) + 0.4 : 0;
-    return { x: a, y: b - under, w: c - a, h: d - b + under };
-  }, [frame]);
+  const around = useCallback(
+    (tiles: readonly Tile[]): View => {
+      const [a, b, c, d] = panelBox(tiles, frame, frame ? 1.3 : 1.2, 5.5);
+      // under a frame there is a strip where new pieces wait
+      const under = frame ? Math.max(0, panelBox([], frame)[1] - 2.6 - b) + 0.4 : 0;
+      return { x: a, y: b - under, w: c - a, h: d - b + under };
+    },
+    [frame],
+  );
   const home = useMemo(() => around(fixedTiles), [around, fixedTiles]);
   const [view, setView] = useState<View>(home);
   const svg = useRef<SVGSVGElement>(null);
@@ -62,7 +135,11 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
   const touches = useRef(new Map<number, [number, number]>());
   const counter = useRef(0);
 
-  const left = useMemo(() => trayLeft((challenge.tray ?? {}) as Partial<Record<ShapeId, number>>, (challenge.start ?? []) as Tile[], placed), [challenge, placed]);
+  const left = useMemo(
+    () =>
+      trayLeft((challenge.tray ?? {}) as Partial<Record<ShapeId, number>>, (challenge.start ?? []) as Tile[], placed),
+    [challenge, placed],
+  );
   const trayShapes = left ? SHAPE_ORDER.filter((s) => s in left) : SHAPE_ORDER;
   const report = useMemo(() => analyse(all, frame), [all, frame]);
   const clashing = useMemo(() => new Set(report.overlaps.flatMap((o) => [o.a, o.b])), [report]);
@@ -87,10 +164,13 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     const box = svg.current?.getBoundingClientRect();
     return Boolean(box && clientX >= box.left && clientX <= box.right && clientY >= box.top && clientY <= box.bottom);
   };
-  const settle = useCallback((tile: Tile, others: readonly Tile[], rotate: boolean) => {
-    const hit = snap(tile, others, frame, { rotate });
-    return { tile: hit ? { ...tile, x: hit.x, y: hit.y, r: hit.r } : tile, snap: hit };
-  }, [frame]);
+  const settle = useCallback(
+    (tile: Tile, others: readonly Tile[], rotate: boolean) => {
+      const hit = snap(tile, others, frame, { rotate });
+      return { tile: hit ? { ...tile, x: hit.x, y: hit.y, r: hit.r } : tile, snap: hit };
+    },
+    [frame],
+  );
   const zoom = useCallback((factor: number, about?: Vec) => {
     setView((v) => {
       const w = Math.min(70, Math.max(3.5, v.w / factor));
@@ -117,7 +197,14 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
 
   /* ---------------------------------------------------------------- edits */
   const commit = (tiles: Tile[], group?: string) => set({ ...state, tiles }, group ? { group } : undefined);
-  const fresh = (shape: ShapeId, at: Vec): Tile => ({ id: `p${Date.now().toString(36)}${(counter.current++).toString(36)}`, shape, x: at[0], y: at[1], r: 0, glaze });
+  const fresh = (shape: ShapeId, at: Vec): Tile => ({
+    id: `p${Date.now().toString(36)}${(counter.current++).toString(36)}`,
+    shape,
+    x: at[0],
+    y: at[1],
+    r: 0,
+    glaze,
+  });
   const canAdd = (shape: ShapeId) => !left || (left[shape] ?? 0) > 0;
 
   const add = (shape: ShapeId) => {
@@ -130,7 +217,11 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     commit([...placed, next]);
     setSelected(next.id);
   };
-  const change = (id: string, patch: Partial<Tile>, group?: string) => commit(placed.map((tile) => (tile.id === id ? { ...tile, ...patch } : tile)), group);
+  const change = (id: string, patch: Partial<Tile>, group?: string) =>
+    commit(
+      placed.map((tile) => (tile.id === id ? { ...tile, ...patch } : tile)),
+      group,
+    );
   const turn = (step: number) => {
     if (!current) return;
     const others = all.filter((o) => o.id !== current.id);
@@ -164,7 +255,11 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const key = e.key;
     const step = e.shiftKey ? 0.1 : 0.5;
-    if (key === "Escape") { setSelected(null); setPanel(null); return; }
+    if (key === "Escape") {
+      setSelected(null);
+      setPanel(null);
+      return;
+    }
     if (!current) return;
     if (key === "ArrowLeft") nudge(-step, 0, e.shiftKey);
     else if (key === "ArrowRight") nudge(step, 0, e.shiftKey);
@@ -194,7 +289,10 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     setGhost(null);
     if (!d || !d.moved || !g) return;
     if (d.fresh) {
-      if (inside(clientX, clientY)) { commit([...placed, g.tile]); setSelected(g.tile.id); }
+      if (inside(clientX, clientY)) {
+        commit([...placed, g.tile]);
+        setSelected(g.tile.id);
+      }
     } else if (g.tile.x !== d.tile.x || g.tile.y !== d.tile.y || g.tile.r !== d.tile.r) {
       commit(placed.map((tile) => (tile.id === g.tile.id ? g.tile : tile)));
     }
@@ -237,7 +335,12 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     }
     if (drag.current) return follow(e.clientX, e.clientY);
     const p = pan.current;
-    if (p) setView({ ...p.view, x: p.view.x - (e.clientX - p.from[0]) * p.scale, y: p.view.y + (e.clientY - p.from[1]) * p.scale });
+    if (p)
+      setView({
+        ...p.view,
+        x: p.view.x - (e.clientX - p.from[0]) * p.scale,
+        y: p.view.y + (e.clientY - p.from[1]) * p.scale,
+      });
   };
   const up = (e: ReactPointerEvent) => {
     touches.current.delete(e.pointerId);
@@ -289,7 +392,14 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
   const ring = (pts: string) => (
     <>
       <polygon points={pts} fill="none" stroke="#fff" strokeWidth={0.15} strokeLinejoin="round" pointerEvents="none" />
-      <polygon points={pts} fill="none" stroke="var(--env-accent2)" strokeWidth={0.085} strokeLinejoin="round" pointerEvents="none" />
+      <polygon
+        points={pts}
+        fill="none"
+        stroke="var(--env-accent2)"
+        strokeWidth={0.085}
+        strokeLinejoin="round"
+        pointerEvents="none"
+      />
     </>
   );
   const piece = (tile: Tile) => {
@@ -297,17 +407,47 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     const on = tile.id === selected;
     const bad = clashing.has(tile.id) || spilling.has(tile.id);
     return (
-      <g key={tile.id} opacity={ghost?.tile.id === tile.id ? 0.22 : 1}
+      <g
+        key={tile.id}
+        opacity={ghost?.tile.id === tile.id ? 0.22 : 1}
         {...(tile.fixed
-          ? { "aria-label": `${t("studio.zellige.fixed")}: ${shapeName(tile.shape)}, ${glazeName(tile.glaze)}`, role: "img" }
+          ? {
+              "aria-label": `${t("studio.zellige.fixed")}: ${shapeName(tile.shape)}, ${glazeName(tile.glaze)}`,
+              role: "img",
+            }
           : {
-              role: "button", tabIndex: 0, "aria-pressed": on, "aria-label": t("studio.zellige.pieceAt", { shape: shapeName(tile.shape), glaze: glazeName(tile.glaze) }),
-              onPointerDown: (e: ReactPointerEvent) => downOnTile(e, tile), onFocus: () => setSelected(tile.id),
+              role: "button",
+              tabIndex: 0,
+              "aria-pressed": on,
+              "aria-label": t("studio.zellige.pieceAt", { shape: shapeName(tile.shape), glaze: glazeName(tile.glaze) }),
+              onPointerDown: (e: ReactPointerEvent) => downOnTile(e, tile),
+              onFocus: () => setSelected(tile.id),
               className: "cursor-grab outline-none active:cursor-grabbing",
-            })}>
+            })}
+      >
         {face(pts, tile.glaze)}
-        {tile.fixed && <circle cx={tile.x} cy={-tile.y} r={0.09} fill="#fff" stroke={JOINT} strokeWidth={0.03} pointerEvents="none" />}
-        {bad && !ghost && <polygon points={pts} fill="none" stroke="var(--warn)" strokeWidth={0.09} strokeDasharray="0.16 0.12" strokeLinejoin="round" pointerEvents="none" />}
+        {tile.fixed && (
+          <circle
+            cx={tile.x}
+            cy={-tile.y}
+            r={0.09}
+            fill="#fff"
+            stroke={JOINT}
+            strokeWidth={0.03}
+            pointerEvents="none"
+          />
+        )}
+        {bad && !ghost && (
+          <polygon
+            points={pts}
+            fill="none"
+            stroke="var(--warn)"
+            strokeWidth={0.09}
+            strokeDasharray="0.16 0.12"
+            strokeLinejoin="round"
+            pointerEvents="none"
+          />
+        )}
         {on && !ghost && <g aria-hidden="true">{ring(pts)}</g>}
       </g>
     );
@@ -321,7 +461,17 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
         <polygon points={pts} fill="#000" opacity={0.28} transform="translate(0.07 0.1)" />
         {face(pts, ghost.tile.glaze)}
         {ring(pts)}
-        {ghost.snap && <line x1={ghost.snap.edge.a[0]} y1={-ghost.snap.edge.a[1]} x2={ghost.snap.edge.b[0]} y2={-ghost.snap.edge.b[1]} stroke="var(--env-accent2)" strokeWidth={0.14} strokeLinecap="round" />}
+        {ghost.snap && (
+          <line
+            x1={ghost.snap.edge.a[0]}
+            y1={-ghost.snap.edge.a[1]}
+            x2={ghost.snap.edge.b[0]}
+            y2={-ghost.snap.edge.b[1]}
+            stroke="var(--env-accent2)"
+            strokeWidth={0.14}
+            strokeLinecap="round"
+          />
+        )}
       </g>
     );
   };
@@ -330,11 +480,18 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     const r = SHAPES[shape].radius * 1.12;
     return (
       <svg width={size} height={size} viewBox={`${-r} ${-r} ${2 * r} ${2 * r}`} aria-hidden="true" className="shrink-0">
-        <polygon points={points(SHAPES[shape].vertices)} fill={GLAZES[glaze].hex} stroke={JOINT} strokeWidth={r / 22} strokeLinejoin="round" />
+        <polygon
+          points={points(SHAPES[shape].vertices)}
+          fill={GLAZES[glaze].hex}
+          stroke={JOINT}
+          strokeWidth={r / 22}
+          strokeLinejoin="round"
+        />
       </svg>
     );
   };
-  const tool = "grid h-9 w-9 place-items-center border border-line bg-card text-fg transition-colors hover:border-fg disabled:opacity-40";
+  const tool =
+    "grid h-9 w-9 place-items-center border border-line bg-card text-fg transition-colors hover:border-fg disabled:opacity-40";
 
   return (
     <div className="relative grid lg:absolute lg:inset-0 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:grid-rows-1">
@@ -347,15 +504,31 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
               const n = left ? (left[shape] ?? 0) : null;
               return (
                 <li key={shape}>
-                  <button type="button" disabled={n === 0} title={names.shapes[shape]?.note ?? shapeName(shape)}
+                  <button
+                    type="button"
+                    disabled={n === 0}
+                    title={names.shapes[shape]?.note ?? shapeName(shape)}
                     aria-label={`${t("studio.zellige.add", { shape: shapeName(shape) })}${n === null ? "" : ` (${t("studio.zellige.left", { n })})`}`}
                     onPointerDown={(e) => carry(e, shape)}
-                    onClick={() => { if (carried.current) { carried.current = false; return; } add(shape); }}
-                    className="flex w-[4.6rem] flex-col items-center gap-1 border border-line bg-[var(--raise)] p-1.5 text-center transition-colors hover:border-fg disabled:opacity-40 lg:w-full lg:flex-row lg:gap-2.5 lg:text-start">
+                    onClick={() => {
+                      if (carried.current) {
+                        carried.current = false;
+                        return;
+                      }
+                      add(shape);
+                    }}
+                    className="flex w-[4.6rem] flex-col items-center gap-1 border border-line bg-[var(--raise)] p-1.5 text-center transition-colors hover:border-fg disabled:opacity-40 lg:w-full lg:flex-row lg:gap-2.5 lg:text-start"
+                  >
                     {icon(shape)}
                     <span className="min-w-0">
-                      <span className="block truncate text-xs font-semibold leading-tight lg:whitespace-normal lg:text-[0.8rem]">{shapeName(shape)}</span>
-                      {n !== null && <span className="block text-[0.7rem] tabular-nums text-muted">{n === 0 ? t("studio.zellige.noMore") : t("studio.zellige.left", { n })}</span>}
+                      <span className="block truncate text-xs font-semibold leading-tight lg:whitespace-normal lg:text-[0.8rem]">
+                        {shapeName(shape)}
+                      </span>
+                      {n !== null && (
+                        <span className="block text-[0.7rem] tabular-nums text-muted">
+                          {n === 0 ? t("studio.zellige.noMore") : t("studio.zellige.left", { n })}
+                        </span>
+                      )}
                     </span>
                   </button>
                 </li>
@@ -368,9 +541,19 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
           <ul className="flex gap-1.5 lg:flex-wrap" role="radiogroup" aria-label={t("studio.zellige.glazes")}>
             {GLAZE_ORDER.map((id, i) => (
               <li key={id}>
-                <button type="button" role="radio" aria-checked={glaze === id} aria-label={glazeName(id)} title={`${glazeName(id)} (${i + 1})`} onClick={() => paint(id)}
-                  className={cx("block h-9 w-9 border-2 transition-transform", glaze === id ? "scale-110 border-fg" : "border-transparent hover:scale-105")}
-                  style={{ background: GLAZES[id].hex, boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.25)" }} />
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={glaze === id}
+                  aria-label={glazeName(id)}
+                  title={`${glazeName(id)} (${i + 1})`}
+                  onClick={() => paint(id)}
+                  className={cx(
+                    "block h-9 w-9 border-2 transition-transform",
+                    glaze === id ? "scale-110 border-fg" : "border-transparent hover:scale-105",
+                  )}
+                  style={{ background: GLAZES[id].hex, boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.25)" }}
+                />
               </li>
             ))}
           </ul>
@@ -381,102 +564,300 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
 
       {/* ------------------------------------------------------------ board */}
       <div className="order-1 flex min-h-0 flex-col lg:order-2">
-      <div className="relative h-[58dvh] min-h-[20rem] lg:h-auto lg:min-h-0 lg:flex-1" style={{ background: "color-mix(in srgb, var(--env-accent) 7%, var(--bg))" }}>
-        <svg ref={svg} tabIndex={-1} role="group" aria-label={t("studio.zellige.board")} className="absolute inset-0 h-full w-full touch-none select-none outline-none"
-          viewBox={`${view.x} ${-(view.y + view.h)} ${view.w} ${view.h}`} preserveAspectRatio="xMidYMid meet"
-          onPointerDown={downOnBoard} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={onKey}>
-          <defs>
-            <pattern id="zellige-dots" width="1" height="1" patternUnits="userSpaceOnUse"><circle cx="0.5" cy="0.5" r="0.035" fill="var(--fg)" opacity="0.22" /></pattern>
-            <linearGradient id="zellige-sheen" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#fff" stopOpacity="0.26" /><stop offset="0.45" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity="0.14" />
-            </linearGradient>
-          </defs>
-          <rect x={-200} y={-200} width={400} height={400} fill="url(#zellige-dots)" />
-          {frame && <polygon points={points(frame)} fill="color-mix(in srgb, var(--fg) 9%, transparent)" stroke="var(--fg)" strokeOpacity={0.5} strokeWidth={0.05} strokeDasharray="0.22 0.16" strokeLinejoin="round" />}
-          {all.map(piece)}
-          {inHand()}
-        </svg>
+        <div
+          className="relative h-[58dvh] min-h-[20rem] lg:h-auto lg:min-h-0 lg:flex-1"
+          style={{ background: "color-mix(in srgb, var(--env-accent) 7%, var(--bg))" }}
+        >
+          <svg
+            ref={svg}
+            tabIndex={-1}
+            role="group"
+            aria-label={t("studio.zellige.board")}
+            className="absolute inset-0 h-full w-full touch-none select-none outline-none"
+            viewBox={`${view.x} ${-(view.y + view.h)} ${view.w} ${view.h}`}
+            preserveAspectRatio="xMidYMid meet"
+            onPointerDown={downOnBoard}
+            onPointerMove={move}
+            onPointerUp={up}
+            onPointerCancel={up}
+            onKeyDown={onKey}
+          >
+            <defs>
+              <pattern id="zellige-dots" width="1" height="1" patternUnits="userSpaceOnUse">
+                <circle cx="0.5" cy="0.5" r="0.035" fill="var(--fg)" opacity="0.22" />
+              </pattern>
+              <linearGradient id="zellige-sheen" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#fff" stopOpacity="0.26" />
+                <stop offset="0.45" stopColor="#fff" stopOpacity="0" />
+                <stop offset="1" stopColor="#000" stopOpacity="0.14" />
+              </linearGradient>
+            </defs>
+            <rect x={-200} y={-200} width={400} height={400} fill="url(#zellige-dots)" />
+            {frame && (
+              <polygon
+                points={points(frame)}
+                fill="color-mix(in srgb, var(--fg) 9%, transparent)"
+                stroke="var(--fg)"
+                strokeOpacity={0.5}
+                strokeWidth={0.05}
+                strokeDasharray="0.22 0.16"
+                strokeLinejoin="round"
+              />
+            )}
+            {all.map(piece)}
+            {inHand()}
+          </svg>
 
-        {/* what the engine measures while you work */}
-        <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-wrap gap-1.5 text-xs" title={t("studio.zellige.measured")} aria-live="polite">
-          {frame && <span className="chip bg-card">{t("studio.zellige.covered", { n: Math.floor((report.covered ?? 0) * 100 + 1e-6) })}</span>}
-          <span className="chip bg-card">{t("studio.zellige.placed", { n: placed.length })}</span>
-          {waiting.size > 0 && <span className="chip bg-card text-muted">{t("studio.zellige.waiting", { n: waiting.size })}</span>}
-          {report.overlaps.length > 0 && <span className="chip border-[var(--warn)] bg-card font-semibold text-[var(--warn)]">{t("studio.zellige.overlaps", { n: report.overlaps.length })}</span>}
-          {spilling.size > 0 && <span className="chip border-[var(--warn)] bg-card font-semibold text-[var(--warn)]">{t("studio.zellige.outside", { n: spilling.size })}</span>}
-        </div>
-
-        <div className="pointer-events-auto flex shrink-0 gap-1.5">
-          <button type="button" className={tool} onClick={() => zoom(1 / 1.25)} aria-label={t("studio.zellige.zoomOut")} title={t("studio.zellige.zoomOut")}><Minus size={16} aria-hidden="true" /></button>
-          <button type="button" className={tool} onClick={() => zoom(1.25)} aria-label={t("studio.zellige.zoomIn")} title={t("studio.zellige.zoomIn")}><Plus size={16} aria-hidden="true" /></button>
-          <button type="button" className={tool} onClick={fit} aria-label={t("studio.zellige.fit")} title={t("studio.zellige.fit")}><Scan size={16} aria-hidden="true" /></button>
-          <button type="button" className={cx(tool, panel === "list" && "border-fg")} onClick={() => setPanel(panel === "list" ? null : "list")} aria-pressed={panel === "list"} aria-label={t("studio.zellige.list")} title={t("studio.zellige.list")}><ListChecks size={16} aria-hidden="true" /></button>
-          <button type="button" className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap border border-line bg-card px-2.5 text-sm font-semibold transition-colors hover:border-fg disabled:opacity-40" onClick={() => setPanel("reveal")} disabled={!all.length} title={t("studio.zellige.revealBody")}>
-            <FlipVertical2 size={16} aria-hidden="true" /><span className="hidden xl:inline">{t("studio.zellige.reveal")}</span><span className="sr-only xl:hidden">{t("studio.zellige.reveal")}</span>
-          </button>
-        </div>
-        </div>
-
-        {!all.length && !ghost && <p className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 px-6 text-center text-sm text-muted">{t("studio.zellige.empty")}</p>}
-
-        {/* the cutting list */}
-        {panel === "list" && (
-          <div className="absolute inset-y-0 end-0 z-10 flex w-full max-w-sm flex-col border-s border-line bg-card shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-line p-4">
-              <div><h3 className="text-lg">{t("studio.zellige.list")}</h3><p className="text-sm text-muted">{t("studio.zellige.listBody")}</p></div>
-              <button type="button" className={tool} onClick={() => setPanel(null)} aria-label={t("studio.zellige.close")}><X size={16} aria-hidden="true" /></button>
+          {/* what the engine measures while you work */}
+          <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-3">
+            <div
+              className="flex min-w-0 flex-wrap gap-1.5 text-xs"
+              title={t("studio.zellige.measured")}
+              aria-live="polite"
+            >
+              {frame && (
+                <span className="chip bg-card">
+                  {t("studio.zellige.covered", { n: Math.floor((report.covered ?? 0) * 100 + 1e-6) })}
+                </span>
+              )}
+              <span className="chip bg-card">{t("studio.zellige.placed", { n: placed.length })}</span>
+              {waiting.size > 0 && (
+                <span className="chip bg-card text-muted">{t("studio.zellige.waiting", { n: waiting.size })}</span>
+              )}
+              {report.overlaps.length > 0 && (
+                <span className="chip border-[var(--warn)] bg-card font-semibold text-[var(--warn)]">
+                  {t("studio.zellige.overlaps", { n: report.overlaps.length })}
+                </span>
+              )}
+              {spilling.size > 0 && (
+                <span className="chip border-[var(--warn)] bg-card font-semibold text-[var(--warn)]">
+                  {t("studio.zellige.outside", { n: spilling.size })}
+                </span>
+              )}
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto p-4">
-              <table className="w-full text-sm">
-                <thead><tr className="border-b border-line text-start text-xs uppercase tracking-wider text-muted">
-                  <th className="py-1.5 text-start font-semibold">{t("studio.zellige.piece")}</th><th className="py-1.5 text-start font-semibold">{t("studio.zellige.glaze")}</th><th className="py-1.5 text-end font-semibold">{t("studio.zellige.count")}</th>
-                </tr></thead>
-                <tbody>
-                  {list.rows.map((row) => (
-                    <tr key={`${row.shape}:${row.glaze}`} className="border-b border-line">
-                      <td className="py-1.5">{shapeName(row.shape)}</td>
-                      <td className="py-1.5"><span className="inline-flex items-center gap-1.5"><span className="inline-block h-3.5 w-3.5 shrink-0" style={{ background: GLAZES[row.glaze].hex, boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.3)" }} />{glazeName(row.glaze)}</span></td>
-                      <td className="py-1.5 text-end tabular-nums">{row.count}</td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot><tr className="font-semibold"><td className="py-2" colSpan={2}>{t("studio.zellige.total")}</td><td className="py-2 text-end tabular-nums">{list.pieces}</td></tr></tfoot>
-              </table>
-              <div className="mt-4">
-                <label className="label" htmlFor="zellige-edge">{t("studio.zellige.edge")}</label>
-                <input id="zellige-edge" type="number" inputMode="decimal" min={0.5} max={30} step={0.5} className="field field-sm w-28" value={edge} onChange={(e) => setEdge(Math.min(30, Math.max(0.5, Number(e.target.value) || 0.5)))} />
-              </div>
-              <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                <div><dt className="text-xs text-muted">{t("studio.zellige.area")}</dt><dd className="text-lg tabular-nums" dir="ltr">{number(list.area * edge * edge, locale, 0)} cm²</dd></div>
-                <div><dt className="text-xs text-muted">{t("studio.zellige.panelSize")}</dt><dd className="text-lg tabular-nums" dir="ltr">{number(list.width * edge, locale, 1)} × {number(list.height * edge, locale, 1)} cm</dd></div>
-              </dl>
-              <p className="mt-3 text-xs text-muted">{t("studio.zellige.estimate")}</p>
-              <div className="mt-4 flex flex-col gap-2">
-                <button type="button" className="btn btn-ghost btn-sm justify-start" disabled={!all.length} onClick={() => download("svg")}><Download size={15} aria-hidden="true" />{t("studio.zellige.svg")}</button>
-                <button type="button" className="btn btn-ghost btn-sm justify-start" disabled={!all.length} onClick={() => download("png")}><Download size={15} aria-hidden="true" />{t("studio.zellige.png")}</button>
-              </div>
+
+            <div className="pointer-events-auto flex shrink-0 gap-1.5">
+              <button
+                type="button"
+                className={tool}
+                onClick={() => zoom(1 / 1.25)}
+                aria-label={t("studio.zellige.zoomOut")}
+                title={t("studio.zellige.zoomOut")}
+              >
+                <Minus size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className={tool}
+                onClick={() => zoom(1.25)}
+                aria-label={t("studio.zellige.zoomIn")}
+                title={t("studio.zellige.zoomIn")}
+              >
+                <Plus size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className={tool}
+                onClick={fit}
+                aria-label={t("studio.zellige.fit")}
+                title={t("studio.zellige.fit")}
+              >
+                <Scan size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className={cx(tool, panel === "list" && "border-fg")}
+                onClick={() => setPanel(panel === "list" ? null : "list")}
+                aria-pressed={panel === "list"}
+                aria-label={t("studio.zellige.list")}
+                title={t("studio.zellige.list")}
+              >
+                <ListChecks size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap border border-line bg-card px-2.5 text-sm font-semibold transition-colors hover:border-fg disabled:opacity-40"
+                onClick={() => setPanel("reveal")}
+                disabled={!all.length}
+                title={t("studio.zellige.revealBody")}
+              >
+                <FlipVertical2 size={16} aria-hidden="true" />
+                <span className="hidden xl:inline">{t("studio.zellige.reveal")}</span>
+                <span className="sr-only xl:hidden">{t("studio.zellige.reveal")}</span>
+              </button>
             </div>
           </div>
-        )}
 
-        {panel === "reveal" && <GlazedView tiles={all} onClose={() => setPanel(null)} />}
-      </div>
+          {!all.length && !ghost && (
+            <p className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 px-6 text-center text-sm text-muted">
+              {t("studio.zellige.empty")}
+            </p>
+          )}
 
-      {/* the piece in hand: always the same place, so nothing on the bench is ever covered */}
-      <div className="flex h-12 shrink-0 items-center gap-1.5 border-t border-line bg-card px-3" role="toolbar" aria-label={t("studio.zellige.selected")}>
-        {current ? (
-          <>
-            <span className="me-1 min-w-0 truncate text-sm font-semibold">{shapeName(current.shape)}</span>
-            <button type="button" className={tool} onClick={() => turn(1)} aria-label={t("studio.zellige.turnLeft")} title={`${t("studio.zellige.turnLeft")} (Shift+R)`}><RotateCcw size={16} aria-hidden="true" /></button>
-            <button type="button" className={tool} onClick={() => turn(-1)} aria-label={t("studio.zellige.turnRight")} title={`${t("studio.zellige.turnRight")} (R)`}><RotateCw size={16} aria-hidden="true" /></button>
-            <button type="button" className={tool} onClick={copy} disabled={!canAdd(current.shape)} aria-label={t("studio.zellige.copy")} title={t("studio.zellige.copy")}><Copy size={16} aria-hidden="true" /></button>
-            <button type="button" className={tool} onClick={remove} aria-label={t("studio.zellige.remove")} title={`${t("studio.zellige.remove")} (Delete)`}><Trash2 size={16} aria-hidden="true" /></button>
-          </>
-        ) : (
-          <p className="truncate text-xs text-muted">{t("studio.zellige.board")}</p>
-        )}
-      </div>
+          {/* the cutting list */}
+          {panel === "list" && (
+            <div className="absolute inset-y-0 end-0 z-10 flex w-full max-w-sm flex-col border-s border-line bg-card shadow-xl">
+              <div className="flex items-start justify-between gap-3 border-b border-line p-4">
+                <div>
+                  <h3 className="text-lg">{t("studio.zellige.list")}</h3>
+                  <p className="text-sm text-muted">{t("studio.zellige.listBody")}</p>
+                </div>
+                <button
+                  type="button"
+                  className={tool}
+                  onClick={() => setPanel(null)}
+                  aria-label={t("studio.zellige.close")}
+                >
+                  <X size={16} aria-hidden="true" />
+                </button>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto p-4">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-line text-start text-xs uppercase tracking-wider text-muted">
+                      <th className="py-1.5 text-start font-semibold">{t("studio.zellige.piece")}</th>
+                      <th className="py-1.5 text-start font-semibold">{t("studio.zellige.glaze")}</th>
+                      <th className="py-1.5 text-end font-semibold">{t("studio.zellige.count")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {list.rows.map((row) => (
+                      <tr key={`${row.shape}:${row.glaze}`} className="border-b border-line">
+                        <td className="py-1.5">{shapeName(row.shape)}</td>
+                        <td className="py-1.5">
+                          <span className="inline-flex items-center gap-1.5">
+                            <span
+                              className="inline-block h-3.5 w-3.5 shrink-0"
+                              style={{
+                                background: GLAZES[row.glaze].hex,
+                                boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.3)",
+                              }}
+                            />
+                            {glazeName(row.glaze)}
+                          </span>
+                        </td>
+                        <td className="py-1.5 text-end tabular-nums">{row.count}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr className="font-semibold">
+                      <td className="py-2" colSpan={2}>
+                        {t("studio.zellige.total")}
+                      </td>
+                      <td className="py-2 text-end tabular-nums">{list.pieces}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+                <div className="mt-4">
+                  <label className="label" htmlFor="zellige-edge">
+                    {t("studio.zellige.edge")}
+                  </label>
+                  <input
+                    id="zellige-edge"
+                    type="number"
+                    inputMode="decimal"
+                    min={0.5}
+                    max={30}
+                    step={0.5}
+                    className="field field-sm w-28"
+                    value={edge}
+                    onChange={(e) => setEdge(Math.min(30, Math.max(0.5, Number(e.target.value) || 0.5)))}
+                  />
+                </div>
+                <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <dt className="text-xs text-muted">{t("studio.zellige.area")}</dt>
+                    <dd className="text-lg tabular-nums" dir="ltr">
+                      {number(list.area * edge * edge, locale, 0)} cm²
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted">{t("studio.zellige.panelSize")}</dt>
+                    <dd className="text-lg tabular-nums" dir="ltr">
+                      {number(list.width * edge, locale, 1)} × {number(list.height * edge, locale, 1)} cm
+                    </dd>
+                  </div>
+                </dl>
+                <p className="mt-3 text-xs text-muted">{t("studio.zellige.estimate")}</p>
+                <div className="mt-4 flex flex-col gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm justify-start"
+                    disabled={!all.length}
+                    onClick={() => download("svg")}
+                  >
+                    <Download size={15} aria-hidden="true" />
+                    {t("studio.zellige.svg")}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm justify-start"
+                    disabled={!all.length}
+                    onClick={() => download("png")}
+                  >
+                    <Download size={15} aria-hidden="true" />
+                    {t("studio.zellige.png")}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {panel === "reveal" && <GlazedView tiles={all} onClose={() => setPanel(null)} />}
+        </div>
+
+        {/* the piece in hand: always the same place, so nothing on the bench is ever covered */}
+        <div
+          className="flex h-12 shrink-0 items-center gap-1.5 border-t border-line bg-card px-3"
+          role="toolbar"
+          aria-label={t("studio.zellige.selected")}
+        >
+          {current ? (
+            <>
+              <span className="me-1 min-w-0 truncate text-sm font-semibold">{shapeName(current.shape)}</span>
+              <button
+                type="button"
+                className={tool}
+                onClick={() => turn(1)}
+                aria-label={t("studio.zellige.turnLeft")}
+                title={`${t("studio.zellige.turnLeft")} (Shift+R)`}
+              >
+                <RotateCcw size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className={tool}
+                onClick={() => turn(-1)}
+                aria-label={t("studio.zellige.turnRight")}
+                title={`${t("studio.zellige.turnRight")} (R)`}
+              >
+                <RotateCw size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className={tool}
+                onClick={copy}
+                disabled={!canAdd(current.shape)}
+                aria-label={t("studio.zellige.copy")}
+                title={t("studio.zellige.copy")}
+              >
+                <Copy size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className={tool}
+                onClick={remove}
+                aria-label={t("studio.zellige.remove")}
+                title={`${t("studio.zellige.remove")} (Delete)`}
+              >
+                <Trash2 size={16} aria-hidden="true" />
+              </button>
+            </>
+          ) : (
+            <p className="truncate text-xs text-muted">{t("studio.zellige.board")}</p>
+          )}
+        </div>
       </div>
     </div>
   );
