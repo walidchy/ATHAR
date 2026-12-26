@@ -299,9 +299,11 @@ function program(gl: WebGL2RenderingContext, vs: string, fs: string) {
     return s;
   };
   const p = gl.createProgram()!;
-  gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
-  gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+  const shaders = [compile(gl.VERTEX_SHADER, vs), compile(gl.FRAGMENT_SHADER, fs)];
+  for (const shader of shaders) gl.attachShader(p, shader);
   gl.linkProgram(p);
+  // a shader lives as long as its program: flagged here, freed with it
+  for (const shader of shaders) gl.deleteShader(shader);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? "link error");
   const uniforms: Record<string, WebGLUniformLocation | null> = {};
   const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) as number;
@@ -361,6 +363,8 @@ export class WallRenderer {
   private tileBuf: WebGLBuffer;
   private tileIdx: WebGLBuffer;
   private wallVao: WebGLVertexArrayObject;
+  private wallBuf: WebGLBuffer;
+  private noise: WebGLTexture | null = null;
   private lineVao: WebGLVertexArrayObject;
   private lineBuf: WebGLBuffer;
   private indexCount = 0;
@@ -379,7 +383,7 @@ export class WallRenderer {
       powerPreference: "low-power",
       preserveDrawingBuffer: preserve,
     });
-    if (!gl) throw new Error("WebGL2 is not available");
+    if (!gl || gl.isContextLost()) throw new Error("WebGL2 is not available");
     this.gl = gl;
     this.mood = mood;
     this.tile = program(gl, TILE_VS, TILE_FS);
@@ -387,6 +391,7 @@ export class WallRenderer {
     this.line = program(gl, LINE_VS, LINE_FS);
 
     const tex = gl.createTexture();
+    this.noise = tex;
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 160, 160, 0, gl.RGBA, gl.UNSIGNED_BYTE, noiseTexture());
     gl.generateMipmap(gl.TEXTURE_2D);
@@ -408,8 +413,9 @@ export class WallRenderer {
     }
 
     this.wallVao = gl.createVertexArray()!;
+    this.wallBuf = gl.createBuffer()!;
     gl.bindVertexArray(this.wallVao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.wallBuf);
     const E = 160;
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-E, -E, E, -E, E, E, -E, -E, E, E, -E, E]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
@@ -540,7 +546,17 @@ export class WallRenderer {
     return [((cx / cw + 1) / 2) * this.canvas.clientWidth, ((1 - cy / cw) / 2) * this.canvas.clientHeight];
   }
 
+  /**
+   * Gives back what this renderer made. The drawing surface itself is left alive:
+   * the same canvas may be given a new renderer (React mounts effects twice while developing).
+   */
   dispose() {
-    this.gl.getExtension("WEBGL_lose_context")?.loseContext();
+    const gl = this.gl;
+    if (gl.isContextLost()) return;
+    gl.bindVertexArray(null);
+    for (const made of [this.tile, this.wall, this.line]) gl.deleteProgram(made.p);
+    for (const buffer of [this.tileBuf, this.tileIdx, this.wallBuf, this.lineBuf]) gl.deleteBuffer(buffer);
+    for (const vao of [this.tileVao, this.wallVao, this.lineVao]) gl.deleteVertexArray(vao);
+    gl.deleteTexture(this.noise);
   }
 }
