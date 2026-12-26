@@ -50,6 +50,7 @@ export function ForgotForm({ mail }: { mail: boolean }) {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (busy) return;
     if (!looksLikeEmail(email)) {
       setError(t("auth.error.email"));
       event.currentTarget.querySelector<HTMLInputElement>("#email")?.focus();
@@ -96,7 +97,7 @@ export function ForgotForm({ mail }: { mail: boolean }) {
       </Field>
       <Problem id="forgot-problem">{error}</Problem>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <button className="btn" disabled={busy}>
+        <button className="btn" aria-disabled={busy || undefined}>
           {busy ? t("auth.forgot.busy") : t("auth.forgot.submit")}
         </button>
         <Link href="/login" className="text-sm font-semibold underline-offset-4 hover:underline">
@@ -138,6 +139,7 @@ function NewPassword({ token }: { token: string }) {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (busy) return;
     if (password.length < PASSWORD_MIN) {
       setError(t("auth.error.short"));
       event.currentTarget.querySelector<HTMLInputElement>("#password")?.focus();
@@ -173,7 +175,7 @@ function NewPassword({ token }: { token: string }) {
       <PasswordField id="password" label={t("auth.field.newPassword")} value={password} onChange={setPassword} fresh />
       <Problem id="reset-problem">{error}</Problem>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <button className="btn" disabled={busy}>
+        <button className="btn" aria-disabled={busy || undefined}>
           {busy ? t("auth.reset.busy") : t("auth.reset.submit")}
         </button>
         {dead && (
@@ -218,6 +220,7 @@ export function VerifyEmail({ mail }: { mail: boolean }) {
   }, [token]);
 
   const again = async () => {
+    if (busy) return;
     setBusy(true);
     try {
       await api.post("/auth/resend-verification");
@@ -260,7 +263,7 @@ export function VerifyEmail({ mail }: { mail: boolean }) {
       {state !== "failed" && error && <Problem id="verify-problem">{error}</Problem>}
       {user ? (
         !resent && (
-          <button type="button" className="btn" onClick={again} disabled={busy}>
+          <button type="button" className="btn" onClick={again} aria-disabled={busy || undefined}>
             {t("auth.verify.again")}
           </button>
         )

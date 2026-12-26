@@ -25,12 +25,11 @@ export function LoginForm({ next, demo }: { next: string; demo: DemoAccount[] })
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (busy) return;
+    const form = event.currentTarget;
     if (!looksLikeEmail(email) || !password) {
       setError(t("auth.error.invalid"));
-      (looksLikeEmail(email)
-        ? event.currentTarget.querySelector<HTMLInputElement>("#password")
-        : emailField.current
-      )?.focus();
+      (looksLikeEmail(email) ? form.querySelector<HTMLInputElement>("#password") : emailField.current)?.focus();
       return;
     }
     setBusy(true);
@@ -44,6 +43,10 @@ export function LoginForm({ next, demo }: { next: string; demo: DemoAccount[] })
     } catch (failure) {
       setError(problem(failure));
       setBusy(false);
+      // the place to try again: the password, selected so that typing replaces it
+      const field = form.querySelector<HTMLInputElement>("#password");
+      field?.focus();
+      field?.select();
     }
   };
 
@@ -69,7 +72,7 @@ export function LoginForm({ next, demo }: { next: string; demo: DemoAccount[] })
         <PasswordField id="password" label={t("auth.field.password")} value={password} onChange={setPassword} />
         <Problem id="login-problem">{error}</Problem>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <button className="btn" disabled={busy}>
+          <button className="btn" aria-disabled={busy || undefined}>
             {busy ? t("auth.login.busy") : t("auth.login.submit")}
           </button>
           <Link href="/forgot-password" className="text-sm font-semibold underline-offset-4 hover:underline">

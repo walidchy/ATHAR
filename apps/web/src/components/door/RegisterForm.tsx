@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Fragment, useState, type FormEvent, type ReactNode } from "react";
 import { useToast } from "@/components/Providers";
 import { useT } from "@/i18n/client";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { looksLikeEmail, NAME_MIN, PASSWORD_MIN, signInHref } from "@/lib/door";
 import { Field, PasswordField, Problem, useProblem } from "./fields";
@@ -40,6 +40,8 @@ export function RegisterForm({ next, mail }: { next: string; mail: boolean }) {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (busy) return;
+    const form = event.currentTarget;
     const found = {
       name: name.trim().length < NAME_MIN ? t("auth.error.name") : undefined,
       email: looksLikeEmail(email) ? undefined : t("auth.error.email"),
@@ -49,7 +51,7 @@ export function RegisterForm({ next, mail }: { next: string; mail: boolean }) {
     const first = (["name", "email", "password"] as const).find((key) => found[key]);
     if (first) {
       setError("");
-      event.currentTarget.querySelector<HTMLInputElement>(`#${first}`)?.focus();
+      form.querySelector<HTMLInputElement>(`#${first}`)?.focus();
       return;
     }
     setBusy(true);
@@ -69,6 +71,9 @@ export function RegisterForm({ next, mail }: { next: string; mail: boolean }) {
     } catch (failure) {
       setError(problem(failure));
       setBusy(false);
+      // an address already in use is the one thing the visitor can change here
+      if (failure instanceof ApiError && failure.status === 409)
+        form.querySelector<HTMLInputElement>("#email")?.focus();
     }
   };
 
@@ -134,7 +139,7 @@ export function RegisterForm({ next, mail }: { next: string; mail: boolean }) {
           </span>
         </label>
         <Problem id="register-problem">{error}</Problem>
-        <button className="btn" disabled={busy}>
+        <button className="btn" aria-disabled={busy || undefined}>
           {busy ? t("auth.register.busy") : t("auth.register.submit")}
         </button>
         <p className="text-sm text-muted">
