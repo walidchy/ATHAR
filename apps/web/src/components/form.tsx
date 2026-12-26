@@ -1,5 +1,27 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useT } from "@/i18n/client";
+import { ApiError } from "@/lib/api";
 import { cx } from "@/lib/format";
+
+/**
+ * What stopped a request, in the visitor's language: the API answers in English only.
+ * `on` gives a form's own sentence for a status; the rest is what every form meets the same way.
+ */
+export function useTrouble() {
+  const { t } = useT();
+  return (error: unknown, on: Partial<Record<number, string>> = {}): string => {
+    if (!(error instanceof ApiError)) return t("state.offline");
+    const own = on[error.status];
+    if (own) return own;
+    if (error.status === 401) return t("state.signInNeeded");
+    if (error.status === 403) return t("state.forbidden");
+    if (error.status === 429) return t("state.tooMany");
+    if (error.status === 0 || error.status >= 500) return t("state.offline");
+    return t("state.failed");
+  };
+}
 
 /** The one place a form says what stopped it. */
 export function Problem({ id, children }: { id: string; children: ReactNode }) {

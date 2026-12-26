@@ -2,25 +2,23 @@
 
 import { useState } from "react";
 import { Check, Eye, EyeOff } from "lucide-react";
-import { Field } from "@/components/form";
+import { Field, useTrouble } from "@/components/form";
 import { useT } from "@/i18n/client";
-import { ApiError } from "@/lib/api";
 import { PASSWORD_MIN } from "@/lib/door";
 import { cx } from "@/lib/format";
 
-/** What went wrong, in the visitor's language: the API answers in English only. */
+/** What went wrong at the door, where a refusal means a wrong password, a dead link or a taken address. */
 export function useProblem() {
   const { t } = useT();
-  return (error: unknown, on: { 400?: string; 401?: string; 409?: string } = {}): string => {
-    if (!(error instanceof ApiError)) return t("state.offline");
-    if (error.status === 400) return on[400] ?? t("auth.error.linkDead");
-    if (error.status === 401) return on[401] ?? t("auth.error.wrong");
-    if (error.status === 409) return on[409] ?? t("auth.error.taken");
-    if (error.status === 422) return t("auth.error.invalid");
-    if (error.status === 429) return t("state.tooMany");
-    if (error.status === 0 || error.status >= 500) return t("state.offline");
-    return t("state.failed");
-  };
+  const trouble = useTrouble();
+  return (error: unknown, on: { 400?: string; 401?: string; 409?: string } = {}): string =>
+    trouble(error, {
+      400: on[400] ?? t("auth.error.linkDead"),
+      401: on[401] ?? t("auth.error.wrong"),
+      403: t("state.failed"),
+      409: on[409] ?? t("auth.error.taken"),
+      422: t("auth.error.invalid"),
+    });
 }
 
 /** A password that can be read while it is typed. With `fresh`, it counts towards the length the server asks for. */
