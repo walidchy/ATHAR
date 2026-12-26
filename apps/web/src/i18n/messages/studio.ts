@@ -50,7 +50,6 @@ export const studio = {
   signIn: m("Sign in to keep it", "Se connecter pour le garder", "سجّل الدخول للاحتفاظ به"),
   best: m("Best so far: {n}", "Meilleur score : {n}", "أفضل نتيجة: {n}"),
   passedBefore: m("Already passed", "Déjà réussi", "سبق النجاح فيه"),
-  earned: m("Unlocked: {name}", "Débloqué : {name}", "فُتح: {name}"),
   draftKept: m("Your work is kept as you go.", "Votre travail est gardé au fur et à mesure.", "يُحفظ عملك أولاً بأول."),
   project: m("Project", "Projet", "مشروع"),
   projectSteps: m("Steps, checked as you work", "Étapes, vérifiées pendant le travail", "خطوات يُتحقق منها أثناء العمل"),
@@ -66,15 +65,6 @@ export const studio = {
     "Une pièce validée ici montre la compréhension. Elle ne certifie pas le geste.",
     "القطعة الناجحة هنا تدل على الفهم. ولا تشهد على مهارة اليد.",
   ),
-  achievement: {
-    first_star: m("First star", "Première étoile", "النجمة الأولى"),
-    first_cloth: m("First cloth", "Première étoffe", "القماش الأول"),
-    first_joint: m("First joint", "Premier assemblage", "الوصلة الأولى"),
-    every_challenge: m("Every zellige exercise", "Tous les exercices de zellige", "كل تمارين الزليج"),
-    course_finished: m("A course finished", "Un cours terminé", "دورة مكتملة"),
-    curious: m("Three benches tried", "Trois établis essayés", "ثلاث طاولات مجرَّبة"),
-    keeper: m("A recording kept", "Un enregistrement gardé", "تسجيل محفوظ"),
-  },
   zellige: {
     tray: m("Pieces", "Pièces", "القطع"),
     left: m("{n} left", "{n} restantes", "بقي {n}"),

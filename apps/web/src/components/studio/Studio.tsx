@@ -157,7 +157,7 @@ export function Studio({ shop, challenge: wanted, project: wantedProject }: { sh
       if (checked.saved) {
         setSessions((all) => ({ ...all, [id]: { state: work.now, best_score: checked.best_score ?? checked.score, passed: Boolean(all[id]?.passed || checked.passed), attempts: checked.attempts ?? 1, hints_used: hints } }));
       }
-      for (const code of checked.earned) toast(t("studio.earned", { name: tx(`studio.achievement.${code}`, code) }));
+      for (const code of checked.earned) toast(t("achievement.earned", { name: tx(`achievement.${code}`, code) }));
     } catch (e) {
       toast(e instanceof ApiError && e.status === 429 ? t("state.tooMany") : t("state.offline"), "warn");
     } finally {
