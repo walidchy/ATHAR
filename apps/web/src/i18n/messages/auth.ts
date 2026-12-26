@@ -22,7 +22,7 @@ export const auth = {
   },
   field: {
     name: m("Your name", "Votre nom", "اسمك"),
-    nameHelp: m("Shown on your portfolio and on what you contribute.", "Affiché sur votre portfolio et sur vos contributions.", "يظهر في معرضك وعلى ما تساهم به."),
+    nameHelp: m("Shown on your public portfolio and on what you contribute.", "Affiché sur votre portfolio public et sur vos contributions.", "يظهر في ملف أعمالك العام وعلى ما تساهم به."),
     email: m("Email address", "Adresse e-mail", "البريد الإلكتروني"),
     password: m("Password", "Mot de passe", "كلمة المرور"),
     newPassword: m("New password", "Nouveau mot de passe", "كلمة المرور الجديدة"),
