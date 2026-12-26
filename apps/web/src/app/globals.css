@@ -16,12 +16,34 @@
   --color-envtext: var(--env-text);
   --color-warn: var(--warn);
   --color-ok: var(--ok);
+  /* The brand, by name. Ivory is also the ink on every dark panel. */
   --color-char: #201b15;
   --color-sand: #e8cba1;
   --color-ivory: #f5efe4;
   --color-terra: #a65c39;
   --color-green: #27594d;
   --color-gold: #b58b50;
+  /* The glazes of a zellige wall, used where something is drawn as a tile. */
+  --color-saffron: #d48e27;
+  --color-cobalt: #1c4f9c;
+  --color-emerald: #1b6a54;
+
+  /* Type. Tailwind's steps are the scale (xs 12, sm 14, base 16, lg 18, xl 20, 2xl 24,
+     3xl 30, 4xl 36, 5xl 48); `ui` is the step for controls and dense lists, between sm
+     and the 17px reading text. Nothing is set smaller than xs. */
+  --text-ui: 0.95rem;
+  --text-ui--line-height: 1.5;
+
+  /* Corners are cut (see .cut). Where a cut cannot be drawn, the edge is barely eased. */
+  --radius-edge: 2px;
+
+  /* Two heights above the page: a menu or a tip, then a drawer or a message. The shade is
+     the charcoal of the brand, not grey. */
+  --shadow-raise: 0 1px 2px rgb(32 27 21 / 0.1), 0 10px 28px -8px rgb(32 27 21 / 0.3);
+  --shadow-float: 0 2px 6px rgb(32 27 21 / 0.14), 0 24px 60px -16px rgb(32 27 21 / 0.5);
+
+  /* One easing for what answers a person: fast at the start, so the interface is seen to respond. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 :root {
@@ -44,6 +66,10 @@
   --level-recorded: #2c62b4;
   --level-taught: #17805f;
   --cut: 12px;
+  /* A message is set on the ink of the page: its edge takes the tone made for that ground. */
+  --toast-ok: #7dbfa8;
+  --toast-warn: #e08a6a;
+  --toast-info: var(--color-saffron);
   color-scheme: light;
 }
 
@@ -63,6 +89,9 @@
   --level-sourced: #c98522;
   --level-recorded: #4f86d9;
   --level-taught: #2e9b7a;
+  --toast-ok: #27594d;
+  --toast-warn: #9a3b22;
+  --toast-info: var(--color-gold);
   color-scheme: dark;
 }
 
@@ -83,6 +112,9 @@
     --level-sourced: #c98522;
     --level-recorded: #4f86d9;
     --level-taught: #2e9b7a;
+    --toast-ok: #27594d;
+    --toast-warn: #9a3b22;
+    --toast-info: var(--color-gold);
     color-scheme: dark;
   }
 }
@@ -106,9 +138,13 @@
   }
 }
 
-/* One easing for what answers a person: fast at the start, so the interface is seen to respond. */
+/* How long things take. A press is answered at once, a tip a little faster than a panel,
+   and only the rare one-off (a new star catching the light) is allowed to linger. */
 :root {
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-press: 160ms;
+  --motion-quick: 125ms;
+  --motion-panel: 240ms;
+  --motion-once: 620ms;
 }
 
 html {
@@ -198,14 +234,14 @@ p {
   min-height: 2.9rem;
   padding: 0.6rem 1.35rem;
   font-weight: 600;
-  font-size: 0.98rem;
+  font-size: var(--text-ui);
   line-height: 1.2;
   background: var(--fg);
   color: var(--bg);
   transition:
-    transform 160ms var(--ease-out),
-    background-color 150ms ease,
-    filter 150ms ease;
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-press) ease,
+    filter var(--motion-press) ease;
   cursor: pointer;
   --cut: 10px;
   clip-path: polygon(
@@ -261,8 +297,8 @@ p {
   color: #fff;
 }
 .btn-gold {
-  background: #d48e27;
-  color: #1a140c;
+  background: var(--color-saffron);
+  color: var(--color-char);
 }
 .btn-ghost,
 [dir="rtl"] .btn-ghost {
@@ -270,7 +306,7 @@ p {
   color: inherit;
   box-shadow: inset 0 0 0 1.5px currentColor;
   clip-path: none;
-  border-radius: 2px;
+  border-radius: var(--radius-edge);
 }
 .btn-ghost:focus-visible {
   outline: 3px solid var(--env-accent2);
@@ -285,23 +321,18 @@ p {
 .btn-sm {
   min-height: 2.2rem;
   padding: 0.35rem 0.85rem;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   --cut: 7px;
 }
 .btn-sm:focus-visible {
   outline-offset: -4px;
 }
 
+/* A small label that names what follows. Set like a sentence: it is read, not decoded. */
 .eyebrow {
-  font-size: 0.78rem;
+  font-size: var(--text-sm);
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--muted);
-}
-[lang="ar"] .eyebrow {
-  letter-spacing: 0;
-  font-size: 0.9rem;
 }
 
 .wrap {
@@ -320,8 +351,15 @@ p {
   background: var(--raise);
   color: var(--fg);
   border: 1.5px solid var(--line);
-  border-radius: 2px;
+  border-radius: var(--radius-edge);
   font: inherit;
+}
+.field:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.field[aria-invalid="true"] {
+  border-color: var(--warn);
 }
 .field:focus {
   border-color: var(--env-accent);
@@ -334,7 +372,7 @@ textarea.field {
 }
 .label {
   display: block;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   margin-bottom: 0.35rem;
 }
@@ -351,21 +389,32 @@ textarea.field {
   align-items: center;
   gap: 0.4em;
   padding: 0.22rem 0.6rem;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   line-height: 1.5;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: var(--radius-edge);
   white-space: nowrap;
 }
 button.chip {
   cursor: pointer;
   transition:
-    background-color 0.15s,
-    border-color 0.15s;
+    background-color var(--motion-press) ease,
+    border-color var(--motion-press) ease,
+    transform var(--motion-press) var(--ease-out);
 }
-button.chip:hover {
-  border-color: var(--fg);
+@media (hover: hover) and (pointer: fine) {
+  button.chip:hover {
+    border-color: var(--fg);
+  }
+}
+button.chip:active {
+  transform: scale(0.97);
+}
+button.chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
 }
 .chip-on,
 .chip[data-on="true"] {
@@ -381,12 +430,126 @@ button.chip:hover {
   max-width: 62ch;
 }
 
+/* ------------------------------------------------------------ a page of text */
+/* The project and rules pages: one column, set to be read from top to bottom. */
+.doc {
+  max-width: 66ch;
+}
+.doc h2 {
+  margin-top: 2.6rem;
+  font-size: var(--text-2xl);
+}
+.doc h3 {
+  margin-top: 1.8rem;
+  font-size: var(--text-xl);
+}
+.doc :is(p, ul, ol, dl) {
+  margin-top: 0.9rem;
+}
+.doc :is(ul, ol) {
+  padding-inline-start: 1.3rem;
+}
+.doc ul {
+  list-style: square;
+}
+.doc ol {
+  list-style: decimal;
+}
+.doc li + li {
+  margin-top: 0.4rem;
+}
+.doc li::marker {
+  color: var(--env-accent2);
+}
+.doc a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.doc dt {
+  margin-top: 1rem;
+  font-weight: 600;
+}
+.doc dd {
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------ tabs */
+/* The same mark as the header: the current place is underlined in the craft's colour. */
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: none;
+}
+.tab {
+  position: relative;
+  flex: none;
+  padding: 0.7rem 0.9rem;
+  font-size: var(--text-ui);
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.tab:focus-visible {
+  outline-offset: -3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover {
+    color: var(--fg);
+  }
+}
+.tab[aria-selected="true"],
+.tab[aria-current="page"] {
+  color: var(--fg);
+}
+.tab[aria-selected="true"]::after,
+.tab[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.9rem;
+  bottom: -1px;
+  height: 3px;
+  background: var(--env-accent);
+}
+
+/* ------------------------------------------------------------ tables */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-ui);
+}
+.table th {
+  padding: 0.55rem 0.75rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+  text-align: start;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.table td {
+  padding: 0.7rem 0.75rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.table :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+.table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
 /* ------------------------------------------------------------ a learner's wall */
 /* Each star is a link. It gives a little under the press; its ring shows where the pointer or the keyboard is. */
 .wall-star {
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform 160ms var(--ease-out);
+  transition: transform var(--motion-press) var(--ease-out);
   outline: none;
   cursor: pointer;
 }
@@ -401,8 +564,8 @@ button.chip:hover {
 .wall-tip {
   transform-origin: var(--tip-origin, 50% 100%);
   transition:
-    opacity 125ms var(--ease-out),
-    transform 125ms var(--ease-out);
+    opacity var(--motion-quick) var(--ease-out),
+    transform var(--motion-quick) var(--ease-out);
 }
 @starting-style {
   .wall-tip {
@@ -427,7 +590,7 @@ button.chip:hover {
 }
 .star-new {
   opacity: 0;
-  animation: star-glint 620ms var(--ease-out) both;
+  animation: star-glint var(--motion-once) var(--ease-out) both;
   pointer-events: none;
 }
 
@@ -435,7 +598,7 @@ button.chip:hover {
   background: linear-gradient(90deg, var(--line), transparent, var(--line));
   background-size: 200% 100%;
   animation: sheen 1.4s linear infinite;
-  border-radius: 2px;
+  border-radius: var(--radius-edge);
 }
 @keyframes sheen {
   to {
@@ -453,7 +616,7 @@ button.chip:hover {
   }
 }
 .rise {
-  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: rise var(--motion-panel) var(--ease-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -514,7 +677,7 @@ button.chip:hover {
 .field-sm {
   width: auto;
   padding-block: 0.45rem;
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
 }
 
 /* A studio is a workplace: on a wide screen it fills the window and the page ends there. */
