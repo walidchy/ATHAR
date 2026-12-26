@@ -97,8 +97,8 @@ def video_payload(db: Db, source: Source, lang: str) -> dict[str, Any]:
 @router.get("/{slug}/lessons/{lesson_slug}")
 def lesson(slug: str, lesson_slug: str, db: Db, lang: Lang, user: MaybeUser):
     row, snap = published(db, slug)
-    flat = [l for m in snap["modules"] for l in m["lessons"]]
-    index = next((i for i, l in enumerate(flat) if l["slug"] == lesson_slug), None)
+    flat = [each for m in snap["modules"] for each in m["lessons"]]
+    index = next((i for i, each in enumerate(flat) if each["slug"] == lesson_slug), None)
     if index is None:
         raise HTTPException(404, "Lesson not found.")
     item = flat[index]
@@ -135,6 +135,6 @@ def lesson(slug: str, lesson_slug: str, db: Db, lang: Lang, user: MaybeUser):
         ],
         "previous": link(index - 1), "next": link(index + 1),
         "course": {"slug": row.slug, "id": row.id, "title": pick(snap["title"], lang), "craft": craft,
-                   "lessons": [{"id": l["id"], "slug": l["slug"], "title": pick(l["title"], lang), "minutes": l["minutes"],
-                                "done": l["id"] in finished} for l in flat]},
+                   "lessons": [{"id": each["id"], "slug": each["slug"], "title": pick(each["title"], lang), "minutes": each["minutes"],
+                                "done": each["id"] in finished} for each in flat]},
     }

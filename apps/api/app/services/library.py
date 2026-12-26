@@ -114,15 +114,15 @@ def source_card(source: Source) -> dict[str, Any]:
 
 
 def course_card(course: Course, snap: dict[str, Any], lang: str) -> dict[str, Any]:
-    lessons = [l for m in snap["modules"] for l in m["lessons"]]
+    lessons = [each for m in snap["modules"] for each in m["lessons"]]
     return {
         "id": course.id, "slug": course.slug, "title": pick(snap["title"], lang), "description": pick(snap["description"], lang),
-        "difficulty": snap["difficulty"], "minutes": sum(l["minutes"] for l in lessons), "lesson_count": len(lessons),
+        "difficulty": snap["difficulty"], "minutes": sum(each["minutes"] for each in lessons), "lesson_count": len(lessons),
         "languages": snap["languages"], "served_language": served(snap["languages"], lang),
         "origin": course.origin, "version": course.published_version,
         "workshop_slug": snap.get("workshop_slug"), "craft_id": course.craft_id,
         # the lessons in order, so a page can send a learner straight to the one they were in
-        "outline": [{"id": l["id"], "slug": l["slug"]} for l in lessons],
+        "outline": [{"id": each["id"], "slug": each["slug"]} for each in lessons],
     }
 
 
@@ -179,7 +179,7 @@ def craft_detail(db: Session, craft: Craft, lang: str) -> dict[str, Any]:
 
 def course_detail(db: Session, course: Course, snap: dict[str, Any], lang: str) -> dict[str, Any]:
     craft = db.get(Craft, course.craft_id)
-    ids = {c["source_id"] for m in snap["modules"] for l in m["lessons"] for c in l["citations"]}
+    ids = {c["source_id"] for m in snap["modules"] for each in m["lessons"] for c in each["citations"]}
     sources = db.scalars(select(Source).where(Source.id.in_(ids))).all() if ids else []
     quizzed = set(db.scalars(select(Quiz.lesson_id).where(Quiz.course_id == course.id)))
     return {
@@ -193,13 +193,13 @@ def course_detail(db: Session, course: Course, snap: dict[str, Any], lang: str) 
             {
                 "id": m["id"], "title": pick(m["title"], lang),
                 "lessons": [
-                    {"id": l["id"], "slug": l["slug"], "title": pick(l["title"], lang), "summary": pick(l["summary"], lang),
-                     "minutes": l["minutes"], "has_video": bool(l["video_source_id"]),
-                     "figure": next((b["figure"] for b in l["blocks"] if b.get("type") == "figure"), None),
+                    {"id": each["id"], "slug": each["slug"], "title": pick(each["title"], lang), "summary": pick(each["summary"], lang),
+                     "minutes": each["minutes"], "has_video": bool(each["video_source_id"]),
+                     "figure": next((b["figure"] for b in each["blocks"] if b.get("type") == "figure"), None),
                      # what the lesson asks of the learner, so the course page can say it before they open it
-                     "workshop": {"slug": l["workshop_slug"], "challenge": l["challenge_id"]} if l.get("workshop_slug") else None,
-                     "has_quiz": l["id"] in quizzed}
-                    for l in m["lessons"]
+                     "workshop": {"slug": each["workshop_slug"], "challenge": each["challenge_id"]} if each.get("workshop_slug") else None,
+                     "has_quiz": each["id"] in quizzed}
+                    for each in m["lessons"]
                 ],
             }
             for m in snap["modules"]

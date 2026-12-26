@@ -318,7 +318,7 @@ def _lesson_check(db: Session, hit: Hit) -> tuple[dict[str, Any] | None, dict[st
         return None, None
     course = db.get(Course, hit.row.course_id)
     snap = current_snapshot(db, course) if course else None
-    for lesson in (l for m in (snap or {"modules": []})["modules"] for l in m["lessons"]):
+    for lesson in (each for m in (snap or {"modules": []})["modules"] for each in m["lessons"]):
         if lesson["id"] == hit.row.lesson_id:
             blocks = lesson["blocks"]
             return next((b for b in blocks if b["type"] == "check"), None), next((b for b in blocks if b["type"] == "workshop"), None)

@@ -35,7 +35,7 @@ def build_snapshot(course: Course) -> dict[str, Any]:
         "title": course.title, "description": course.description, "difficulty": course.difficulty,
         "languages": course.languages, "estimated_minutes": course.estimated_minutes, "objectives": course.objectives,
         "safety_notice": course.safety_notice, "workshop_slug": course.workshop_slug,
-        "modules": [{"id": m.id, "title": m.title, "lessons": [_lesson(l) for l in m.lessons]} for m in course.modules],
+        "modules": [{"id": m.id, "title": m.title, "lessons": [_lesson(each) for each in m.lessons]} for m in course.modules],
     }
 
 
@@ -61,15 +61,15 @@ def usable(source: Source | None) -> bool:
 
 def readiness(db: Session, course: Course) -> list[dict[str, Any]]:
     """What a program can verify before a person decides."""
-    lessons = [l for m in course.modules for l in m.lessons]
-    ids = {c.source_id for l in lessons for c in l.citations} | {l.video_source_id for l in lessons if l.video_source_id}
+    lessons = [each for m in course.modules for each in m.lessons]
+    ids = {c.source_id for each in lessons for c in each.citations} | {each.video_source_id for each in lessons if each.video_source_id}
     sources = {s.id: s for s in db.scalars(select(Source).where(Source.id.in_(ids)))} if ids else {}
     recording = db.get(Source, course.source_id) if course.source_id else None
     quizzes = db.scalar(select(func.count()).select_from(Quiz).where(Quiz.course_id == course.id)) or 0
     blocked = [s.title for s in sources.values() if not usable(s) and s is not recording]
     checks = [
-        ("has_lessons", bool(lessons) and all(l.blocks for l in lessons), ""),
-        ("cites_sources", bool(lessons) and all(l.citations for l in lessons), ", ".join(l.slug for l in lessons if not l.citations)),
+        ("has_lessons", bool(lessons) and all(each.blocks for each in lessons), ""),
+        ("cites_sources", bool(lessons) and all(each.citations for each in lessons), ", ".join(each.slug for each in lessons if not each.citations)),
         ("sources_allowed", not blocked, ", ".join(blocked)),
         ("has_safety_notice", any(course.safety_notice.values()) if course.safety_notice else False, ""),
         ("has_assessment", quizzes > 0, ""),

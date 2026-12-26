@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 
 import httpx
 import numpy as np
@@ -74,7 +75,7 @@ def index_course(db: Session, course: Course) -> int:
     snap = version.snapshot
     for lang in snap.get("languages") or ["en"]:
         lang = ui_language(lang)
-        for lesson in (l for m in snap["modules"] for l in m["lessons"]):
+        for lesson in (each for m in snap["modules"] for each in m["lessons"]):
             title = pick(lesson["title"], lang)
             pending = pick(lesson.get("summary"), lang)
             pieces: list[tuple[str, str]] = []
@@ -135,7 +136,7 @@ def index_source(db: Session, source: Source) -> int:
         spans.append((step.start_seconds, step.end_seconds, f"{source.title} · {step.title}", said or step.detail))
     if not spans:
         window: list[TranscriptSegment] = []
-        for seg in segments + [None]:
+        for seg in [*segments, None]:
             if window and (seg is None or seg.end_seconds - window[0].start_seconds > WINDOW_SECONDS):
                 spans.append((window[0].start_seconds, window[-1].end_seconds, source.title, " ".join(s.text.strip() for s in window)))
                 window = []
@@ -184,7 +185,8 @@ def embed_chunks(db: Session, rows: Iterable[KnowledgeChunk], batch: int = 12) -
             log.warning("embedding failed (%s); %d chunks left without vectors", type(exc).__name__, len(rows) - i)
             record_usage(db, embedder.name.split(":")[0], embedder.name, "embed", started, ok=False)
             break
-        for row, vector in zip(part, vectors):
+        # a short answer leaves the last rows without a vector; the next pass takes them
+        for row, vector in zip(part, vectors, strict=False):
             row.embedding = np.asarray(vector, dtype=np.float32).tobytes()
             row.embedding_model = embedder.name
         done += len(part)

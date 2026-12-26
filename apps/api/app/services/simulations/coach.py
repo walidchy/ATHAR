@@ -50,7 +50,7 @@ def labels(kind: str, lang: Lang) -> dict[str, str]:
 def _zellige(c: dict[str, Any], d: dict[str, Any], verdict: dict[str, Any], lang: Lang) -> list[dict[str, str]]:
     cid = c["id"]
     if cid == "coverage":
-        return [_say("zellige.coverage.gap", lang, percent=int(round(d.get("covered", 0) * 100)))]
+        return [_say("zellige.coverage.gap", lang, percent=round(d.get("covered", 0) * 100))]
     if cid == "inside":
         return [_say("zellige.inside.spill", lang, **d)] if d.get("outside") else []
     if cid == "fit":

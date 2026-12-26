@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import av
 import numpy as np
@@ -56,7 +56,7 @@ def find_cuts(path: Path, duration: float, progress: Callable[[float], None] | N
     spread = float(np.median(np.abs(values - median))) or 1e-4
     threshold = max(0.12, median + 8 * spread)
     cuts: list[float] = []
-    for t, d in zip(times, diffs):
+    for t, d in zip(times, diffs, strict=True):
         if d >= threshold and (not cuts or t - cuts[-1] >= min_gap) and t >= min_gap:
             cuts.append(round(t, 2))
     return cuts

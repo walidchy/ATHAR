@@ -105,7 +105,7 @@ def taught_in(db: Db, sim: SimulationDefinition, lang: str) -> dict[str, dict[st
     """For each challenge, the lesson that teaches it."""
     found: dict[str, dict[str, str]] = {}
     for course, snap in library.published_courses(db, sim.craft_id):
-        for lesson in (l for m in snap["modules"] for l in m["lessons"]):
+        for lesson in (each for m in snap["modules"] for each in m["lessons"]):
             if lesson.get("workshop_slug") == sim.slug and lesson.get("challenge_id"):
                 found.setdefault(lesson["challenge_id"], {"title": pick(lesson["title"], lang), "href": f"/learn/{course.slug}/{lesson['slug']}"})
     return found

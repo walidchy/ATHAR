@@ -11,6 +11,7 @@ from app.core.deps import Admin, Db, Lang, Reviewer, audit
 from app.core.i18n import pick
 from app.core.security import clean_text
 from app.models.entities import (
+    CRAFT_FAMILIES,
     ContentReview,
     Course,
     Craft,
@@ -22,7 +23,6 @@ from app.models.entities import (
     Source,
     User,
 )
-from app.models.entities import CRAFT_FAMILIES
 from app.services import contributions, library
 from app.services.graph import rebuild_graph
 from app.services.publishing import REVIEWER_CHECKLIST, has_unpublished_changes, publish, readiness
@@ -82,8 +82,8 @@ def course(course_id: str, db: Db, lang: Lang, _: Reviewer):
     questions = db.scalars(select(Question).join(Quiz, Quiz.id == Question.quiz_id).where(Quiz.course_id == row.id).order_by(Question.order_index))
     return _card(db, row, lang) | {
         "description": pick(row.description, lang), "languages": row.languages, "unpublished_changes": has_unpublished_changes(db, row),
-        "lessons": [{"id": l.id, "slug": l.slug, "title": pick(l.title, lang), "blocks": library.lesson_blocks(l.blocks, lang)}
-                    for m in row.modules for l in m.lessons],
+        "lessons": [{"id": each.id, "slug": each.slug, "title": pick(each.title, lang), "blocks": library.lesson_blocks(each.blocks, lang)}
+                    for m in row.modules for each in m.lessons],
         "questions": [{"id": q.id, "type": q.question_type, "prompt": pick(q.prompt, lang), "answer": q.answer, "origin": q.origin,
                        "options": [{"key": o["key"], "label": pick(o["label"], lang)} for o in q.options]} for q in questions],
         "recording": contributions.studio(db, source) if source and source.kind in ("video", "audio", "transcript") else None,

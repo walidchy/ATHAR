@@ -8,9 +8,11 @@ A person then corrects the result before anyone else sees it.
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from functools import lru_cache
-from typing import Any, Sequence
+from itertools import pairwise
+from typing import Any
 
 from app.core.i18n import ui_language
 from app.services.library import lexicon
@@ -157,7 +159,7 @@ TIMESTAMP = re.compile(r"^\s*\[?(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3})
 
 def parse_transcript(text: str, duration: float) -> tuple[list[Seg], bool]:
     """Typed transcript -> segments. Lines may start with [mm:ss]. Returns (segments, times_are_estimated)."""
-    lines = [l.strip() for l in text.replace("\r", "").split("\n") if l.strip()]
+    lines = [line.strip() for line in text.replace("\r", "").split("\n") if line.strip()]
     timed: list[tuple[float, str]] = []
     for line in lines:
         m = TIMESTAMP.match(line)
@@ -166,7 +168,7 @@ def parse_transcript(text: str, duration: float) -> tuple[list[Seg], bool]:
             break
         h, mnt, sec, frac, body = m.groups()
         timed.append((int(h or 0) * 3600 + int(mnt) * 60 + int(sec) + (int(frac) / 10 ** len(frac) if frac else 0.0), body.strip()))
-    if timed and all(b[0] >= a[0] for a, b in zip(timed, timed[1:])):
+    if timed and all(b[0] >= a[0] for a, b in pairwise(timed)):
         out = []
         for i, (start, body) in enumerate(timed):
             following = timed[i + 1][0] if i + 1 < len(timed) else (duration if duration > start else start + max(2.0, len(body) / 14))

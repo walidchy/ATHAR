@@ -68,7 +68,7 @@ def rebuild_graph(db: Session, craft: Craft) -> int:
         if not snap:
             continue
         previous: KnowledgeEntity | None = None
-        for lesson in (l for m in snap["modules"] for l in m["lessons"]):
+        for lesson in (each for m in snap["modules"] for each in m["lessons"]):
             n = node("lesson", lesson["slug"], lesson["title"], "lesson", f"{course.slug}/{lesson['slug']}")
             cited = lesson["citations"][0]["source_id"] if lesson["citations"] else None
             for slug in lesson["skill_slugs"]:

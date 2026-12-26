@@ -65,7 +65,7 @@ def validate(config: dict[str, Any], challenge_id: str, raw_state: Any, hints_us
                  inOrder=chain, total=len(ids), placed=len(given))
         ends = (bool(given) and given[0] == ids[0]) + (len(given) == len(ids) and given[-1] == ids[-1])
         card.add("ends", ends / 2, first=bool(given) and given[0] == ids[0])
-        report = {"misplaced": [i for i, r in zip(given, ranks) if ids[given.index(i)] != i]}
+        report = {"misplaced": [i for place, i in enumerate(given) if ids[place] != i]}
     else:
         answers = state.get("tools", {})
         if not isinstance(answers, dict):

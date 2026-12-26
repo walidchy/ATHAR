@@ -81,7 +81,7 @@ class Settings(BaseSettings):
     seed_demo_accounts: bool = True
 
     @model_validator(mode="after")
-    def _refuse_unsafe_production(self) -> "Settings":
+    def _refuse_unsafe_production(self) -> Settings:
         if self.app_env == "production":
             problems = []
             if self.session_secret == DEV_SECRET or len(self.session_secret) < 32:

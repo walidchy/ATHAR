@@ -85,8 +85,8 @@ def dashboard(user: CurrentUser, db: Db, lang: Lang):
         course = db.get(Course, e.course_id)
         snap = current_snapshot(db, course) if course and course.status == "published" else None
         if snap:
-            flat = [l for m in snap["modules"] for l in m["lessons"]]
-            last = next((l for l in flat if l["id"] == e.last_lesson_id), flat[0] if flat else None)
+            flat = [each for m in snap["modules"] for each in m["lessons"]]
+            last = next((each for each in flat if each["id"] == e.last_lesson_id), flat[0] if flat else None)
             # the same card as the catalogue, so a page finds the next lesson the same way in both places
             courses.append(library.course_card(course, snap, lang) | {
                 "progress": progress_of(db, user, course), "is_sample": course.source_id in samples,
@@ -124,7 +124,7 @@ def dashboard(user: CurrentUser, db: Db, lang: Lang):
 @router.get("/paths")
 def paths(db: Db, lang: Lang, user: MaybeUser):
     """Each path is a walk through real lessons and real exercises. A learner sees which steps they have already taken."""
-    lessons = {(c.slug, l["slug"]): l for c, s in library.published_courses(db) for m in s["modules"] for l in m["lessons"]}
+    lessons = {(c.slug, each["slug"]): each for c, s in library.published_courses(db) for m in s["modules"] for each in m["lessons"]}
     benches = {(ex["workshop"], ex["challenge"]): ex for ex in learning.exercises(db, lang)}
     crafts = {c.id: c for c in db.scalars(select(Craft))}
     finished: set[str] = set()
@@ -171,7 +171,7 @@ def list_notes(user: CurrentUser, db: Db, lang: Lang, lesson_id: str | None = No
     )
     if lesson_id:
         query = query.where(LearnerNote.lesson_id == lesson_id)
-    return [_note(n, pick(l.title, lang), f"/learn/{c.slug}/{l.slug}") for n, l, c in db.execute(query)]
+    return [_note(note, pick(lesson.title, lang), f"/learn/{course.slug}/{lesson.slug}") for note, lesson, course in db.execute(query)]
 
 
 @router.post("/notes", status_code=status.HTTP_201_CREATED)
@@ -218,8 +218,8 @@ def bookmarks(user: CurrentUser, db: Db, lang: Lang):
             title, href = pick(c.name, lang), f"/crafts/{c.slug}"
         elif b.item_type == "course" and (c := db.scalar(select(Course).where(Course.slug == b.item_id, Course.status == "published"))):
             title, href = pick(c.title, lang), f"/courses/{c.slug}"
-        elif b.item_type == "lesson" and (l := db.get(Lesson, b.item_id)):
-            title, href = pick(l.title, lang), f"/learn/{db.get(Course, l.course_id).slug}/{l.slug}"
+        elif b.item_type == "lesson" and (lesson := db.get(Lesson, b.item_id)):
+            title, href = pick(lesson.title, lang), f"/learn/{db.get(Course, lesson.course_id).slug}/{lesson.slug}"
         elif b.item_type == "workshop" and (s := db.scalar(select(SimulationDefinition).where(SimulationDefinition.slug == b.item_id))):
             title, href = pick(s.title, lang), f"/workshops/{s.slug}"
         if title:

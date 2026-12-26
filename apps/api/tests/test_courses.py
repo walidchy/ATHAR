@@ -15,7 +15,7 @@ def content(course: str) -> dict:
 
 
 def right_answers(course: str, lesson: str) -> list:
-    return [q["answer"] for l in content(course)["lessons"] if l["slug"] == lesson for q in l["quiz"]]
+    return [q["answer"] for each in content(course)["lessons"] if each["slug"] == lesson for q in each["quiz"]]
 
 
 def pass_quiz(client, course: str, lesson: str) -> dict:
@@ -65,7 +65,7 @@ def test_a_course_page_lists_objectives_safety_and_lessons(visitor):
     course = visitor.get(f"{API}/courses/a-joint-that-holds?lang=fr").json()
     assert course["objectives"] and course["safety_notice"]
     assert course["craft"]["slug"] == "cedar-woodwork"
-    assert [l["slug"] for m in course["modules"] for l in m["lessons"]] == ["wood-keeps-moving", "one-third", "two-diagonals", "order-of-hands"]
+    assert [each["slug"] for m in course["modules"] for each in m["lessons"]] == ["wood-keeps-moving", "one-third", "two-diagonals", "order-of-hands"]
     assert visitor.get(f"{API}/courses/not-a-course").status_code == 404
 
 
@@ -73,7 +73,7 @@ def test_every_lesson_is_complete_in_three_languages(visitor):
     seen = set()
     for course in visitor.get(f"{API}/courses").json():
         detail = visitor.get(f"{API}/courses/{course['slug']}").json()
-        for lesson in (l for m in detail["modules"] for l in m["lessons"]):
+        for lesson in (each for m in detail["modules"] for each in m["lessons"]):
             pages = {lang: visitor.get(f"{API}/courses/{course['slug']}/lessons/{lesson['slug']}?lang={lang}").json() for lang in ("en", "fr", "ar")}
             assert len({p["title"] for p in pages.values()}) == 3, lesson["slug"]
             for lang, page in pages.items():
@@ -99,26 +99,26 @@ def test_a_lesson_page_knows_its_neighbours_and_its_studio(visitor):
 
 def test_a_course_page_says_what_each_lesson_holds(visitor):
     course = visitor.get(f"{API}/courses/geometry-of-a-wall").json()
-    lessons = [l for m in course["modules"] for l in m["lessons"]]
-    assert all(l["has_quiz"] and l["figure"] and l["workshop"]["slug"] == "zellige" and l["workshop"]["challenge"] for l in lessons)
+    lessons = [each for m in course["modules"] for each in m["lessons"]]
+    assert all(each["has_quiz"] and each["figure"] and each["workshop"]["slug"] == "zellige" and each["workshop"]["challenge"] for each in lessons)
     # a visitor has saved and finished nothing
     assert course["bookmarked"] is False
     page = visitor.get(f"{API}/courses/geometry-of-a-wall/lessons/two-squares").json()
     # the course and its lessons carry the workshop of their craft
     assert course["craft"]["environment"]["key"] == "zellige-fes" and course["craft"]["environment"]["accent"].startswith("#")
     assert page["course"]["craft"]["environment"] == course["craft"]["environment"]
-    assert page["bookmarked"] is False and [l["done"] for l in page["course"]["lessons"]] == [False] * 6
+    assert page["bookmarked"] is False and [each["done"] for each in page["course"]["lessons"]] == [False] * 6
 
 
 def test_a_lesson_page_marks_what_the_learner_finished_and_saved():
     client, _ = new_account()
     page = client.get(f"{API}/courses/reading-a-cloth/lessons/over-under").json()
-    assert page["bookmarked"] is False and not any(l["done"] for l in page["course"]["lessons"])
+    assert page["bookmarked"] is False and not any(each["done"] for each in page["course"]["lessons"])
     pass_quiz(client, "reading-a-cloth", "over-under")
     assert client.post(f"{API}/bookmarks", json={"item_type": "lesson", "item_id": page["id"]}).json() == {"saved": True}
     assert client.post(f"{API}/bookmarks", json={"item_type": "course", "item_id": "reading-a-cloth"}).json() == {"saved": True}
     after = client.get(f"{API}/courses/reading-a-cloth/lessons/the-walking-line").json()
-    assert [l["done"] for l in after["course"]["lessons"]] == [True, False, False, False] and after["bookmarked"] is False
+    assert [each["done"] for each in after["course"]["lessons"]] == [True, False, False, False] and after["bookmarked"] is False
     assert client.get(f"{API}/courses/reading-a-cloth/lessons/over-under").json()["bookmarked"] is True
     assert client.get(f"{API}/courses/reading-a-cloth").json()["bookmarked"] is True
     # the same call takes the mark away again
@@ -210,7 +210,7 @@ def test_finishing_a_course_shows_on_the_dashboard_and_in_the_skills():
     assert course["percent"] == 100 and course["completed"] is True
     # the card is the catalogue's: where the learner stands lesson by lesson, and whether the course is a sample
     assert course["progress"]["completed"] is True and len(course["progress"]["completed_lessons"]) == 4 and course["is_sample"] is False
-    assert set(course["progress"]["completed_lessons"]) == {l["id"] for l in course["outline"]}
+    assert set(course["progress"]["completed_lessons"]) == {each["id"] for each in course["outline"]}
     assert sorted(t["ref"] for t in board["tiles"]) == sorted(["over-under", "the-walking-line", "the-cloth-tells", "there-and-back"])
     skills = [s for s in client.get(f"{API}/skills").json() if s["craft_slug"] == "hand-weaving"]
     assert skills and all(0 <= s["mastery"] <= 1 and s["proven"] <= s["tried"] <= s["exercises"] for s in skills)

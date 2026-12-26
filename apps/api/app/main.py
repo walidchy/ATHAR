@@ -5,12 +5,25 @@ import uuid
 from contextlib import asynccontextmanager
 from urllib.parse import urlparse
 
-from fastapi import APIRouter, FastAPI, Request
+from fastapi import APIRouter, FastAPI
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from app.api.v1 import admin, assessments, atlas, auth, contributions, courses, learning, media, review, tutor, users, workshops
+from app.api.v1 import (
+    admin,
+    assessments,
+    atlas,
+    auth,
+    contributions,
+    courses,
+    learning,
+    media,
+    review,
+    tutor,
+    users,
+    workshops,
+)
 from app.core.config import get_settings
 from app.core.database import SessionLocal, migrate
 from app.core.logging import configure_logging

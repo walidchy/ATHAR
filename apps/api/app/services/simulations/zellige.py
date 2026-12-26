@@ -16,9 +16,11 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from functools import lru_cache
-from typing import Any, Iterable, Sequence
+from itertools import pairwise
+from typing import Any
 
 from app.core.config import content_root
 from app.services.simulations.verdict import round_half_up
@@ -364,7 +366,7 @@ def boundary_loops(tiles: Sequence[Tile], tol: float) -> tuple[list[Poly], int]:
             if abs((p[0] - pa[0]) * dy - (p[1] - pa[1]) * dx) / length <= tol / 2:
                 on_edge.append((t, k))
         chain = [a, *[k for _, k in sorted(on_edge)], b]
-        for u, v in zip(chain, chain[1:]):
+        for u, v in pairwise(chain):
             if u != v:
                 split.append((u, v, ti))
 
@@ -452,8 +454,8 @@ def symmetry(tiles: Sequence[Tile], centre: Vec | None = None, glaze: bool = Tru
         total = sum(area(p) for p in polys) or 1.0
         cents = [centroid(p) for p in polys]
         centre = (
-            sum(c[0] * area(p) for c, p in zip(cents, polys)) / total,
-            sum(c[1] * area(p) for c, p in zip(cents, polys)) / total,
+            sum(c[0] * area(p) for c, p in zip(cents, polys, strict=True)) / total,
+            sum(c[1] * area(p) for c, p in zip(cents, polys, strict=True)) / total,
         )
     ox, oy = centre
 
@@ -515,7 +517,7 @@ def analyse(tiles: Sequence[Tile], frame: Sequence[Vec] | None = None) -> dict[s
         covered = max(0.0, sum(inside) - overlap_area)
         outside = [
             {"id": t.id, "area": round(area(tile_polygon(t)) - ins, 6)}
-            for t, ins in zip(tiles, inside)
+            for t, ins in zip(tiles, inside, strict=True)
             if area(tile_polygon(t)) - ins > tol.overlap_area
         ]
         gap = max(0.0, frame_area - covered)

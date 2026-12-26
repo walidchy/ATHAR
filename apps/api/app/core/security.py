@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import contextlib
 import hashlib
 import hmac
 import ipaddress
@@ -29,10 +30,8 @@ def hash_password(password: str) -> str:
 
 def verify_password(password: str, stored_hash: str | None) -> bool:
     if not stored_hash:
-        try:
+        with contextlib.suppress(VerificationError):
             _hasher.verify(_DUMMY_HASH, password)
-        except VerificationError:
-            pass
         return False
     if stored_hash.startswith("scrypt$"):  # accounts created by the first release
         return _verify_scrypt(password, stored_hash)
@@ -88,7 +87,7 @@ def validate_external_url(raw_url: str) -> tuple[bool, str]:
         return False, "Malformed URL."
     if parsed.scheme not in ("https", "http"):
         return False, "Only http and https URLs are permitted."
-    if not host or "." not in host and not host.startswith("["):
+    if not host or ("." not in host and not host.startswith("[")):
         return False, "URL hostname is missing or internal."
     if parsed.username or parsed.password:
         return False, "Embedded credentials in URLs are not permitted."
