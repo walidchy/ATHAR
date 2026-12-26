@@ -40,6 +40,8 @@ def test_the_catalogue_is_what_the_content_folder_published(visitor):
     courses = visitor.get(f"{API}/courses").json()
     assert [c["slug"] for c in courses] == ["geometry-of-a-wall", "a-joint-that-holds", "reading-a-cloth"]
     assert [c["lesson_count"] for c in courses] == [6, 4, 4]
+    assert [c["outline"][0]["slug"] for c in courses] == ["two-squares", "wood-keeps-moving", "over-under"]
+    assert all(len(c["outline"]) == c["lesson_count"] and set(c["outline"][0]) == {"id", "slug"} for c in courses)
     assert all(c["languages"] == ["en", "fr", "ar"] and c["version"] == 1 and c["progress"] is None for c in courses)
 
 
@@ -77,6 +79,35 @@ def test_a_lesson_page_knows_its_neighbours_and_its_studio(visitor):
     shop = next(b for b in page["blocks"] if b["type"] == "workshop")
     assert shop["slug"] == "zellige" and shop["challenge"]
     assert visitor.get(f"{API}/courses/geometry-of-a-wall/lessons/nope").status_code == 404
+
+
+def test_a_course_page_says_what_each_lesson_holds(visitor):
+    course = visitor.get(f"{API}/courses/geometry-of-a-wall").json()
+    lessons = [l for m in course["modules"] for l in m["lessons"]]
+    assert all(l["has_quiz"] and l["figure"] and l["workshop"]["slug"] == "zellige" and l["workshop"]["challenge"] for l in lessons)
+    # a visitor has saved and finished nothing
+    assert course["bookmarked"] is False
+    page = visitor.get(f"{API}/courses/geometry-of-a-wall/lessons/two-squares").json()
+    # the course and its lessons carry the workshop of their craft
+    assert course["craft"]["environment"]["key"] == "zellige-fes" and course["craft"]["environment"]["accent"].startswith("#")
+    assert page["course"]["craft"]["environment"] == course["craft"]["environment"]
+    assert page["bookmarked"] is False and [l["done"] for l in page["course"]["lessons"]] == [False] * 6
+
+
+def test_a_lesson_page_marks_what_the_learner_finished_and_saved():
+    client, _ = new_account()
+    page = client.get(f"{API}/courses/reading-a-cloth/lessons/over-under").json()
+    assert page["bookmarked"] is False and not any(l["done"] for l in page["course"]["lessons"])
+    pass_quiz(client, "reading-a-cloth", "over-under")
+    assert client.post(f"{API}/bookmarks", json={"item_type": "lesson", "item_id": page["id"]}).json() == {"saved": True}
+    assert client.post(f"{API}/bookmarks", json={"item_type": "course", "item_id": "reading-a-cloth"}).json() == {"saved": True}
+    after = client.get(f"{API}/courses/reading-a-cloth/lessons/the-walking-line").json()
+    assert [l["done"] for l in after["course"]["lessons"]] == [True, False, False, False] and after["bookmarked"] is False
+    assert client.get(f"{API}/courses/reading-a-cloth/lessons/over-under").json()["bookmarked"] is True
+    assert client.get(f"{API}/courses/reading-a-cloth").json()["bookmarked"] is True
+    # the same call takes the mark away again
+    assert client.post(f"{API}/bookmarks", json={"item_type": "lesson", "item_id": page["id"]}).json() == {"saved": False}
+    assert client.get(f"{API}/courses/reading-a-cloth/lessons/over-under").json()["bookmarked"] is False
 
 
 def test_a_quiz_never_sends_its_answers(visitor):

@@ -18,6 +18,7 @@ from app.models.entities import (
     KnowledgeEntity,
     KnowledgeRelationship,
     PlatformSetting,
+    Quiz,
     SimulationDefinition,
     Skill,
     Source,
@@ -119,6 +120,8 @@ def course_card(course: Course, snap: dict[str, Any], lang: str) -> dict[str, An
         "difficulty": snap["difficulty"], "minutes": sum(l["minutes"] for l in lessons), "lesson_count": len(lessons),
         "languages": snap["languages"], "origin": course.origin, "version": course.published_version,
         "workshop_slug": snap.get("workshop_slug"), "craft_id": course.craft_id,
+        # the lessons in order, so a page can send a learner straight to the one they were in
+        "outline": [{"id": l["id"], "slug": l["slug"]} for l in lessons],
     }
 
 
@@ -177,18 +180,24 @@ def course_detail(db: Session, course: Course, snap: dict[str, Any], lang: str) 
     craft = db.get(Craft, course.craft_id)
     ids = {c["source_id"] for m in snap["modules"] for l in m["lessons"] for c in l["citations"]}
     sources = db.scalars(select(Source).where(Source.id.in_(ids))).all() if ids else []
+    quizzed = set(db.scalars(select(Quiz.lesson_id).where(Quiz.course_id == course.id)))
     return {
         **course_card(course, snap, lang),
         "objectives": [pick(o, lang) for o in snap["objectives"]],
         "safety_notice": pick(snap["safety_notice"], lang),
-        "craft": {"slug": craft.slug, "name": pick(craft.name, lang), "family": craft.family} if craft else None,
+        # the craft comes with its workshop, so a course and its lessons are shown inside it
+        "craft": {"slug": craft.slug, "name": pick(craft.name, lang), "family": craft.family,
+                  "environment": environment(craft, lang)} if craft else None,
         "modules": [
             {
                 "id": m["id"], "title": pick(m["title"], lang),
                 "lessons": [
                     {"id": l["id"], "slug": l["slug"], "title": pick(l["title"], lang), "summary": pick(l["summary"], lang),
                      "minutes": l["minutes"], "has_video": bool(l["video_source_id"]),
-                     "figure": next((b["figure"] for b in l["blocks"] if b.get("type") == "figure"), None)}
+                     "figure": next((b["figure"] for b in l["blocks"] if b.get("type") == "figure"), None),
+                     # what the lesson asks of the learner, so the course page can say it before they open it
+                     "workshop": {"slug": l["workshop_slug"], "challenge": l["challenge_id"]} if l.get("workshop_slug") else None,
+                     "has_quiz": l["id"] in quizzed}
                     for l in m["lessons"]
                 ],
             }
