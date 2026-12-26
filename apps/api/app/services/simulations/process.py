@@ -15,13 +15,20 @@ from app.services.simulations.verdict import Scorecard
 VERSION = "1.0.0"
 
 
+# The two exercises every recording can give, named once for every page that lists them.
+TITLES = {
+    "order": {"en": "Put the gestures back in order", "fr": "Remettre les gestes dans l'ordre", "ar": "أعد الحركات إلى ترتيبها"},
+    "tools": {"en": "Give each gesture its tool", "fr": "Donner à chaque geste son outil", "ar": "أعطِ كل حركة أداتها"},
+}
+
+
 def challenges(config: dict[str, Any]) -> list[dict[str, Any]]:
     steps = config.get("steps", [])
     out: list[dict[str, Any]] = []
     if len(steps) >= 3:
-        out.append({"id": "order", "level": "beginner", "passScore": 80, "mustPass": [], "rubric": {"order": 80, "ends": 20}})
+        out.append({"id": "order", "title": TITLES["order"], "level": "beginner", "passScore": 80, "mustPass": [], "rubric": {"order": 80, "ends": 20}})
     if len([s for s in steps if s.get("tools")]) >= 2:
-        out.append({"id": "tools", "level": "intermediate", "passScore": 80, "mustPass": [], "rubric": {"tools": 100}})
+        out.append({"id": "tools", "title": TITLES["tools"], "level": "intermediate", "passScore": 80, "mustPass": [], "rubric": {"tools": 100}})
     return out
 
 

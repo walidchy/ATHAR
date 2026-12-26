@@ -200,6 +200,7 @@ def test_finishing_a_course_shows_on_the_dashboard_and_in_the_skills():
     empty = client.get(f"{API}/dashboard").json()
     assert empty["courses"] == [] and empty["tiles"] == [] and all(a["earned_at"] is None for a in empty["achievements"])
     assert empty["recommendations"], "a newcomer is offered somewhere to start"
+    assert {r["reason"] for r in empty["recommendations"]} == {"new_course"} and all(r["language"] == "en" for r in empty["recommendations"])
     earned = []
     for lesson in ("over-under", "the-walking-line", "the-cloth-tells", "there-and-back"):
         earned += pass_quiz(client, "reading-a-cloth", lesson)["earned"]
@@ -245,4 +246,16 @@ def test_learning_paths_point_at_real_lessons_and_challenges(visitor):
                 assert item["minutes"] > 0
             else:
                 shop = visitor.get(f"{API}/workshops/{item['workshop']}").json()
-                assert item["title"] in [c["id"] for c in shop["definition"]["challenges"]], item
+                named = {c["id"]: c["title"] for c in shop["definition"]["challenges"]}
+                # an exercise is listed under the name its bench gives it, never under its identifier
+                assert item["title"] == named[item["challenge"]] and item["title"] != item["challenge"] and item["minutes"] > 0, item
+            assert item["done"] is False, "a visitor has taken no step"
+
+
+def test_a_path_shows_a_learner_the_steps_already_taken():
+    client, _ = new_account()
+    pass_quiz(client, "reading-a-cloth", "over-under")
+    cloth = next(p for p in client.get(f"{API}/paths").json() if p["slug"] == "first-cloth")
+    assert [i["done"] for i in cloth["items"]] == [True] + [False] * (len(cloth["items"]) - 1)
+    assert cloth["items"][1]["title"] == "One over, one under"
+    assert client.get(f"{API}/paths?lang=fr").json()[3]["items"][1]["title"] != "One over, one under", "the name follows the reader's language"
