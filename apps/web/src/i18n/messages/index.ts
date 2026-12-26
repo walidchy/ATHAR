@@ -2,11 +2,12 @@ import { LOCALES, pickLocale, type Locale, type Paths, type Picked } from "@/i18
 import { atlas } from "./atlas";
 import { auth } from "./auth";
 import { common } from "./common";
+import { figure } from "./figure";
 import { landing } from "./landing";
 import { studio } from "./studio";
 import { world } from "./world";
 
-export const MESSAGES = { ...common, landing, atlas, world, studio, auth } as const;
+export const MESSAGES = { ...common, landing, atlas, world, studio, auth, figure } as const;
 
 export type Messages = Picked<typeof MESSAGES>;
 export type Key = Paths<Messages>;
