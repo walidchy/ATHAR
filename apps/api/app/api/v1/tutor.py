@@ -6,9 +6,10 @@ from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, StringConstraints
 from sqlalchemy import select
 
-from app.core.clock import aware
+from app.core.clock import aware, utcnow
 from app.core.config import get_settings
 from app.core.deps import CurrentUser, Db, Lang, MaybeUser, limit
+from app.core.i18n import pick
 from app.core.security import clean_text
 from app.models.entities import Course, Craft, Lesson, TutorConversation, TutorMessage
 from app.services import tutor
@@ -33,6 +34,9 @@ class FeedbackIn(BaseModel):
 def _message(m: TutorMessage) -> dict[str, Any]:
     return {"id": m.id, "role": m.role, "mode": m.mode, "content": m.content, "citations": m.citations, "grounding": m.grounding,
             "engine": m.engine, "payload": m.payload, "helpful": m.helpful, "created_at": aware(m.created_at)}
+
+
+_UNASKED = ("quiz", "mistake")
 
 
 def _own(db: Db, user: CurrentUser, conversation_id: str) -> TutorConversation:
@@ -60,6 +64,7 @@ def ask(body: AskIn, user: CurrentUser, db: Db, lang: Lang, request: Request):
     question = clean_text(body.question, 600)
     if body.conversation_id:
         conversation = _own(db, user, body.conversation_id)
+        conversation.updated_at = utcnow()  # the list of conversations puts the one last spoken in first
     else:
         conversation = TutorConversation(user_id=user.id, course_id=scope.course_id, lesson_id=scope.lesson_id, title=question[:120] or body.mode)
         db.add(conversation)
@@ -76,9 +81,33 @@ def ask(body: AskIn, user: CurrentUser, db: Db, lang: Lang, request: Request):
 
 
 @router.get("/tutor/conversations")
-def conversations(user: CurrentUser, db: Db):
-    rows = db.scalars(select(TutorConversation).where(TutorConversation.user_id == user.id).order_by(TutorConversation.updated_at.desc()).limit(60))
-    return [{"id": c.id, "title": c.title, "updated_at": aware(c.updated_at)} for c in rows]
+def conversations(user: CurrentUser, db: Db, lang: Lang):
+    """A learner's own conversations, the one last spoken in first.
+
+    Each says how it began (a typed question, or the mentor asked for a question or for the last mistake)
+    and, when it was begun beside a lesson that can still be read, which lesson.
+    """
+    rows = db.execute(
+        select(TutorConversation, Lesson, Course)
+        .outerjoin(Lesson, Lesson.id == TutorConversation.lesson_id)
+        .outerjoin(Course, Course.id == Lesson.course_id)
+        .where(TutorConversation.user_id == user.id)
+        .order_by(TutorConversation.updated_at.desc()).limit(60)
+    ).all()
+    out = []
+    for talk, lesson, course in rows:
+        began = "question"
+        if talk.title in _UNASKED:
+            # a conversation begun without a typed question was named after its mode; a typed word of the same spelling is still a question
+            first = db.scalar(select(TutorMessage.content).where(TutorMessage.conversation_id == talk.id, TutorMessage.role == "user")
+                              .order_by(TutorMessage.created_at).limit(1))
+            began = "question" if first else talk.title
+        readable = lesson is not None and course is not None and course.status == "published"
+        out.append({
+            "id": talk.id, "title": talk.title if began == "question" else "", "began": began, "updated_at": aware(talk.updated_at),
+            "lesson": {"title": pick(lesson.title, lang), "href": f"/learn/{course.slug}/{lesson.slug}"} if readable else None,
+        })
+    return out
 
 
 @router.get("/tutor/conversations/{conversation_id}")
