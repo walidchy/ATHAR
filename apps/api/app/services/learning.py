@@ -82,6 +82,8 @@ def skill_report(db: Session, user: User, lang: str) -> list[dict[str, Any]]:
         mastery = min(1.0, sum(p.best for p in proofs) / total)
         report.append({
             "id": skill.id, "slug": skill.slug, "name": pick(skill.name, lang), "difficulty": skill.difficulty,
+            # a skill drafted from a recording is named in the recording's language, whoever reads it
+            "language": served(list(skill.name) if isinstance(skill.name, dict) else [], lang),
             "craft_slug": crafts[skill.craft_id].slug, "craft_name": pick(crafts[skill.craft_id].name, lang),
             "exercises": total, "proven": sum(1 for p in proofs if p.best >= PASS), "tried": len(proofs),
             "mastery": round(mastery, 3),
@@ -104,6 +106,7 @@ def exercises(db: Session, lang: str) -> list[dict[str, Any]]:
             if ch.get("level") == "creative":
                 continue
             out.append({"workshop": sim.slug, "challenge": ch["id"], "title": pick(ch.get("title"), lang) or ch["id"],
+                        "language": served(list(ch["title"]) if isinstance(ch.get("title"), dict) else [], lang),
                         "bench": pick(sim.title, lang), "bench_language": served(list(sim.title or {}), lang),
                         "level": ch.get("level", "beginner"), "minutes": ch.get("minutes") or 0, "craft_id": sim.craft_id,
                         "href": f"/workshops/{sim.slug}?challenge={ch['id']}"})
@@ -144,7 +147,9 @@ def passed_exercises(db: Session, user: User) -> dict[tuple[str, str], Simulatio
 def wall(db: Session, user: User, lang: str) -> list[dict[str, Any]]:
     """Everything a learner can prove today, lesson after lesson then exercise after exercise, with what they have proved.
 
-    `within` names the course or the bench a piece belongs to, and `language` the language that name and the lesson are written in.
+    `within` names the course or the bench a piece belongs to. `language` is the language `title` is written in and
+    `within_language` the one `within` is: a bench cut from a recording keeps the recording's language, while the names
+    of its two exercises are ATHAR's own words, in the reader's.
     """
     crafts = {c.id: c.slug for c in db.scalars(select(Craft))}
     finished = {p.lesson_id: p for p in db.scalars(select(LessonProgress).where(LessonProgress.user_id == user.id, LessonProgress.completed.is_(True)))}
@@ -156,12 +161,15 @@ def wall(db: Session, user: User, lang: str) -> list[dict[str, Any]]:
             done = finished.get(lesson["id"])
             pieces.append({"kind": "lesson", "craft_slug": crafts.get(course.craft_id), "title": pick(lesson["title"], lang),
                            "within": pick(snap["title"], lang), "language": served(snap["languages"], lang),
+                           "within_language": served(snap["languages"], lang),
                            "href": f"/learn/{course.slug}/{lesson['slug']}", "done": done is not None,
                            "at": aware(done.updated_at) if done else None, "score": 100.0 if done else None})
     for ex in exercises(db, lang):
         done = passed.get((ex["workshop"], ex["challenge"]))
         pieces.append({"kind": "challenge", "craft_slug": crafts.get(ex["craft_id"]), "title": ex["title"],
-                       "within": ex["bench"], "language": ex["bench_language"], "href": ex["href"], "done": done is not None, "at": aware(done.updated_at) if done else None, "score": done.best_score if done else None})
+                       "within": ex["bench"], "language": ex["language"], "within_language": ex["bench_language"],
+                       "href": ex["href"], "done": done is not None,
+                       "at": aware(done.updated_at) if done else None, "score": done.best_score if done else None})
     return pieces
 
 
