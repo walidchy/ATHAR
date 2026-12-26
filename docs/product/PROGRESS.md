@@ -19,7 +19,7 @@ It is kept current while work is in progress, so it can be read cold.
 | Accounts | Works. Cookie session, e-mail confirmation, password reset, list of devices, export and deletion of one's data. |
 | Recording pipeline (API) | Works, tested end to end: upload, rights statement, transcript, steps, draft lesson, review, publication, withdrawal. |
 | Contributor, reviewer and administrator screens | **Missing.** The API is complete, the pages are not built. See F01, F02. |
-| Project and rules pages (about, privacy, ...) | **Missing.** See F01. |
+| Project and rules pages | About, mission, roadmap, contact, privacy, terms, content and rights: written in three languages. Accessibility: not written until its claims are checked again. |
 
 ## Checks run on 2026-12-26, before the finishing pass
 
@@ -42,19 +42,19 @@ Weight says how much a finding matters to someone who opens the product or the r
 
 | # | Finding | Where | Weight | Status |
 |---|---|---|---|---|
-| F01 | Links that lead to a missing page: Contribute (header, footer, landing, craft pages), About, Mission, Roadmap, Contact, Privacy, Terms, Content and rights, Accessibility, and Studio, Review, Admin in the account menu | 12 routes | high | open |
+| F01 | Links that lead to a missing page: Contribute (header, footer, landing, craft pages), About, Mission, Roadmap, Contact, Privacy, Terms, Content and rights, Accessibility, and Studio, Review, Admin in the account menu | 12 routes | high | About, Mission, Roadmap, Contact in `49b3851`; Privacy, Terms, Content and rights in `60367ca`; Accessibility, Contribute, Studio, Review, Admin still open |
 | F02 | No screen to send a recording and prepare its lesson, none to review, none to administer: the pipeline can only be driven through the API | web | high | open |
 | F03 | `Start-ATHAR.bat` runs a module that no longer exists (`app.seed`), starts the API on port 8000 and prints the wrong addresses | launcher | high | fixed in `a70f766`, run on Windows 11 |
 | F04 | `docker-compose.yml`: the API image cannot see `content/`, the web image is built with a variable the app no longer reads, Redis is started and never used | compose, Dockerfiles | high | fixed in `38d269e`; CI builds and starts the containers (`e68b3b5`) |
 | F05 | README, ROADMAP and the documents under `docs/` describe the application as it was before the rebuild | docs | high | open |
 | F06 | CI runs on `main` only, so this branch has never been through it, and it does not run the web unit tests | `.github/workflows/ci.yml` | high | fixed in `db1a10b` |
-| F07 | Phone menu: Escape does not close it, it does not take the focus, Tab walks out behind it. The language and account menus are announced as menus and ignore the arrow keys | `Header.tsx` | medium | open |
+| F07 | Phone menu: Escape does not close it, it does not take the focus, Tab walks out behind it. The language and account menus are announced as menus and ignore the arrow keys | `Header.tsx` | medium | fixed in `00663ff` |
 | F08 | `public/sw.js` and `public/offline.html` are shipped but nothing registers the worker; the offline page has the old look and one language | web | medium | open |
-| F09 | After a wrong password the focus is lost, because the button is disabled while it works | door forms | medium | open |
-| F10 | Two elements share an id on every page (the logo is drawn twice); `studio` twice on a craft page | `Logo.tsx`, `WorldPage.tsx` | low | open |
+| F09 | After a wrong password the focus is lost, because the button is disabled while it works | door forms | medium | fixed in `cf1cee8` |
+| F10 | Two elements share an id on every page (the logo is drawn twice); `studio` twice on a craft page | `Logo.tsx`, `WorldPage.tsx` | low | fixed in `0e6b8df` |
 | F11 | Text smaller than 12 px in a few labels (10.4 to 11.5 px) | studios, craft page, course page | low | open |
 | F12 | Muted text at 4.2:1 on the panel of the recording bench, light theme | `ProcessBench.tsx` | low | open |
-| F13 | A missing page carries the home page's title, and its sign-in links bring the visitor back to the missing page | `not-found.tsx`, `Header.tsx` | low | open |
+| F13 | A missing page carries the home page's title, and its sign-in links bring the visitor back to the missing page | `not-found.tsx`, `Header.tsx` | low | fixed in `d9b4cee` |
 | F14 | Heading levels skip a step | `/dashboard`, recording bench | low | open |
 | F15 | In Arabic, craft cards print the Arabic name twice | `WorldCard.tsx` | low | open |
 | F16 | No `robots.txt`, no sitemap, no `favicon.ico`; the web manifest still carries the old description | web | low | open |
@@ -67,8 +67,13 @@ Weight says how much a finding matters to someone who opens the product or the r
 | F19 | Copying `.env.example` to `.env`, as the file says to, gave the API an empty database address, an empty session secret and an empty storage folder | `app/core/config.py` | high | fixed in `f60f243`, with a test |
 | F20 | Behind a proxy the API believed the first entry of `X-Forwarded-For`, which the visitor writes: the limits on sign-in and registration could be stepped around | `app/core/deps.py` | high | fixed in `1f15f1a`, with a test |
 | F21 | The dependency audit fails on an advisory published 2026-12-22 for Pillow (GHSA-rr9w-vmjp-9cg9). No release fixes it; the API does not use the affected function | CI | low | named exception in `41ab1a0`, to remove when Pillow publishes a fix |
+| F22 | A button with cut corners showed no focus ring at all: the cut clips the outline. In Arabic the outlined button lost its border on one corner | `globals.css` | high | fixed in `cda2009` |
+| F23 | An install set to an OpenAI-compatible provider with no address was reported as using a language model while every answer was a quotation; nothing told a signed-out visitor either way | API | medium | fixed in `6135178` |
+| F24 | The outbox kept the whole text of a message after sending it, with its single-use link, while the token itself is stored as a hash | `app/core/mailer.py` | medium | fixed in `5764744` |
+| F25 | The landing page printed the date of the programme's figures as stored: "as of 2026-06" | landing | low | fixed in `ef4a9ba` |
+| F26 | The mark under the current page was dark green on charcoal in the dark theme | header, tabs | low | fixed in `49b3851` |
 | D01 | Small labels in tracked capitals above most headings and panels; arrows appended to link texts | most screens | medium | open |
-| D02 | Colours written inside components instead of tokens (25 files); no scale for spacing, radius, shadow or motion | web | medium | open |
+| D02 | Colours written inside components instead of tokens (25 files); no scale for spacing, radius, shadow or motion | web | medium | scales named in `d1eddfc`; components still to move onto them |
 | D03 | The sentence under the landing headline could be about any product | landing | low | open |
 
 ### What was already right, and stays
