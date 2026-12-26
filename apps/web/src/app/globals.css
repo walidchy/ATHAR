@@ -544,6 +544,73 @@ button.chip:disabled {
   padding-inline-end: 0;
 }
 
+/* ------------------------------------------------------------ the phone menu */
+/* A dialog: the browser keeps the focus inside it and closes it on Escape. */
+.drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline: auto 0;
+  width: min(88vw, 22rem);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: var(--shadow-float);
+  overflow-y: auto;
+}
+.drawer::backdrop {
+  background: rgb(32 27 21 / 0.55);
+}
+.drawer[open] {
+  transition: transform var(--motion-panel) var(--ease-out);
+}
+@starting-style {
+  .drawer[open] {
+    transform: translateX(100%);
+  }
+  [dir="rtl"] .drawer[open] {
+    transform: translateX(-100%);
+  }
+}
+
+/* A menu opened from a button in the header. */
+.menu {
+  position: absolute;
+  top: 100%;
+  z-index: 50;
+  min-width: 12rem;
+  margin-top: 0.25rem;
+  padding-block: 0.25rem;
+  background: var(--raise);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-raise);
+}
+.menu-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+.menu-item:focus-visible {
+  outline-offset: -3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .menu-item:hover {
+    background: var(--line);
+  }
+}
+.menu-item[aria-checked="true"] {
+  font-weight: 700;
+}
+
 /* ------------------------------------------------------------ a learner's wall */
 /* Each star is a link. It gives a little under the press; its ring shows where the pointer or the keyboard is. */
 .wall-star {

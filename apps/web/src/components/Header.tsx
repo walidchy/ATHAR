@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronDown, Languages, LogOut, Menu as MenuIcon, Moon, Sun, UserRound, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { useTheme } from "@/components/Providers";
@@ -13,58 +13,124 @@ import { useAuth } from "@/lib/auth";
 import { signInHref } from "@/lib/door";
 import { cx } from "@/lib/format";
 
+/**
+ * A button that opens a menu, as the keyboard expects one: the arrows move through it,
+ * Home and End jump, Escape closes it and gives the focus back to the button.
+ */
 function Popover({
   label,
   button,
   children,
-  align = "end",
 }: {
   label: string;
   button: ReactNode;
-  children: (close: () => void) => ReactNode;
-  align?: "start" | "end";
+  children: (close: (refocus?: boolean) => void) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const wrapper = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const id = useId();
+  // where the focus goes when the menu opens: the first item, or the last after ArrowUp
+  const enter = useRef<"first" | "last">("first");
+
+  const items = () => Array.from(menu.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? []);
+  const close = (refocus = true) => {
+    setOpen(false);
+    if (refocus) trigger.current?.focus();
+  };
+
   useEffect(() => {
     if (!open) return;
-    const away = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const all = items();
+    const chosen = all.find((item) => item.getAttribute("aria-checked") === "true");
+    (enter.current === "last" ? all.at(-1) : (chosen ?? all[0]))?.focus();
+    const away = (event: PointerEvent) => !wrapper.current?.contains(event.target as Node) && setOpen(false);
     document.addEventListener("pointerdown", away);
-    document.addEventListener("keydown", esc);
-    return () => {
-      document.removeEventListener("pointerdown", away);
-      document.removeEventListener("keydown", esc);
-    };
+    return () => document.removeEventListener("pointerdown", away);
   }, [open]);
+
+  const onTriggerKey = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    enter.current = event.key === "ArrowUp" ? "last" : "first";
+    setOpen(true);
+  };
+  const onMenuKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    const all = items();
+    const at = all.indexOf(document.activeElement as HTMLElement);
+    const go = (index: number) => {
+      event.preventDefault();
+      all[(index + all.length) % all.length]?.focus();
+    };
+    if (event.key === "ArrowDown") go(at + 1);
+    else if (event.key === "ArrowUp") go(at - 1);
+    else if (event.key === "Home") go(0);
+    else if (event.key === "End") go(all.length - 1);
+    else if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    } else if (event.key === "Tab") setOpen(false);
+  };
+
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative" ref={wrapper}>
       <button
+        ref={trigger}
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-controls={open ? id : undefined}
         aria-label={label}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          enter.current = "first";
+          setOpen((value) => !value);
+        }}
+        onKeyDown={onTriggerKey}
         className="flex h-10 items-center gap-1 px-2 text-sm font-semibold hover:bg-[var(--line)]"
       >
         {button}
       </button>
       {open && (
-        <div
-          role="menu"
-          className={cx(
-            "absolute top-full z-50 mt-1 min-w-48 border border-line bg-raise py-1 shadow-xl",
-            align === "end" ? "end-0" : "start-0",
-          )}
-        >
-          {children(() => setOpen(false))}
+        <div ref={menu} id={id} role="menu" aria-label={label} className="menu end-0" onKeyDown={onMenuKey}>
+          {children(close)}
         </div>
       )}
     </div>
   );
 }
 
-const item = "flex w-full items-center gap-2 px-4 py-2 text-start text-sm hover:bg-[var(--line)]";
+/** The phone menu. A dialog, so the browser holds the focus inside it and Escape closes it. */
+function Drawer({
+  open,
+  onClose,
+  label,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  label: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    else if (!open && dialog.open) dialog.close();
+  }, [open]);
+  return (
+    <dialog
+      ref={ref}
+      className="drawer"
+      aria-label={label}
+      onClose={onClose}
+      onClick={(event) => event.target === ref.current && onClose()}
+    >
+      {children}
+    </dialog>
+  );
+}
 
 export function Header() {
   const { t, locale } = useT();
@@ -74,6 +140,13 @@ export function Header() {
   const router = useRouter();
   const [drawer, setDrawer] = useState(false);
   useEffect(() => setDrawer(false), [path]);
+  // the drawer belongs to narrow screens: a window widened past them leaves it behind
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 64rem)");
+    const shut = () => wide.matches && setDrawer(false);
+    wide.addEventListener("change", shut);
+    return () => wide.removeEventListener("change", shut);
+  }, []);
   // signing in from any page comes back to it; from the landing page there is nothing to come back to
   const back = path && path !== "/" ? path : "";
   useEffect(() => {
@@ -156,11 +229,13 @@ export function Header() {
               LOCALES.map((code) => (
                 <button
                   key={code}
+                  type="button"
                   role="menuitemradio"
                   aria-checked={code === locale}
+                  tabIndex={-1}
                   lang={code}
                   onClick={() => chooseLocale(code)}
-                  className={cx(item, code === locale && "font-bold")}
+                  className="menu-item"
                 >
                   {LOCALE_NAMES[code]}
                 </button>
@@ -190,12 +265,19 @@ export function Header() {
                 {(close) => (
                   <>
                     {mine.map((l) => (
-                      <Link key={l.href} role="menuitem" href={l.href} onClick={close} className={item}>
+                      <Link
+                        key={l.href}
+                        role="menuitem"
+                        tabIndex={-1}
+                        href={l.href}
+                        onClick={() => close(false)}
+                        className="menu-item"
+                      >
                         {l.label}
                       </Link>
                     ))}
                     <div className="rule my-1" />
-                    <button role="menuitem" onClick={leave} className={item}>
+                    <button type="button" role="menuitem" tabIndex={-1} onClick={leave} className="menu-item">
                       <LogOut size={15} aria-hidden="true" />
                       {t("nav.signOut")}
                     </button>
@@ -217,6 +299,7 @@ export function Header() {
             type="button"
             className="flex h-10 w-10 items-center justify-center hover:bg-[var(--line)] lg:hidden"
             aria-label={t("nav.menu")}
+            aria-haspopup="dialog"
             aria-expanded={drawer}
             onClick={() => setDrawer(true)}
           >
@@ -225,58 +308,54 @@ export function Header() {
         </div>
       </div>
 
-      {drawer && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t("nav.menu")}>
-          <button
-            className="absolute inset-0 bg-black/50"
-            aria-label={t("nav.close")}
-            onClick={() => setDrawer(false)}
-          />
-          <div className="absolute inset-y-0 end-0 flex w-[min(88vw,22rem)] flex-col overflow-y-auto bg-bg p-5 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <Logo compact />
-              <button
-                className="flex h-10 w-10 items-center justify-center"
-                aria-label={t("nav.close")}
+      <Drawer open={drawer} onClose={() => setDrawer(false)} label={t("nav.menu")}>
+        <div className="flex min-h-full flex-col p-5">
+          <div className="flex items-center justify-between">
+            <Logo compact />
+            <button
+              type="button"
+              className="flex h-10 w-10 items-center justify-center hover:bg-[var(--line)]"
+              aria-label={t("nav.close")}
+              onClick={() => setDrawer(false)}
+            >
+              <X size={22} aria-hidden="true" />
+            </button>
+          </div>
+          <nav aria-label={t("nav.menu")} className="mt-6 flex flex-col">
+            {[...links, ...mine].map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                aria-current={active(l.href) ? "page" : undefined}
                 onClick={() => setDrawer(false)}
+                className={cx(
+                  "border-b border-line py-3 text-lg font-medium",
+                  active(l.href) && "text-[var(--env-text)]",
+                )}
               >
-                <X size={22} aria-hidden="true" />
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="mt-6 flex flex-col gap-3">
+            {user ? (
+              <button type="button" onClick={leave} className="btn btn-ghost">
+                <LogOut size={16} aria-hidden="true" />
+                {t("nav.signOut")}
               </button>
-            </div>
-            <nav className="mt-6 flex flex-col">
-              {[...links, ...mine].map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className={cx(
-                    "border-b border-line py-3 text-lg font-medium",
-                    active(l.href) && "text-[var(--env-text)]",
-                  )}
-                >
-                  {l.label}
+            ) : (
+              <>
+                <Link href={signInHref(back, "register")} className="btn">
+                  {t("nav.register")}
                 </Link>
-              ))}
-            </nav>
-            <div className="mt-6 flex flex-col gap-3">
-              {user ? (
-                <button onClick={leave} className="btn btn-ghost">
-                  <LogOut size={16} aria-hidden="true" />
-                  {t("nav.signOut")}
-                </button>
-              ) : (
-                <>
-                  <Link href={signInHref(back, "register")} className="btn">
-                    {t("nav.register")}
-                  </Link>
-                  <Link href={signInHref(back)} className="btn btn-ghost">
-                    {t("nav.signIn")}
-                  </Link>
-                </>
-              )}
-            </div>
+                <Link href={signInHref(back)} className="btn btn-ghost">
+                  {t("nav.signIn")}
+                </Link>
+              </>
+            )}
           </div>
         </div>
-      )}
+      </Drawer>
     </header>
   );
 }
