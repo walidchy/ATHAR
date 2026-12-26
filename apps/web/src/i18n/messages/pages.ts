@@ -301,4 +301,297 @@ export const pages = {
       open: m("Name a craft", "Nommer un métier", "سمِّ حرفة"),
     },
   },
+
+  privacy: {
+    title: m("Privacy", "Confidentialité", "الخصوصية"),
+    lead: m(
+      "What ATHAR keeps about you, why, and how to take it back.",
+      "Ce qu'ATHAR garde sur vous, pourquoi, et comment le reprendre.",
+      "ما يحتفظ به أثر عنك، ولماذا، وكيف تستردّه.",
+    ),
+    kept: {
+      title: m("What is kept", "Ce qui est gardé", "ما يُحفظ"),
+      account: m(
+        "Your account: name, e-mail address, language, and your password as a hash that cannot be read back.",
+        "Votre compte : nom, adresse e-mail, langue, et votre mot de passe sous la forme d'une empreinte qu'on ne peut pas relire.",
+        "حسابك: الاسم وعنوان البريد واللغة، وكلمة مرورك في صورة بصمة لا يمكن قراءتها.",
+      ),
+      profile: m(
+        "What you choose to add: a few lines about you, a region, interests.",
+        "Ce que vous choisissez d'ajouter : quelques lignes sur vous, une région, des centres d'intérêt.",
+        "ما تختار إضافته: بضعة أسطر عنك، منطقة، اهتمامات.",
+      ),
+      learning: m(
+        "Your learning: lessons opened and finished, answers and marks, exercises at the bench, the pieces you keep and what they earned you, notes, saved items.",
+        "Votre apprentissage : leçons ouvertes et terminées, réponses et résultats, exercices à l'établi, pièces gardées et ce qu'elles vous ont valu, notes personnelles, éléments enregistrés.",
+        "تعلّمك: الدروس المفتوحة والمنتهية، الأجوبة والعلامات، تمارين الطاولة، القطع التي تحتفظ بها وما نلته بها، ملاحظاتك وما حفظته.",
+      ),
+      mentor: m(
+        "Your questions to the mentor and its answers.",
+        "Vos questions au mentor et ses réponses.",
+        "أسئلتك للمرشد وأجوبته.",
+      ),
+      recordings: m(
+        "Recordings you send, with the rights statement you made.",
+        "Les enregistrements que vous envoyez, avec la déclaration de droits que vous avez faite.",
+        "التسجيلات التي ترسلها مع تصريح الحقوق الذي قدّمته.",
+      ),
+      mail: m(
+        "Messages sent to you, to confirm your address or reset your password: the address, the subject and the date. The text of a message is erased once it is sent.",
+        "Les messages qui vous sont envoyés, pour confirmer votre adresse ou réinitialiser votre mot de passe : l'adresse, l'objet et la date. Le texte d'un message est effacé une fois envoyé.",
+        "الرسائل المرسلة إليك لتأكيد عنوانك أو استعادة كلمة مرورك: العنوان والموضوع والتاريخ. ويُمحى نص الرسالة بعد إرسالها.",
+      ),
+      safety: m(
+        "For safety: the devices signed in to your account, as each browser names itself, and a log of sensitive actions with the network address they came from.",
+        "Pour la sécurité : les appareils connectés à votre compte, tels que chaque navigateur se nomme, et un journal des actions sensibles avec l'adresse réseau d'où elles venaient.",
+        "للأمان: الأجهزة المتصلة بحسابك كما يسمّي كل متصفح نفسه، وسجلّ بالإجراءات الحساسة مع عنوان الشبكة الذي صدرت منه.",
+      ),
+    },
+    not: {
+      title: m("What is not done", "Ce qui n'est pas fait", "ما لا يُفعل"),
+      body: m(
+        "No advertising, no audience measurement, no tracker from another company. Nothing about you is sold or handed to anyone. A lesson that shows a video from YouTube loads it from the address YouTube provides for use without cookies, and only on that lesson.",
+        "Ni publicité, ni mesure d'audience, ni traceur d'une autre société. Rien sur vous n'est vendu ni remis à quiconque. Une leçon qui montre une vidéo de YouTube la charge depuis l'adresse que YouTube prévoit pour un usage sans cookies, et seulement sur cette leçon.",
+        "لا إعلانات ولا قياس للجمهور ولا متتبّع من شركة أخرى. لا يُباع شيء عنك ولا يُسلَّم لأحد. الدرس الذي يعرض فيديو من يوتيوب يحمّله من العنوان الذي يخصّصه يوتيوب للاستعمال دون ملفات تعريف، وفي ذلك الدرس فقط.",
+      ),
+    },
+    cookies: {
+      title: m("Cookies", "Cookies", "ملفات تعريف الارتباط"),
+      body: m(
+        "Three, none of them used to follow you: one keeps you signed in and cannot be read by scripts, one remembers your language, one remembers light or dark.",
+        "Trois, dont aucun ne sert à vous suivre : l'un vous garde connecté et reste illisible pour les scripts, un autre retient votre langue, le dernier retient clair ou sombre.",
+        "ثلاثة، لا يُستعمل أيّ منها لتتبّعك: واحد يُبقيك متصلاً ولا تستطيع السكربتات قراءته، وآخر يتذكّر لغتك، وثالث يتذكّر الفاتح أو الداكن.",
+      ),
+    },
+    models: {
+      title: m("The mentor and language models", "Le mentor et les modèles de langue", "المرشد والنماذج اللغوية"),
+      off: m(
+        "No language model is connected to this installation. The mentor quotes the lessons word for word, and nothing you type leaves this server.",
+        "Aucun modèle de langue n'est relié à cette installation. Le mentor cite les leçons mot pour mot, et rien de ce que vous tapez ne quitte ce serveur.",
+        "لا نموذج لغوي مرتبط بهذه النسخة. المرشد يقتبس الدروس حرفياً، ولا يغادر هذا الخادم شيء ممّا تكتبه.",
+      ),
+      on: m(
+        "A language model is connected to this installation. Your question and the passages found for it are sent to it to word the answer, and only while you allow it in your profile. Turn it off there and the mentor quotes the passages instead.",
+        "Un modèle de langue est relié à cette installation. Votre question et les passages trouvés lui sont envoyés pour rédiger la réponse, et seulement tant que vous l'autorisez dans votre profil. Désactivez-le là-bas et le mentor citera les passages à la place.",
+        "نموذج لغوي مرتبط بهذه النسخة. يُرسَل إليه سؤالك والمقاطع التي وُجدت ليصوغ الجواب، وفقط ما دمت تسمح بذلك في ملفك. أوقفه هناك فيقتبس المرشد المقاطع بدلاً من ذلك.",
+      ),
+      unknown: m(
+        "The server could not be reached to say whether a language model is connected to this installation. Your profile shows it next to the mentor's switch.",
+        "Le serveur n'a pas pu être joint pour dire si un modèle de langue est relié à cette installation. Votre profil l'indique à côté du réglage du mentor.",
+        "تعذّر الوصول إلى الخادم لمعرفة هل يرتبط نموذج لغوي بهذه النسخة. ملفك يبيّن ذلك بجانب خيار المرشد.",
+      ),
+      training: m(
+        "ATHAR trains no model. Your profile records your answer to that question, which is no unless you change it, so that it is already written down if this ever changes.",
+        "ATHAR n'entraîne aucun modèle. Votre profil consigne votre réponse à cette question, qui est non tant que vous ne la changez pas, pour qu'elle soit déjà écrite si cela venait à changer.",
+        "أثر لا يدرّب أي نموذج. ملفك يسجّل جوابك عن هذا السؤال، وهو لا ما لم تغيّره، حتى يكون مدوَّناً إن تغيّر ذلك يوماً.",
+      ),
+    },
+    yours: {
+      title: m("What you can do", "Ce que vous pouvez faire", "ما تستطيع فعله"),
+      body: m(
+        "From “Profile and privacy” you can read and correct what you gave, download everything kept about you in one file, close any device, and delete your account. Deleting it removes your recordings with their files.",
+        "Depuis « Profil et confidentialité », vous pouvez lire et corriger ce que vous avez donné, télécharger en un fichier tout ce qui est gardé sur vous, fermer n'importe quel appareil, et supprimer votre compte. Le supprimer retire vos enregistrements avec leurs fichiers.",
+        "من «الملف والخصوصية» تستطيع قراءة ما قدّمته وتصحيحه، وتنزيل كل ما يُحفظ عنك في ملف واحد، وإغلاق أي جهاز، وحذف حسابك. حذفه يزيل تسجيلاتك مع ملفاتها.",
+      ),
+      open: m("Open profile and privacy", "Ouvrir profil et confidentialité", "افتح الملف والخصوصية"),
+    },
+    law: {
+      title: m("Who answers, and under what law", "Qui répond, et sous quelle loi", "من المسؤول، وبأي قانون"),
+      body: m(
+        "{name} is responsible for this installation of ATHAR and answers at the address on the contact page. This notice was written with Morocco's Law 09-08 on personal data in mind. It has not been reviewed by a lawyer and does not claim compliance with that law or with any other.",
+        "{name} est responsable de cette installation d'ATHAR et répond à l'adresse de la page de contact. Cette notice a été rédigée en pensant à la loi marocaine 09-08 sur les données personnelles. Elle n'a pas été relue par un juriste et ne prétend à aucune conformité, ni à cette loi ni à une autre.",
+        "تقع مسؤولية هذه النسخة من أثر على {name}، والجواب يأتي من العنوان الوارد في صفحة الاتصال. كُتب هذا الإشعار مع استحضار القانون المغربي 09-08 المتعلق بالمعطيات الشخصية. لم يراجعه رجل قانون، ولا يدّعي المطابقة لذلك القانون ولا لغيره.",
+      ),
+    },
+  },
+
+  terms: {
+    title: m("Terms of use", "Conditions d'utilisation", "شروط الاستعمال"),
+    lead: m(
+      "The few rules of the place, in plain words. They have not been reviewed by a lawyer.",
+      "Les quelques règles du lieu, en mots simples. Elles n'ont pas été relues par un juriste.",
+      "القواعد القليلة للمكان بكلمات بسيطة. لم يراجعها رجل قانون.",
+    ),
+    use: {
+      title: m("What ATHAR is for", "À quoi sert ATHAR", "لأي غرض وُجد أثر"),
+      body: m(
+        "Learning about crafts and helping to record them. It is free, and it is offered as it is, without a promise that it is always available or free of mistakes. If you find one, say so.",
+        "Apprendre sur les métiers et aider à les enregistrer. C'est gratuit, et proposé tel quel, sans promesse d'être toujours disponible ni exempt d'erreurs. Si vous en trouvez une, dites-le.",
+        "التعلّم عن الحرف والمساعدة على تسجيلها. هو مجاني ويُقدَّم كما هو، دون وعد بأن يكون متاحاً دائماً أو خالياً من الأخطاء. إن وجدت خطأ فأخبرنا.",
+      ),
+    },
+    safety: {
+      title: m("What a screen cannot teach", "Ce qu'un écran ne peut pas enseigner", "ما لا تعلّمه الشاشة"),
+      body: m(
+        "The studios teach geometry, order and measure. They do not train a hand, and they do not make anyone safe with a saw, a chisel, a kiln or a dye bath. Finishing an exercise, a lesson or a path here is not a professional qualification and proves no skill with real tools. Learn those from a master, with the protection the work requires.",
+        "Les ateliers enseignent la géométrie, l'ordre et la mesure. Ils n'entraînent pas une main, et ne rendent personne sûr devant une scie, un ciseau, un four ou un bain de teinture. Terminer ici un exercice, une leçon ou un parcours n'est pas une qualification professionnelle et ne prouve aucune maîtrise des vrais outils. Apprenez-les auprès d'un maître, avec les protections que le travail exige.",
+        "الورشات تعلّم الهندسة والترتيب والقياس. لا تدرّب اليد، ولا تجعل أحداً آمناً أمام منشار أو إزميل أو فرن أو حوض صباغة. إتمام تمرين أو درس أو مسار هنا ليس مؤهّلاً مهنياً ولا يثبت أي مهارة بالأدوات الحقيقية. تعلّمها عند معلّم، مع الوقاية التي يتطلّبها العمل.",
+      ),
+    },
+    account: {
+      title: m("Your account", "Votre compte", "حسابك"),
+      body: m(
+        "One account for one person, with your own details. Keep your password to yourself. You can delete the account at any time from your profile.",
+        "Un compte pour une personne, avec vos propres informations. Gardez votre mot de passe pour vous. Vous pouvez supprimer le compte à tout moment depuis votre profil.",
+        "حساب واحد لشخص واحد، ببياناتك أنت. احتفظ بكلمة مرورك لنفسك. تستطيع حذف الحساب في أي وقت من ملفك.",
+      ),
+    },
+    yours: {
+      title: m("What you send", "Ce que vous envoyez", "ما ترسله"),
+      body: m(
+        "What you send stays yours. A recording is accepted only with the statement described under “Content and rights”, and you can withdraw it. Send only what is yours to send, or what its owner allowed you to send.",
+        "Ce que vous envoyez reste à vous. Un enregistrement n'est accepté qu'avec la déclaration décrite dans « Contenus et droits », et vous pouvez le retirer. N'envoyez que ce qui vous appartient, ou ce que son détenteur vous a permis d'envoyer.",
+        "ما ترسله يبقى لك. لا يُقبل تسجيل إلا مع التصريح الموصوف في «المحتوى والحقوق»، وتستطيع سحبه. أرسل فقط ما هو لك، أو ما أذن لك صاحبه بإرساله.",
+      ),
+    },
+    conduct: {
+      title: m("What is not accepted", "Ce qui n'est pas accepté", "ما لا يُقبل"),
+      body: m(
+        "Trying to break the site, to overload it, to copy it in bulk, or to reach another person's account. Putting on a public portfolio what is not your own work.",
+        "Tenter de casser le site, de le surcharger, de le copier en masse, ou d'atteindre le compte d'une autre personne. Mettre dans un portfolio public ce qui n'est pas votre propre travail.",
+        "محاولة تعطيل الموقع أو إثقاله أو نسخه بالجملة أو الوصول إلى حساب شخص آخر. ووضع ما ليس من عملك في ملف أعمال علني.",
+      ),
+    },
+    code: {
+      title: m("The code", "Le code", "الشيفرة"),
+      body: m(
+        "The software is public under the {license} licence. That licence covers the code. It does not cover the recordings, which belong to the people who made them.",
+        "Le logiciel est public sous licence {license}. Cette licence couvre le code. Elle ne couvre pas les enregistrements, qui appartiennent à ceux qui les ont faits.",
+        "البرنامج علني برخصة {license}. هذه الرخصة تشمل الشيفرة ولا تشمل التسجيلات، فهي ملك من أنجزوها.",
+      ),
+    },
+  },
+
+  content: {
+    title: m("Content and rights", "Contenus et droits", "المحتوى والحقوق"),
+    lead: m(
+      "Where the knowledge on ATHAR comes from, and what must be true before it appears.",
+      "D'où vient le savoir présenté sur ATHAR, et ce qui doit être vrai avant qu'il n'apparaisse.",
+      "من أين تأتي المعرفة في أثر، وما الذي يجب أن يصحّ قبل أن تظهر.",
+    ),
+    kinds: {
+      title: m("Three kinds of content", "Trois sortes de contenus", "ثلاثة أنواع من المحتوى"),
+      atlas: m(
+        "Facts in the atlas, each with the public document it comes from.",
+        "Les faits de l'atlas, chacun avec le document public d'où il vient.",
+        "حقائق الأطلس، وكلٌّ منها مع الوثيقة العلنية التي جاءت منها.",
+      ),
+      editorial: m(
+        "Lessons written for ATHAR from sources that are cited at the foot of each one.",
+        "Des leçons écrites pour ATHAR à partir de sources citées au bas de chacune.",
+        "دروس كُتبت لأثر من مصادر مذكورة في أسفل كل درس.",
+      ),
+      recordings: m(
+        "Recordings of practitioners, and the lessons built from them.",
+        "Des enregistrements de praticiens, et les leçons construites à partir d'eux.",
+        "تسجيلات لحِرفيين، والدروس المبنية منها.",
+      ),
+    },
+    statement: {
+      title: m("Before a recording is touched", "Avant de toucher à un enregistrement", "قبل أن يُمسّ التسجيل"),
+      body: m(
+        "The person who sends it states who holds the rights and that the people who appear in it agreed. Then they allow, one by one, what may be done: making the transcript and the steps, publishing a lesson, and use for training a model, which is refused unless they tick it. The server checks this statement itself and refuses to process a recording without it.",
+        "La personne qui l'envoie déclare qui détient les droits et que les personnes qui y apparaissent ont donné leur accord. Puis elle autorise, point par point, ce qu'on peut en faire : établir la transcription et les étapes, publier une leçon, et l'usage pour entraîner un modèle, refusé sauf si elle le coche. Le serveur vérifie lui-même cette déclaration et refuse de traiter un enregistrement qui n'en a pas.",
+        "من يرسله يصرّح بمن يملك الحقوق وبأن الظاهرين فيه وافقوا. ثم يأذن، بنداً بنداً، بما يجوز فعله: إعداد النص والخطوات، ونشر درس، والاستعمال لتدريب نموذج، وهو مرفوض ما لم يُؤشَّر عليه. الخادم يتحقق بنفسه من هذا التصريح ويرفض معالجة تسجيل بدونه.",
+      ),
+    },
+    status: {
+      title: m("What each source is allowed", "Ce que chaque source autorise", "ما يُسمح به لكل مصدر"),
+      body: m(
+        "Every source carries one of seven statuses. The server reads it before doing anything.",
+        "Chaque source porte l'un de sept statuts. Le serveur le lit avant de faire quoi que ce soit.",
+        "لكل مصدر حالة من سبع. الخادم يقرؤها قبل أن يفعل أي شيء.",
+      ),
+      name: {
+        EMBED_ONLY: m("Shown only", "Montrée seulement", "للعرض فقط"),
+        AUTHORIZED_TRANSCRIPT: m("Transcript allowed", "Transcription autorisée", "النص مأذون به"),
+        AUTHORIZED_PROCESSING: m("Processing allowed", "Traitement autorisé", "المعالجة مأذون بها"),
+        AUTHORIZED_TRAINING: m("Training allowed", "Entraînement autorisé", "التدريب مأذون به"),
+        PUBLIC_DOMAIN: m("Public domain", "Domaine public", "الملك العام"),
+        REVIEW_REQUIRED: m("Waiting for review", "En attente d'examen", "في انتظار المراجعة"),
+        RESTRICTED: m("Kept out", "Écartée", "مُستبعَد"),
+      },
+      says: {
+        EMBED_ONLY: m(
+          "A public page or video, linked or shown through its own platform's player. It is never downloaded and never transcribed.",
+          "Une page ou une vidéo publique, liée ou montrée par le lecteur de sa propre plateforme. Jamais téléchargée, jamais transcrite.",
+          "صفحة أو فيديو علني، يُربَط به أو يُعرض بمشغّل منصته نفسها. لا يُنزَّل أبداً ولا يُفرَّغ نصاً.",
+        ),
+        AUTHORIZED_TRANSCRIPT: m(
+          "A transcript supplied by its author may be read and turned into steps. The film itself is not processed.",
+          "Une transcription fournie par son auteur peut être lue et transformée en étapes. Le film lui-même n'est pas traité.",
+          "نصّ قدّمه صاحبه يجوز أن يُقرأ ويُحوَّل إلى خطوات. أما الفيلم نفسه فلا يُعالَج.",
+        ),
+        AUTHORIZED_PROCESSING: m(
+          "The film may be processed: a copy for playback, speech to text, still frames, steps.",
+          "Le film peut être traité : copie de lecture, parole vers texte, images fixes, étapes.",
+          "يجوز أن يُعالَج الفيلم: نسخة للعرض، تحويل الكلام إلى نص، صور ثابتة، خطوات.",
+        ),
+        AUTHORIZED_TRAINING: m(
+          "As above, and the holder also allowed use for training a model. ATHAR trains none today.",
+          "Comme ci-dessus, et le détenteur a aussi autorisé l'usage pour entraîner un modèle. ATHAR n'en entraîne aucun aujourd'hui.",
+          "كما سبق، وقد أذن صاحب الحقوق أيضاً بالاستعمال لتدريب نموذج. أثر لا يدرّب أي نموذج اليوم.",
+        ),
+        PUBLIC_DOMAIN: m(
+          "No one holds exclusive rights any more. It may be processed.",
+          "Plus personne ne détient de droits exclusifs. La source peut être traitée.",
+          "لم يعد لأحد حقوق حصرية عليه. يجوز أن يُعالَج.",
+        ),
+        REVIEW_REQUIRED: m(
+          "Nothing is done and nothing is shown until a person has looked at it.",
+          "Rien n'est fait et rien n'est montré tant qu'une personne ne l'a pas examinée.",
+          "لا يُفعل شيء ولا يُعرض شيء حتى ينظر فيه شخص.",
+        ),
+        RESTRICTED: m(
+          "Nothing is done with it and it is never shown. A withdrawn recording ends here.",
+          "Rien n'en est fait et elle n'est jamais montrée. Un enregistrement retiré finit ici.",
+          "لا يُفعل به شيء ولا يُعرض أبداً. التسجيل المسحوب ينتهي هنا.",
+        ),
+      },
+    },
+    review: {
+      title: m("Read by a second person", "Relu par une deuxième personne", "يراجعه شخص ثانٍ"),
+      body: m(
+        "A lesson built from a recording is a draft until a reviewer has answered four questions about it: is it accurate, is it safe, are its sources named, is it respectful of the people and the craft. Nobody reviews their own recording.",
+        "Une leçon tirée d'un enregistrement reste un brouillon tant qu'un relecteur n'a pas répondu à quatre questions : est-elle exacte, est-elle sûre, ses sources sont-elles nommées, respecte-t-elle les personnes et le métier. Personne ne relit son propre enregistrement.",
+        "الدرس المبني من تسجيل يبقى مسودة حتى يجيب مراجع عن أربعة أسئلة: هل هو دقيق، هل هو آمن، هل مصادره مذكورة، هل يحترم الأشخاص والحرفة. لا أحد يراجع تسجيله بنفسه.",
+      ),
+    },
+    refused: {
+      title: m("What ATHAR refuses", "Ce qu'ATHAR refuse", "ما يرفضه أثر"),
+      download: m(
+        "Downloading or scraping someone else's video, or taking a transcript against a platform's terms.",
+        "Télécharger ou aspirer la vidéo d'autrui, ou prendre une transcription contre les conditions d'une plateforme.",
+        "تنزيل فيديو الغير أو سحبه، أو أخذ نص بما يخالف شروط منصة.",
+      ),
+      invent: m(
+        "A quotation, a source or a transcript that was made up.",
+        "Une citation, une source ou une transcription inventée.",
+        "اقتباس أو مصدر أو نص مختلَق.",
+      ),
+      voice: m(
+        "Text written by a model and presented as a master's words.",
+        "Un texte écrit par un modèle et présenté comme la parole d'un maître.",
+        "نص كتبه نموذج ويُقدَّم على أنه كلام معلّم.",
+      ),
+      safety: m(
+        "A safety instruction that comes from a model and from no source.",
+        "Une consigne de sécurité qui vient d'un modèle et d'aucune source.",
+        "تعليمة سلامة مصدرها نموذج لا مرجع لها.",
+      ),
+      place: m(
+        "A practitioner's home address or any place they did not choose to give.",
+        "L'adresse personnelle d'un praticien, ou tout lieu qu'il n'a pas choisi de donner.",
+        "عنوان منزل حِرفيّ أو أي مكان لم يختر أن يذكره.",
+      ),
+    },
+    withdraw: {
+      title: m("Taking a recording back", "Reprendre un enregistrement", "استرداد تسجيل"),
+      body: m(
+        "The person who sent a recording can withdraw it from “My recordings”. Its lesson and its bench leave the site, the mentor stops quoting it, and its files, its transcript and its steps are erased. Deleting it afterwards removes the record itself. To report content that should not be here, write to the address on the contact page.",
+        "La personne qui a envoyé un enregistrement peut le retirer depuis « Mes enregistrements ». Sa leçon et son établi quittent le site, le mentor cesse de le citer, et ses fichiers, sa transcription et ses étapes sont effacés. Le supprimer ensuite retire la fiche elle-même. Pour signaler un contenu qui ne devrait pas être ici, écrivez à l'adresse de la page de contact.",
+        "من أرسل تسجيلاً يستطيع سحبه من «تسجيلاتي». يغادر درسه وطاولته الموقع، ويكفّ المرشد عن الاقتباس منه، وتُمحى ملفاته ونصّه وخطواته. وحذفه بعد ذلك يزيل السجلّ نفسه. للإبلاغ عن محتوى لا ينبغي أن يكون هنا، اكتب إلى العنوان الوارد في صفحة الاتصال.",
+      ),
+    },
+  },
 } as const;
