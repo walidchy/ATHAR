@@ -3,7 +3,7 @@
 import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useT } from "@/i18n/client";
-import { cx, number } from "@/lib/format";
+import { number } from "@/lib/format";
 import { PIECES, angleCounts, aroundPoint, twoSquares, walk, wallStars, type PieceId, type Point } from "@/lib/figures";
 import { Fact, Facts, INK, Pill, Pills, Range, Shell, Verdict, at, drag, ltr, path, px, tint } from "./parts";
 

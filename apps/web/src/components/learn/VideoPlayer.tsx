@@ -62,7 +62,7 @@ export function VideoPlayer({ video, chapters, title, startAt, resumeAt, control
   useEffect(() => {
     control.current = { seek: (seconds) => seek(seconds), now: () => media.current?.currentTime ?? 0 };
     return () => { control.current = null; };
-  }); // eslint-disable-line react-hooks/exhaustive-deps
+  });
 
   // leaving the page is the last moment to say where the learner stopped
   useEffect(() => () => {
