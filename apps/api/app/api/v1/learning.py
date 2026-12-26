@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import func, select
 
-from app.api.v1.courses import published
+from app.api.v1.courses import progress_of, published, sample_sources
 from app.core.clock import aware
 from app.core.deps import CurrentUser, Db, Lang, MaybeUser
 from app.core.i18n import pick
@@ -80,13 +80,16 @@ def save_progress(lesson_id: str, body: ProgressIn, user: CurrentUser, db: Db):
 @router.get("/dashboard")
 def dashboard(user: CurrentUser, db: Db, lang: Lang):
     courses = []
+    samples = sample_sources(db)
     for e in db.scalars(select(Enrollment).where(Enrollment.user_id == user.id).order_by(Enrollment.last_accessed_at.desc())):
         course = db.get(Course, e.course_id)
         snap = current_snapshot(db, course) if course and course.status == "published" else None
         if snap:
             flat = [l for m in snap["modules"] for l in m["lessons"]]
             last = next((l for l in flat if l["id"] == e.last_lesson_id), flat[0] if flat else None)
+            # the same card as the catalogue, so a page finds the next lesson the same way in both places
             courses.append(library.course_card(course, snap, lang) | {
+                "progress": progress_of(db, user, course), "is_sample": course.source_id in samples,
                 "percent": e.progress_percent, "resume": f"/learn/{course.slug}/{last['slug']}" if last else None,
                 "last_accessed_at": aware(e.last_accessed_at), "completed": e.completed_at is not None})
     skills = learning.skill_report(db, user, lang)
