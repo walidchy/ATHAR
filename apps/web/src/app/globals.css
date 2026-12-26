@@ -149,6 +149,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* The header stays at the top of the window: what an address or the keyboard scrolls to stops below it. */
+  scroll-padding-top: 5.5rem;
   -webkit-text-size-adjust: 100%;
 }
 
