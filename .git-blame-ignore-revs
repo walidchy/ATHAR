@@ -1,0 +1,8 @@
+# Commits that only change layout. Tell git to look through them:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Format the web code with Prettier
+b1713c86b40c0a42bb546eabc1b85aa9de6073fd
+
+# Format the API code with ruff
+740e0ddb79c4764b4eb8e043c4533531a3822cfa
