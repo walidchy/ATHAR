@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.clock import utcnow
-from app.core.i18n import pick
+from app.core.i18n import pick, served
 from app.models.entities import (
     Achievement,
     Course,
@@ -26,7 +26,8 @@ from app.models.entities import (
     Source,
     User,
 )
-from app.services.publishing import current_snapshot
+from app.services.publishing import current_snapshot, usable
+from app.services.simulations import registry
 
 PASS = 0.7
 
@@ -87,6 +88,34 @@ def skill_report(db: Session, user: User, lang: str) -> list[dict[str, Any]]:
             "mistakes": [{"text": pick(m["text"], lang), "remedy": pick(m["remedy"], lang)} for m in skill.common_mistakes],
         })
     return report
+
+
+# ----------------------------------------------------------------- exercises
+
+
+def exercises(db: Session, lang: str) -> list[dict[str, Any]]:
+    """Every graded exercise of every bench a learner can open, bench after bench. An open bench has nothing to pass."""
+    out = []
+    for sim in db.scalars(select(SimulationDefinition).where(SimulationDefinition.is_published.is_(True)).order_by(SimulationDefinition.display_order)):
+        if sim.source_id is not None and not usable(db.get(Source, sim.source_id)):
+            continue
+        for ch in registry.definition(sim)["challenges"]:
+            if ch.get("level") == "creative":
+                continue
+            out.append({"workshop": sim.slug, "challenge": ch["id"], "title": pick(ch.get("title"), lang) or ch["id"],
+                        "bench": pick(sim.title, lang), "bench_language": served(list(sim.title or {}), lang),
+                        "level": ch.get("level", "beginner"), "minutes": ch.get("minutes") or 0, "craft_id": sim.craft_id,
+                        "href": f"/workshops/{sim.slug}?challenge={ch['id']}"})
+    return out
+
+
+def passed_exercises(db: Session, user: User) -> dict[tuple[str, str], SimulationSession]:
+    return {
+        (slug, session.challenge_id): session for session, slug in db.execute(
+            select(SimulationSession, SimulationDefinition.slug)
+            .join(SimulationDefinition, SimulationDefinition.id == SimulationSession.simulation_id)
+            .where(SimulationSession.user_id == user.id, SimulationSession.passed.is_(True)))
+    }
 
 
 # ------------------------------------------------------------------- lessons
@@ -192,7 +221,7 @@ def recommend(db: Session, user: User, lang: str, limit: int = 3) -> list[dict[s
             lesson = next((l for m in (snap or {"modules": []})["modules"] for l in m["lessons"] if skill["slug"] in l["skill_slugs"]), None)
             if lesson:
                 out.append({"reason": "weak_skill", "skill": skill["name"], "title": pick(lesson["title"], lang),
-                            "href": f"/learn/{course.slug}/{lesson['slug']}"})
+                            "language": served(snap["languages"], lang), "href": f"/learn/{course.slug}/{lesson['slug']}"})
                 break
     # 2. the next lesson of what was started
     for course, snap in sorted(courses, key=lambda x: x[0].id not in enrolled):
@@ -201,7 +230,7 @@ def recommend(db: Session, user: User, lang: str, limit: int = 3) -> list[dict[s
         lesson = next((l for m in snap["modules"] for l in m["lessons"] if l["id"] not in done), None)
         if lesson:
             out.append({"reason": "continue", "course": pick(snap["title"], lang), "title": pick(lesson["title"], lang),
-                        "href": f"/learn/{course.slug}/{lesson['slug']}"})
+                        "language": served(snap["languages"], lang), "href": f"/learn/{course.slug}/{lesson['slug']}"})
     # 3. a challenge that was started and not passed
     open_session = db.execute(
         select(SimulationSession, SimulationDefinition.slug)
@@ -211,11 +240,13 @@ def recommend(db: Session, user: User, lang: str, limit: int = 3) -> list[dict[s
     ).first()
     if open_session:
         session, slug = open_session
-        out.append({"reason": "unfinished_challenge", "title": session.challenge_id, "score": session.best_score,
-                    "href": f"/workshops/{slug}?challenge={session.challenge_id}"})
+        names = {(ex["workshop"], ex["challenge"]): ex["title"] for ex in exercises(db, lang)}
+        out.append({"reason": "unfinished_challenge", "title": names.get((slug, session.challenge_id), session.challenge_id),
+                    "score": session.best_score, "href": f"/workshops/{slug}?challenge={session.challenge_id}"})
     # 4. something new
     for course, snap in courses:
         if snap and course.id not in enrolled:
-            out.append({"reason": "new_course", "title": pick(snap["title"], lang), "href": f"/courses/{course.slug}"})
+            out.append({"reason": "new_course", "title": pick(snap["title"], lang), "language": served(snap["languages"], lang),
+                        "href": f"/courses/{course.slug}"})
     seen: set[str] = set()
     return [r for r in out if not (r["href"] in seen or seen.add(r["href"]))][:limit]

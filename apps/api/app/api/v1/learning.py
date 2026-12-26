@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 
 from app.api.v1.courses import published
 from app.core.clock import aware
-from app.core.deps import CurrentUser, Db, Lang
+from app.core.deps import CurrentUser, Db, Lang, MaybeUser
 from app.core.i18n import pick
 from app.core.security import clean_text
 from app.models.entities import (
@@ -90,15 +90,16 @@ def dashboard(user: CurrentUser, db: Db, lang: Lang):
                 "percent": e.progress_percent, "resume": f"/learn/{course.slug}/{last['slug']}" if last else None,
                 "last_accessed_at": aware(e.last_accessed_at), "completed": e.completed_at is not None})
     skills = learning.skill_report(db, user, lang)
+    names = {(ex["workshop"], ex["challenge"]): ex["title"] for ex in learning.exercises(db, lang)}
 
-    # The learner's own wall: one tile per lesson finished and per challenge passed.
+    # What the learner has proved, oldest first: one tile per lesson finished and per challenge passed.
     tiles = [
         {"kind": "lesson", "ref": slug, "label": pick(title, lang), "at": aware(at), "score": 100.0}
         for slug, title, at in db.execute(
             select(Lesson.slug, Lesson.title, LessonProgress.updated_at).join(Lesson, Lesson.id == LessonProgress.lesson_id)
             .where(LessonProgress.user_id == user.id, LessonProgress.completed.is_(True)))
     ] + [
-        {"kind": "challenge", "ref": f"{slug}/{ch}", "label": ch, "at": aware(at), "score": best}
+        {"kind": "challenge", "ref": f"{slug}/{ch}", "label": names.get((slug, ch), ch), "at": aware(at), "score": best}
         for slug, ch, at, best in db.execute(
             select(SimulationDefinition.slug, SimulationSession.challenge_id, SimulationSession.updated_at, SimulationSession.best_score)
             .join(SimulationDefinition, SimulationDefinition.id == SimulationSession.simulation_id)
@@ -116,18 +117,29 @@ def dashboard(user: CurrentUser, db: Db, lang: Lang):
 
 
 @router.get("/paths")
-def paths(db: Db, lang: Lang):
-    lessons = {(c.slug, l["slug"]): (pick(l["title"], lang), l["minutes"]) for c, s in library.published_courses(db) for m in s["modules"] for l in m["lessons"]}
+def paths(db: Db, lang: Lang, user: MaybeUser):
+    """Each path is a walk through real lessons and real exercises. A learner sees which steps they have already taken."""
+    lessons = {(c.slug, l["slug"]): l for c, s in library.published_courses(db) for m in s["modules"] for l in m["lessons"]}
+    benches = {(ex["workshop"], ex["challenge"]): ex for ex in learning.exercises(db, lang)}
     crafts = {c.id: c for c in db.scalars(select(Craft))}
+    finished: set[str] = set()
+    passed: set[tuple[str, str]] = set()
+    if user:
+        finished = set(db.scalars(select(LessonProgress.lesson_id).where(LessonProgress.user_id == user.id, LessonProgress.completed.is_(True))))
+        passed = set(learning.passed_exercises(db, user))
     out = []
     for p in db.scalars(select(LearningPath).order_by(LearningPath.order_index)):
         items = []
         for it in p.items:
             if it["type"] == "lesson":
-                title, minutes = lessons.get((it["course"], it["ref"]), (it["ref"], 0))
-                items.append({"type": "lesson", "title": title, "minutes": minutes, "href": f"/learn/{it['course']}/{it['ref']}"})
+                lesson = lessons.get((it["course"], it["ref"]))
+                items.append({"type": "lesson", "title": pick(lesson["title"], lang) if lesson else it["ref"], "minutes": lesson["minutes"] if lesson else 0,
+                              "href": f"/learn/{it['course']}/{it['ref']}", "done": bool(lesson and lesson["id"] in finished)})
             else:
-                items.append({"type": "challenge", "title": it["ref"], "workshop": it["course"], "href": f"/workshops/{it['course']}?challenge={it['ref']}"})
+                bench = benches.get((it["course"], it["ref"]))
+                items.append({"type": "challenge", "title": bench["title"] if bench else it["ref"], "minutes": bench["minutes"] if bench else 0,
+                              "workshop": it["course"], "challenge": it["ref"], "href": f"/workshops/{it['course']}?challenge={it['ref']}",
+                              "done": (it["course"], it["ref"]) in passed})
         out.append({"slug": p.slug, "title": pick(p.title, lang), "description": pick(p.description, lang), "difficulty": p.difficulty,
                     "craft_slug": crafts[p.craft_id].slug, "craft_family": crafts[p.craft_id].family, "items": items})
     return out
