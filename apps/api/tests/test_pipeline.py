@@ -199,6 +199,20 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
     assert db.scalar(select(MediaAsset.id).where(MediaAsset.source_id == source_id)) is None
 
 
+def test_what_a_demonstration_account_sends_is_labelled_a_sample(artisan):
+    """A demo account can publish on a development install. Its recording never passes for a practitioner's."""
+    made = artisan.post(f"{API}/contributions", json=contribution())
+    assert made.status_code == 201, made.text
+    assert made.json()["is_sample"] is True
+    run_jobs()
+    assert artisan.delete(f"{API}/contributions/{made.json()['id']}").status_code == 204
+    real, _ = new_account(artisan=True)
+    words = real.post(f"{API}/contributions", json=contribution())
+    assert words.status_code == 201 and words.json()["is_sample"] is False
+    run_jobs()
+    assert real.delete(f"{API}/contributions/{words.json()['id']}").status_code == 204
+
+
 def test_nothing_is_processed_without_permission(video_file):
     artisan, _ = new_account(artisan=True)
     studio = send(artisan, video_file, allow_processing=False, allow_publication=False)
