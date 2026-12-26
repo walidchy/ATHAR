@@ -8,6 +8,7 @@ from sqlalchemy import select
 from app.core.deps import CurrentUser, Db, Lang, MaybeUser
 from app.core.i18n import pick, ui_language
 from app.models.entities import (
+    Bookmark,
     Course,
     Enrollment,
     LessonProgress,
@@ -42,6 +43,12 @@ def _mine(db: Db, user: User | None, course: Course) -> dict[str, Any] | None:
     return {"percent": row.progress_percent, "completed_lessons": list(done), "last_lesson_id": row.last_lesson_id, "completed": row.completed_at is not None}
 
 
+def _saved(db: Db, user: User | None, kind: str, item_id: str) -> bool:
+    if user is None:
+        return False
+    return db.scalar(select(Bookmark.id).where(Bookmark.user_id == user.id, Bookmark.item_type == kind, Bookmark.item_id == item_id)) is not None
+
+
 @router.get("")
 def list_courses(db: Db, lang: Lang, user: MaybeUser):
     return [library.course_card(c, s, lang) | {"progress": _mine(db, user, c)} for c, s in library.published_courses(db)]
@@ -50,7 +57,7 @@ def list_courses(db: Db, lang: Lang, user: MaybeUser):
 @router.get("/{slug}")
 def course(slug: str, db: Db, lang: Lang, user: MaybeUser):
     row, snap = published(db, slug)
-    return library.course_detail(db, row, snap, lang) | {"progress": _mine(db, user, row)}
+    return library.course_detail(db, row, snap, lang) | {"progress": _mine(db, user, row), "bookmarked": _saved(db, user, "course", row.slug)}
 
 
 @router.post("/{slug}/enroll")
@@ -92,7 +99,10 @@ def lesson(slug: str, lesson_slug: str, db: Db, lang: Lang, user: MaybeUser):
     video = db.get(Source, item["video_source_id"]) if item["video_source_id"] else None
     quiz_id = db.scalar(select(Quiz.id).where(Quiz.lesson_id == item["id"]))
     progress = None
+    finished: set[str] = set()
     if user:
+        finished = set(db.scalars(select(LessonProgress.lesson_id).where(
+            LessonProgress.user_id == user.id, LessonProgress.course_id == row.id, LessonProgress.completed.is_(True))))
         done = db.scalar(select(LessonProgress).where(LessonProgress.user_id == user.id, LessonProgress.lesson_id == item["id"]))
         progress = {"completed": bool(done and done.completed), "playback_seconds": done.playback_seconds if done else 0,
                     "quiz_passed": learning.quiz_passed(db, user.id, item["id"])}
@@ -111,12 +121,13 @@ def lesson(slug: str, lesson_slug: str, db: Db, lang: Lang, user: MaybeUser):
         "chapters": [{"title": pick(c["title"], lang), "start_seconds": c["start_seconds"]} for c in item["chapters"]],
         "video": video_payload(db, video, lang) if usable(video) else None,
         "workshop": {"slug": item["workshop_slug"], "challenge": item["challenge_id"]} if item["workshop_slug"] else None,
-        "quiz_id": quiz_id, "progress": progress,
+        "quiz_id": quiz_id, "progress": progress, "bookmarked": _saved(db, user, "lesson", item["id"]),
         "citations": [
             {**library.source_card(sources[c["source_id"]]), "note": pick(c["note"], lang), "start_seconds": c["start_seconds"]}
             for c in item["citations"] if usable(sources.get(c["source_id"]))
         ],
         "previous": link(index - 1), "next": link(index + 1),
         "course": {"slug": row.slug, "id": row.id, "title": pick(snap["title"], lang), "craft": craft,
-                   "lessons": [{"id": l["id"], "slug": l["slug"], "title": pick(l["title"], lang), "minutes": l["minutes"]} for l in flat]},
+                   "lessons": [{"id": l["id"], "slug": l["slug"], "title": pick(l["title"], lang), "minutes": l["minutes"],
+                                "done": l["id"] in finished} for l in flat]},
     }
