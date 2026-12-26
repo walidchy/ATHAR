@@ -1,22 +1,87 @@
-# ATHAR — Implementation Progress Ledger
+# ATHAR — progress notes
 
-Last updated: 2026-12-25
+Last updated: 2026-12-26
 Maintainer: Walid Chyboub (`chyboubwalid@gmail.com` — https://walidchyboub.com/)
 
-| Module | Status | Verification |
-|---|---|---|
-| Monorepo, Docs, Architecture, ER Diagram, ADRs | Completed | Files written under `docs/` |
-| FastAPI Modular Monolith & Normalized SQLAlchemy ORM | Completed | `pytest` 7/7 passed; backend dependency audit clean |
-| Auth (scrypt/Argon2id + HttpOnly cookies) & RBAC | Completed & Verified | Tested 401/403/200 flows |
-| SSRF URL validation & Source Rights Enforcement | Completed & Verified | `EMBED_ONLY` & private IPs blocked |
-| Async Ingestion Pipeline & Draft Course Generator | Completed & Verified | Full E2E test passed |
-| Grounded AI Tutor (6 modes, citations, injection guard) | Completed & Verified | Citations & guard tested |
-| Knowledge Graph API & Interactive SVG Viewer | Completed | Verified API returns nodes/edges |
-| Live Retrieval Evaluation Runner (`Recall@3`, `MRR`, Citation Validity) | Completed & Verified | Executed against 6 fixture cases |
-| Zellige Studio (2D SVG, symmetry, overlap validation, SVG export) | Completed | Backend validation verified |
-| Woodworking Studio (3D R3F + 2D fallback, area check) | Completed | Backend validation verified |
-| Next.js Frontend Design System & Landing Page (EN/FR/AR RTL, Light/Dark) | Completed & Verified | Login, registration, catalogs, learner dashboard, AI Tutor, assessments, lesson player, course and craft details, and profile/privacy are localized; loading and API/export errors are visible; enrollment and lesson-action feedback are explicit; demo credentials are development-only. Lint, typecheck, `npm audit` (0 advisories), and production build passed; homepage checked in all locales, themes, and mobile RTL |
-| Installable PWA & Offline Safety | Completed & Verified | Manifest/icons and production service worker verified; offline shell works and API/private pages are excluded from caches |
-| Live YouTube Data API v3 Search | Blocked (external key) | Requires `YOUTUBE_API_KEY` |
-| Live Whisper Speech-to-Text | Optional / Not installed | Requires `faster-whisper` + media |
-| Remote Git Push | Completed | `main` pushed to `walidchy/ATHAR`; working tree clean |
+This file says what exists, what was checked and how, and what is still open.
+It is kept current while work is in progress, so it can be read cold.
+
+## Where the product stands
+
+| Area | State |
+|---|---|
+| Atlas of crafts (`/crafts`) | Works. 46 crafts, each at one of four levels: named, sourced, recorded, taught. Map, search, filters. |
+| Craft worlds (`/crafts/[slug]`) | Works. One environment per craft, with its paths, lessons, studio, sources, knowledge graph and search. |
+| Lessons (`/courses`, `/learn/...`) | Works. Three editorial courses in English, French and Arabic, interactive figures, quizzes marked by the server, notes, bookmarks, the mentor beside the lesson. |
+| Studios (`/workshops/[slug]`) | Works. Zellige (cut-tile geometry), loom (drafts), joinery (3D stool with a 2D fallback), and a bench cut from a recording. Every verdict comes from a deterministic engine, mirrored on the server. |
+| Mentor (`/tutor`) | Works. Answers only from approved lessons and recordings, shows the passages, says when they are silent. Quotes word for word when no language model is connected. |
+| Learner space (`/dashboard`, `/paths`, `/profile`, `/portfolio/[slug]`) | Works. |
+| Accounts | Works. Cookie session, e-mail confirmation, password reset, list of devices, export and deletion of one's data. |
+| Recording pipeline (API) | Works, tested end to end: upload, rights statement, transcript, steps, draft lesson, review, publication, withdrawal. |
+| Contributor, reviewer and administrator screens | **Missing.** The API is complete, the pages are not built. See F01, F02. |
+| Project and rules pages (about, privacy, ...) | **Missing.** See F01. |
+
+## Checks run on 2026-12-26, before the finishing pass
+
+| Check | Result |
+|---|---|
+| `pytest` (API) | 262 passed |
+| `vitest run` (web) | 245 passed, 9 files |
+| `tsc --noEmit`, `eslint` | clean |
+| `next build` | passes; 103 kB of shared script, heaviest page 145 kB |
+| `npm audit --audit-level=high` | 0 vulnerabilities |
+| Production build, 31 screens in 7 combinations of language, theme and width (390, 1440, 2200 px) | 217 loads, none failed, no sideways overflow, no control or field without a name, one `h1` on every page |
+| Keyboard only, bad input, a brand-new account | see F07 and F09; empty states and error messages are in place |
+
+## Finishing pass
+
+Started 2026-12-26. Goal: from "it works" to finished.
+Weight says how much a finding matters to someone who opens the product or the repository.
+
+### What is wrong
+
+| # | Finding | Where | Weight | Status |
+|---|---|---|---|---|
+| F01 | Links that lead to a missing page: Contribute (header, footer, landing, craft pages), About, Mission, Roadmap, Contact, Privacy, Terms, Content and rights, Accessibility, and Studio, Review, Admin in the account menu | 12 routes | high | open |
+| F02 | No screen to send a recording and prepare its lesson, none to review, none to administer: the pipeline can only be driven through the API | web | high | open |
+| F03 | `Start-ATHAR.bat` runs a module that no longer exists (`app.seed`), starts the API on port 8000 and prints the wrong addresses | launcher | high | open |
+| F04 | `docker-compose.yml`: the API image cannot see `content/`, the web image is built with a variable the app no longer reads, Redis is started and never used | compose, Dockerfiles | high | open |
+| F05 | README, ROADMAP and the documents under `docs/` describe the application as it was before the rebuild | docs | high | open |
+| F06 | CI runs on `main` only, so this branch has never been through it, and it does not run the web unit tests | `.github/workflows/ci.yml` | high | open |
+| F07 | Phone menu: Escape does not close it, it does not take the focus, Tab walks out behind it. The language and account menus are announced as menus and ignore the arrow keys | `Header.tsx` | medium | open |
+| F08 | `public/sw.js` and `public/offline.html` are shipped but nothing registers the worker; the offline page has the old look and one language | web | medium | open |
+| F09 | After a wrong password the focus is lost, because the button is disabled while it works | door forms | medium | open |
+| F10 | Two elements share an id on every page (the logo is drawn twice); `studio` twice on a craft page | `Logo.tsx`, `WorldPage.tsx` | low | open |
+| F11 | Text smaller than 12 px in a few labels (10.4 to 11.5 px) | studios, craft page, course page | low | open |
+| F12 | Muted text at 4.2:1 on the panel of the recording bench, light theme | `ProcessBench.tsx` | low | open |
+| F13 | A missing page carries the home page's title, and its sign-in links bring the visitor back to the missing page | `not-found.tsx`, `Header.tsx` | low | open |
+| F14 | Heading levels skip a step | `/dashboard`, recording bench | low | open |
+| F15 | In Arabic, craft cards print the Arabic name twice | `WorldCard.tsx` | low | open |
+| F16 | No `robots.txt`, no sitemap, no `favicon.ico`; the web manifest still carries the old description | web | low | open |
+| F17 | Phone: the piece counter of the zellige tray is clipped, and a long skill name runs off the recording bench. Arabic: a measurement overlaps its label in the joinery figure | studios | low | open |
+| F18 | The page title repeats the name when a lesson and its course share it | lesson page | low | open |
+| R01 | Dependencies nobody imports: `framer-motion`, `@testing-library/*`, `jsdom`, `openapi-typescript`. `@playwright/test` is installed and no end-to-end test exists | `apps/web/package.json` | medium | open |
+| R02 | ESLint 8 is out of support | web | medium | open |
+| R03 | No formatter. 1,600 lines of TypeScript run past 120 characters and 260 past 200; the same habit in Python | whole repository | medium | open |
+| R04 | The API has no linter configured | `apps/api/pyproject.toml` | low | open |
+| D01 | Small labels in tracked capitals above most headings and panels; arrows appended to link texts | most screens | medium | open |
+| D02 | Colours written inside components instead of tokens (25 files); no scale for spacing, radius, shadow or motion | web | medium | open |
+| D03 | The sentence under the landing headline could be about any product | landing | low | open |
+
+### What was already right, and stays
+
+The zellige wall of the landing page and the studios are the screens with the most character: the rest is brought up to them, not replaced.
+Cut corners instead of rounding, the warm palette, Kufam for display and IBM Plex Sans for text, one environment colour per craft.
+
+### Needs Walid
+
+1. **History of this branch.** The commits pushed to `redesign/the-wall` before 2026-12-26 are not all recorded under the name and address used since. Making the history uniform means either rewriting pushed commits (a force-push) or squashing the branch when it is merged into `main`. Nothing was rewritten: pushed history stays as it is until you choose.
+2. **Merging into `main`, deployment, the public address.** Not done. They are yours to decide.
+
+### Ideas, not built
+
+Filled in as the pass goes on.
+
+### Cannot be checked from this machine
+
+Filled in as the pass goes on, with the steps to check each item.
