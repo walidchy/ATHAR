@@ -58,6 +58,11 @@ class RolesIn(BaseModel):
     is_active: bool | None = None
 
 
+def link_review(rights_status: str) -> str:
+    """Nobody else reviews a link: the status an administrator gives it is the decision."""
+    return {"REVIEW_REQUIRED": "pending", "RESTRICTED": "rejected"}.get(rights_status, "approved")
+
+
 class ReferenceIn(BaseModel):
     craft_slug: str
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=200)]
@@ -318,7 +323,7 @@ def add_reference(body: ReferenceIn, db: Db, admin: Admin, request: Request):
         language=body.language,
         license_info=body.license,
         rights_status=body.rights_status,
-        review_status="approved" if body.rights_status == "EMBED_ONLY" else "pending",
+        review_status=link_review(body.rights_status),
         created_by_id=admin.id,
         attribution_text=f"{body.creator}, “{body.title}”",
     )
@@ -354,6 +359,8 @@ def set_rights(source_id: str, body: RightsIn, db: Db, admin: Admin, request: Re
     source.rights_status = body.rights_status
     if body.review_status:
         source.review_status = body.review_status
+    elif source.kind in ("youtube", "document"):
+        source.review_status = link_review(body.rights_status)
     if body.rights_status in ("RESTRICTED", "REVIEW_REQUIRED", "EMBED_ONLY"):
         # tightening rights takes effect at once: no processing, nothing left to quote
         source.allow_processing = source.allow_training = False

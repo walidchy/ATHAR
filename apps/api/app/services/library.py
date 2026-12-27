@@ -190,13 +190,16 @@ def craft_detail(db: Session, craft: Craft, lang: str) -> dict[str, Any]:
         .where(SimulationDefinition.craft_id == craft.id, SimulationDefinition.is_published.is_(True))
         .order_by(SimulationDefinition.display_order)
     ).all()
-    recordings = db.scalars(
-        select(Source).where(
-            Source.craft_id == craft.id,
-            Source.kind.in_(("video", "audio", "youtube")),
-            Source.review_status == "approved",
+    # what is held here, and what an administrator registered beside the craft and is published elsewhere
+    beside = [
+        s
+        for s in db.scalars(
+            select(Source)
+            .where(Source.craft_id == craft.id, Source.kind.in_(("video", "audio", "youtube", "document")))
+            .order_by(Source.created_at)
         )
-    ).all()
+        if usable(s)
+    ]
     skills = db.scalars(select(Skill).where(Skill.craft_id == craft.id).order_by(Skill.order_index)).all()
     siblings = db.scalars(
         select(Craft)
@@ -215,7 +218,8 @@ def craft_detail(db: Session, craft: Craft, lang: str) -> dict[str, Any]:
         "safety_notice": pick(craft.safety_notice, lang),
         "courses": [course_card(c, s, lang) for c, s in courses],
         "workshops": [workshop_card(s, lang) for s in sims],
-        "recordings": [source_card(s) for s in recordings if usable(s) or s.kind == "youtube"],
+        "recordings": [source_card(s) for s in beside if s.kind in ("video", "audio")],
+        "links": [source_card(s) for s in beside if s.kind in ("youtube", "document")],
         "skills": [
             {"id": s.id, "slug": s.slug, "name": pick(s.name, lang), "difficulty": s.difficulty} for s in skills
         ],

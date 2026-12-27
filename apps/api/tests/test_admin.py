@@ -67,8 +67,9 @@ def test_a_video_link_is_embedded_never_copied(admin, visitor):
         and source["rights_status"] == "EMBED_ONLY"
     )
     assert source["embeddable_verified"] is None, "no API key here, so nothing was checked and nothing is claimed"
-    shown = visitor.get(f"{API}/crafts/zellige-fes").json()["recordings"]
-    assert [r["external_id"] for r in shown if r["kind"] == "youtube"] == ["rWCMDGdGcFI"]
+    page = visitor.get(f"{API}/crafts/zellige-fes").json()
+    assert [link["external_id"] for link in page["links"]] == ["rWCMDGdGcFI"]
+    assert page["recordings"] == [], "it is published elsewhere: nothing of it is held here"
     # it cannot be given processing rights, by any road
     assert (
         admin.patch(f"{API}/admin/sources/{source['id']}", json={"rights_status": "AUTHORIZED_PROCESSING"}).status_code
@@ -97,7 +98,73 @@ def test_a_video_link_is_embedded_never_copied(admin, visitor):
     )
     assert inside.status_code == 422 and inside.json()["detail"]["code"] == "address"
     assert admin.delete(f"{API}/admin/sources/{source['id']}").status_code == 204
-    assert visitor.get(f"{API}/crafts/zellige-fes").json()["recordings"] == []
+    assert visitor.get(f"{API}/crafts/zellige-fes").json()["links"] == []
+
+
+def test_a_link_follows_its_status_onto_the_craft_page_and_off_it(admin, visitor):
+    """Nobody else reviews a link: the status an administrator gives it decides whether it is shown."""
+
+    def shown() -> list[str]:
+        return [link["url"] for link in visitor.get(f"{API}/crafts/zellige-fes").json()["links"]]
+
+    film = "https://www.youtube.com/watch?v=rWCMDGdGcFI"
+    article = "https://example.org/zellige-of-fez"
+    video = admin.post(
+        f"{API}/admin/sources",
+        json={"craft_slug": "zellige-fes", "title": "L'art du zellige", "creator": "NOW Maroc", "url": film},
+    ).json()
+    page = admin.post(
+        f"{API}/admin/sources",
+        json={
+            "craft_slug": "zellige-fes",
+            "title": "Zellige of Fez",
+            "creator": "A museum",
+            "url": article,
+            "rights_status": "REVIEW_REQUIRED",
+        },
+    ).json()
+    assert page["kind"] == "document"
+    assert shown() == [film], "a page that waits for review is not shown yet"
+
+    cleared = admin.patch(f"{API}/admin/sources/{page['id']}", json={"rights_status": "PUBLIC_DOMAIN"})
+    assert cleared.status_code == 200 and cleared.json()["review_status"] == "approved"
+    assert shown() == [film, article]
+
+    # kept out: each leaves the page at once
+    for source in (video, page):
+        kept_out = admin.patch(f"{API}/admin/sources/{source['id']}", json={"rights_status": "RESTRICTED"})
+        assert kept_out.status_code == 200 and kept_out.json()["review_status"] == "rejected"
+    assert shown() == []
+
+    # and comes back when its status allows it again
+    for source in (video, page):
+        assert (
+            admin.patch(f"{API}/admin/sources/{source['id']}", json={"rights_status": "EMBED_ONLY"}).status_code == 200
+        )
+    assert shown() == [film, article]
+
+    for source in (video, page):
+        assert admin.delete(f"{API}/admin/sources/{source['id']}").status_code == 204
+    assert shown() == []
+
+
+def test_a_page_registered_as_public_domain_is_shown_at_once(admin, visitor):
+    made = admin.post(
+        f"{API}/admin/sources",
+        json={
+            "craft_slug": "zellige-fes",
+            "title": "An old treatise",
+            "creator": "A library",
+            "url": "https://example.org/treatise",
+            "rights_status": "PUBLIC_DOMAIN",
+        },
+    )
+    assert made.status_code == 201
+    links = visitor.get(f"{API}/crafts/zellige-fes").json()["links"]
+    assert [(link["title"], link["creator"], link["url"]) for link in links] == [
+        ("An old treatise", "A library", "https://example.org/treatise")
+    ]
+    assert admin.delete(f"{API}/admin/sources/{made.json()['id']}").status_code == 204
 
 
 def test_content_file_sources_are_changed_in_the_files_not_here(admin):
