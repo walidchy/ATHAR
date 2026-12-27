@@ -1,23 +1,28 @@
-import { clothOf, panelOf, type LoomRef } from "@/lib/kept";
+import { BenchDrawing } from "@/components/BenchDrawing";
+import { clothOf, panelOf } from "@/lib/kept";
+import { HOUSE } from "@/lib/learn";
 import { WARP } from "@/lib/loom";
+import type { PieceLooks } from "@/lib/pieces";
 import type { KeptPiece } from "@/lib/space";
 
 const JOINT = "#2B2219";
 const PLASTER = "#F5EFE4";
 
+type Drawable = Pick<KeptPiece, "kind" | "craft_slug" | "workshop" | "challenge_id" | "state">;
+
 /**
  * A kept piece as a small drawing: a zellige panel or a cloth. It is drawn from the work itself,
  * through `panelOf` and `clothOf`, which let through nothing ATHAR does not define.
- * A bench with no drawing yet (the joinery, a recording's bench) gets none: the page says so in words.
+ * For the other pieces (the joinery, a recording's bench) the bench is drawn instead: the page says so in words.
  */
 export function PieceThumb({
   piece,
-  looms,
+  looks,
   label,
   className,
 }: {
-  piece: Pick<KeptPiece, "kind" | "workshop" | "challenge_id" | "state">;
-  looms: Record<string, LoomRef>;
+  piece: Drawable;
+  looks: PieceLooks;
   label: string;
   className?: string;
 }) {
@@ -40,7 +45,7 @@ export function PieceThumb({
       </svg>
     );
   }
-  const cloth = piece.kind === "loom" ? clothOf(piece.state, piece.challenge_id, looms[piece.workshop]) : null;
+  const cloth = piece.kind === "loom" ? clothOf(piece.state, piece.challenge_id, looks.looms[piece.workshop]) : null;
   if (cloth) {
     return (
       <svg
@@ -63,16 +68,18 @@ export function PieceThumb({
       </svg>
     );
   }
-  return null;
+  const env = looks.crafts[piece.craft_slug ?? ""] ?? HOUSE;
+  return (
+    <div className={className} style={{ background: env.deep }}>
+      {piece.kind && <BenchDrawing kind={piece.kind} env={env} className="h-full w-full p-[17%]" />}
+    </div>
+  );
 }
 
-/** Whether a piece has a drawing at all: the page lays the row out differently when it has none. */
-export const hasThumb = (
-  piece: Pick<KeptPiece, "kind" | "workshop" | "challenge_id" | "state">,
-  looms: Record<string, LoomRef>,
-): boolean =>
+/** Whether the drawing is of the piece itself, and not of the bench it was made on. */
+export const isDrawn = (piece: Drawable, looks: PieceLooks): boolean =>
   piece.kind === "zellige"
     ? panelOf(piece.state) !== null
     : piece.kind === "loom"
-      ? clothOf(piece.state, piece.challenge_id, looms[piece.workshop]) !== null
+      ? clothOf(piece.state, piece.challenge_id, looks.looms[piece.workshop]) !== null
       : false;

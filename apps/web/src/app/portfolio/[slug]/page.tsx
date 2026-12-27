@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, Hammer, MapPin, X } from "lucide-react";
+import { Check, MapPin, X } from "lucide-react";
 import { Offline } from "@/components/Offline";
-import { PieceThumb, hasThumb } from "@/components/space/PieceThumb";
+import { isDrawn, PieceThumb } from "@/components/space/PieceThumb";
 import { Eyebrow, Notice } from "@/components/ui";
 import { formatDate } from "@/lib/format";
-import { loomRef, type LoomRef } from "@/lib/kept";
+import { looksOf } from "@/lib/pieces";
 import { getI18n, serverApi, serverRead } from "@/lib/server";
 import type { KeptPiece, Profile } from "@/lib/space";
+import type { Atlas } from "@/lib/types";
 
 interface Portfolio {
   name: string;
@@ -35,26 +36,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PortfolioPage({ params }: Props) {
   const { slug } = await params;
-  const [{ t, locale }, { data, status }, me] = await Promise.all([
+  const [{ t, locale }, { data, status }, me, atlas] = await Promise.all([
     getI18n(),
     read(slug),
     serverApi<Profile>("/users/me/profile", { asUser: true }),
+    serverApi<Atlas>("/atlas"),
   ]);
   if (status === 404) notFound();
   if (!data) return <Offline />;
 
-  const loomSlugs = [
-    ...new Set(data.projects.filter((piece) => piece.kind === "loom").map((piece) => piece.workshop)),
-  ].slice(0, 6);
-  const looms: Record<string, LoomRef> = {};
-  await Promise.all(
-    loomSlugs.map(async (bench) => {
-      const ref = loomRef(
-        (await serverApi<{ definition: unknown }>(`/workshops/${encodeURIComponent(bench)}`))?.definition,
-      );
-      if (ref) looms[bench] = ref;
-    }),
-  );
+  const looks = await looksOf(data.projects, atlas?.crafts ?? []);
 
   return (
     <div className="wrap py-10 lg:py-14">
@@ -113,21 +104,12 @@ export default async function PortfolioPage({ params }: Props) {
             {data.projects.map((piece) => (
               <li key={piece.id}>
                 <div className="aspect-square w-full overflow-hidden border border-line">
-                  {hasThumb(piece, looms) ? (
-                    <PieceThumb
-                      piece={piece}
-                      looms={looms}
-                      label={t("space.kept.picture", { title: piece.title })}
-                      className="h-full w-full"
-                    />
-                  ) : (
-                    <div className="grid h-full w-full place-items-center text-muted">
-                      <span className="flex flex-col items-center gap-2 text-sm">
-                        <Hammer size={26} aria-hidden="true" />
-                        {t("space.kept.noPicture")}
-                      </span>
-                    </div>
-                  )}
+                  <PieceThumb
+                    piece={piece}
+                    looks={looks}
+                    label={t("space.kept.picture", { title: piece.title })}
+                    className="h-full w-full"
+                  />
                 </div>
                 <h3 className="mt-3 text-lg">
                   <bdi>{piece.title}</bdi>
@@ -135,6 +117,7 @@ export default async function PortfolioPage({ params }: Props) {
                 <p className="mt-0.5 flex flex-wrap gap-x-4 text-sm text-muted">
                   <bdi>{piece.bench}</bdi>
                   <bdi>{piece.exercise}</bdi>
+                  {!isDrawn(piece, looks) && <span>{t("space.kept.noPicture")}</span>}
                 </p>
                 <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm">
                   <span className="inline-flex items-center gap-1.5 font-medium">

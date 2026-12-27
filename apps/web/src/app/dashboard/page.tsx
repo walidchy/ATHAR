@@ -14,8 +14,8 @@ import { Words } from "@/i18n/Words";
 import type { Key } from "@/i18n/messages";
 import { signInHref } from "@/lib/door";
 import { apart, clock, formatDate } from "@/lib/format";
-import { loomRef, type LoomRef } from "@/lib/kept";
 import { HOUSE, originOf } from "@/lib/learn";
+import { looksOf } from "@/lib/pieces";
 import { getI18n, serverApi, serverRead } from "@/lib/server";
 import {
   countWall,
@@ -61,20 +61,7 @@ export default async function DashboardPage() {
   const count = countWall(wall);
   const said = (language: string | undefined) => (language && language !== locale ? { lang: language } : {});
 
-  // a cloth is drawn with the yarns of its own loom, so each loom a piece was kept on is read once
-  const loomSlugs = [
-    ...new Set((kept ?? []).filter((piece) => piece.kind === "loom").map((piece) => piece.workshop)),
-  ].slice(0, 6);
-  const looms: Record<string, LoomRef> = {};
-  await Promise.all(
-    loomSlugs.map(async (slug) => {
-      const ref = loomRef(
-        (await serverApi<{ definition: unknown }>(`/workshops/${encodeURIComponent(slug)}`))?.definition,
-      );
-      if (ref) looms[slug] = ref;
-    }),
-  );
-
+  const pieceLooks = kept ? await looksOf(kept, atlas.crafts) : null;
   const groups = skillGroups(skills);
   const reached = achievements.filter((mark) => mark.earned_at).length;
   const lead =
@@ -328,8 +315,8 @@ export default async function DashboardPage() {
           </Part>
 
           <Part id="projects" title={t("space.kept.title")}>
-            {kept ? (
-              <KeptPieces initial={kept} looms={looms} pageOn={profile?.portfolio_public ?? false} />
+            {kept && pieceLooks ? (
+              <KeptPieces initial={kept} looks={pieceLooks} pageOn={profile?.portfolio_public ?? false} />
             ) : (
               unreachable
             )}

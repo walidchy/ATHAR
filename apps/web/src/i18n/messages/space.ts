@@ -203,7 +203,11 @@ export const space = {
     ),
     pageOn: m("Turn it on in your profile", "L'activer dans votre profil", "فعّله من ملفك الشخصي"),
     picture: m("Drawing of “{title}”", "Dessin de « {title} »", "رسم «{title}»"),
-    noPicture: m("No drawing for this bench yet", "Pas encore de dessin pour cet établi", "لا رسم لهذه الطاولة بعد"),
+    noPicture: m(
+      "Drawn here: the bench, not the piece",
+      "Dessiné ici : l'établi, pas la pièce",
+      "المرسوم هنا هو الطاولة لا القطعة",
+    ),
     score: m("{score} out of 100", "{score} sur 100", "{score} من 100"),
     passed: m("Passed", "Réussi", "ناجح"),
     notPassed: m("Not passed", "Non réussi", "غير ناجح"),

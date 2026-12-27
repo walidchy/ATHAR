@@ -2,29 +2,21 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Check, Hammer, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { useToast } from "@/components/Providers";
-import { PieceThumb, hasThumb } from "@/components/space/PieceThumb";
+import { isDrawn, PieceThumb } from "@/components/space/PieceThumb";
 import { Notice } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
 import { apart, formatDate } from "@/lib/format";
-import type { LoomRef } from "@/lib/kept";
+import type { PieceLooks } from "@/lib/pieces";
 import type { KeptPiece } from "@/lib/space";
 
 /**
  * The pieces a learner kept from a bench. Each can be shown on their public page or taken off it, and deleted.
  * `pageOn` says whether that public page is switched on at all: a piece marked public is seen by nobody until it is.
  */
-export function KeptPieces({
-  initial,
-  looms,
-  pageOn,
-}: {
-  initial: KeptPiece[];
-  looms: Record<string, LoomRef>;
-  pageOn: boolean;
-}) {
+export function KeptPieces({ initial, looks, pageOn }: { initial: KeptPiece[]; looks: PieceLooks; pageOn: boolean }) {
   const { t, locale } = useT();
   const toast = useToast();
   const [pieces, setPieces] = useState(initial);
@@ -95,25 +87,18 @@ export function KeptPieces({
       )}
       <ul ref={list} tabIndex={-1} className="divide-y divide-line border-y border-line outline-none">
         {pieces.map((piece) => {
-          const drawn = hasThumb(piece, looms);
           return (
             <li
               key={piece.id}
               className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-5 gap-y-3 py-5 sm:grid-cols-[7rem_minmax(0,1fr)]"
             >
               <div className="aspect-square w-full self-start overflow-hidden border border-line">
-                {drawn ? (
-                  <PieceThumb
-                    piece={piece}
-                    looms={looms}
-                    label={t("space.kept.picture", { title: piece.title })}
-                    className="h-full w-full"
-                  />
-                ) : (
-                  <div className="grid h-full w-full place-items-center border border-dashed border-line text-muted">
-                    <Hammer size={22} aria-hidden="true" />
-                  </div>
-                )}
+                <PieceThumb
+                  piece={piece}
+                  looks={looks}
+                  label={t("space.kept.picture", { title: piece.title })}
+                  className="h-full w-full"
+                />
               </div>
               <div className="min-w-0">
                 {/* a title is whatever its maker typed, in any script: it keeps its own direction and its place in the row */}
@@ -123,7 +108,7 @@ export function KeptPieces({
                 <p className="mt-1 flex flex-wrap gap-x-4 text-sm text-muted">
                   <bdi>{piece.bench}</bdi>
                   <bdi>{piece.exercise}</bdi>
-                  {!drawn && <span>{t("space.kept.noPicture")}</span>}
+                  {!isDrawn(piece, looks) && <span>{t("space.kept.noPicture")}</span>}
                 </p>
                 <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                   <span className="inline-flex items-center gap-1.5 font-medium">
@@ -141,9 +126,7 @@ export function KeptPieces({
                     aria-label={t("space.kept.remove")}
                     className="mt-4 flex flex-wrap items-center gap-3"
                   >
-                    <p className="text-sm font-medium">
-                      {t("space.kept.removeAsk", { title: apart(piece.title) })}
-                    </p>
+                    <p className="text-sm font-medium">{t("space.kept.removeAsk", { title: apart(piece.title) })}</p>
                     <button
                       type="button"
                       className="btn btn-sm"
@@ -171,7 +154,7 @@ export function KeptPieces({
                     </label>
                     <Link
                       href={`/workshops/${piece.workshop}?challenge=${encodeURIComponent(piece.challenge_id)}`}
-                      className="font-medium underline underline-offset-4"
+                      className="link"
                     >
                       {t("space.kept.again")}
                     </Link>
@@ -180,7 +163,7 @@ export function KeptPieces({
                       ref={(el) => {
                         triggers.current[piece.id] = el;
                       }}
-                      className="font-medium text-warn underline underline-offset-4"
+                      className="link text-warn"
                       onClick={() => setAsking(piece.id)}
                     >
                       {t("space.kept.remove")}
