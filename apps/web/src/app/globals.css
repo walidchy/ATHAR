@@ -860,10 +860,10 @@ button.chip:disabled {
 }
 /* the line runs from a star to the next one, behind both */
 @media (min-width: 40rem) {
-  :is(.steps, .stages) .step-star {
+  .steps .step-star {
     position: relative;
   }
-  :is(.steps, .stages) .step-star::after {
+  .steps .step-star::after {
     content: "";
     position: absolute;
     inset-inline: calc(var(--star) + 0.35rem) 0.2rem;
@@ -871,44 +871,13 @@ button.chip:disabled {
     height: 1.5px;
     background: var(--line);
   }
-  :is(.steps, .stages) > li:last-child .step-star::after {
+  .steps > li:last-child .step-star::after {
     display: none;
   }
 }
 @media (min-width: 64rem) {
   .steps {
     grid-template-columns: repeat(10, minmax(0, 1fr));
-  }
-}
-
-/* The same line of stars with a few words under each: how one thing becomes another. */
-.stages {
-  display: grid;
-  gap: 1.75rem;
-}
-.stages > li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 1.1rem;
-}
-@media (min-width: 40rem) {
-  .stages {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2.5rem 0;
-  }
-  .stages > li {
-    display: block;
-  }
-  .stages > li > div {
-    padding-inline-end: 1.75rem;
-  }
-  .stages .step-star {
-    margin-bottom: 1.1rem;
-  }
-}
-@media (min-width: 64rem) {
-  .stages {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -1045,6 +1014,11 @@ button.chip:disabled {
   }
   .frieze-name {
     padding-inline-end: 1rem;
+  }
+  /* when each drawing is told in a sentence or two, not only named */
+  .frieze-told {
+    --room: 14rem;
+    row-gap: 2.5rem;
   }
 }
 

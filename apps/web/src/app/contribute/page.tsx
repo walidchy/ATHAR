@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Offline } from "@/components/Offline";
 import { NominateForm } from "@/components/record/NominateForm";
+import { Road, type Stage } from "@/components/record/Road";
 import { LevelStar, Notice } from "@/components/ui";
 import { Words } from "@/i18n/Words";
 import type { FormInfo } from "@/lib/contribute";
@@ -38,11 +39,12 @@ export default async function ContributePage({
     { href: `/contribute${about && `?${about}`}`, label: t("record.door.record"), on: !naming },
     { href: `/contribute?${about && `${about}&`}tab=name`, label: t("record.door.name"), on: naming },
   ];
-  const steps = [
-    [t("record.door.s1t"), t("record.door.s1b")],
-    [t("record.door.s2t"), t("record.door.s2b")],
-    [t("record.door.s3t"), t("record.door.s3b")],
-    [t("record.door.s4t"), t("record.door.s4b")],
+  // the star of a craft changes on the day a reviewer opens the lesson, not before
+  const stages: Stage[] = [
+    { level: "named", title: t("record.door.s1t"), body: t("record.door.s1b") },
+    { level: "named", title: t("record.door.s2t"), body: t("record.door.s2b") },
+    { level: "named", title: t("record.door.s3t"), body: t("record.door.s3b") },
+    { level: "taught", title: t("record.door.s4t"), body: t("record.door.s4b") },
   ];
 
   return (
@@ -92,54 +94,20 @@ export default async function ContributePage({
           </aside>
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-          <section aria-labelledby="how-title">
-            {craft && (
-              <div className="mb-8">
-                <Notice title={t("record.door.forCraft", { name: craft.name })}>{t("record.door.forCraftBody")}</Notice>
+        <>
+          {craft && (
+            <div className="mt-8 max-w-[46rem]">
+              <Notice title={t("record.door.forCraft", { name: craft.name })}>{t("record.door.forCraftBody")}</Notice>
+            </div>
+          )}
+          <section aria-labelledby="how-title" className="mt-10">
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+              <div>
+                <h2 id="how-title" className="text-3xl">
+                  {t("record.door.how")}
+                </h2>
+                {!user && <p className="mt-2 max-w-[62ch] text-muted">{t("record.door.account")}</p>}
               </div>
-            )}
-            <h2 id="how-title" className="text-2xl">
-              {t("record.door.how")}
-            </h2>
-            <ol className="mt-5">
-              {steps.map(([title, body], i) => (
-                <li key={title} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 border-t border-line py-4">
-                  <span className="display text-2xl tabular-nums text-muted" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                  <p>
-                    <span className="block font-semibold">{title}</span>
-                    <span className="block text-muted">{body}</span>
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <div className="space-y-8">
-            <section aria-labelledby="send-title">
-              <h2 id="send-title" className="text-2xl">
-                {t("record.door.send")}
-              </h2>
-              <div className="mt-3 space-y-3 text-muted">
-                <p>{t("record.door.film", { mb: form.max_mb, minutes: form.max_minutes })}</p>
-                <p>{t("record.door.words")}</p>
-                <p>{form.speech ? t("record.door.speechOn") : t("record.door.speechOff")}</p>
-              </div>
-            </section>
-            <section aria-labelledby="yours-title">
-              <h2 id="yours-title" className="text-2xl">
-                {t("record.door.yours")}
-              </h2>
-              <p className="mt-3 text-muted">{t("record.door.yoursBody")}</p>
-              <p className="mt-3">
-                <Link href="/content-policy" className="font-semibold text-envtext underline underline-offset-4">
-                  {t("record.door.rules")}
-                </Link>
-              </p>
-            </section>
-            <div className="border-t border-line pt-6">
               <div className="flex flex-wrap gap-3">
                 {user ? (
                   <>
@@ -161,10 +129,34 @@ export default async function ContributePage({
                   </>
                 )}
               </div>
-              {!user && <p className="mt-3 text-sm text-muted">{t("record.door.account")}</p>}
             </div>
+            <Road stages={stages} className="mt-8" />
+          </section>
+
+          <div className="mt-14 grid gap-x-16 gap-y-10 border-t border-line pt-10 lg:grid-cols-2">
+            <section aria-labelledby="send-title">
+              <h2 id="send-title" className="text-2xl">
+                {t("record.door.send")}
+              </h2>
+              <div className="mt-3 space-y-3 text-muted">
+                <p>{t("record.door.film", { mb: form.max_mb, minutes: form.max_minutes })}</p>
+                <p>{t("record.door.words")}</p>
+                <p>{form.speech ? t("record.door.speechOn") : t("record.door.speechOff")}</p>
+              </div>
+            </section>
+            <section aria-labelledby="yours-title">
+              <h2 id="yours-title" className="text-2xl">
+                {t("record.door.yours")}
+              </h2>
+              <p className="mt-3 text-muted">{t("record.door.yoursBody")}</p>
+              <p className="mt-4">
+                <Link href="/content-policy" className="link">
+                  {t("record.door.rules")}
+                </Link>
+              </p>
+            </section>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

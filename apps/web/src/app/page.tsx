@@ -1,8 +1,8 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { AskSources } from "@/components/AskSources";
 import { FilmStage } from "@/components/film/FilmStage";
 import { RingToClose } from "@/components/home/RingToClose";
+import { Road, type Stage } from "@/components/record/Road";
 import { WallHero } from "@/components/WallHero";
 import { WorldCard, WorldLabels, WorldName } from "@/components/WorldCard";
 import { EnvPanel, EnvScope, LevelStar, Notice } from "@/components/ui";
@@ -64,7 +64,7 @@ export default async function Home() {
   const lastMaster = brocade?.films.find((film) => film.video_id === LAST_MASTER.video);
   const dark = brocade?.environment ?? HOUSE;
   // the star changes only when a person has checked: until then what the machine wrote is a draft
-  const steps: { level: Level; title: string; body: string }[] = [
+  const stages: Stage[] = [
     { level: "named", title: t("landing.how.s1t"), body: t("landing.how.s1b") },
     { level: "named", title: t("landing.how.s2t"), body: t("landing.how.s2b") },
     { level: "recorded", title: t("landing.how.s3t"), body: t("landing.how.s3b") },
@@ -207,19 +207,7 @@ export default async function Home() {
             {t("landing.how.raw", { raw: counts.by_level.named, total: counts.total })}
           </p>
         )}
-        <ol className="stages mt-12">
-          {steps.map((step) => (
-            <li key={step.title}>
-              <span className="step-star" style={{ "--star": "3.75rem" } as CSSProperties}>
-                <LevelStar level={step.level} size={60} />
-              </span>
-              <div>
-                <h3 className="text-xl">{step.title}</h3>
-                <p className="mt-2 text-muted">{step.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <Road stages={stages} className="mt-12" />
       </section>
 
       {/* ---------------------------------------------------------------- ask */}
