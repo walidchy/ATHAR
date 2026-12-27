@@ -4,7 +4,7 @@ Run from the repository root:
 
     .venv/Scripts/python tools/build_brand.py
 
-Writes the favicon, the app icons and the monochrome mark used by the web app.
+Writes the favicon and the app icons used by the web app, and the mark on its own.
 The same sixteen points are drawn by apps/web/src/components/Logo.tsx.
 """
 
@@ -56,14 +56,6 @@ def mark_svg(size: int = 48, plate: bool = False) -> str:
     )
 
 
-def mono_svg(size: int = 48) -> str:
-    c = size / 2
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}">'
-        f'<polygon points="{svg_points(star(c, c, size * 0.4375))}" fill="currentColor"/></svg>\n'
-    )
-
-
 def png(size: int) -> Image.Image:
     """The plated icon, drawn four times larger and reduced: Pillow has no anti-aliased polygons."""
     k = 4
@@ -98,7 +90,6 @@ def main() -> None:
     (WEB / "src" / "app" / "icon.svg").write_text(mark_svg(48, plate=True), encoding="utf-8")
     (brand / "athar-icon.svg").write_text(mark_svg(48, plate=True), encoding="utf-8")
     (brand / "athar-mark.svg").write_text(mark_svg(48), encoding="utf-8")
-    (brand / "athar-monochrome.svg").write_text(mono_svg(), encoding="utf-8")
     for size in (192, 512):
         png(size).save(brand / f"athar-icon-{size}.png", optimize=True)
     png(180).save(WEB / "src" / "app" / "apple-icon.png", optimize=True)
