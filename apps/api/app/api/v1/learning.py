@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 
 from app.api.v1.courses import progress_of, published, sample_sources
 from app.core.clock import aware
+from app.core.database import find_or_add
 from app.core.deps import CurrentUser, Db, Lang, MaybeUser
 from app.core.i18n import pick
 from app.core.security import clean_text
@@ -310,17 +311,14 @@ def bookmarks(user: CurrentUser, db: Db, lang: Lang):
 @router.post("/bookmarks")
 def toggle_bookmark(body: BookmarkIn, user: CurrentUser, db: Db):
     """One call to add, the same call to remove."""
-    row = db.scalar(
-        select(Bookmark).where(
-            Bookmark.user_id == user.id, Bookmark.item_type == body.item_type, Bookmark.item_id == body.item_id
-        )
-    )
+    key = {"user_id": user.id, "item_type": body.item_type, "item_id": body.item_id}
+    row = db.scalar(select(Bookmark).filter_by(**key))
     if row:
         db.delete(row)
     else:
         if (db.scalar(select(func.count()).select_from(Bookmark).where(Bookmark.user_id == user.id)) or 0) >= 500:
             raise HTTPException(409, "Too many bookmarks.")
-        db.add(Bookmark(user_id=user.id, item_type=body.item_type, item_id=body.item_id))
+        find_or_add(db, Bookmark, key)
     db.commit()
     return {"saved": row is None}
 

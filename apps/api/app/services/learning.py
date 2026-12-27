@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.clock import aware, utcnow
+from app.core.database import find_or_add
 from app.core.i18n import pick, served
 from app.models.entities import (
     Achievement,
@@ -38,19 +39,9 @@ PASS = 0.7
 def add_evidence(db: Session, user_id: str, skill_ids: Iterable[str], kind: str, ref: str, score: float) -> None:
     """Keep one proof per exercise: repeating an easy one teaches the score nothing."""
     for skill_id in set(skill_ids):
-        row = db.scalar(
-            select(SkillEvidence).where(
-                SkillEvidence.user_id == user_id,
-                SkillEvidence.skill_id == skill_id,
-                SkillEvidence.kind == kind,
-                SkillEvidence.ref == ref,
-            )
-        )
-        if row is None:
-            row = SkillEvidence(user_id=user_id, skill_id=skill_id, kind=kind, ref=ref, best=0.0)
-            db.add(row)
+        row = find_or_add(db, SkillEvidence, {"user_id": user_id, "skill_id": skill_id, "kind": kind, "ref": ref})
         row.score = max(0.0, min(1.0, score))
-        row.best = max(row.best or 0.0, row.score)
+        row.best = max(row.best, row.score)
     db.flush()
 
 
@@ -249,12 +240,7 @@ def lesson_ids(snapshot: dict[str, Any]) -> list[str]:
 
 
 def enroll(db: Session, user: User, course: Course) -> Enrollment:
-    row = db.scalar(select(Enrollment).where(Enrollment.user_id == user.id, Enrollment.course_id == course.id))
-    if row is None:
-        row = Enrollment(user_id=user.id, course_id=course.id)
-        db.add(row)
-        db.flush()
-    return row
+    return find_or_add(db, Enrollment, {"user_id": user.id, "course_id": course.id})
 
 
 def quiz_passed(db: Session, user_id: str, lesson_id: str) -> bool | None:
@@ -272,14 +258,7 @@ def quiz_passed(db: Session, user_id: str, lesson_id: str) -> bool | None:
 
 
 def progress_row(db: Session, user: User, course: Course, lesson_id: str) -> LessonProgress:
-    row = db.scalar(
-        select(LessonProgress).where(LessonProgress.user_id == user.id, LessonProgress.lesson_id == lesson_id)
-    )
-    if row is None:
-        row = LessonProgress(user_id=user.id, course_id=course.id, lesson_id=lesson_id)
-        db.add(row)
-        db.flush()
-    return row
+    return find_or_add(db, LessonProgress, {"user_id": user.id, "lesson_id": lesson_id}, course_id=course.id)
 
 
 def refresh_course_progress(db: Session, user: User, course: Course, last_lesson_id: str | None = None) -> Enrollment:
@@ -350,8 +329,8 @@ def award(db: Session, user: User) -> list[str]:
         "keeper": kept > 0,
     }
     new = [code for code, ok in earned.items() if ok and code not in have]
-    db.add_all(Achievement(user_id=user.id, code=code) for code in new)
-    db.flush()
+    for code in new:
+        find_or_add(db, Achievement, {"user_id": user.id, "code": code})
     return new
 
 

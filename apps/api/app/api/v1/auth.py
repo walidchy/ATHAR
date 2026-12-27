@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, HTTPException, Request, Response, status
 from pydantic import BaseModel, EmailStr, Field, StringConstraints
 from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 
 from app.core.clock import aware, utcnow
 from app.core.config import get_settings
@@ -153,8 +154,9 @@ def _redeem(db: Db, token: str, purpose: str) -> User:
 def register(body: RegisterIn, request: Request, response: Response, db: Db):
     limit(request, "register", 8, 3600)
     email = body.email.lower()
+    taken = HTTPException(status.HTTP_409_CONFLICT, "An account already uses this address.")
     if db.scalar(select(User.id).where(User.email == email)):
-        raise HTTPException(status.HTTP_409_CONFLICT, "An account already uses this address.")
+        raise taken
     names = ["learner"] + (["artisan"] if body.is_artisan else [])
     user = User(
         email=email,
@@ -165,7 +167,10 @@ def register(body: RegisterIn, request: Request, response: Response, db: Db):
     user.roles = list(db.scalars(select(Role).where(Role.name.in_(names))))
     user.profile = UserProfile()
     db.add(user)
-    db.flush()
+    try:
+        db.flush()
+    except IntegrityError:  # the same address, sent a second time while the first was being written
+        raise taken from None
     _open_session(db, user, request, response)
     mail = _send_token(db, user, "verify_email", body.language)
     audit(db, "auth.register", "user", user.id, user, request)

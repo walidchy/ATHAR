@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import func, select
 
+from app.core.database import find_or_add
 from app.core.deps import CurrentUser, Db, Lang, MaybeUser, limit
 from app.core.i18n import pick, pick_all
 from app.core.security import clean_text
@@ -129,25 +130,8 @@ def taught_in(db: Db, sim: SimulationDefinition, lang: str) -> dict[str, dict[st
 
 
 def _session(db: Db, user_id: str, sim: SimulationDefinition, challenge_id: str) -> SimulationSession:
-    row = db.scalar(
-        select(SimulationSession).where(
-            SimulationSession.user_id == user_id,
-            SimulationSession.simulation_id == sim.id,
-            SimulationSession.challenge_id == challenge_id,
-        )
-    )
-    if row is None:
-        row = SimulationSession(
-            user_id=user_id,
-            simulation_id=sim.id,
-            challenge_id=challenge_id,
-            attempts=0,
-            best_score=0.0,
-            hints_used=0,
-            passed=False,
-        )
-        db.add(row)
-    return row
+    key = {"user_id": user_id, "simulation_id": sim.id, "challenge_id": challenge_id}
+    return find_or_add(db, SimulationSession, key)
 
 
 @router.put("/workshops/{slug}/draft")
@@ -188,12 +172,12 @@ def validate(slug: str, body: AttemptIn, db: Db, lang: Lang, user: MaybeUser, re
         }
     row = _session(db, user.id, sim, body.challenge_id)
     # hints are remembered here, so reloading the page does not erase them
-    row.hints_used = max(row.hints_used or 0, body.hints_used)
+    row.hints_used = max(row.hints_used, body.hints_used)
     verdict = judge(sim, body.challenge_id, state, row.hints_used)
     row.state, row.last_score, row.last_verdict = state, verdict["score"], verdict
-    row.best_score = max(row.best_score or 0.0, verdict["score"])
-    row.passed = bool(row.passed or verdict["passed"])
-    row.attempts = (row.attempts or 0) + 1
+    row.best_score = max(row.best_score, verdict["score"])
+    row.passed = row.passed or verdict["passed"]
+    row.attempts += 1
     db.flush()
     slugs = (sim.challenge_skills or {}).get(body.challenge_id, [])
     ids = (
