@@ -99,7 +99,7 @@ export const meantPlace = (under: readonly Slot[], part: PartId): Slot | undefin
 
 /** Where a part goes when the stool is drawn apart, so that every tenon shows. */
 export function apart(slot: Slot, amount: number): Mm3 {
-  if (slot.part === "seat") return [0, 170 * amount, 0];
+  if (slot.part === "seat") return [0, 120 * amount, 0];
   return [slot.at[0] * 0.55 * amount, 0, slot.at[2] * 0.55 * amount];
 }
 
