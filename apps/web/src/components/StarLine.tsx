@@ -1,8 +1,8 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { Said } from "@/components/learn/tongue";
 import { StarMark } from "@/components/space/StarMark";
 import { cx } from "@/lib/format";
+import { rowsOf } from "@/lib/rows";
 
 export interface Step {
   href: string;
@@ -36,7 +36,7 @@ export function StarLine({
   className?: string;
 }) {
   return (
-    <ol className={cx("starline starline-across", className)} style={{ "--steps": steps.length } as CSSProperties}>
+    <ol className={cx("starline starline-across", className)} style={rowsOf(steps.length)}>
       {steps.map((step) => {
         const at = step.href === here;
         return (

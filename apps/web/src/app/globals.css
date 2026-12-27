@@ -955,8 +955,7 @@ button.chip:disabled {
 }
 @media (min-width: 40rem) {
   .starline-across {
-    /* one row as long as the names have room, else as many rows as it takes */
-    grid-template-columns: repeat(auto-fit, minmax(max(8.5rem, 100% / var(--steps) - 1px), 1fr));
+    --room: 8.5rem;
     row-gap: 1rem;
   }
   .starline-across .starline-step {
@@ -1002,6 +1001,17 @@ button.chip:disabled {
   .starline-lessons > .starline-step {
     grid-template-columns: auto minmax(0, 1fr) 8rem;
     column-gap: 1.5rem;
+  }
+}
+
+/* In one row while each step keeps its `--room`, else in two rows of the same length, else in three. The numbers come
+   from `rowsOf()`; a column a little wider than 1 / (n + 1) fits n times. */
+@media (min-width: 40rem) {
+  .starline-across {
+    --in-three: calc(100% / (var(--third) + 1) + 0.1%);
+    --in-two: clamp(100% / (var(--half) + 1) + 0.1%, (var(--half) * var(--room) - 100%) * 999, var(--in-three));
+    --in-one: clamp(100% / (var(--n) + 1) + 0.1%, (var(--n) * var(--room) - 100%) * 999, var(--in-two));
+    grid-template-columns: repeat(auto-fill, minmax(var(--in-one), 1fr));
   }
 }
 
