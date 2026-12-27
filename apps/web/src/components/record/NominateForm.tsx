@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
+import { Button } from "@/components/Button";
 import { Choice, Field, Problem, useTrouble } from "@/components/form";
 import { LevelStar } from "@/components/ui";
 import { useT } from "@/i18n/client";
@@ -166,9 +167,9 @@ export function NominateForm() {
         />
       </Field>
       <Problem id="nominate-problem">{failure}</Problem>
-      <button type="submit" className="btn btn-env" aria-disabled={busy || undefined}>
+      <Button type="submit" className="btn btn-env" busy={busy}>
         {busy ? t("record.name.sending") : t("record.name.send")}
-      </button>
+      </Button>
     </form>
   );
 }

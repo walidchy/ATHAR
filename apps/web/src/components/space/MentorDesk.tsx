@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
+import { Button } from "@/components/Button";
 import { Mentor, type MentorPick } from "@/components/learn/Mentor";
 import { useToast } from "@/components/Providers";
 import { envVars } from "@/components/ui";
@@ -180,15 +181,14 @@ export function MentorDesk({
                           <p className="w-full text-sm font-medium">
                             {t("space.mentor.forgetAsk", { title: apart(name(talk)) })}
                           </p>
-                          <button
-                            type="button"
+                          <Button
                             className="btn btn-sm"
                             style={{ background: "var(--warn)", color: "var(--bg)" }}
-                            disabled={busy === talk.id}
+                            busy={busy === talk.id}
                             onClick={() => forget(talk)}
                           >
                             {t("space.mentor.forget")}
-                          </button>
+                          </Button>
                           <button
                             type="button"
                             className="btn btn-ghost btn-sm"

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Trash2, TriangleAlert } from "lucide-react";
+import { Button } from "@/components/Button";
 import { Field, Problem, Tick, useTrouble } from "@/components/form";
 import { Moment } from "@/components/record/Moment";
 import { useT } from "@/i18n/client";
@@ -168,9 +169,9 @@ export function WordsEditor({
               />
             </Field>
             <Problem id="words-problem">{problem}</Problem>
-            <button type="submit" className="btn btn-env" aria-disabled={busy}>
+            <Button type="submit" className="btn btn-env" busy={busy}>
               {t("record.bench.words.save")}
-            </button>
+            </Button>
           </form>
         )}
       </section>
@@ -284,9 +285,9 @@ export function WordsEditor({
           <Problem id="words-problem">{stuck || problem}</Problem>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button type="submit" className="btn btn-env" aria-disabled={busy}>
+          <Button type="submit" className="btn btn-env" busy={busy}>
             {t("record.bench.words.save")}
-          </button>
+          </Button>
           {dirty && <span className="chip">{t("record.bench.unsaved")}</span>}
         </div>
       </form>

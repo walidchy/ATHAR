@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { Button } from "@/components/Button";
 import { Problem, useTrouble } from "@/components/form";
 import { useT } from "@/i18n/client";
 import {
@@ -130,14 +131,9 @@ export function AuditLog({ initial }: { initial: AuditEntry[] }) {
         </div>
       )}
       {more ? (
-        <button
-          type="button"
-          className="btn btn-ghost mt-5"
-          aria-disabled={busy || undefined}
-          onClick={() => void older()}
-        >
+        <Button className="btn btn-ghost mt-5" busy={busy} onClick={() => void older()}>
           {t("admin.audit.more")}
-        </button>
+        </Button>
       ) : (
         entries.length >= AUDIT_MAX && <p className="mt-5 text-sm text-muted">{t("admin.audit.end")}</p>
       )}

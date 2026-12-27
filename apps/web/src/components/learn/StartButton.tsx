@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Button } from "@/components/Button";
 import { useToast } from "@/components/Providers";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
@@ -49,8 +50,8 @@ export function StartButton({
     }
   };
   return (
-    <button type="button" className="btn btn-gold" onClick={start} aria-disabled={busy || undefined}>
+    <Button className="btn btn-gold" onClick={start} busy={busy}>
       {label}
-    </button>
+    </Button>
   );
 }

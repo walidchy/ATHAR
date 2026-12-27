@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { X } from "lucide-react";
+import { Button } from "@/components/Button";
 import { useToast } from "@/components/Providers";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
@@ -44,15 +45,14 @@ export function SavedList({ initial }: { initial: SavedItem[] }) {
           <Link href={item.href} className="link-name min-w-0 flex-1 font-medium">
             <bdi>{item.title}</bdi>
           </Link>
-          <button
-            type="button"
-            disabled={busy === item.id}
+          <Button
+            busy={busy === item.id}
             onClick={() => remove(item)}
             aria-label={t("space.saved.remove", { title: item.title })}
             className="tool tool-bare text-muted"
           >
             <X size={17} aria-hidden="true" />
-          </button>
+          </Button>
         </li>
       ))}
     </ul>

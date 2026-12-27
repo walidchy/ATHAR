@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { Button } from "@/components/Button";
 import { Field, Problem, useTrouble } from "@/components/form";
 import { LOCALES } from "@/i18n";
 import { useT } from "@/i18n/client";
@@ -212,9 +213,9 @@ export function AddReference({
         <Problem id="ref-problem">{failure}</Problem>
       </div>
       <div className="mt-5 flex flex-wrap gap-3">
-        <button type="submit" className="btn btn-env" aria-disabled={busy || undefined}>
+        <Button type="submit" className="btn btn-env" busy={busy}>
           {busy ? t("admin.sources.add.sending") : t("admin.sources.add.send")}
-        </button>
+        </Button>
         <button type="button" className="btn btn-ghost" onClick={onCancel}>
           {t("action.cancel")}
         </button>

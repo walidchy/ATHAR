@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Button } from "@/components/Button";
 import { Sign } from "@/components/Sign";
 import { useT } from "@/i18n/client";
 import { ApiError } from "@/lib/api";
@@ -238,15 +239,14 @@ export function Confirm({
         {body && <p className="mt-1 text-muted">{body}</p>}
         {children && <div className="mt-4">{children}</div>}
         <div className="mt-4 flex flex-wrap gap-3">
-          <button
-            type="button"
+          <Button
             id={`${id}-yes`}
             className={cx("btn btn-sm", tone === "calm" && "btn-env")}
-            aria-disabled={busy}
+            busy={busy}
             onClick={onYes}
           >
             {yes}
-          </button>
+          </Button>
           <button type="button" id={`${id}-no`} ref={safe} className="btn btn-ghost btn-sm" onClick={onNo}>
             {no}
           </button>

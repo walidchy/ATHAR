@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Button } from "@/components/Button";
 import { useT } from "@/i18n/client";
 import {
   floats,
@@ -148,14 +149,9 @@ export function Crossing() {
       }
       controls={
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            className="btn btn-env btn-sm"
-            onClick={() => setCloth(plain(C_COLS, C_ROWS))}
-            disabled={held}
-          >
+          <Button className="btn btn-env btn-sm" onClick={() => setCloth(plain(C_COLS, C_ROWS))} off={held}>
             {t("figure.crossing.fill")}
-          </button>
+          </Button>
           <button
             type="button"
             className="btn btn-ghost btn-sm"

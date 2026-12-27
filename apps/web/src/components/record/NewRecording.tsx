@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { Check, Film } from "lucide-react";
+import { Button } from "@/components/Button";
 import { Field, Problem, Tick, useTrouble } from "@/components/form";
 import { useUpload } from "@/components/record/useUpload";
 import { Meter, Notice } from "@/components/ui";
@@ -523,9 +524,9 @@ export function NewRecording({
 
       <div className="space-y-4 border-t border-line pt-8">
         <Problem id="create-problem">{stopped.length ? t("record.create.fix") : failure}</Problem>
-        <button type="submit" className="btn btn-env" aria-disabled={busy || undefined}>
+        <Button type="submit" className="btn btn-env" busy={busy}>
           {busy ? t("record.create.sending") : t("record.create.send")}
-        </button>
+        </Button>
       </div>
     </form>
   );

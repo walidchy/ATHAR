@@ -2,6 +2,7 @@
 
 import { Check, TriangleAlert } from "lucide-react";
 import { useId, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { Button } from "@/components/Button";
 import { cx } from "@/lib/format";
 import type { Point } from "@/lib/figures";
 
@@ -131,18 +132,18 @@ export function Range({
 export function Pill({
   pressed,
   onClick,
-  disabled,
+  off,
   children,
 }: {
   pressed?: boolean;
   onClick: () => void;
-  disabled?: boolean;
+  off?: boolean;
   children: ReactNode;
 }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} aria-pressed={pressed} className="tool">
+    <Button onClick={onClick} off={off} aria-pressed={pressed} className="tool">
       {children}
-    </button>
+    </Button>
   );
 }
 

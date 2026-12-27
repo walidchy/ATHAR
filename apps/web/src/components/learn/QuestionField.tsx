@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import { ArrowDown, ArrowUp, Check, X } from "lucide-react";
+import { Button } from "@/components/Button";
 import { useT } from "@/i18n/client";
 import { clock, cx } from "@/lib/format";
 import { moved, type Answer, type Marked, type Question } from "@/lib/learn";
@@ -118,24 +119,24 @@ export function QuestionField({
                   <bdi>{label}</bdi>
                 </span>
                 <span className="flex shrink-0 gap-1">
-                  <button
-                    type="button"
+                  <Button
                     className="tool"
-                    disabled={disabled || i === 0}
+                    disabled={disabled}
+                    off={i === 0}
                     aria-label={t("learn.quiz.up", { label })}
                     onClick={() => onChange(moved(order, i, -1))}
                   >
                     <ArrowUp size={16} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
                     className="tool"
-                    disabled={disabled || i === order.length - 1}
+                    disabled={disabled}
+                    off={i === order.length - 1}
                     aria-label={t("learn.quiz.down", { label })}
                     onClick={() => onChange(moved(order, i, 1))}
                   >
                     <ArrowDown size={16} aria-hidden="true" />
-                  </button>
+                  </Button>
                 </span>
               </li>
             );

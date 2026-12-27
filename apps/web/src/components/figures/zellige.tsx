@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/Button";
 import { useT } from "@/i18n/client";
 import { listOf, number } from "@/lib/format";
 import {
@@ -351,23 +352,18 @@ export function Vertex() {
         <>
           <Pills label={t("figure.vertex.add")}>
             {CORNERS.map((corner) => (
-              <Pill key={corner} onClick={() => setLaid([...laid, corner])} disabled={state === "over"}>
+              <Pill key={corner} onClick={() => setLaid([...laid, corner])} off={state === "over"}>
                 {corner === 225 ? t("figure.vertex.notch") : `${corner}°`}
               </Pill>
             ))}
           </Pills>
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => setLaid(laid.slice(0, -1))}
-              disabled={!laid.length}
-            >
+            <Button className="btn btn-ghost btn-sm" onClick={() => setLaid(laid.slice(0, -1))} off={!laid.length}>
               {t("figure.vertex.undo")}
-            </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setLaid([])} disabled={!laid.length}>
+            </Button>
+            <Button className="btn btn-ghost btn-sm" onClick={() => setLaid([])} off={!laid.length}>
               {t("figure.reset")}
-            </button>
+            </Button>
           </div>
         </>
       }
@@ -496,14 +492,9 @@ export function Symmetry() {
             >
               {t("figure.symmetry.flip")}
             </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => choose(swirl)}
-              disabled={!tried.turn && !tried.flip}
-            >
+            <Button className="btn btn-ghost btn-sm" onClick={() => choose(swirl)} off={!tried.turn && !tried.flip}>
               {t("figure.reset")}
-            </button>
+            </Button>
           </div>
         </>
       }
@@ -646,27 +637,25 @@ export function Layers() {
       }
       controls={
         <div className="flex items-center gap-2">
-          <button
-            type="button"
+          <Button
             className="btn btn-ghost btn-sm"
             onClick={() => setStep(step - 1)}
-            disabled={step === 1}
+            off={step === 1}
             aria-label={t("action.previous")}
           >
             <Back size={17} aria-hidden="true" />
-          </button>
+          </Button>
           <p className="min-w-0 flex-1 text-center text-sm font-semibold">
             {t("figure.layers.step", { a: step, b: total })}
           </p>
-          <button
-            type="button"
+          <Button
             className="btn btn-env btn-sm"
             onClick={() => setStep(step + 1)}
-            disabled={step === total}
+            off={step === total}
             aria-label={t("action.next")}
           >
             <Forward size={17} aria-hidden="true" />
-          </button>
+          </Button>
         </div>
       }
     >

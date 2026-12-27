@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
+import { Button } from "@/components/Button";
 import { useToast } from "@/components/Providers";
 import { Field, Problem } from "@/components/form";
 import { useT } from "@/i18n/client";
@@ -73,9 +74,9 @@ export function LoginForm({ next, demo }: { next: string; demo: DemoAccount[] })
         <PasswordField id="password" label={t("auth.field.password")} value={password} onChange={setPassword} />
         <Problem id="login-problem">{error}</Problem>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <button className="btn" aria-disabled={busy || undefined}>
+          <Button type="submit" className="btn" busy={busy}>
             {busy ? t("auth.login.busy") : t("auth.login.submit")}
-          </button>
+          </Button>
           <Link href="/forgot-password" className="link text-sm">
             {t("auth.login.forgot")}
           </Link>

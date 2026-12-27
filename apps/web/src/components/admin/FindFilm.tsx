@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Button } from "@/components/Button";
 import { Field, Problem, useTrouble } from "@/components/form";
 import { Poster } from "@/components/film/FilmParts";
 import { YouTubeFrame, YouTubeLink } from "@/components/film/YouTube";
@@ -215,9 +216,9 @@ export function FindFilm({
           )}
         </Field>
         <div className="flex flex-wrap gap-3 sm:col-span-2">
-          <button type="submit" className="btn btn-env" aria-disabled={busy || undefined}>
+          <Button type="submit" className="btn btn-env" busy={busy}>
             {t(busy ? "admin.sources.find.searching" : "admin.sources.find.search")}
-          </button>
+          </Button>
           <button type="button" className="btn btn-ghost" onClick={onClose}>
             {t("admin.sources.find.close")}
           </button>
@@ -460,9 +461,9 @@ function OwnWords({
         <Problem id={`${id}-problem`}>{failure}</Problem>
       </div>
       <div className="flex flex-wrap gap-3 sm:col-span-2">
-        <button type="submit" className="btn btn-env btn-sm" aria-disabled={busy || undefined}>
+        <Button type="submit" className="btn btn-env btn-sm" busy={busy}>
           {busy ? t("admin.sources.add.sending") : t("admin.sources.find.send", { craft: craft.name })}
-        </button>
+        </Button>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onLeave}>
           {t("action.cancel")}
         </button>

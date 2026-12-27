@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, X } from "lucide-react";
+import { Button } from "@/components/Button";
 import { Problem, useTrouble } from "@/components/form";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
@@ -108,9 +109,9 @@ export function SendPanel({
                 </Problem>
                 <Problem id="send-failure">{failure}</Problem>
               </div>
-              <button type="button" className="btn btn-env mt-4" aria-disabled={busy} onClick={() => void send()}>
+              <Button className="btn btn-env mt-4" busy={busy} onClick={() => void send()}>
                 {t("record.bench.send.button")}
-              </button>
+              </Button>
             </>
           )}
         </div>

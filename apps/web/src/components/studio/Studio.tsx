@@ -20,6 +20,7 @@ import {
   Undo2,
   X,
 } from "lucide-react";
+import { Button } from "@/components/Button";
 import { Star } from "@/components/Logo";
 import { useToast } from "@/components/Providers";
 import { Sign } from "@/components/Sign";
@@ -141,13 +142,12 @@ export function Studio({
     );
     setResult(null);
   }, []);
-  const undo = useCallback(
-    () =>
-      setWork((w) =>
-        w.past.length ? { past: w.past.slice(0, -1), now: w.past[w.past.length - 1], future: [w.now, ...w.future] } : w,
-      ),
-    [],
-  );
+  const undo = useCallback(() => {
+    group.current = { name: "", at: 0 };
+    setWork((w) =>
+      w.past.length ? { past: w.past.slice(0, -1), now: w.past[w.past.length - 1], future: [w.now, ...w.future] } : w,
+    );
+  }, []);
   const redo = useCallback(
     () =>
       setWork((w) => (w.future.length ? { past: [...w.past, w.now], now: w.future[0], future: w.future.slice(1) } : w)),
@@ -489,43 +489,25 @@ export function Studio({
             )}
           </div>
           <div className="sticky bottom-0 z-10 flex shrink-0 flex-wrap items-center gap-2 border-t border-line bg-card px-3 py-2.5 lg:static">
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={undo}
-              disabled={!work.past.length}
-              title="Ctrl+Z"
-            >
+            <Button className="btn btn-ghost btn-sm" onClick={undo} off={!work.past.length} title="Ctrl+Z">
               <Undo2 size={16} aria-hidden="true" />
               <span className="hidden sm:inline">{t("studio.undo")}</span>
               <span className="sr-only sm:hidden">{t("studio.undo")}</span>
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={redo}
-              disabled={!work.future.length}
-              title="Ctrl+Shift+Z"
-            >
+            </Button>
+            <Button className="btn btn-ghost btn-sm" onClick={redo} off={!work.future.length} title="Ctrl+Shift+Z">
               <Redo2 size={16} aria-hidden="true" />
               <span className="hidden sm:inline">{t("studio.redo")}</span>
               <span className="sr-only sm:hidden">{t("studio.redo")}</span>
-            </button>
+            </Button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={reset}>
               <RotateCcw size={16} aria-hidden="true" />
               <span className="hidden sm:inline">{t("studio.reset")}</span>
               <span className="sr-only sm:hidden">{t("studio.reset")}</span>
             </button>
             <span className="hidden text-xs text-muted xl:inline">{t("studio.draftKept")}</span>
-            <button
-              type="button"
-              className="btn btn-env ms-auto"
-              onClick={() => void check()}
-              disabled={busy}
-              title="Ctrl+Enter"
-            >
+            <Button className="btn btn-env ms-auto" onClick={() => void check()} busy={busy} title="Ctrl+Enter">
               {busy ? t("studio.checking") : t("studio.check")}
-            </button>
+            </Button>
           </div>
         </section>
 
@@ -781,9 +763,9 @@ export function Studio({
                       />
                       {t("studio.public")}
                     </label>
-                    <button className="btn btn-sm" disabled={keeping.busy}>
+                    <Button type="submit" className="btn btn-sm" busy={keeping.busy}>
                       {t("studio.keep")}
-                    </button>
+                    </Button>
                   </form>
                 )}
               </div>

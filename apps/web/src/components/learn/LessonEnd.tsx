@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { BenchDrawing } from "@/components/BenchDrawing";
+import { Button } from "@/components/Button";
 import type { Bench } from "@/components/learn/Blocks";
 import { LessonDrawing } from "@/components/learn/LessonDrawing";
 import { Said } from "@/components/learn/tongue";
@@ -50,10 +51,10 @@ export function LessonEnd({
         <div className="mb-10 border-t border-line pt-8">
           {user ? (
             <>
-              <button type="button" className="btn btn-env" aria-disabled={busy} onClick={() => !busy && onFinish()}>
+              <Button className="btn btn-env" busy={busy} onClick={() => !busy && onFinish()}>
                 <Check size={16} aria-hidden="true" />
                 {t("learn.lesson.finish")}
-              </button>
+              </Button>
               <p className="mt-3 text-sm text-muted">{t("learn.lesson.finishHelp")}</p>
             </>
           ) : (

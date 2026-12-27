@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Entry, Ledger } from "@/components/admin/Ledger";
+import { Button } from "@/components/Button";
 import { Problem, useTrouble } from "@/components/form";
 import { useToast } from "@/components/Providers";
 import { Notice, WideTable } from "@/components/ui";
@@ -81,15 +82,14 @@ export function KnowledgeDesk({ initial }: { initial: Knowledge }) {
           ))}
         </Ledger>
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <button
-            type="button"
+          <Button
             className="btn btn-ghost"
-            aria-disabled={busy === "rebuild" || undefined}
+            busy={busy === "rebuild"}
             aria-describedby="rebuild-help"
             onClick={() => void run("rebuild")}
           >
             {busy === "rebuild" ? t("admin.knowledge.index.rebuilding") : t("admin.knowledge.index.rebuild")}
-          </button>
+          </Button>
           <p id="rebuild-help" className="text-sm text-muted">
             {t("admin.knowledge.index.rebuildHelp")}
           </p>
@@ -121,16 +121,15 @@ export function KnowledgeDesk({ initial }: { initial: Knowledge }) {
           </div>
         )}
         <div className="mt-5">
-          <button
-            type="button"
+          <Button
             className={evaluation ? "btn btn-ghost" : "btn btn-env"}
-            aria-disabled={busy === "measure" || undefined}
+            busy={busy === "measure"}
             onClick={() => void run("measure")}
           >
             {busy === "measure"
               ? t("admin.knowledge.quality.measuring")
               : t(evaluation ? "admin.knowledge.quality.again" : "admin.knowledge.quality.measure")}
-          </button>
+          </Button>
         </div>
         {failure?.at === "measure" && (
           <div className="mt-3 max-w-[34rem]">

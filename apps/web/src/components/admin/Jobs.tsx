@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Ban, Check, Hourglass, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Button } from "@/components/Button";
 import { handOver, Problem, useTrouble } from "@/components/form";
 import { Star } from "@/components/Logo";
 import { useToast } from "@/components/Providers";
@@ -149,28 +150,26 @@ export function Jobs({ initial }: { initial: JobRow[] }) {
               {(moves.stop || moves.again) && (
                 <div className="mt-4 flex flex-wrap gap-3">
                   {moves.stop && (
-                    <button
-                      type="button"
+                    <Button
                       id={`cancel-${job.id}`}
                       className="btn btn-ghost btn-sm"
-                      aria-disabled={busy === `cancel-${job.id}` || undefined}
+                      busy={busy === `cancel-${job.id}`}
                       aria-label={t("admin.jobs.stopOf", { title: job.source_title })}
                       onClick={() => void move(job, "cancel")}
                     >
                       {t("admin.jobs.stop")}
-                    </button>
+                    </Button>
                   )}
                   {moves.again && (
-                    <button
-                      type="button"
+                    <Button
                       id={`retry-${job.id}`}
                       className="btn btn-env btn-sm"
-                      aria-disabled={busy === `retry-${job.id}` || undefined}
+                      busy={busy === `retry-${job.id}`}
                       aria-label={t("admin.jobs.againOf", { title: job.source_title })}
                       onClick={() => void move(job, "retry")}
                     >
                       {t("admin.jobs.again")}
-                    </button>
+                    </Button>
                   )}
                 </div>
               )}

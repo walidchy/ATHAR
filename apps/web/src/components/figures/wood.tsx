@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { Button } from "@/components/Button";
 import { useT } from "@/i18n/client";
 import { number } from "@/lib/format";
 import { FRAME_ORDERS, OAK, leaning, movement, stuckAt, tenon, type FramePart } from "@/lib/figures";
@@ -457,22 +458,12 @@ export function Closing() {
             </Pill>
           </Pills>
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              className="btn btn-env btn-sm"
-              onClick={() => setMoves(moves + 1)}
-              disabled={moves >= steps.length}
-            >
+            <Button className="btn btn-env btn-sm" onClick={() => setMoves(moves + 1)} off={moves >= steps.length}>
               {t("figure.closing.next")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => setMoves(moves - 1)}
-              disabled={!moves}
-            >
+            </Button>
+            <Button className="btn btn-ghost btn-sm" onClick={() => setMoves(moves - 1)} off={!moves}>
               {t("figure.closing.back")}
-            </button>
+            </Button>
           </div>
         </>
       }

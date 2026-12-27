@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/Button";
 import { Confirm, Field, Problem, Tick, useAsking, useTrouble } from "@/components/form";
 import { Sign } from "@/components/Sign";
 import { useT } from "@/i18n/client";
@@ -161,34 +162,16 @@ export function DecisionForm({
         ) : (
           <div className="flex flex-wrap gap-3">
             {stops.length === 0 && (
-              <button
-                type="button"
-                id="decide-publish"
-                className="btn btn-env"
-                aria-disabled={busy}
-                onClick={() => decide("approved")}
-              >
+              <Button id="decide-publish" className="btn btn-env" busy={busy} onClick={() => decide("approved")}>
                 {t("review.desk.decide.publish")}
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
-              id="decide-back"
-              className="btn btn-ghost"
-              aria-disabled={busy}
-              onClick={() => decide("changes_requested")}
-            >
+            <Button id="decide-back" className="btn btn-ghost" busy={busy} onClick={() => decide("changes_requested")}>
               {t("review.desk.decide.back")}
-            </button>
-            <button
-              type="button"
-              id="decide-refuse"
-              className="btn btn-ghost"
-              aria-disabled={busy}
-              onClick={() => decide("rejected")}
-            >
+            </Button>
+            <Button id="decide-refuse" className="btn btn-ghost" busy={busy} onClick={() => decide("rejected")}>
               {t("review.desk.decide.refuse")}
-            </button>
+            </Button>
           </div>
         )}
       </div>

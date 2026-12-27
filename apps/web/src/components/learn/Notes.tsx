@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Clock, Pencil, Trash2 } from "lucide-react";
+import { Button } from "@/components/Button";
 import { useToast } from "@/components/Providers";
 import { Spinner } from "@/components/ui";
 import { useT } from "@/i18n/client";
@@ -87,7 +88,8 @@ export function LessonNotes({
     }
   };
   const save = async () => {
-    if (!editing || !editing.text.trim()) return;
+    if (!editing) return;
+    if (!editing.text.trim()) return document.getElementById(`${field}-${editing.id}`)?.focus();
     setBusy(true);
     try {
       const changed = await api.patch<Note>(`/notes/${editing.id}`, { content: editing.text.trim() });
@@ -152,9 +154,9 @@ export function LessonNotes({
             {t("learn.notes.stamp", { time: clock(stamp ?? moment) })}
           </label>
         )}
-        <button className="btn btn-env btn-sm mt-3" aria-disabled={busy}>
+        <Button type="submit" className="btn btn-env btn-sm mt-3" busy={busy}>
           {t("learn.notes.add")}
-        </button>
+        </Button>
       </form>
 
       <div className="mt-6" aria-live="polite">
@@ -186,14 +188,9 @@ export function LessonNotes({
                       onChange={(e) => setEditing({ id: note.id, text: e.target.value })}
                     />
                     <div className="mt-2 flex gap-2">
-                      <button
-                        type="button"
-                        className="btn btn-env btn-sm"
-                        disabled={busy || !editing.text.trim()}
-                        onClick={save}
-                      >
+                      <Button className="btn btn-env btn-sm" busy={busy} onClick={save}>
                         {t("action.save")}
-                      </button>
+                      </Button>
                       <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(null)}>
                         {t("action.cancel")}
                       </button>
@@ -225,9 +222,9 @@ export function LessonNotes({
                       {removing === note.id ? (
                         <span className="ms-auto flex items-center gap-2 text-sm text-fg">
                           {t("learn.notes.confirm")}
-                          <button type="button" className="link" disabled={busy} onClick={() => void remove(note.id)}>
+                          <Button className="link" busy={busy} onClick={() => void remove(note.id)}>
                             {t("action.yes")}
-                          </button>
+                          </Button>
                           <button type="button" className="link" onClick={() => setRemoving(null)}>
                             {t("action.no")}
                           </button>

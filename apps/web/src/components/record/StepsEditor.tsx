@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2, X } from "lucide-react";
+import { Button } from "@/components/Button";
 import { Field, Problem, useTrouble } from "@/components/form";
 import { Moment } from "@/components/record/Moment";
 import { Notice } from "@/components/ui";
@@ -578,9 +579,9 @@ export function StepsEditor({
         {(drafts.length > 0 || recording.steps.length > 0) && (
           <>
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <button type="submit" className="btn btn-env" aria-disabled={busy}>
+              <Button type="submit" className="btn btn-env" busy={busy}>
                 {t("record.bench.steps.save")}
-              </button>
+              </Button>
               {dirty && <span className="chip">{t("record.bench.unsaved")}</span>}
             </div>
             {timed && <p className="mt-3 text-sm text-muted">{t("record.bench.steps.sorted")}</p>}

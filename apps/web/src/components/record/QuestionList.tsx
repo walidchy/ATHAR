@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
+import { Button } from "@/components/Button";
 import { Problem, useTrouble } from "@/components/form";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
@@ -126,16 +127,15 @@ export function QuestionList({
                   )}
                 </div>
                 {!readOnly && (
-                  <button
-                    type="button"
+                  <Button
                     id={`question-${i}-remove`}
                     className="btn btn-ghost btn-sm px-2.5"
                     aria-label={t("record.bench.questions.remove", { n: i + 1 })}
-                    aria-disabled={busy}
+                    busy={busy}
                     onClick={() => void remove(question.id, i)}
                   >
                     <Trash2 size={15} aria-hidden="true" />
-                  </button>
+                  </Button>
                 )}
               </li>
             );

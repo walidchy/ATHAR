@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Search } from "lucide-react";
+import { Button } from "@/components/Button";
 import { Notice, Spinner } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
@@ -75,10 +76,10 @@ export function AskSources({
           maxLength={200}
           autoComplete="off"
         />
-        <button className="btn btn-env" disabled={busy}>
+        <Button type="submit" className="btn btn-env" busy={busy}>
           <Search size={17} aria-hidden="true" />
           {t("ask.button")}
-        </button>
+        </Button>
       </form>
       {(!compact || examples?.length) && (
         <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">

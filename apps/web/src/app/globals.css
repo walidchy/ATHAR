@@ -348,14 +348,15 @@ a.cut:focus-visible::after {
   outline: 2px solid currentColor;
   outline-offset: -5px;
 }
-.btn:disabled {
+.btn:disabled,
+.btn[data-off] {
   opacity: 0.45;
   cursor: not-allowed;
   transform: none;
   filter: none;
 }
 /* working on it: the button stays where the focus is, and says so in its label */
-.btn[aria-disabled="true"] {
+.btn[aria-disabled="true"]:not([data-off]) {
   opacity: 0.7;
   cursor: progress;
   transform: none;
@@ -408,7 +409,8 @@ a.cut:focus-visible::after {
   text-underline-offset: 4px;
   cursor: pointer;
 }
-.link:disabled {
+.link:disabled,
+.link[aria-disabled="true"] {
   color: var(--muted);
   cursor: not-allowed;
 }
@@ -619,7 +621,8 @@ button.chip {
 button.chip:active {
   transform: scale(0.97);
 }
-button.chip:disabled {
+button.chip:disabled,
+button.chip[data-off] {
   opacity: 0.45;
   cursor: not-allowed;
   transform: none;
@@ -683,7 +686,8 @@ button.chip:disabled {
   .swatch:active {
     transform: scale(0.94);
   }
-  .tool:disabled {
+  .tool:disabled,
+  .tool[data-off] {
     background: none;
     border-style: dashed;
     border-color: var(--line);

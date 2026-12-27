@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Bookmark, BookmarkCheck } from "lucide-react";
+import { Button } from "@/components/Button";
 import { useToast } from "@/components/Providers";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
@@ -52,9 +53,9 @@ export function SaveButton({
     }
   };
   return (
-    <button type="button" className={look} aria-pressed={saved} onClick={toggle} disabled={busy}>
+    <Button className={look} aria-pressed={saved} onClick={toggle} busy={busy}>
       {saved ? <BookmarkCheck size={15} aria-hidden="true" /> : <Bookmark size={15} aria-hidden="true" />}
       {t(saved ? "learn.save.saved" : "learn.save.save")}
-    </button>
+    </Button>
   );
 }

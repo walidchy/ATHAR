@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CircleCheck } from "lucide-react";
+import { Button } from "@/components/Button";
 import { Notice, Spinner } from "@/components/ui";
 import { Field, Problem } from "@/components/form";
 import { useT } from "@/i18n/client";
@@ -96,9 +97,9 @@ export function ForgotForm({ mail }: { mail: boolean }) {
       </Field>
       <Problem id="forgot-problem">{error}</Problem>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <button className="btn" aria-disabled={busy || undefined}>
+        <Button type="submit" className="btn" busy={busy}>
           {busy ? t("auth.forgot.busy") : t("auth.forgot.submit")}
-        </button>
+        </Button>
         <Link href="/login" className="link text-sm">
           {t("auth.forgot.back")}
         </Link>
@@ -174,9 +175,9 @@ function NewPassword({ token }: { token: string }) {
       <PasswordField id="password" label={t("auth.field.newPassword")} value={password} onChange={setPassword} fresh />
       <Problem id="reset-problem">{error}</Problem>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <button className="btn" aria-disabled={busy || undefined}>
+        <Button type="submit" className="btn" busy={busy}>
           {busy ? t("auth.reset.busy") : t("auth.reset.submit")}
-        </button>
+        </Button>
         {dead && (
           <Link href="/forgot-password" className="link">
             {t("auth.reset.again")}
@@ -262,9 +263,9 @@ export function VerifyEmail({ mail }: { mail: boolean }) {
       {state !== "failed" && error && <Problem id="verify-problem">{error}</Problem>}
       {user ? (
         !resent && (
-          <button type="button" className="btn" onClick={again} aria-disabled={busy || undefined}>
+          <Button className="btn" onClick={again} busy={busy}>
             {t("auth.verify.again")}
-          </button>
+          </Button>
         )
       ) : (
         <p className="text-sm">

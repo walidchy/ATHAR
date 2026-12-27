@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { EyeOff } from "lucide-react";
+import { Button } from "@/components/Button";
 import { handOver, Problem, useTrouble } from "@/components/form";
 import { useToast } from "@/components/Providers";
 import { StatusMark } from "@/components/review/StatusMark";
@@ -40,16 +41,9 @@ function Switch({
           {state}
         </span>
       )}
-      <button
-        type="button"
-        id={id}
-        className="btn btn-ghost btn-sm min-w-[5.5rem]"
-        aria-disabled={busy || undefined}
-        aria-label={label}
-        onClick={onFlip}
-      >
+      <Button id={id} className="btn btn-ghost btn-sm min-w-[5.5rem]" busy={busy} aria-label={label} onClick={onFlip}>
         {action}
-      </button>
+      </Button>
     </div>
   );
 }

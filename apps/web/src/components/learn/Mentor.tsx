@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Fragment, useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { CircleHelp, Hammer, Quote, RotateCcw, ThumbsDown, ThumbsUp, TriangleAlert } from "lucide-react";
 import { AskSources } from "@/components/AskSources";
+import { Button } from "@/components/Button";
 import { Marking, QuestionField } from "@/components/learn/QuestionField";
 import { QuickCheck } from "@/components/learn/QuickCheck";
 import { useToast } from "@/components/Providers";
@@ -207,9 +208,9 @@ function Practice({ question, labelledBy }: { question: Question; labelledBy: st
         }}
         disabled={busy}
       />
-      <button type="button" className="btn btn-env btn-sm mt-3" aria-disabled={busy} onClick={() => void check()}>
+      <Button className="btn btn-env btn-sm mt-3" busy={busy} onClick={() => void check()}>
         {t("learn.mentor.check")}
-      </button>
+      </Button>
       <div aria-live="polite">
         {missing && <p className="mt-2 text-sm font-semibold text-warn">{t("learn.quiz.incomplete", { n: 1 })}</p>}
         {mark && (
@@ -582,25 +583,23 @@ export function Mentor({
           </div>
         </fieldset>
         <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm">
-          <button className="btn btn-env btn-sm" aria-disabled={busy || opening}>
+          <Button type="submit" className="btn btn-env btn-sm" busy={busy || opening}>
             {t("learn.mentor.send")}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             className="link text-envtext"
-            aria-disabled={busy || opening}
+            busy={busy || opening}
             onClick={() => !busy && !opening && void ask("quiz", "")}
           >
             {t("learn.mentor.quizMe")}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             className="link text-envtext"
-            aria-disabled={busy || opening}
+            busy={busy || opening}
             onClick={() => !busy && !opening && void ask("mistake", "")}
           >
             {t("learn.mentor.mistake")}
-          </button>
+          </Button>
           {turns.length > 0 && (
             <button type="button" className="link link-quiet gap-1.5 text-muted hover:text-fg" onClick={putAway}>
               <RotateCcw size={13} aria-hidden="true" />

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Check, X } from "lucide-react";
+import { Button } from "@/components/Button";
 import { useToast } from "@/components/Providers";
 import { isDrawn, PieceThumb } from "@/components/space/PieceThumb";
 import { Notice } from "@/components/ui";
@@ -127,15 +128,14 @@ export function KeptPieces({ initial, looks, pageOn }: { initial: KeptPiece[]; l
                     className="mt-4 flex flex-wrap items-center gap-3"
                   >
                     <p className="text-sm font-medium">{t("space.kept.removeAsk", { title: apart(piece.title) })}</p>
-                    <button
-                      type="button"
+                    <Button
                       className="btn btn-sm"
                       style={{ background: "var(--warn)", color: "var(--bg)" }}
-                      disabled={busy === piece.id}
+                      busy={busy === piece.id}
                       onClick={() => remove(piece)}
                     >
                       {t("action.delete")}
-                    </button>
+                    </Button>
                     <button type="button" className="btn btn-ghost btn-sm" autoFocus onClick={() => cancel(piece.id)}>
                       {t("action.cancel")}
                     </button>
@@ -147,8 +147,8 @@ export function KeptPieces({ initial, looks, pageOn }: { initial: KeptPiece[]; l
                         type="checkbox"
                         className="h-4 w-4 accent-env"
                         checked={piece.is_public}
-                        disabled={busy === piece.id}
-                        onChange={(e) => share(piece, e.target.checked)}
+                        aria-disabled={busy === piece.id || undefined}
+                        onChange={(e) => busy !== piece.id && share(piece, e.target.checked)}
                       />
                       {t("space.kept.show")}
                     </label>

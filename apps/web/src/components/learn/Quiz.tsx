@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { RotateCcw } from "lucide-react";
+import { Button } from "@/components/Button";
 import { Figure } from "@/components/figures";
 import { Marking, QuestionField } from "@/components/learn/QuestionField";
 import { useTongue } from "@/components/learn/tongue";
@@ -238,9 +239,9 @@ export function LessonQuiz({
       {!result &&
         (user ? (
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <button type="button" className="btn btn-env" aria-disabled={busy} onClick={() => void submit()}>
+            <Button className="btn btn-env" busy={busy} onClick={() => void submit()}>
               {busy ? t("learn.quiz.marking") : t("learn.quiz.submit")}
-            </button>
+            </Button>
             <p className={cx("text-sm", pressed ? "font-semibold text-warn" : "text-muted")} aria-live="polite">
               {open.length > 0 ? t("learn.quiz.incomplete", { n: open.length }) : ""}
             </p>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "@/components/Button";
 import { Problem, useTrouble } from "@/components/form";
 import type { PlayerControl } from "@/components/learn/VideoPlayer";
 import { useToast } from "@/components/Providers";
@@ -134,14 +135,9 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
             {t("record.bench.stopping")}
           </p>
         ) : (
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            aria-disabled={busy}
-            onClick={() => void ask("cancel")}
-          >
+          <Button className="btn btn-ghost btn-sm" busy={busy} onClick={() => void ask("cancel")}>
             {t("record.bench.cancel")}
-          </button>
+          </Button>
         ))}
     </StageList>
   );
@@ -208,14 +204,9 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
                     {t("record.bench.typeWords")}
                   </button>
                 ) : (
-                  <button
-                    type="button"
-                    className="btn btn-env btn-sm"
-                    aria-disabled={busy}
-                    onClick={() => void ask("process")}
-                  >
+                  <Button className="btn btn-env btn-sm" busy={busy} onClick={() => void ask("process")}>
                     {t("record.bench.retry")}
-                  </button>
+                  </Button>
                 ))
               }
             />
@@ -226,9 +217,9 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
             </button>
           )}
           {standing === "stopped" && mayPrepare && (
-            <button type="button" className="btn btn-env" aria-disabled={busy} onClick={() => void ask("process")}>
+            <Button className="btn btn-env" busy={busy} onClick={() => void ask("process")}>
               {t("record.bench.start")}
-            </button>
+            </Button>
           )}
           {review && (
             <section aria-labelledby="review-title" className={cx("notice", standing === "back" && "notice-warn")}>

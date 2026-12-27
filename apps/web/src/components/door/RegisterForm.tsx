@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useState, type FormEvent, type ReactNode } from "react";
+import { Button } from "@/components/Button";
 import { useToast } from "@/components/Providers";
 import { Field, Problem, Tick } from "@/components/form";
 import { useT } from "@/i18n/client";
@@ -133,9 +134,9 @@ export function RegisterForm({ next, mail }: { next: string; mail: boolean }) {
           help={t("auth.register.artisanHelp")}
         />
         <Problem id="register-problem">{error}</Problem>
-        <button className="btn" aria-disabled={busy || undefined}>
+        <Button type="submit" className="btn" busy={busy}>
           {busy ? t("auth.register.busy") : t("auth.register.submit")}
-        </button>
+        </Button>
         <p className="text-sm text-muted">
           {weave(t("auth.register.rules"), {
             terms: (
