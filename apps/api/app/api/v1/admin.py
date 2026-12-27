@@ -574,7 +574,7 @@ def all_courses(db: Db, lang: Lang, _: Admin):
 def all_crafts(db: Db, lang: Lang, _: Admin):
     levels = library.craft_levels(db)
     return [
-        library.craft_card(c, levels[c.id], lang) | {"is_published": c.is_published}
+        library.craft_card(c, levels[c.id], lang) | {"is_published": c.is_published, "names": c.name}
         for c in db.scalars(select(Craft).order_by(Craft.display_order, Craft.slug))
     ]
 

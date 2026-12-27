@@ -365,7 +365,9 @@ def test_system_page_tells_the_truth_about_what_is_installed(admin):
 
 
 def test_catalogue_switches(admin, visitor):
-    assert len(admin.get(f"{API}/admin/crafts").json()) >= 46
+    crafts = {craft["slug"]: craft for craft in admin.get(f"{API}/admin/crafts").json()}
+    assert len(crafts) >= 46
+    assert crafts["stirrups"]["names"] == {"en": "Stirrups", "fr": "Étriers", "ar": "الركابات"}
     assert admin.patch(f"{API}/admin/crafts/bellows", json={"is_published": False}).json() == {
         "slug": "bellows",
         "is_published": False,
