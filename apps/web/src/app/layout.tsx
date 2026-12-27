@@ -48,7 +48,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Providers locale={locale} messages={wordsOf(locale, BASE)} user={user} theme={theme}>
           <div className="flex min-h-dvh flex-col">
             <Header />
-            <main id="content" className="flex-1">
+            {/* the skip link lands here, so it has to be able to take the keyboard */}
+            <main id="content" tabIndex={-1} className="flex-1">
               {children}
             </main>
             <Footer />

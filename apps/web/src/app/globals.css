@@ -198,6 +198,10 @@ p {
   outline: 3px solid var(--env-accent2);
   outline-offset: 3px;
 }
+/* where the skip link lands: a ring round the whole page would say nothing */
+main:focus-visible {
+  outline: none;
+}
 
 /* ------------------------------------------------------------ cut corners */
 /* A zellige tile is cut, not rounded: so is everything here. */
