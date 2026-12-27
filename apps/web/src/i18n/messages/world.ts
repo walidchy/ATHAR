@@ -208,6 +208,7 @@ export const world = {
   projectKept: m("Kept in your portfolio", "Gardé dans votre portfolio", "محفوظ في ملف أعمالك"),
   done: m("Done", "Fait", "تم"),
   recordings: m("Recorded for ATHAR", "Enregistré pour ATHAR", "مُسجَّل لأثر"),
+  recordedLesson: m("Follow the lesson", "Suivre la leçon", "تابع الدرس"),
   recordingsBody: m(
     "Each recording is here with the consent of the person who made it.",
     "Chaque enregistrement est ici avec l'accord de la personne qui l'a fait.",

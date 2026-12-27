@@ -7,6 +7,7 @@ import { Section } from "@/components/world/parts";
 import { listOf } from "@/lib/format";
 import { getI18n } from "@/lib/server";
 import type { World } from "@/lib/types";
+import { own } from "@/lib/world";
 
 const level = (key: string) => `difficulty.${key}` as "difficulty.beginner";
 
@@ -46,7 +47,8 @@ export async function Paths({ world }: { world: World }) {
 
 export async function Lessons({ world }: { world: World }) {
   const { t, locale, messages } = await getI18n();
-  if (world.courses.length === 0) return null;
+  const courses = own(world, world.courses);
+  if (courses.length === 0) return null;
   const tongues: Record<string, string> = messages.tongue;
   // a lesson written in one language other than the reader's is marked, so that it is read out in its own voice
   const foreign = (languages: string[]) =>
@@ -54,7 +56,7 @@ export async function Lessons({ world }: { world: World }) {
   return (
     <Section id="lessons" title={t("world.lessons")} body={t("world.lessonsBody")}>
       <ul className="divide-y divide-line border-y border-line">
-        {world.courses.map((course) => (
+        {courses.map((course) => (
           <li key={course.slug} className="flex flex-wrap items-center gap-x-6 gap-y-4 py-5">
             <div className="min-w-0 flex-1 basis-80">
               <h3 className="text-xl" lang={foreign(course.languages)}>
@@ -106,7 +108,7 @@ export async function Lessons({ world }: { world: World }) {
 /** Each bench with its exercises. An exercise is a star here too: raw until it is passed, then glazed. */
 export async function Studios({ world }: { world: World }) {
   const { t } = await getI18n();
-  return world.workshops.map((shop, i) => (
+  return own(world, world.workshops).map((shop, i) => (
     // the page's own links point at #studio: the first bench answers, the others are named
     <Section key={shop.slug} id={i === 0 ? "studio" : `studio-${shop.slug}`} title={shop.title} body={shop.description}>
       <ul className="grid gap-px border border-line bg-line sm:grid-cols-2">

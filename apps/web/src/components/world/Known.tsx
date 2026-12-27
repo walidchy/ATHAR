@@ -1,46 +1,10 @@
 import Link from "next/link";
 import { FileText } from "lucide-react";
 import { Star } from "@/components/Logo";
-import { Sign } from "@/components/Sign";
 import { OutsideLink, Section } from "@/components/world/parts";
-import { clock } from "@/lib/format";
 import { webLink } from "@/lib/learn";
 import { getI18n } from "@/lib/server";
 import type { World } from "@/lib/types";
-
-/** Films and voices made for ATHAR, held here with their makers' consent. */
-export async function Recordings({ world }: { world: World }) {
-  const { t, messages } = await getI18n();
-  if (world.recordings.length === 0) return null;
-  const tongues: Record<string, string> = messages.tongue;
-  return (
-    <Section id="recordings" title={t("world.recordings")} body={t("world.recordingsBody")}>
-      <ul className="divide-y divide-line border-y border-line">
-        {world.recordings.map((recording) => (
-          <li key={recording.id} className="py-3">
-            <p className="font-semibold">
-              <bdi>{recording.title}</bdi>
-            </p>
-            <p className="flex flex-wrap gap-x-4 text-sm text-muted">
-              {recording.creator && <bdi>{recording.creator}</bdi>}
-              {recording.duration_seconds > 0 && <span>{clock(recording.duration_seconds)}</span>}
-              <span>{tongues[recording.language] ?? recording.language.toUpperCase()}</span>
-              {recording.license && <bdi>{recording.license}</bdi>}
-            </p>
-            {recording.is_fixture && (
-              <p className="mt-1.5 flex gap-2 text-sm">
-                <span className="mt-[0.2rem] shrink-0 text-warn">
-                  <Sign tone="warn" size={15} />
-                </span>
-                {t("world.fixture")}
-              </p>
-            )}
-          </li>
-        ))}
-      </ul>
-    </Section>
-  );
-}
 
 /** What is written about the craft, sentence by sentence with its source, and what is still asked. */
 export async function Story({ world }: { world: World }) {

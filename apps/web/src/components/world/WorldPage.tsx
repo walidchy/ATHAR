@@ -4,9 +4,10 @@ import { AskSources } from "@/components/AskSources";
 import { EnvScope } from "@/components/ui";
 import { Aside } from "@/components/world/Aside";
 import { Door } from "@/components/world/Door";
-import { Recordings, Story } from "@/components/world/Known";
+import { Story } from "@/components/world/Known";
 import { LearningSteps } from "@/components/world/LearningSteps";
 import { Section } from "@/components/world/parts";
+import { Recorded } from "@/components/world/Recorded";
 import { Lessons, Paths, Projects, Studios } from "@/components/world/TaughtHere";
 import { WorldMap } from "@/components/world/WorldMap";
 import { WorldCard } from "@/components/WorldCard";
@@ -35,7 +36,7 @@ export async function WorldPage({ world }: { world: World }) {
           <Lessons world={world} />
           <Studios world={world} />
           <Projects world={world} />
-          <Recordings world={world} />
+          <Recorded world={world} />
           <Story world={world} />
           {map.edges.length > 0 && (
             <div className="hidden md:block">
