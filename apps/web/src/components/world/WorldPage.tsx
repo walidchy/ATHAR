@@ -12,11 +12,13 @@ import { WorldMap } from "@/components/world/WorldMap";
 import { WorldCard } from "@/components/WorldCard";
 import { getI18n } from "@/lib/server";
 import { LEVELS, type World } from "@/lib/types";
+import { mapOf } from "@/lib/world";
 
 /** A craft's own place: someone at work in it, what can be learned and tried here, and what is known. */
 export async function WorldPage({ world }: { world: World }) {
   const { t } = await getI18n();
   const taught = world.level === "taught";
+  const map = mapOf(world);
   // a neighbour with something to learn from comes before one that is only named
   const neighbours = [...world.siblings]
     .sort((a, b) => LEVELS.indexOf(b.level) - LEVELS.indexOf(a.level) || b.film_count - a.film_count)
@@ -35,13 +37,20 @@ export async function WorldPage({ world }: { world: World }) {
           <Projects world={world} />
           <Recordings world={world} />
           <Story world={world} />
-          {taught && (
-            <WorldMap
-              world={world}
-              title={t("world.mapTitle")}
-              body={t("world.mapBody")}
-              labels={{ lessons: t("world.lessons"), exercises: t("world.studio"), projects: t("world.projects") }}
-            />
+          {map.edges.length > 0 && (
+            <div className="hidden md:block">
+              <Section id="map" title={t("world.mapTitle")} body={t("world.mapBody")}>
+                <WorldMap
+                  map={map}
+                  labels={{
+                    lessons: t("world.lessons"),
+                    exercises: t("world.studio"),
+                    projects: t("world.projects"),
+                    done: t("world.done"),
+                  }}
+                />
+              </Section>
+            </div>
           )}
           {world.mentor.open && (
             <Section id="mentor" title={t("world.mentor")} body={t("world.mentorBody", { n: world.mentor.passages })}>
