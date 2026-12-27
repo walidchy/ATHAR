@@ -158,7 +158,7 @@ function Passages({
                 {same && source.start_seconds != null && onSeek ? (
                   <button
                     type="button"
-                    className="mt-1 font-semibold text-[var(--env-text)] underline-offset-4 hover:underline"
+                    className="mt-1 inline-flex min-h-6 items-center font-semibold text-[var(--env-text)] underline-offset-4 hover:underline"
                     onClick={() => onSeek(source.start_seconds!)}
                   >
                     {t("learn.video.jump", { time: clock(source.start_seconds) })}

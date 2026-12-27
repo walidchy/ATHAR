@@ -215,7 +215,7 @@ export function Crumbs({ label, items }: { label: string; items: { href?: string
           <li key={i} className="flex items-center gap-2">
             {i > 0 && <span aria-hidden="true">/</span>}
             {item.href ? (
-              <Link href={item.href} className="underline-offset-4 hover:underline">
+              <Link href={item.href} className="inline-flex min-h-6 items-center underline-offset-4 hover:underline">
                 {item.label}
               </Link>
             ) : (

@@ -242,7 +242,7 @@ export function Blocks({
                   {said && block.at_seconds != null && onSeek && (
                     <button
                       type="button"
-                      className="mt-1 text-sm font-semibold text-[var(--env-text)] underline-offset-4 hover:underline"
+                      className="mt-1 inline-flex min-h-6 items-center text-sm font-semibold text-[var(--env-text)] underline-offset-4 hover:underline"
                       onClick={() => onSeek(block.at_seconds!)}
                     >
                       {t("learn.video.jump", { time: clock(block.at_seconds) })}
