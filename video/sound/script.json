@@ -1,0 +1,49 @@
+{
+  "voice": "af_heart",
+  "speed": 0.92,
+  "say": { "ATHAR": "ˈɑːθɑːɹ" },
+  "lines": [
+    { "id": "1", "at": 2.1, "text": ["What happens when generations", "of human knowledge disappear?"] },
+    { "id": "2a", "at": 8.7, "text": ["Introducing ATHAR."] },
+    {
+      "id": "2b",
+      "at": 11.3,
+      "text": ["An intelligent platform", "built to preserve human knowledge", "and empower future generations."]
+    },
+    {
+      "id": "3a",
+      "at": 19.6,
+      "text": ["Transform traditional knowledge", "into interactive learning experiences."]
+    },
+    { "id": "3b", "at": 26.0, "text": ["Explore, experiment, and learn by doing."] },
+    {
+      "id": "4",
+      "at": 35.6,
+      "text": [
+        "Practice real-world concepts",
+        "through interactive virtual workshops,",
+        "where knowledge becomes experience."
+      ]
+    },
+    {
+      "id": "5",
+      "at": 48.9,
+      "text": [
+        "Powered by artificial intelligence,",
+        "ATHAR structures knowledge,",
+        "connects concepts, and guides learners",
+        "through personalized educational experiences."
+      ]
+    },
+    { "id": "6", "at": 70.4, "text": ["Preserve knowledge.", "Empower generations."] }
+  ],
+  "recording": {
+    "voice": "bm_george",
+    "speed": 0.95,
+    "lines": [
+      "First, draw a square with the ruler and the compass.",
+      "Then lay a second square of the same size on the same centre, and turn it by forty-five degrees. The eight-pointed star appears.",
+      "Finally, go over the sixteen sides. They are all the same length. Be careful with the point of the compass."
+    ]
+  }
+}
