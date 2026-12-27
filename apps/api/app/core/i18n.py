@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from fastapi import Request
@@ -16,13 +17,18 @@ def ui_language(code: str) -> Lang:
     return "fr" if code.startswith("fr") else "en"
 
 
+def _bound(text: str) -> str:
+    """French sets a space before ? ! : ; and %, and inside « ». A line must not break there."""
+    return re.sub(r" (?=[?!:;»%])|(?<=«) ", "\u00a0", text)
+
+
 def pick(value: Any, lang: Lang) -> str:
     """Localized text, falling back to a language that exists."""
     if not isinstance(value, dict):
         return "" if value is None else str(value)
     for code in (lang, "en", "fr", "ar"):
         if value.get(code):
-            return value[code]
+            return _bound(value[code]) if code == "fr" else value[code]
     return next((v for v in value.values() if v), "")
 
 

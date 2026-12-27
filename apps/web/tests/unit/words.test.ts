@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { bound } from "@/i18n";
 import { MESSAGES } from "@/i18n/messages";
 
 type Node = readonly string[] | { readonly [key: string]: Node };
@@ -30,6 +31,14 @@ describe("the dictionary", () => {
       forms.some((form) => PLURAL.test(form) && !form.split("|").some((part) => part.startsWith("other:"))),
     );
     expect(open.map(([key]) => key)).toEqual([]);
+  });
+
+  it("never lets a French line break before its punctuation", () => {
+    expect(bound("Qui le sait ? « Personne » : 50 % !")).toBe(
+      "Qui le sait\u00a0? «\u00a0Personne\u00a0»\u00a0: 50\u00a0%\u00a0!",
+    );
+    const loose = all.filter(([, [, fr]]) => / [?!:;»%]|« /.test(fr));
+    expect(loose.map(([key]) => key)).toEqual([]);
   });
 
   it("has no Arabic sentence that is still the English one", () => {

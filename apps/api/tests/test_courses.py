@@ -62,6 +62,14 @@ def test_a_text_is_served_in_the_language_the_fallback_would_pick():
     assert served([], "fr") == "fr"
 
 
+def test_a_french_line_never_breaks_before_its_punctuation():
+    from app.core.i18n import pick
+
+    said = {"fr": "Qui le sait ? « Personne » : 50 % !", "en": "Who knows? Nobody : 50 %"}
+    assert pick(said, "fr") == "Qui le sait\u00a0? «\u00a0Personne\u00a0»\u00a0: 50\u00a0%\u00a0!"
+    assert pick(said, "en") == said["en"], "only French is spaced this way"
+
+
 def test_the_catalogue_is_what_the_content_folder_published(visitor):
     courses = visitor.get(f"{API}/courses").json()
     assert [c["slug"] for c in courses] == ["geometry-of-a-wall", "a-joint-that-holds", "reading-a-cloth"]
