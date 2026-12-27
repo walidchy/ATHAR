@@ -56,6 +56,13 @@ describe("the dictionary", () => {
     expect(open.map(([key]) => key)).toEqual([]);
   });
 
+  it("is never asked for a sentence with blanks without what fills them", () => {
+    // weave() is what puts links in the blanks of a sentence, so it takes the sentence as it is
+    const bare = new Set(found(/(?<!weave\()\bt\(\s*"([a-z]\w*(?:\.\w+)+)"\s*,?\s*\)/gi));
+    const open = all.filter(([key, forms]) => bare.has(key) && (blanks(forms[0]) || PLURAL.test(forms[0])));
+    expect(open.map(([key]) => key)).toEqual([]);
+  });
+
   it("never lets a French line break before its punctuation", () => {
     expect(bound("Qui le sait ? « Personne » : 50 % !")).toBe(
       "Qui le sait\u00a0? «\u00a0Personne\u00a0»\u00a0: 50\u00a0%\u00a0!",

@@ -12,6 +12,12 @@ export const landing = {
       "one:{n} métier marocain sur le mur. Regardez-le à l'œuvre, comprenez la règle derrière le geste, puis essayez à l'établi.|other:{n} métiers marocains sur un même mur. Regardez-les à l'œuvre, comprenez la règle derrière le geste, puis essayez à l'établi.",
       "one:حرفة مغربية واحدة على الجدار. شاهدها أثناء العمل، وافهم القاعدة وراء الحركة، ثم جرّبها بنفسك على الطاولة.|two:حرفتان مغربيتان على جدار واحد. شاهدهما أثناء العمل، وافهم القاعدة وراء الحركة، ثم جرّبها بنفسك على الطاولة.|few:{n} حرف مغربية على جدار واحد. شاهدها أثناء العمل، وافهم القاعدة وراء الحركة، ثم جرّبها بنفسك على الطاولة.|many:{n} حرفة مغربية على جدار واحد. شاهدها أثناء العمل، وافهم القاعدة وراء الحركة، ثم جرّبها بنفسك على الطاولة.|other:{n} حرفة مغربية على جدار واحد. شاهدها أثناء العمل، وافهم القاعدة وراء الحركة، ثم جرّبها بنفسك على الطاولة.",
     ),
+    // the same without the number, for what is said of ATHAR elsewhere: search results, shared links
+    about: m(
+      "Moroccan crafts on one wall. Watch them at work, learn the rule behind the gesture, then try it yourself at the bench.",
+      "Des métiers marocains sur un même mur. Regardez-les à l'œuvre, comprenez la règle derrière le geste, puis essayez à l'établi.",
+      "حرف مغربية على جدار واحد. شاهدها أثناء العمل، وافهم القاعدة وراء الحركة، ثم جرّبها بنفسك على الطاولة.",
+    ),
     explore: m("Explore the crafts", "Explorer les métiers", "استكشف الحرف"),
     enter: m("Enter the workshop", "Entrer dans l'atelier", "ادخل الورشة"),
     legend: m("Each star is a craft", "Chaque étoile est un métier", "كل نجمة حرفة"),

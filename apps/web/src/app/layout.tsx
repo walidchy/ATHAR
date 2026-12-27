@@ -13,16 +13,18 @@ import { Providers } from "@/components/Providers";
 import { DIR } from "@/i18n";
 import { BASE, wordsOf } from "@/i18n/messages";
 import { PAGE } from "@/lib/paint";
-import { getI18n, getTheme, serverUser } from "@/lib/server";
+import { getI18n, getTheme, serverUser, SITE } from "@/lib/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
   return {
     title: { default: `ATHAR · أثر — ${t("brand.tagline")}`, template: "%s · ATHAR" },
-    description: t("landing.hero.body"),
+    description: t("landing.hero.about"),
     applicationName: "ATHAR",
     manifest: "/manifest.json",
-    openGraph: { title: "ATHAR · أثر", description: t("landing.hero.body"), type: "website", siteName: "ATHAR" },
+    metadataBase: new URL(SITE),
+    // no title or description here: a shared link then says those of its own page
+    openGraph: { type: "website", siteName: "ATHAR" },
   };
 }
 
