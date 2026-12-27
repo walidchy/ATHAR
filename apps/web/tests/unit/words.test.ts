@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { bound } from "@/i18n";
+import { bound, measured } from "@/i18n";
 import { MESSAGES } from "@/i18n/messages";
 
 type Node = readonly string[] | { readonly [key: string]: Node };
@@ -62,6 +62,13 @@ describe("the dictionary", () => {
     );
     const loose = all.filter(([, [, fr]]) => / [?!:;»%]|« /.test(fr));
     expect(loose.map(([key]) => key)).toEqual([]);
+  });
+
+  it("never lets a line break between a number and its unit", () => {
+    expect(measured("{n} mm, 5 min")).toBe("{n}\u00a0mm, 5\u00a0min");
+    expect(measured("{n} مم")).toBe("{n}\u00a0مم");
+    // a word that only begins like a unit is not one
+    expect(measured("{n} mines, {n} دروس")).toBe("{n} mines, {n} دروس");
   });
 
   it("has no Arabic sentence that is still the English one", () => {

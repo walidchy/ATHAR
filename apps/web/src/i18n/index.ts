@@ -5,10 +5,14 @@ export const LOCALE_NAMES: Record<Locale, string> = { en: "English", fr: "Franç
 
 /** One sentence in the three languages of the interface: English, French, Arabic. */
 export type Triple = readonly [string, string, string];
-export const m = (en: string, fr: string, ar: string): Triple => [en, bound(fr), ar];
+export const m = (en: string, fr: string, ar: string): Triple => [measured(en), measured(bound(fr)), measured(ar)];
 
 /** French sets a space before ? ! : ; and %, and inside « ». A line must not break there. */
 export const bound = (text: string): string => text.replace(/ (?=[?!:;»%])|(?<=«) /g, "\u00a0");
+
+/** A number keeps its unit beside it: "15 mm" does not end one line and begin the next. */
+export const measured = (text: string): string =>
+  text.replace(/(?<=[\d}]) (?=(?:mm|min|s|MB|Mo|مم|د|ث)(?!\p{L}))/gu, "\u00a0");
 
 type Tree = { readonly [key: string]: Tree | Triple };
 export type Picked<T> = { [K in keyof T]: T[K] extends Triple ? string : Picked<T[K]> };

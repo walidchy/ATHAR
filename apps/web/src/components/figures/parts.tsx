@@ -102,7 +102,7 @@ export function Range({
         <label htmlFor={id} className="text-sm font-semibold">
           {label}
         </label>
-        <output htmlFor={id} className="text-sm tabular-nums">
+        <output htmlFor={id} className="shrink-0 text-sm tabular-nums">
           <bdi>{shown}</bdi>
         </output>
       </div>
