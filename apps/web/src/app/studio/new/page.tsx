@@ -64,12 +64,8 @@ export default async function NewRecordingPage({
             </h2>
             <ol className="mt-3 space-y-4">
               {steps.map(([title, body], i) => (
-                <li
-                  key={title}
-                  aria-current={i === 0 ? "step" : undefined}
-                  className={i === 0 ? undefined : "opacity-70"}
-                >
-                  <span className="block font-semibold">
+                <li key={title} aria-current={i === 0 ? "step" : undefined}>
+                  <span className={i === 0 ? "block font-semibold" : "block font-semibold text-muted"}>
                     <span className="tabular-nums">{i + 1}. </span>
                     {title}
                   </span>

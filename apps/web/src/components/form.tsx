@@ -95,7 +95,8 @@ export function Tick({
       className={cx(
         "flex items-start gap-3 border p-3",
         invalid ? "border-warn" : "border-line",
-        disabled ? "opacity-60" : "cursor-pointer",
+        // a box that cannot be ticked yet still has to be read: its sentence says why
+        disabled ? "text-muted" : "cursor-pointer",
       )}
     >
       <input
