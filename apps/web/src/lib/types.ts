@@ -188,7 +188,10 @@ export interface World extends CraftCard {
   safety_notice: string;
   courses: (CourseCard & { done: number; resume: string | null; figures: number })[];
   workshops: (WorkshopCard & { challenges: WorldChallenge[] })[];
+  /** Films and voices held here, with their makers' consent. */
   recordings: SourceCard[];
+  /** Films and pages published elsewhere, that an administrator registered beside the craft. */
+  links: SourceCard[];
   skills: WorldSkill[];
   siblings: CraftCard[];
   paths: {

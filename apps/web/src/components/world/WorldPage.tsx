@@ -1,5 +1,17 @@
 import Link from "next/link";
-import { ArrowRight, Check, Clock, Hammer, MapPin, Mic, Package, ShieldAlert } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Clock,
+  ExternalLink,
+  FileText,
+  Film,
+  Hammer,
+  MapPin,
+  Mic,
+  Package,
+  ShieldAlert,
+} from "lucide-react";
 import { AskSources } from "@/components/AskSources";
 import { PathSteps } from "@/components/PathSteps";
 import { Star } from "@/components/Logo";
@@ -8,6 +20,7 @@ import { WorldMap } from "@/components/world/WorldMap";
 import { Crumbs, EnvPanel, EnvScope, LevelMark, Meter } from "@/components/ui";
 import { signInHref } from "@/lib/door";
 import { clock, cx } from "@/lib/format";
+import { webLink } from "@/lib/learn";
 import { getI18n } from "@/lib/server";
 import type { World } from "@/lib/types";
 
@@ -32,8 +45,11 @@ function Section({
 }
 
 export async function WorldPage({ world }: { world: World }) {
-  const { t, locale } = await getI18n();
+  const { t, locale, messages } = await getI18n();
   const env = world.environment;
+  // the language a film or a page is in, by the name lessons give it; its code when they have none
+  const tongues: Record<string, string> = messages.learn.language;
+  const tongue = (code: string) => tongues[code] ?? code.toUpperCase();
   const taught = world.level === "taught";
   const next = world.next;
   const closed = !taught ? (world.level as "named" | "sourced" | "recorded") : null;
@@ -439,16 +455,14 @@ export async function WorldPage({ world }: { world: World }) {
               <ul className="grid gap-4 sm:grid-cols-2">
                 {world.recordings.map((r) => (
                   <li key={r.id} className="panel p-4">
-                    <p className="font-semibold">{r.title}</p>
-                    <p className="text-sm text-muted">
-                      {[
-                        r.creator,
-                        r.duration_seconds ? clock(r.duration_seconds) : "",
-                        r.language.toUpperCase(),
-                        r.license,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
+                    <p className="font-semibold">
+                      <bdi>{r.title}</bdi>
+                    </p>
+                    <p className="flex flex-wrap gap-x-4 text-sm text-muted">
+                      {r.creator && <bdi>{r.creator}</bdi>}
+                      {r.duration_seconds > 0 && <span>{clock(r.duration_seconds)}</span>}
+                      <span>{tongue(r.language)}</span>
+                      {r.license && <bdi>{r.license}</bdi>}
                     </p>
                     {r.is_fixture && (
                       <p className="mt-2 border-s-2 border-[var(--warn)] ps-2 text-xs">{t("world.fixture")}</p>
@@ -456,6 +470,46 @@ export async function WorldPage({ world }: { world: World }) {
                   </li>
                 ))}
               </ul>
+            )}
+            {world.links.length > 0 && (
+              <div className="mt-8">
+                <h3 className="text-lg">{t("world.elsewhere")}</h3>
+                <p className="mt-1 max-w-[62ch] text-muted">{t("world.elsewhereBody")}</p>
+                <ul className="mt-4 divide-y divide-line border-y border-line">
+                  {world.links.map((link) => {
+                    const Icon = link.kind === "youtube" ? Film : FileText;
+                    const href = webLink(link.url);
+                    return (
+                      <li key={link.id} className="flex gap-3 py-3">
+                        <Icon size={18} aria-hidden="true" className="mt-1 shrink-0 text-[var(--env-text)]" />
+                        <div className="min-w-0">
+                          {href ? (
+                            <a href={href} target="_blank" rel="noopener noreferrer" className="link">
+                              <bdi>{link.title}</bdi>
+                              <ExternalLink size={13} aria-hidden="true" className="ms-1.5 shrink-0" />
+                              <span className="sr-only"> ({t("learn.source.newTab")})</span>
+                            </a>
+                          ) : (
+                            <p className="font-semibold">
+                              <bdi>{link.title}</bdi>
+                            </p>
+                          )}
+                          <p className="flex flex-wrap gap-x-4 text-sm text-muted">
+                            {link.creator && <bdi>{link.creator}</bdi>}
+                            <span>
+                              {link.kind === "youtube"
+                                ? t("learn.source.kind.youtube")
+                                : t("learn.source.kind.document")}
+                            </span>
+                            <span>{tongue(link.language)}</span>
+                            {link.license && <bdi>{link.license}</bdi>}
+                          </p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             )}
           </Section>
 

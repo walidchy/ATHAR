@@ -178,6 +178,12 @@ export const world = {
     "Aucun praticien n'a encore été enregistré.",
     "لم يُسجَّل أي حِرفيّ بعد.",
   ),
+  elsewhere: m("Published elsewhere", "Publié ailleurs", "منشور في مكان آخر"),
+  elsewhereBody: m(
+    "Films and pages that ATHAR links to. It keeps no copy of them.",
+    "Des films et des pages vers lesquels ATHAR renvoie. Il n'en garde aucune copie.",
+    "أفلام وصفحات يحيل إليها أثر، ولا يحتفظ بأي نسخة منها.",
+  ),
   tools: m("Tools", "Outils", "الأدوات"),
   matter: m("Materials", "Matières", "المواد"),
   story: m("What we know", "Ce que nous savons", "ما نعرفه"),
