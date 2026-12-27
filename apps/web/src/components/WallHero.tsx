@@ -8,6 +8,7 @@ import { LevelStar } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { PAINT, PLASTER } from "@/lib/paint";
 import type { Level } from "@/lib/types";
+import { refuseWebgl, useWebgl } from "@/lib/webgl";
 import { buildField, draftLines, hash, hexToLinear, PITCH, type Rgb } from "@/lib/wall/pattern";
 import { DAY, NIGHT, WallRenderer, type WallView } from "@/lib/wall/renderer";
 
@@ -48,7 +49,7 @@ export function WallHero({ crafts }: { crafts: WallCraft[] }) {
   const { theme } = useTheme();
   const router = useRouter();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [supported, setSupported] = useState(true);
+  const supported = useWebgl();
   const [tip, setTip] = useState<{ x: number; y: number; craft: WallCraft | null } | null>(null);
   const sorted = useMemo(() => [...crafts].sort((a, b) => a.name.localeCompare(b.name)), [crafts]);
 
@@ -60,8 +61,7 @@ export function WallHero({ crafts }: { crafts: WallCraft[] }) {
     try {
       renderer = new WallRenderer(el, { ...(night ? NIGHT : DAY), plaster: lin(night ? PLASTER.night : PLASTER.day) });
     } catch {
-      setSupported(false);
-      return;
+      return refuseWebgl();
     }
     const rtl = dir === "rtl";
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -193,7 +193,7 @@ export function WallHero({ crafts }: { crafts: WallCraft[] }) {
     // a weak machine can take the drawing surface back: the plain stars take over
     const lost = (e: Event) => {
       e.preventDefault();
-      setSupported(false);
+      refuseWebgl();
     };
     el.addEventListener("webglcontextlost", lost);
     el.addEventListener("pointermove", move);

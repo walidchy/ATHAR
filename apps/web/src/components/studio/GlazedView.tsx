@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { useTheme } from "@/components/Providers";
 import { useT } from "@/i18n/client";
 import { PLASTER } from "@/lib/paint";
 import { hexToLinear, type WallTile } from "@/lib/wall/pattern";
 import { DAY, NIGHT, WallRenderer, type WallView } from "@/lib/wall/renderer";
+import { refuseWebgl, useWebgl } from "@/lib/webgl";
 import { GLAZES, tilePolygon, type Tile } from "@/lib/zellige/engine";
 import { panelBox, panelSvg } from "@/lib/zellige/panel";
 
@@ -19,7 +20,7 @@ export function GlazedView({ tiles, onClose }: { tiles: readonly Tile[]; onClose
   const { theme } = useTheme();
   const canvas = useRef<HTMLCanvasElement>(null);
   const close = useRef<HTMLButtonElement>(null);
-  const [flat, setFlat] = useState(false);
+  const flat = !useWebgl();
 
   useEffect(() => {
     close.current?.focus();
@@ -41,8 +42,7 @@ export function GlazedView({ tiles, onClose }: { tiles: readonly Tile[]; onClose
         plaster: hexToLinear(night ? PLASTER.night : PLASTER.day),
       });
     } catch {
-      setFlat(true);
-      return;
+      return refuseWebgl();
     }
     const [minX, minY, maxX, maxY] = panelBox(tiles, null);
     const cx = (minX + maxX) / 2;
@@ -91,7 +91,7 @@ export function GlazedView({ tiles, onClose }: { tiles: readonly Tile[]; onClose
     };
     const lost = (e: Event) => {
       e.preventDefault();
-      setFlat(true);
+      refuseWebgl();
     };
     el.addEventListener("pointermove", onMove);
     el.addEventListener("webglcontextlost", lost);

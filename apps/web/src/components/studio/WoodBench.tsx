@@ -10,6 +10,7 @@ import { Waiting } from "@/components/Waiting";
 import { useT } from "@/i18n/client";
 import { cx, number } from "@/lib/format";
 import type { BenchProps, Reading } from "@/lib/studio";
+import { hasWebgl } from "@/lib/webgl";
 import {
   cutList,
   mortiseFaces,
@@ -461,16 +462,8 @@ function StoolBench({ shop, state, set, ask }: Props) {
   const [exploded, setExploded] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   const [inspect, setInspect] = useState<string | null>(null);
-  const [flat, setFlat] = useState(false);
-  const [webgl, setWebgl] = useState(true);
-
-  useEffect(() => {
-    const probe = document.createElement("canvas");
-    if (!(probe.getContext("webgl2") ?? probe.getContext("webgl"))) {
-      setWebgl(false);
-      setFlat(true);
-    }
-  }, []);
+  const [webgl] = useState(hasWebgl);
+  const [flat, setFlat] = useState(!webgl);
 
   // every move is replayed by the engine: what is drawn is what it reports, nothing else
   useEffect(() => {

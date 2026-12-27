@@ -371,7 +371,7 @@ function Stage({
   onPlace,
   onInspect,
 }: SceneProps) {
-  const wood = useMemo(grain, []);
+  const wood = useMemo(() => grain(), []);
   const upright = useMemo(() => {
     const t = wood.clone();
     t.center.set(0.5, 0.5);
