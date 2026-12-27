@@ -96,11 +96,7 @@ export const world = {
       "Il faut une leçon relue par une personne",
       "تحتاج درساً راجعه إنسان",
     ),
-    watch: m(
-      "Needs a recording, with its rights",
-      "Il faut un enregistrement, avec ses droits",
-      "تحتاج تسجيلاً مع حقوقه",
-    ),
+    watch: m("Needs a film or a recording", "Il faut un film ou un enregistrement", "تحتاج فيلماً أو تسجيلاً"),
     explore: m("Needs a lesson with figures", "Il faut une leçon avec des figures", "تحتاج درساً فيه أشكال"),
     ask: m("Needs passages to quote", "Il faut des passages à citer", "تحتاج مقاطع تُقتبس"),
     practise: m("Needs a studio", "Il faut un atelier", "تحتاج ورشة"),
