@@ -18,16 +18,10 @@ function Sign({ status }: { status: JobStage["status"] }) {
   return <Circle size={size} aria-hidden="true" className="text-[var(--line)]" />;
 }
 
-/**
- * The road from a recording to a draft lesson, one stage at a time. Once it is all done it is
- * history, and folds away under its name.
- */
-export function StageList({ job, children }: { job: Job; children?: ReactNode }) {
+/** The stages of a preparation in the order they run, each with where it stands. */
+export function Stages({ job }: { job: Pick<Job, "stages"> }) {
   const { t, tx, locale } = useT();
-  const working = job.status === "queued" || job.status === "running";
-  const title = t("record.bench.stages.title");
-
-  const stages = (
+  return (
     <ol className="mt-3 divide-y divide-[var(--line)] border-y border-line text-sm">
       {job.stages.map((stage) => (
         <li
@@ -53,6 +47,17 @@ export function StageList({ job, children }: { job: Job; children?: ReactNode })
       ))}
     </ol>
   );
+}
+
+/**
+ * The road from a recording to a draft lesson, one stage at a time. Once it is all done it is
+ * history, and folds away under its name.
+ */
+export function StageList({ job, children }: { job: Job; children?: ReactNode }) {
+  const { t } = useT();
+  const working = job.status === "queued" || job.status === "running";
+  const title = t("record.bench.stages.title");
+  const stages = <Stages job={job} />;
 
   if (job.status === "completed")
     return (
