@@ -34,7 +34,7 @@ export async function Footer() {
             <ul className="space-y-2 text-[0.95rem]">
               {g.links.map(([href, label]) => (
                 <li key={href}>
-                  <Link href={href} className="underline-offset-4 hover:underline">
+                  <Link href={href} className="link-name inline-flex min-h-6 items-center">
                     {label}
                   </Link>
                 </li>

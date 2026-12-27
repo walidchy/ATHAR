@@ -57,7 +57,7 @@ export async function Known({ world }: { world: World }) {
                 {fact.text}
                 {fact.source != null && sources[fact.source] && (
                   <sup className="ms-1 text-xs font-semibold">
-                    <a href={`#source-${fact.source + 1}`} className="text-envtext underline-offset-2 hover:underline">
+                    <a href={`#source-${fact.source + 1}`} className="link-name text-envtext">
                       [{fact.source + 1}]
                     </a>
                   </sup>

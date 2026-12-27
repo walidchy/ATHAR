@@ -11,8 +11,6 @@ import { useAuth } from "@/lib/auth";
 import { looksLikeEmail, PASSWORD_MIN, tokenFromHash } from "@/lib/door";
 import { PasswordField, useProblem } from "./fields";
 
-const link = "font-semibold underline underline-offset-4";
-
 /**
  * Reads the single-use token after '#' and takes it out of the address bar, so it does not stay in
  * the history. `undefined` while the page has not looked yet, `null` when there is none.
@@ -73,7 +71,7 @@ export function ForgotForm({ mail }: { mail: boolean }) {
     return (
       <div className="space-y-6">
         <Notice tone={mail ? "ok" : "info"}>{t(mail ? "auth.forgot.sent" : "auth.forgot.sentNoMail")}</Notice>
-        <Link href="/login" className={link}>
+        <Link href="/login" className="link">
           {t("auth.forgot.back")}
         </Link>
       </div>
@@ -101,7 +99,7 @@ export function ForgotForm({ mail }: { mail: boolean }) {
         <button className="btn" aria-disabled={busy || undefined}>
           {busy ? t("auth.forgot.busy") : t("auth.forgot.submit")}
         </button>
-        <Link href="/login" className="text-sm font-semibold underline-offset-4 hover:underline">
+        <Link href="/login" className="link text-sm">
           {t("auth.forgot.back")}
         </Link>
       </div>
@@ -180,7 +178,7 @@ function NewPassword({ token }: { token: string }) {
           {busy ? t("auth.reset.busy") : t("auth.reset.submit")}
         </button>
         {dead && (
-          <Link href="/forgot-password" className={link}>
+          <Link href="/forgot-password" className="link">
             {t("auth.reset.again")}
           </Link>
         )}
@@ -270,7 +268,7 @@ export function VerifyEmail({ mail }: { mail: boolean }) {
         )
       ) : (
         <p className="text-sm">
-          <Link href="/login?next=/verify-email" className={link}>
+          <Link href="/login?next=/verify-email" className="link">
             {t("auth.verify.needSignIn")}
           </Link>
         </p>

@@ -288,10 +288,7 @@ export function Header() {
             </div>
           ) : (
             <div className="hidden items-center gap-2 lg:flex">
-              <Link
-                href={signInHref(back)}
-                className="whitespace-nowrap px-3 py-2 text-ui font-semibold hover:underline"
-              >
+              <Link href={signInHref(back)} className="link-name whitespace-nowrap px-3 py-2 text-ui font-semibold">
                 {t("nav.signIn")}
               </Link>
               <Link href={signInHref(back, "register")} className="btn btn-sm">

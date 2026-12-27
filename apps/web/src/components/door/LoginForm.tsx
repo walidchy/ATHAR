@@ -76,7 +76,7 @@ export function LoginForm({ next, demo }: { next: string; demo: DemoAccount[] })
           <button className="btn" aria-disabled={busy || undefined}>
             {busy ? t("auth.login.busy") : t("auth.login.submit")}
           </button>
-          <Link href="/forgot-password" className="link-name inline-block py-1 text-sm font-semibold">
+          <Link href="/forgot-password" className="link text-sm">
             {t("auth.login.forgot")}
           </Link>
         </div>

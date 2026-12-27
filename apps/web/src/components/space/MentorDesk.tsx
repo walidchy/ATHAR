@@ -156,10 +156,7 @@ export function MentorDesk({
                         type="button"
                         onClick={() => open(talk.id)}
                         aria-current={here ? "true" : undefined}
-                        className={cx(
-                          "block w-full text-start underline-offset-4 hover:underline",
-                          here ? "font-semibold" : "font-medium",
-                        )}
+                        className={cx("link-name block w-full text-start", here ? "font-semibold" : "font-medium")}
                       >
                         {/* a question is whatever was typed, in any script: it keeps its own direction and its place in the row */}
                         <span className="line-clamp-2 [overflow-wrap:anywhere]">
@@ -169,7 +166,7 @@ export function MentorDesk({
                       {talk.lesson && (
                         <p className="mt-1 text-sm text-muted">
                           {t("space.mentor.beside")}{" "}
-                          <Link href={talk.lesson.href} className="underline underline-offset-4 hover:text-fg">
+                          <Link href={talk.lesson.href} className="link-text">
                             <bdi>{talk.lesson.title}</bdi>
                           </Link>
                         </p>
@@ -210,7 +207,7 @@ export function MentorDesk({
                             ref={(el) => {
                               triggers.current[talk.id] = el;
                             }}
-                            className="ms-auto font-medium text-warn underline underline-offset-4"
+                            className="link ms-auto text-warn"
                             onClick={() => setAsking(talk.id)}
                           >
                             {t("space.mentor.forget")}
@@ -222,12 +219,7 @@ export function MentorDesk({
                 })}
               </ul>
               {rows.length > SHOWN && (
-                <button
-                  type="button"
-                  className="mt-3 text-sm font-medium underline underline-offset-4"
-                  aria-expanded={all}
-                  onClick={() => setAll(!all)}
-                >
+                <button type="button" className="link mt-3 text-sm" aria-expanded={all} onClick={() => setAll(!all)}>
                   {all ? t("action.less") : `${t("action.more")} (${rows.length - SHOWN})`}
                 </button>
               )}
@@ -246,7 +238,7 @@ export function MentorDesk({
               {engine !== "quotes" && (
                 <>
                   {" "}
-                  <Link href="/profile#models" className="font-medium text-fg underline underline-offset-4">
+                  <Link href="/profile#models" className="link-text font-semibold text-fg">
                     {t("space.mentor.how.change")}
                   </Link>
                 </>

@@ -140,7 +140,7 @@ export default async function CoursePage({ params }: Props) {
                   {!user && (
                     <p className="mt-5 max-w-[56ch] text-sm text-ivory/80">
                       {t("learn.course.signInKeepBody")}{" "}
-                      <Link href={signInHref(back)} className="font-semibold text-ivory underline underline-offset-4">
+                      <Link href={signInHref(back)} className="link-text font-semibold text-ivory">
                         {t("learn.course.signInKeep")}
                       </Link>
                     </p>
@@ -204,10 +204,7 @@ export default async function CoursePage({ params }: Props) {
                           <div className="min-w-0 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] lg:gap-x-10">
                             <div>
                               <LessonTitle className="display text-xl sm:text-2xl">
-                                <Link
-                                  href={lessonHref(course.slug, lesson.slug)}
-                                  className="opens underline-offset-4 hover:underline"
-                                >
+                                <Link href={lessonHref(course.slug, lesson.slug)} className="opens link-name">
                                   <Said>{lesson.title}</Said>
                                 </Link>
                               </LessonTitle>

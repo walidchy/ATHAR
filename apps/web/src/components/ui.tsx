@@ -220,7 +220,7 @@ export function Crumbs({
           <li key={i} className={cx("flex items-center gap-2", !item.href && "max-sm:sr-only")}>
             {i > 0 && <span aria-hidden="true">/</span>}
             {item.href ? (
-              <Link href={item.href} className="inline-flex min-h-6 items-center underline-offset-4 hover:underline">
+              <Link href={item.href} className="link-name inline-flex min-h-6 items-center">
                 {item.label}
               </Link>
             ) : (

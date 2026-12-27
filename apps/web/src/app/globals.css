@@ -399,6 +399,10 @@ a.cut:focus-visible::after {
   text-underline-offset: 4px;
   cursor: pointer;
 }
+.link:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
 
 /* The same link where it only points at something related: it keeps the weight of the words around it. */
 .link-quiet {
@@ -411,6 +415,30 @@ a.cut:focus-visible::after {
 }
 .link-name:hover {
   text-decoration: underline;
+}
+
+/* A link inside a sentence breaks across lines with it. */
+.link-text {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* A title in large letters that opens its thing: a heavier line, in the second colour of its craft. */
+.link-title {
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--env-accent2);
+  text-underline-offset: 6px;
+}
+a.link-title:hover,
+a:hover .link-title {
+  text-decoration-line: underline;
+}
+
+:is(.link, .link-text):not(:disabled):hover {
+  text-decoration-thickness: 2px;
+}
+:is(.link, .link-text, .link-name, .link-title):not(:disabled):active {
+  opacity: 0.7;
 }
 
 /* A small label that names what follows. Set like a sentence: it is read, not decoded. */

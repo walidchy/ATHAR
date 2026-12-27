@@ -78,7 +78,6 @@ export function RegisterForm({ next, mail }: { next: string; mail: boolean }) {
     }
   };
 
-  const link = "font-semibold underline underline-offset-4";
   return (
     <>
       <form
@@ -140,12 +139,12 @@ export function RegisterForm({ next, mail }: { next: string; mail: boolean }) {
         <p className="text-sm text-muted">
           {weave(t("auth.register.rules"), {
             terms: (
-              <Link href="/terms" className={link}>
+              <Link href="/terms" className="link-text font-semibold">
                 {t("auth.register.terms")}
               </Link>
             ),
             privacy: (
-              <Link href="/privacy" className={link}>
+              <Link href="/privacy" className="link-text font-semibold">
                 {t("auth.register.privacy")}
               </Link>
             ),
@@ -154,7 +153,7 @@ export function RegisterForm({ next, mail }: { next: string; mail: boolean }) {
       </form>
       <p className="mt-8 border-t border-line pt-5 text-sm">
         <span className="text-muted">{t("auth.register.have")}</span>{" "}
-        <Link href={signInHref(next)} className={link}>
+        <Link href={signInHref(next)} className="link">
           {t("nav.signIn")}
         </Link>
       </p>

@@ -160,10 +160,7 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
         <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-muted">
           {recording.craft &&
             (recording.craft.is_published ? (
-              <Link
-                href={`/crafts/${recording.craft.slug}`}
-                className="font-semibold text-fg underline-offset-4 hover:underline"
-              >
+              <Link href={`/crafts/${recording.craft.slug}`} className="link-name font-semibold text-fg">
                 {craft}
               </Link>
             ) : (

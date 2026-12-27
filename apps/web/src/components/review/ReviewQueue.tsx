@@ -57,7 +57,7 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
                   <li key={lesson.id} className="py-5">
                     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
                       <h3 className="min-w-0 text-xl leading-snug">
-                        <Link href={`/review/${lesson.id}`} className="underline-offset-4 hover:underline">
+                        <Link href={`/review/${lesson.id}`} className="link-name">
                           <bdi>{lesson.title}</bdi>
                         </Link>
                       </h3>
@@ -97,7 +97,7 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
           {added.map((done) => (
             <li key={done.id}>
               {t("review.crafts.accepted", { name: done.name })}{" "}
-              <Link href={`/crafts/${done.slug}`} className="font-semibold underline underline-offset-4">
+              <Link href={`/crafts/${done.slug}`} className="link-text font-semibold">
                 {t("review.crafts.see")}
               </Link>
             </li>
@@ -135,7 +135,7 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
               <li key={lesson.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 py-4">
                 <div className="min-w-0">
                   <h3 className="text-lg leading-snug">
-                    <Link href={`/review/${lesson.id}`} className="underline-offset-4 hover:underline">
+                    <Link href={`/review/${lesson.id}`} className="link-name">
                       <bdi>{lesson.title}</bdi>
                     </Link>
                   </h3>

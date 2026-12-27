@@ -115,7 +115,7 @@ export function NominationCard({
               href={nomination.evidence_url.trim()}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className="font-semibold underline underline-offset-4"
+              className="link-text font-semibold"
             >
               <bdi dir="ltr">{shownAddress(nomination.evidence_url.trim())}</bdi>
               <span className="sr-only"> ({t("state.newTab")})</span>

@@ -514,7 +514,7 @@ export function NewRecording({
               version: ltr(form.statement_version),
               license: ltr(form.license),
             })}{" "}
-            <Link href="/content-policy" className="font-semibold text-envtext underline underline-offset-4">
+            <Link href="/content-policy" className="link-text font-semibold text-envtext">
               {t("record.door.rules")}
             </Link>
           </p>

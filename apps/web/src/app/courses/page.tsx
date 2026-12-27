@@ -63,11 +63,7 @@ export default async function CoursesPage() {
                     <div>
                       {craft && <p className="text-sm text-ivory/80">{craft.name}</p>}
                       <h2 className="mt-1 text-3xl">
-                        <Link
-                          href={`/courses/${course.slug}`}
-                          className="decoration-2 underline-offset-[6px] hover:underline"
-                          style={{ textDecorationColor: env.accent2 }}
-                        >
+                        <Link href={`/courses/${course.slug}`} className="link-title">
                           <Said>{course.title}</Said>
                         </Link>
                       </h2>

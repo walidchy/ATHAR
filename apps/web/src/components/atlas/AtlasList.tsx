@@ -27,7 +27,7 @@ function Name({ craft }: { craft: CraftCard }) {
   const { locale } = useT();
   return (
     <span className="flex flex-wrap items-baseline gap-x-2.5">
-      <Link href={`/crafts/${craft.slug}`} className="opens font-semibold underline-offset-4 group-hover:underline">
+      <Link href={`/crafts/${craft.slug}`} className="opens link-name font-semibold">
         {craft.name}
       </Link>
       {locale !== "ar" && (
@@ -65,7 +65,7 @@ function Row({ craft, onPoint }: { craft: CraftCard; onPoint: Point }) {
   const env = craft.environment;
   return (
     <li
-      className="opened group flex border border-line bg-card transition-colors hover:border-fg"
+      className="opened flex border border-line bg-card transition-colors hover:border-fg"
       {...pointing(craft.slug, onPoint)}
     >
       <span className="relative grid w-16 shrink-0 place-items-center overflow-hidden" style={{ background: env.deep }}>
@@ -86,7 +86,7 @@ function Row({ craft, onPoint }: { craft: CraftCard; onPoint: Point }) {
 /** A craft of which little more than the name is known: a line. */
 function Line({ craft, onPoint }: { craft: CraftCard; onPoint: Point }) {
   return (
-    <li className="opened group flex gap-3 border-t border-line py-2.5" {...pointing(craft.slug, onPoint)}>
+    <li className="opened flex gap-3 border-t border-line py-2.5" {...pointing(craft.slug, onPoint)}>
       <LevelStar level={craft.level} size={22} className="mt-0.5" />
       <span className="min-w-0">
         <Name craft={craft} />

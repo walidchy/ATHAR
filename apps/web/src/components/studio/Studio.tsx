@@ -649,7 +649,7 @@ export function Studio({
                             {!result.saved && (
                               <>
                                 {" "}
-                                <Link href={door} className="underline underline-offset-2">
+                                <Link href={door} className="link-text">
                                   {t("studio.signIn")}
                                 </Link>
                               </>
@@ -760,7 +760,7 @@ export function Studio({
                   <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-envtext">
                     <Check size={15} aria-hidden="true" />
                     {t("studio.kept")}{" "}
-                    <Link href="/dashboard#projects" className="underline underline-offset-4">
+                    <Link href="/dashboard#projects" className="link-text">
                       {t("nav.dashboard")}
                     </Link>
                   </p>

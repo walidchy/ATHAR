@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BenchDrawing } from "@/components/BenchDrawing";
-import { EnvPanel, LevelStar } from "@/components/ui";
+import { EnvPanel, envVars, LevelStar } from "@/components/ui";
 import { cx } from "@/lib/format";
 import type { CraftCard, WorkshopCard } from "@/lib/types";
 
@@ -19,7 +19,7 @@ export function WorldCard({
 }) {
   const env = craft.environment;
   return (
-    <Link href={`/crafts/${craft.slug}`} className="group cut cut-lg @container block h-full">
+    <Link href={`/crafts/${craft.slug}`} className="cut cut-lg @container block h-full" style={envVars(env)}>
       <EnvPanel
         env={env}
         className={cx("flex h-full flex-col", compact ? "min-h-56 p-6" : "min-h-72 p-7")}
@@ -69,12 +69,7 @@ export function WorldName({ craft, className }: { craft: CraftCard; className: s
           </span>
         </p>
       )}
-      <h3
-        className={cx("mt-1 decoration-2 underline-offset-[6px] group-hover:underline", className)}
-        style={{ textDecorationColor: craft.environment.accent2 }}
-      >
-        {craft.name}
-      </h3>
+      <h3 className={cx("link-title mt-1", className)}>{craft.name}</h3>
     </>
   );
 }

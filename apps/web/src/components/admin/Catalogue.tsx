@@ -156,7 +156,7 @@ export function Catalogue({
                   <p className="text-lg font-semibold leading-snug">
                     <Link
                       href={`/review/${course.id}`}
-                      className="underline-offset-4 hover:underline"
+                      className="link-name"
                       aria-label={t("admin.catalogue.lessons.deskOf", { title: course.title })}
                     >
                       <bdi>{course.title}</bdi>
@@ -238,7 +238,7 @@ export function Catalogue({
                       <span className="inline-flex items-baseline gap-2">
                         <LevelStar level={craft.level} size={14} className="translate-y-px" />
                         {craft.is_published ? (
-                          <Link href={`/crafts/${craft.slug}`} className="underline-offset-4 hover:underline">
+                          <Link href={`/crafts/${craft.slug}`} className="link-name">
                             {craft.name}
                           </Link>
                         ) : (
@@ -298,7 +298,7 @@ export function Catalogue({
                     <div className="min-w-0">
                       <p className="font-semibold leading-snug">
                         {studio.is_published ? (
-                          <Link href={`/workshops/${studio.slug}`} className="underline-offset-4 hover:underline">
+                          <Link href={`/workshops/${studio.slug}`} className="link-name">
                             <bdi>{studio.title}</bdi>
                           </Link>
                         ) : (

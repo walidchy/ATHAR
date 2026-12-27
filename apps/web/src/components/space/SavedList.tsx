@@ -41,7 +41,7 @@ export function SavedList({ initial }: { initial: SavedItem[] }) {
       {items.map((item) => (
         <li key={item.id} className="flex items-center gap-4 py-2">
           <span className="w-16 shrink-0 text-sm text-muted">{t(`space.saved.${item.item_type}`)}</span>
-          <Link href={item.href} className="min-w-0 flex-1 font-medium underline-offset-4 hover:underline">
+          <Link href={item.href} className="link-name min-w-0 flex-1 font-medium">
             <bdi>{item.title}</bdi>
           </Link>
           <button

@@ -177,7 +177,7 @@ export default async function Home() {
               <EnvScope env={first.environment} as="article" className="cut cut-lg lg:row-span-2">
                 <EnvPanel env={first.environment} className="flex h-full flex-col p-7 lg:p-9" strength={0.3}>
                   <WorldLabels craft={first} level={t(`level.${first.level}`)} />
-                  <Link href={`/crafts/${first.slug}`} className="group mt-6 block">
+                  <Link href={`/crafts/${first.slug}`} className="mt-6 block">
                     <WorldName craft={first} className="text-4xl" />
                   </Link>
                   <p className="mt-3 max-w-[46ch] text-ivory/85">{first.summary}</p>

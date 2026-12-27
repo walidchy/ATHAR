@@ -71,10 +71,7 @@ export function ReviewDesk({ initial }: { initial: ReviewLesson }) {
         </div>
         <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-muted">
           {lesson.craft_published && lesson.craft_slug ? (
-            <Link
-              href={`/crafts/${lesson.craft_slug}`}
-              className="font-semibold text-fg underline-offset-4 hover:underline"
-            >
+            <Link href={`/crafts/${lesson.craft_slug}`} className="link-name font-semibold text-fg">
               {lesson.craft}
             </Link>
           ) : (

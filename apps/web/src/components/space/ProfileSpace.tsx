@@ -145,12 +145,7 @@ function About({ profile, onSaved, mail }: { profile: Profile; onSaved: Saved; m
             {asked === "sent" ? (
               t(mail ? "auth.verify.sentAgain" : "auth.verify.sentAgainNoMail")
             ) : (
-              <button
-                type="button"
-                className="font-medium underline underline-offset-4 disabled:opacity-60"
-                disabled={asked === "busy"}
-                onClick={resend}
-              >
+              <button type="button" className="link" disabled={asked === "busy"} onClick={resend}>
                 {t("space.profile.resend")}
               </button>
             )}
@@ -481,12 +476,7 @@ function Devices({ initial }: { initial: SessionRow[] }) {
                   {t("space.profile.security.thisOne")}
                 </span>
               ) : (
-                <button
-                  type="button"
-                  className="text-sm font-medium underline underline-offset-4 disabled:opacity-60"
-                  disabled={busy === row.id}
-                  onClick={() => out(row)}
-                >
+                <button type="button" className="link text-sm" disabled={busy === row.id} onClick={() => out(row)}>
                   {t("space.profile.security.signOut")}
                 </button>
               )}
@@ -560,11 +550,7 @@ function Data({ demo }: { demo: boolean }) {
         {demo ? (
           <Notice>{t("space.profile.data.demo")}</Notice>
         ) : !open ? (
-          <button
-            type="button"
-            className="font-medium text-warn underline underline-offset-4"
-            onClick={() => setOpen(true)}
-          >
+          <button type="button" className="link text-warn" onClick={() => setOpen(true)}>
             {t("space.profile.data.delete")}
           </button>
         ) : (
