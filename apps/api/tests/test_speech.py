@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -74,6 +75,24 @@ def test_words_the_model_put_into_a_silence_are_left_out():
     assert not speech.made_up(mumbled) and speech.lines_of(mumbled)[0]["confidence"] == 0.2
 
 
+def test_the_model_listens_with_nothing_whispered_to_it(monkeypatch):
+    # with the words of the craft as a prompt it skipped the last nine seconds of a real recording
+    asked = {}
+
+    class Ear:
+        def transcribe(self, _samples, **options):
+            asked.update(options)
+            return iter([_heard((" On", 16.0, 16.3, 0.9), (" taille.", 16.3, 17.0, 0.9))]), SimpleNamespace(
+                language="fr", duration=25.0
+            )
+
+    monkeypatch.setattr(speech, "_load", Ear)
+    monkeypatch.setattr(speech, "_samples", lambda _path: [])
+    language, _, lines = speech.transcribe(Path("any.mp4"), "fr")
+    assert language == "fr" and [line["text"] for line in lines] == ["On taille."]
+    assert asked["language"] == "fr" and not {"initial_prompt", "hotwords", "prefix"} & asked.keys()
+
+
 def test_arabic_sentences_end_where_arabic_ends_them():
     segment = _heard(
         (" هل", 0.0, 0.3, 0.9), (" نبدأ؟", 0.3, 0.9, 0.9), (" نعم", 1.2, 1.5, 0.9), (" نبدأ.", 1.5, 2.0, 0.9)
@@ -115,6 +134,7 @@ def test_a_spoken_recording_becomes_a_timed_transcript():
     heard = " ".join(s["text"] for s in transcript["segments"]).lower()
     assert sum(word in heard for word in ("carré", "étoile", "degrés", "ensuite", "huit")) >= 3, heard
     times = [(s["start"], s["end"]) for s in transcript["segments"]]
+    assert "étoile" in transcript["segments"][-1]["text"], "the last sentence is heard too"
     assert times == sorted(times) and all(0 <= a < b <= studio["duration_seconds"] + 1 for a, b in times)
     assert all(s["heard"] == s["text"] and 0 <= s["confidence"] <= 1 for s in transcript["segments"])
     # what a machine heard cannot be sent to review until a person has checked it

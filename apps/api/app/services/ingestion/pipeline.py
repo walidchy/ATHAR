@@ -18,9 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import utcnow
 from app.core.config import get_settings
-from app.core.i18n import pick, ui_language
 from app.models.entities import (
-    Craft,
     IngestionJob,
     IngestionJobStep,
     MediaAsset,
@@ -32,7 +30,6 @@ from app.models.entities import (
 )
 from app.services.ingestion import drafts
 from app.services.ingestion.extract import Seg, build_steps
-from app.services.library import lexicon_terms
 from app.services.media import scenes, speech, transcode
 from app.services.media.probe import MediaInfo, NotMedia, probe, sha256_of
 
@@ -207,18 +204,10 @@ def transcribe(ctx: Ctx) -> Result:
             "speech_model_missing",
             "Speech recognition is not installed on this server. Type the words in the studio, then press retry.",
         )
-    craft = ctx.db.get(Craft, ctx.source.craft_id) if ctx.source.craft_id else None
-    lang = ui_language(ctx.source.language)
-    terms = lexicon_terms()
-    hint = ", ".join(
-        pick(terms[t]["names"], lang)
-        for t in [*(craft.tools if craft else []), *(craft.materials if craft else [])]
-        if t in terms
-    )
     declared = ctx.source.language if ctx.source.language in ("en", "fr", "ar") else None
     try:
         language, engine, segments = speech.transcribe(
-            ctx.path_of(media), declared, hint, progress=ctx.tick, cancelled=ctx.stopped
+            ctx.path_of(media), declared, progress=ctx.tick, cancelled=ctx.stopped
         )
     except speech.SpeechUnavailable as exc:
         raise StageError("speech_failed", f"{exc} You can type the words in the studio, then press retry.") from exc

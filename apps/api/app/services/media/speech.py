@@ -152,11 +152,15 @@ def _line(start: float, end: float, text: str, confidence: float) -> dict:
 def transcribe(
     path: Path,
     language: str | None,
-    hint: str = "",
     progress: Callable[[float], None] | None = None,
     cancelled: Callable[[], bool] | None = None,
 ) -> tuple[str, str, list[dict]]:
-    """Returns (language, engine, segments). ``hint`` is a list of craft words that helps spelling."""
+    """Returns (language, engine, segments).
+
+    The model is given no list of craft words to help its spelling. With one it lost its sense of time: it wrote the
+    first fourteen seconds of a recording of twenty-five as one line and said nothing of the rest, and it spelled no
+    word better.
+    """
     model = _load()
     segments, info = model.transcribe(
         _samples(path),
@@ -164,7 +168,6 @@ def transcribe(
         vad_filter=True,
         vad_parameters={"min_silence_duration_ms": 600},
         beam_size=5,
-        initial_prompt=hint or None,
         condition_on_previous_text=False,
         word_timestamps=True,
     )
