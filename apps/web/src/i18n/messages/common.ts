@@ -145,6 +145,7 @@ export const common = {
     all: m("All", "Tout", "الكل"),
     copy: m("Copy", "Copier", "نسخ"),
     copied: m("Copied", "Copié", "تم النسخ"),
+    youtube: m("Watch on YouTube", "Voir sur YouTube", "شاهده على يوتيوب"),
     yes: m("Yes", "Oui", "نعم"),
     no: m("No", "Non", "لا"),
   },

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { FilmScreen, nameOf, Poster, useOwnWords, YouTubeSign } from "@/components/film/FilmParts";
+import { FilmScreen, nameOf, Poster, useOwnWords } from "@/components/film/FilmParts";
+import { YouTubeSign } from "@/components/film/YouTube";
 import { Empty, EnvPanel, envVars, LevelStar } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { keepInAddress } from "@/lib/address";

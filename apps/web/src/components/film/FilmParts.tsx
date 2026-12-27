@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { STAR_POINTS } from "@/components/Logo";
+import { PlayStar } from "@/components/film/PlayStar";
+import { YouTubeFrame, YouTubeLink } from "@/components/film/YouTube";
 import { useT } from "@/i18n/client";
 import { clock, cx } from "@/lib/format";
 import { playerOf, posterOf } from "@/lib/films";
@@ -75,32 +76,8 @@ export function Poster({
           onError={() => setFailed(true)}
         />
       )}
-      <svg viewBox="-3 -3 54 54" aria-hidden="true" className={cx("film-star", !wide && "film-star-sm")}>
-        <polygon points={STAR_POINTS} />
-        <path d="M20.4 17 32.4 24 20.4 31Z" />
-      </svg>
+      <PlayStar small={!wide} />
     </button>
-  );
-}
-
-/** YouTube's own player, on its address without cookies. Nothing is laid over it, and no corner is cut from it. */
-export function YouTubeFrame({ address, title }: { address: string; title: string }) {
-  const frame = useRef<HTMLIFrameElement>(null);
-  // it opens because someone pressed play: the keyboard goes on inside it, on the same film
-  useEffect(() => frame.current?.focus({ preventScroll: true }), []);
-  return (
-    <div className="aspect-video min-h-[200px] w-full bg-black">
-      <iframe
-        ref={frame}
-        src={address}
-        title={title}
-        className="h-full w-full"
-        referrerPolicy="strict-origin-when-cross-origin"
-        sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
-        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-        allowFullScreen
-      />
-    </div>
   );
 }
 
@@ -108,15 +85,6 @@ function FilmPlayer({ film }: { film: Film }) {
   const { locale } = useT();
   const address = playerOf(film, locale);
   return address ? <YouTubeFrame address={address} title={film.title || nameOf(film)} /> : null;
-}
-
-/** The sign YouTube asks for beside its films, in one ink. */
-export function YouTubeSign() {
-  return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" className="shrink-0">
-      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-    </svg>
-  );
 }
 
 /** Who published a film, how long it is, what is heard and read in it, and the way to its own page. */
@@ -137,11 +105,7 @@ function FilmCredits({ film, className }: { film: Film; className?: string }) {
       {film.spoken && <li>{t("films.spoken", { language: tongue(film.spoken) })}</li>}
       {film.subtitles && <li>{t("films.subtitles", { language: tongue(film.subtitles) })}</li>}
       <li>
-        <a href={film.url} target="_blank" rel="noopener noreferrer" className="link link-quiet gap-1.5">
-          <YouTubeSign />
-          {t("films.youtube")}
-          <span className="sr-only"> ({t("state.newTab")})</span>
-        </a>
+        <YouTubeLink href={film.url} />
       </li>
     </ul>
   );

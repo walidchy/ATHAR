@@ -15,7 +15,6 @@ export const films = {
   length: m("Length", "Durée", "المدة"),
   spoken: m("Spoken in {language}", "Parlé en {language}", "بالصوت: {language}"),
   subtitles: m("Subtitles in {language}", "Sous-titres en {language}", "ترجمة مكتوبة: {language}"),
-  youtube: m("Watch on YouTube", "Voir sur YouTube", "شاهده على يوتيوب"),
   onYouTube: m("on YouTube, in a new tab", "sur YouTube, dans un nouvel onglet", "على يوتيوب، في لسان جديد"),
   note: m(
     "ATHAR keeps no copy. Pressing play loads YouTube's player.",
