@@ -817,7 +817,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
               <div className="mt-4 flex flex-col gap-2">
                 <button
                   type="button"
-                  className="btn btn-ghost btn-sm justify-start"
+                  className="btn btn-ghost btn-sm justify-start!"
                   disabled={!all.length}
                   onClick={() => download("svg")}
                 >
@@ -826,7 +826,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
                 </button>
                 <button
                   type="button"
-                  className="btn btn-ghost btn-sm justify-start"
+                  className="btn btn-ghost btn-sm justify-start!"
                   disabled={!all.length}
                   onClick={() => download("png")}
                 >

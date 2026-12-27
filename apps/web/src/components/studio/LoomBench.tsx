@@ -349,13 +349,17 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
           />
         </div>
         <div className="flex shrink-0 flex-col gap-2">
-          <Button className="btn btn-ghost btn-sm justify-start whitespace-nowrap" onClick={unpick} off={!picks.length}>
+          <Button
+            className="btn btn-ghost btn-sm justify-start! whitespace-nowrap"
+            onClick={unpick}
+            off={!picks.length}
+          >
             <Undo2 size={15} aria-hidden="true" />
             {t("studio.loom.unpick")}
           </Button>
           <button
             type="button"
-            className="btn btn-ghost btn-sm justify-start whitespace-nowrap"
+            className="btn btn-ghost btn-sm justify-start! whitespace-nowrap"
             onClick={download}
             disabled={!picks.length}
           >
