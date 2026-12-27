@@ -1,20 +1,26 @@
 import { STAR_POINTS } from "@/components/Logo";
 import { cx } from "@/lib/format";
-import { pointThreading, treadled } from "@/lib/figures";
+import { closed, pointThreading, treadled } from "@/lib/figures";
 import type { Environment, WorkshopCard } from "@/lib/types";
 import { buildField, PITCH, type Role } from "@/lib/wall/pattern";
 
 type Kind = WorkshopCard["kind"];
 type Spot = readonly [number, number];
-interface Paint {
+/** The four paints of a drawing on a craft's dark panel. */
+export interface Paint {
   ink: string;
   one: string;
   two: string;
   deep: string;
 }
+export const paintOf = (env: Environment): Paint => ({
+  ink: env.surface,
+  one: env.accent,
+  two: env.accent2,
+  deep: env.deep,
+});
 
 const n = (value: number) => Math.round(value * 10) / 10;
-const outline = (points: readonly Spot[]) => `M${points.map(([x, y]) => `${n(x)} ${n(y)}`).join("L")}z`;
 
 /** A wall being laid: the first khatams are glazed, the next are only drawn on the plaster. */
 function Tiles({ ink, one, two }: Paint) {
@@ -28,7 +34,7 @@ function Tiles({ ink, one, two }: Paint) {
     laid: (x, y) => x < 2.1 * PITCH - y * 0.75 - PITCH * 1.3,
   });
   const byRole = new Map<Role, string>();
-  for (const tile of field) byRole.set(tile.role, (byRole.get(tile.role) ?? "") + outline(tile.verts.map(at)));
+  for (const tile of field) byRole.set(tile.role, (byRole.get(tile.role) ?? "") + closed(tile.verts.map(at)));
   const drawn: Spot[] = [at([PITCH, 0]), at([PITCH, PITCH]), at([0, PITCH]), at([0, 0])];
   const r = unit * (1 + Math.SQRT2);
   const side = r * Math.SQRT2;
@@ -100,7 +106,7 @@ function Block({ from, to, faces, line }: { from: number[]; to: number[]; faces:
     [seen(x1, y0, z1), seen(x1, y1, z1), seen(x1, y1, z0), seen(x1, y0, z0)],
   ];
   return sides.map((side, i) => (
-    <path key={i} d={outline(side)} fill={faces[i]} stroke={line} strokeWidth="1.3" strokeLinejoin="round" />
+    <path key={i} d={closed(side)} fill={faces[i]} stroke={line} strokeWidth="1.3" strokeLinejoin="round" />
   ));
 }
 
@@ -125,7 +131,7 @@ function Joint({ ink, one, two, deep }: Paint) {
     <>
       <Block from={[0, 0, -70]} to={[post, post, 190]} faces={wood(two)} line={deep} />
       <path
-        d={outline([seen(post, 13, 100), seen(post, 25, 100), seen(post, 25, 60), seen(post, 13, 60)])}
+        d={closed([seen(post, 13, 100), seen(post, 25, 100), seen(post, 25, 60), seen(post, 13, 60)])}
         fill={deep}
         stroke={ink}
         strokeWidth="1"
@@ -221,7 +227,7 @@ export function BenchDrawing({ kind, env, className }: { kind: Kind; env: Enviro
       stroke={env.deep}
       strokeLinejoin="round"
     >
-      <Drawing ink={env.surface} one={env.accent} two={env.accent2} deep={env.deep} />
+      <Drawing {...paintOf(env)} />
     </svg>
   );
 }

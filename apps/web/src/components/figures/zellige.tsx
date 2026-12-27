@@ -4,7 +4,19 @@ import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useT } from "@/i18n/client";
 import { number } from "@/lib/format";
-import { PIECES, angleCounts, aroundPoint, twoSquares, walk, wallStars, type PieceId, type Point } from "@/lib/figures";
+import {
+  BLADE,
+  PIECES,
+  angleCounts,
+  aroundPoint,
+  onDial,
+  piece,
+  slice,
+  twoSquares,
+  wallStars,
+  type PieceId,
+  type Point,
+} from "@/lib/figures";
 import { Fact, Facts, INK, Pill, Pills, Range, Shell, Verdict, at, drag, ltr, path, px, tint } from "./parts";
 
 const RAD = Math.PI / 180;
@@ -146,16 +158,6 @@ export function Khatam() {
 
 const FAMILY: PieceId[] = ["khatam", "louza", "saft", "square", "octagon"];
 
-/** A piece drawn with one edge length, centred on its own middle. */
-function piece(id: PieceId, edge: number): Point[] {
-  const points = walk(PIECES[id], edge);
-  const xs = points.map((p) => p[0]),
-    ys = points.map((p) => p[1]);
-  const cx0 = (Math.min(...xs) + Math.max(...xs)) / 2,
-    cy0 = (Math.min(...ys) + Math.max(...ys)) / 2;
-  return points.map(([x, y]) => [x - cx0, y - cy0]);
-}
-
 /** The inside angle at each corner of a shape drawn anticlockwise, and which way is out. */
 function corners(points: Point[]): { at: Point; angle: number; out: Point }[] {
   const n = points.length;
@@ -264,16 +266,6 @@ export function Family() {
 // ------------------------------------------------------------------- vertex
 
 const CORNERS = [45, 90, 135, 225];
-/** A point on a circle, counted clockwise from the top, in screen units. */
-const clock = (radius: number, degrees: number): Point => [
-  px(radius * Math.sin(degrees * RAD)),
-  px(-radius * Math.cos(degrees * RAD)),
-];
-const sector = (radius: number, from: number, to: number) => {
-  const [x0, y0] = clock(radius, from),
-    [x1, y1] = clock(radius, to);
-  return `M0,0 L${x0},${y0} A${radius},${radius} 0 ${to - from > 180 ? 1 : 0} 1 ${x1},${y1} Z`;
-};
 
 /** Corners laid round a point: they must make one full turn, no more, no less. */
 export function Vertex() {
@@ -306,15 +298,15 @@ export function Vertex() {
           {wedges.map(({ corner, from: start, to, i }) => (
             <g key={i}>
               <path
-                d={sector(84, start, Math.min(to, 360))}
+                d={slice(84, start, Math.min(to, 360))}
                 fill={tint(i % 2 ? INK.b : INK.a, i % 2 ? 42 : 30)}
                 stroke={INK.fg}
                 strokeWidth="1"
                 strokeLinejoin="round"
               />
               <text
-                x={clock(54, (start + Math.min(to, 360)) / 2)[0]}
-                y={clock(54, (start + Math.min(to, 360)) / 2)[1]}
+                x={onDial(54, (start + Math.min(to, 360)) / 2)[0]}
+                y={onDial(54, (start + Math.min(to, 360)) / 2)[1]}
                 fontSize="10"
                 textAnchor="middle"
                 dominantBaseline="middle"
@@ -326,20 +318,20 @@ export function Vertex() {
           ))}
           {/* what goes past the full turn lies on top of the first corner: two pieces in one place */}
           {state === "over" && (
-            <path d={sector(84, 0, sum - 360)} fill={`url(#${hatch})`} stroke={INK.warn} strokeWidth="1.5" />
+            <path d={slice(84, 0, sum - 360)} fill={`url(#${hatch})`} stroke={INK.warn} strokeWidth="1.5" />
           )}
           {state === "open" && sum > 0 && (
             <>
               <path
-                d={`M${clock(96, sum)[0]},${clock(96, sum)[1]} A96,96 0 ${left > 180 ? 1 : 0} 1 ${clock(96, 359.9)[0]},${clock(96, 359.9)[1]}`}
+                d={`M${onDial(96, sum)[0]},${onDial(96, sum)[1]} A96,96 0 ${left > 180 ? 1 : 0} 1 ${onDial(96, 359.9)[0]},${onDial(96, 359.9)[1]}`}
                 fill="none"
                 stroke={INK.muted}
                 strokeWidth="1.5"
                 strokeDasharray="3 4"
               />
               <text
-                x={clock(left >= 30 ? 70 : 100, sum + left / 2)[0]}
-                y={clock(left >= 30 ? 70 : 100, sum + left / 2)[1]}
+                x={onDial(left >= 30 ? 70 : 100, sum + left / 2)[0]}
+                y={onDial(left >= 30 ? 70 : 100, sum + left / 2)[1]}
                 fontSize="10"
                 textAnchor="middle"
                 dominantBaseline="middle"
@@ -401,12 +393,6 @@ const PETAL: Point[] = [
   [62, 9],
   [86, 0],
   [62, -9],
-];
-const BLADE: Point[] = [
-  [40, 0],
-  [66, 5],
-  [90, 26],
-  [60, 17],
 ];
 
 function Motif({ swirl, ghost }: { swirl: boolean; ghost?: boolean }) {

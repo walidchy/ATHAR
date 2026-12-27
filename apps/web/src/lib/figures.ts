@@ -10,8 +10,26 @@ const polar = (radius: number, degrees: number): Point => [
   radius * Math.cos(degrees * RAD),
   radius * Math.sin(degrees * RAD),
 ];
-export const round = (value: number, digits = 1) => Math.round(value * 10 ** digits) / 10 ** digits;
+/** To so many digits, and never to "minus nothing". */
+export const round = (value: number, digits = 1) => Math.round(value * 10 ** digits) / 10 ** digits + 0;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
+
+/** A closed shape, as the `d` of a path. */
+export const closed = (points: readonly (readonly [number, number])[]): string =>
+  `M${points.map(([x, y]) => `${round(x, 2)} ${round(y, 2)}`).join("L")}z`;
+
+/** A point on a dial: the angle is counted clockwise from the top, and y goes down as it does on a screen. */
+export const onDial = (radius: number, degrees: number): Point => [
+  round(radius * Math.sin(degrees * RAD), 2),
+  round(-radius * Math.cos(degrees * RAD), 2),
+];
+
+/** A slice of that dial between two angles, as the `d` of a path. */
+export function slice(radius: number, from: number, to: number): string {
+  const [x0, y0] = onDial(radius, from),
+    [x1, y1] = onDial(radius, to);
+  return `M0,0 L${x0},${y0} A${radius},${radius} 0 ${to - from > 180 ? 1 : 0} 1 ${x1},${y1} Z`;
+}
 
 // ------------------------------------------------------------------ zellige
 
@@ -70,6 +88,25 @@ export const PIECES = {
   octagon: [135, 135, 135, 135, 135, 135, 135, 135],
 } as const;
 export type PieceId = keyof typeof PIECES;
+
+/** A piece drawn with one edge length, centred on its own middle. */
+export function piece(id: PieceId, edge: number): Point[] {
+  const points = walk(PIECES[id], edge);
+  const middle = (axis: 0 | 1) => {
+    const values = points.map((point) => point[axis]);
+    return (Math.min(...values) + Math.max(...values)) / 2;
+  };
+  const [x0, y0] = [middle(0), middle(1)];
+  return points.map(([x, y]) => [x - x0, y - y0]);
+}
+
+/** One blade of the wheel that has no mirror image: eight of them turn round the star. */
+export const BLADE: readonly Point[] = [
+  [40, 0],
+  [66, 5],
+  [90, 26],
+  [60, 17],
+];
 
 /** How far the walk ends from where it began: zero for a shape that closes. */
 export function gap(angles: readonly number[]): number {

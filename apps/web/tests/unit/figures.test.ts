@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { FIGURE_NAMES } from "@/components/figures";
+import { LESSON_DRAWINGS } from "@/components/learn/LessonDrawing";
 import {
   FRAME_ORDERS,
   OAK,
@@ -11,10 +13,13 @@ import {
   isPlain,
   leaning,
   movement,
+  onDial,
+  piece,
   plain,
   pointThreading,
   pointTreadling,
   round,
+  slice,
   stepped,
   stuckAt,
   stumbled,
@@ -24,6 +29,7 @@ import {
   walk,
   wallStars,
   type FramePart,
+  type PieceId,
   type Point,
 } from "@/lib/figures";
 
@@ -84,6 +90,17 @@ describe("the pieces of an eight-fold wall", () => {
   it("has the angles a shape of that many sides must have", () => {
     for (const angles of Object.values(PIECES))
       expect(angles.reduce((a, b) => a + b, 0)).toBe((angles.length - 2) * 180);
+  });
+
+  it("is drawn round its own middle, whatever the piece", () => {
+    for (const id of Object.keys(PIECES) as PieceId[]) {
+      const points = piece(id, 10);
+      expect(points).toHaveLength(PIECES[id].length);
+      for (const axis of [0, 1] as const) {
+        const values = points.map((point) => point[axis]);
+        expect(Math.min(...values) + Math.max(...values)).toBeCloseTo(0, 9);
+      }
+    }
   });
 
   it("counts the angles the lesson gives", () => {
@@ -271,5 +288,23 @@ describe("cloth", () => {
     for (let d = 1; d <= 4; d++) expect(cloth[4 + d]).toEqual(cloth[4 - d]);
     // and about the middle thread, because the threading turns too
     for (const row of cloth) for (let c = 0; c < 6; c++) expect(row[6 + (6 - c)]).toBe(row[c]);
+  });
+});
+
+describe("a slice of a dial", () => {
+  it("starts at the top and goes round clockwise", () => {
+    expect(onDial(10, 0)).toEqual([0, -10]);
+    expect(onDial(10, 90)).toEqual([10, 0]);
+    expect(slice(10, 0, 90)).toBe("M0,0 L0,-10 A10,10 0 0 1 10,0 Z");
+  });
+
+  it("takes the long way round past half a turn", () => {
+    expect(slice(10, 0, 225)).toContain(" 0 1 1 ");
+  });
+});
+
+describe("the small drawing of a lesson", () => {
+  it("exists for every figure a lesson can name", () => {
+    expect(Object.keys(LESSON_DRAWINGS).sort()).toEqual([...FIGURE_NAMES].sort());
   });
 });
