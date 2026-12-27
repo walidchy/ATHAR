@@ -120,7 +120,7 @@ def test_the_atlas_and_the_gallery_count_the_same_films(visitor):
 def test_a_film_opens_the_step_of_watching_but_is_not_a_recording(visitor):
     world = visitor.get(f"{API}/crafts/bellows/world").json()
     watch = next(s for s in world["cycle"] if s["step"] == "watch")
-    assert watch["open"] and watch["count"] == 1
+    assert watch["open"] and watch["count"] == 1 and watch["href"] == "#watch"
     assert world["level"] == "named", "a film held by someone else does not make a craft recorded here"
 
 

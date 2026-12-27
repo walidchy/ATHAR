@@ -154,7 +154,7 @@ export async function Door({ world }: { world: World }) {
               ))}
             </dl>
           </div>
-          <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <div id="watch" className="scroll-mt-20 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             {world.films.length > 0 ? <FilmStage films={world.films} first /> : <NoFilm world={world} />}
           </div>
           <div className="lg:col-start-1 lg:row-start-2">

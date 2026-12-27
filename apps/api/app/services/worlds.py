@@ -282,7 +282,7 @@ def world(db: Session, craft: Craft, lang: Lang, user: User | None) -> dict[str,
     links = {
         "discover": "#story",
         "understand": first_lesson,
-        "watch": "#watch",
+        "watch": "#watch" if base["films"] else "#recordings",
         "explore": first_lesson,
         "ask": "#mentor",
         "practise": first_shop,
