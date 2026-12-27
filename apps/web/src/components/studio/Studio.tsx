@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { flushSync } from "react-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -33,8 +34,9 @@ import { useAuth } from "@/lib/auth";
 import { signInHref } from "@/lib/door";
 import { cx } from "@/lib/format";
 import {
-  readDraft,
+  heldState,
   startState,
+  takeUp,
   writeDraft,
   type BenchProps,
   type Checked,
@@ -57,11 +59,23 @@ const BENCHES: Record<Shop["kind"], Bench> = {
   process: dynamic(() => import("./ProcessBench").then((m) => m.ProcessBench), { ssr: false, loading: Waiting }),
 };
 
+/** One exercise as it stands on the bench. */
 interface Work {
   past: State[];
   now: State;
   future: State[];
+  /** how many hints were asked for */
+  hints: number;
 }
+const begin = (shop: Shop, challenge: StudioChallenge, account: string | null): Work => ({
+  past: [],
+  now: takeUp(shop, challenge, account),
+  future: [],
+  hints: shop.sessions[challenge.id]?.hints_used ?? 0,
+});
+
+/** The form that keeps a finished piece, before anything is typed in it. */
+const NO_PIECE = { title: "", isPublic: false, busy: false, done: false };
 
 export function Studio({
   shop,
@@ -87,9 +101,17 @@ export function Studio({
   );
   const challenge = challenges.find((c) => c.id === id) ?? challenges[0];
   const project = shop.projects.find((p) => p.slug === projectSlug) ?? null;
-  const [work, setWork] = useState<Work>(() => ({ past: [], now: startState(shop.kind, challenge), future: [] }));
-  const [loaded, setLoaded] = useState<string | null>(null);
-  const [hints, setHints] = useState(0);
+  /**
+   * Every exercise opened in this visit, so that each is found again as it was left. The first one may
+   * be read from this browser at once: a bench is never drawn by the server, so the page is the same.
+   */
+  const [works, setWorks] = useState<Record<string, Work>>(() => ({
+    [id]: begin(shop, challenge, user?.id ?? null),
+  }));
+  const work = works[id];
+  const hints = work.hints;
+  /** The work as it would be written down: two states are the same when this is. */
+  const text = useMemo(() => JSON.stringify(work.now), [work.now]);
   const [result, setResult] = useState<Checked | null>(null);
   const [reading, setReading] = useState<Reading | null>(null);
   /** The work the reading was made of, to say so when the work has moved on. */
@@ -97,8 +119,10 @@ export function Studio({
   const [busy, setBusy] = useState(false);
   const [wide, setWide] = useState(true);
   const [full, setFull] = useState(false);
-  const [keeping, setKeeping] = useState({ title: "", open: false, isPublic: false, busy: false, done: false });
+  const [keeping, setKeeping] = useState(NO_PIECE);
   const root = useRef<HTMLDivElement>(null);
+  const brief = useRef<HTMLHeadingElement>(null);
+  const keptLink = useRef<HTMLAnchorElement>(null);
   const group = useRef<{ name: string; at: number }>({ name: "", at: 0 });
   const asked = useRef(0);
   /** Grows when the exercise changes or is started over: an answer from before is no longer wanted. */
@@ -110,67 +134,106 @@ export function Studio({
   const story =
     challenge.story ?? (challenge.id === "tools" ? t("studio.process.toolsStory") : t("studio.process.orderStory"));
 
-  // ------------------------------------------------------- one exercise at a time
+  // ------------------------------------------------------- the work, one exercise at a time
+  const query = String(new URLSearchParams({ challenge: id, ...(projectSlug ? { project: projectSlug } : {}) }));
+  useEffect(() => window.history.replaceState(null, "", `?${query}`), [query]);
+  /** Signing in from here comes back to this exercise, where the draft kept on this device is waiting. */
+  const door = signInHref(`/workshops/${shop.slug}?${query}`);
+
+  /** What was last written down of each exercise: the same work is not written twice, nor a bench nobody touched. */
+  const written = useRef<Record<string, string>>({});
+  const save = useCallback(
+    (exercise: string, state: State, as: string) => {
+      if (written.current[exercise] === as) return;
+      written.current[exercise] = as;
+      const by = user?.id ?? null;
+      writeDraft(shop.slug, exercise, { state, by, sent: false });
+      if (!by) return;
+      api.put(`/workshops/${shop.slug}/draft`, { challenge_id: exercise, state }).then(
+        () => written.current[exercise] === as && writeDraft(shop.slug, exercise, { state, by, sent: true }),
+        () => written.current[exercise] === as && delete written.current[exercise],
+      );
+    },
+    [shop.slug, user],
+  );
+  // it is kept as it goes: in this browser always, in the account when there is one
   useEffect(() => {
-    const kept = sessions[id]?.state;
-    const draft = kept && Object.keys(kept).length ? kept : readDraft(shop.slug, id);
-    setWork({ past: [], now: draft ?? startState(shop.kind, challenge), future: [] });
-    setHints(sessions[id]?.hints_used ?? 0);
-    setResult(null);
+    written.current[id] ??= JSON.stringify(heldState(shop, challenge));
+    const timer = window.setTimeout(() => save(id, work.now, text), 900);
+    return () => window.clearTimeout(timer);
+  }, [shop, id, challenge, work.now, text, save]);
+  // and closing the page, or only turning away from it, is the last moment to write the rest down
+  const last = useRef(() => save(id, work.now, text));
+  useEffect(() => {
+    last.current = () => save(id, work.now, text);
+  });
+  useEffect(() => {
+    const away = () => document.visibilityState === "hidden" && last.current();
+    document.addEventListener("visibilitychange", away);
+    return () => {
+      document.removeEventListener("visibilitychange", away);
+      last.current();
+    };
+  }, []);
+
+  /** What was said about the work so far no longer holds, and an answer still on its way comes too late. */
+  const silence = () => {
     setReading(null);
     setReadOf(null);
     asked.current++;
     era.current++;
-    setKeeping({ title: "", open: false, isPublic: false, busy: false, done: false });
-    setLoaded(id);
-    const query = new URLSearchParams({ challenge: id, ...(projectSlug ? { project: projectSlug } : {}) });
-    window.history.replaceState(null, "", `?${query}`);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, projectSlug]);
-
-  /** Signing in from here comes back to this exercise, where the draft kept on this device is waiting. */
-  const door = signInHref(
-    `/workshops/${shop.slug}?${new URLSearchParams({ challenge: id, ...(projectSlug ? { project: projectSlug } : {}) })}`,
-  );
-
-  const set = useCallback((next: State, options?: { quiet?: boolean; group?: string }) => {
-    const now = Date.now();
-    const same = Boolean(options?.group) && group.current.name === options!.group && now - group.current.at < 1200;
-    group.current = { name: options?.group ?? "", at: now };
-    setWork((w) =>
-      options?.quiet || same ? { ...w, now: next } : { past: [...w.past.slice(-80), w.now], now: next, future: [] },
-    );
+  };
+  /** Opens an exercise, or a project made on one. The one in hand stays as it is for when the learner comes back. */
+  const open = (challengeId: string, slug: string | null = null) => {
+    if (challengeId === id && slug === projectSlug) return;
+    save(id, work.now, text);
+    const next = challenges.find((c) => c.id === challengeId)!;
+    const found = works[challengeId] ?? begin(shop, next, user?.id ?? null);
+    setWorks((all) => ({ ...all, [challengeId]: found }));
+    setId(challengeId);
+    setProjectSlug(slug);
     setResult(null);
-  }, []);
+    silence();
+    setBusy(false);
+    setKeeping(NO_PIECE);
+    group.current = { name: "", at: 0 };
+  };
+
+  const change = useCallback((how: (work: Work) => Work) => setWorks((all) => ({ ...all, [id]: how(all[id]) })), [id]);
+  const set = useCallback(
+    (next: State, options?: { quiet?: boolean; group?: string }) => {
+      const now = Date.now();
+      const same = Boolean(options?.group) && group.current.name === options!.group && now - group.current.at < 1200;
+      group.current = { name: options?.group ?? "", at: now };
+      change((w) =>
+        options?.quiet || same
+          ? { ...w, now: next }
+          : { ...w, past: [...w.past.slice(-80), w.now], now: next, future: [] },
+      );
+      setResult(null);
+    },
+    [change],
+  );
   const undo = useCallback(() => {
     group.current = { name: "", at: 0 };
-    setWork((w) =>
-      w.past.length ? { past: w.past.slice(0, -1), now: w.past[w.past.length - 1], future: [w.now, ...w.future] } : w,
+    change((w) =>
+      w.past.length
+        ? { ...w, past: w.past.slice(0, -1), now: w.past[w.past.length - 1], future: [w.now, ...w.future] }
+        : w,
     );
-  }, []);
+  }, [change]);
   const redo = useCallback(
     () =>
-      setWork((w) => (w.future.length ? { past: [...w.past, w.now], now: w.future[0], future: w.future.slice(1) } : w)),
-    [],
+      change((w) =>
+        w.future.length ? { ...w, past: [...w.past, w.now], now: w.future[0], future: w.future.slice(1) } : w,
+      ),
+    [change],
   );
   const reset = () => {
     set(startState(shop.kind, challenge));
-    setReading(null);
-    setReadOf(null);
-    asked.current++;
-    era.current++;
+    silence();
     toast(t("studio.resetDone"));
   };
-
-  // the work is kept as it goes: in the account when there is one, in this browser otherwise
-  useEffect(() => {
-    if (loaded !== id) return;
-    const timer = window.setTimeout(() => {
-      writeDraft(shop.slug, id, work.now);
-      if (user) api.put(`/workshops/${shop.slug}/draft`, { challenge_id: id, state: work.now }).catch(() => undefined);
-    }, 900);
-    return () => window.clearTimeout(timer);
-  }, [work.now, id, loaded, shop.slug, user]);
 
   /** The engine's reading of a state. Nothing is recorded, and the same work is never sent twice in a row. */
   const ask = useCallback(
@@ -206,11 +269,10 @@ export function Studio({
 
   // a project is checked while it is made: each step lights up when the engine agrees
   useEffect(() => {
-    if (!project || loaded !== id) return;
+    if (!project) return;
     const timer = window.setTimeout(() => void ask(work.now), 700);
     return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [work.now, project?.slug, loaded]);
+  }, [work.now, project, ask]);
 
   const check = useCallback(async () => {
     setBusy(true);
@@ -221,12 +283,7 @@ export function Studio({
         state: work.now,
         hints_used: hints,
       });
-      if (mine !== era.current) return;
-      // a check outranks any reading still on its way
-      asked.current++;
-      setResult(checked);
-      setReading({ ...checked.coach, verdict: checked });
-      setReadOf(JSON.stringify(work.now));
+      // the exercise is judged and its star laid even when the learner has gone on to another one meanwhile
       if (checked.saved) {
         setSessions((all) => ({
           ...all,
@@ -240,12 +297,18 @@ export function Studio({
         }));
       }
       for (const code of checked.earned) toast(t("achievement.earned", { name: tx(`achievement.${code}`, code) }));
+      if (mine !== era.current) return;
+      // a check outranks any reading still on its way
+      asked.current++;
+      setResult(checked);
+      setReading({ ...checked.coach, verdict: checked });
+      setReadOf(text);
     } catch (e) {
       toast(e instanceof ApiError && e.status === 429 ? t("state.tooMany") : t("state.offline"), "warn");
     } finally {
-      setBusy(false);
+      if (mine === era.current) setBusy(false);
     }
-  }, [shop.slug, id, work.now, hints, toast, t, tx]);
+  }, [shop.slug, id, work.now, text, hints, toast, t, tx]);
 
   const keep = async () => {
     setKeeping((k) => ({ ...k, busy: true }));
@@ -257,7 +320,9 @@ export function Studio({
         state: work.now,
         is_public: keeping.isPublic,
       });
-      setKeeping((k) => ({ ...k, busy: false, done: true, open: false }));
+      // the form that held the focus is gone: the way to the piece takes it
+      flushSync(() => setKeeping((k) => ({ ...k, busy: false, done: true })));
+      keptLink.current?.focus();
       toast(t("studio.kept"));
     } catch {
       setKeeping((k) => ({ ...k, busy: false }));
@@ -300,16 +365,11 @@ export function Studio({
 
   const Bench = BENCHES[shop.kind];
   const verdict = reading?.verdict ?? null;
-  const nowKey = useMemo(() => JSON.stringify(work.now), [work.now]);
-  const stale = Boolean(reading) && readOf !== null && readOf !== nowKey;
+  const stale = Boolean(reading) && readOf !== null && readOf !== text;
   const next = challenges[challenges.findIndex((c) => c.id === id) + 1];
   const session = sessions[id];
   const lesson = shop.lessons[id];
   const canKeep = Boolean(project) || challenge.level === "creative";
-  const open = (challengeId: string, slug: string | null = null) => {
-    setId(challengeId);
-    setProjectSlug(slug);
-  };
   const pathItems = challenges.map((c) => ({
     key: c.id,
     challenge: c.id,
@@ -475,18 +535,16 @@ export function Studio({
         {/* ----------------------------------------------------------- workspace */}
         <section className="flex min-h-0 min-w-0 flex-col">
           <div className="relative lg:min-h-0 lg:flex-1 lg:overflow-hidden">
-            {loaded === id && (
-              <Bench
-                key={`${id}:${projectSlug ?? ""}`}
-                shop={shop}
-                challenge={challenge}
-                state={work.now}
-                set={set}
-                reading={reading}
-                ask={ask}
-                busy={busy}
-              />
-            )}
+            <Bench
+              key={`${id}:${projectSlug ?? ""}`}
+              shop={shop}
+              challenge={challenge}
+              state={work.now}
+              set={set}
+              reading={reading}
+              ask={ask}
+              busy={busy}
+            />
           </div>
           <div className="sticky bottom-0 z-10 flex shrink-0 flex-wrap items-center gap-2 border-t border-line bg-card px-3 py-2.5 lg:static">
             <Button className="btn btn-ghost btn-sm" onClick={undo} off={!work.past.length} title="Ctrl+Z">
@@ -519,7 +577,9 @@ export function Studio({
           <div className="space-y-6 p-5">
             <div>
               <p className="eyebrow">{project ? t("studio.project") : t("studio.brief")}</p>
-              <h2 className="mt-2 text-xl">{project ? project.title : title(challenge)}</h2>
+              <h2 ref={brief} tabIndex={-1} className="mt-2 text-xl">
+                {project ? project.title : title(challenge)}
+              </h2>
               <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
                 <span>{tx(`difficulty.${project?.difficulty ?? challenge.level}`, challenge.level)}</span>
                 {(project?.minutes ?? challenge.minutes) ? (
@@ -578,7 +638,7 @@ export function Studio({
                     <button
                       type="button"
                       className="link gap-1.5"
-                      onClick={() => setHints(hints + 1)}
+                      onClick={() => change((w) => ({ ...w, hints: w.hints + 1 }))}
                       aria-describedby="hint-cost"
                     >
                       <Lightbulb size={15} aria-hidden="true" />
@@ -695,7 +755,14 @@ export function Studio({
                     </div>
                   )}
                   {result?.passed && next && !project && (
-                    <button type="button" className="btn w-full justify-center" onClick={() => open(next.id)}>
+                    <button
+                      type="button"
+                      className="btn w-full justify-center"
+                      onClick={() => {
+                        open(next.id);
+                        brief.current?.focus(); // this button goes with the exercise it praised
+                      }}
+                    >
                       {t("studio.nextExercise")}: {title(next)}
                       <ArrowRight size={16} aria-hidden="true" className="rtl:rotate-180" />
                     </button>
@@ -729,7 +796,7 @@ export function Studio({
                   <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-envtext">
                     <Check size={15} aria-hidden="true" />
                     {t("studio.kept")}{" "}
-                    <Link href="/dashboard#projects" className="link-text">
+                    <Link ref={keptLink} href="/dashboard#projects" className="link-text">
                       {t("nav.dashboard")}
                     </Link>
                   </p>

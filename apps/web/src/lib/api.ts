@@ -17,13 +17,19 @@ export class ApiError extends Error {
 
 const lang = () => (typeof document === "undefined" ? "en" : document.documentElement.lang || "en");
 
+/** What a browser still sends after its page is gone may not weigh more than this. */
+const PARTING_BYTES = 60_000;
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const raw = typeof Blob !== "undefined" && body instanceof Blob;
+  const sent = body === undefined ? undefined : raw ? (body as Blob) : JSON.stringify(body);
   const response = await fetch(`/api/v1${path}`, {
     method,
     credentials: "same-origin",
     headers: { "x-athar-lang": lang(), ...(body !== undefined && !raw ? { "content-type": "application/json" } : {}) },
-    body: body === undefined ? undefined : raw ? (body as Blob) : JSON.stringify(body),
+    body: sent,
+    // work is put down at the last moment too, when the page is being closed: the browser finishes sending it
+    keepalive: method === "PUT" && typeof sent === "string" && sent.length < PARTING_BYTES,
   });
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);

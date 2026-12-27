@@ -135,22 +135,51 @@ export function startState(kind: Shop["kind"], challenge: StudioChallenge): Reco
   return challenge.id === "tools" ? { tools: {} } : { order: [] };
 }
 
+/** The work on an exercise as this browser keeps it. */
+export interface Draft {
+  state: Record<string, unknown>;
+  /** the account it was made in; null for a visitor */
+  by: string | null;
+  /** whether that account has received it */
+  sent: boolean;
+}
+
 const key = (shop: string, challenge: string) => `athar:bench:${shop}:${challenge}`;
 
-export function readDraft(shop: string, challenge: string): Record<string, unknown> | null {
+export function readDraft(shop: string, challenge: string): Draft | null {
   try {
-    const raw = window.localStorage.getItem(key(shop, challenge));
-    return raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+    const kept = JSON.parse(window.localStorage.getItem(key(shop, challenge)) ?? "null") as Draft | null;
+    return kept?.state ? kept : null;
   } catch {
     return null;
   }
 }
 
-export function writeDraft(shop: string, challenge: string, state: Record<string, unknown> | null) {
+export function writeDraft(shop: string, challenge: string, draft: Draft) {
   try {
-    if (state) window.localStorage.setItem(key(shop, challenge), JSON.stringify(state));
-    else window.localStorage.removeItem(key(shop, challenge));
+    window.localStorage.setItem(key(shop, challenge), JSON.stringify(draft));
   } catch {
     /* a full or closed storage only costs the draft */
   }
+}
+
+/** What the server holds of an exercise: the learner's work, or the bench as it is found the first time. */
+export function heldState(shop: Shop, challenge: StudioChallenge): Record<string, unknown> {
+  const state = shop.sessions[challenge.id]?.state;
+  return state && Object.keys(state).length ? state : startState(shop.kind, challenge);
+}
+
+/**
+ * Where an exercise is taken up. The account comes first, because the work may have gone on from
+ * another device; except when this browser holds something the account never received, which is then
+ * the latest there is. A visitor's draft waits for whoever signs in next, and only on a bench of
+ * their own that is still bare; the draft of another account is never shown.
+ */
+export function takeUp(shop: Shop, challenge: StudioChallenge, account: string | null): Record<string, unknown> {
+  const draft = readDraft(shop.slug, challenge.id);
+  const mine = draft !== null && draft.by === account;
+  if (draft && mine && account && !draft.sent) return draft.state;
+  const held = shop.sessions[challenge.id]?.state;
+  if (held && Object.keys(held).length) return held;
+  return draft && (mine || draft.by === null) ? draft.state : startState(shop.kind, challenge);
 }
