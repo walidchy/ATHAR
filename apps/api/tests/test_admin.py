@@ -74,31 +74,28 @@ def test_a_video_link_is_embedded_never_copied(admin, visitor):
         admin.patch(f"{API}/admin/sources/{source['id']}", json={"rights_status": "AUTHORIZED_PROCESSING"}).status_code
         == 422
     )
-    assert (
-        admin.post(
-            f"{API}/admin/sources",
-            json={
-                "craft_slug": "zellige-fes",
-                "title": "Same",
-                "creator": "Someone",
-                "url": "https://youtu.be/rWCMDGdGcFI",
-                "rights_status": "AUTHORIZED_TRANSCRIPT",
-            },
-        ).status_code
-        == 422
+    # each refusal carries a code, so that a screen can say why in the reader's language
+    copied = admin.post(
+        f"{API}/admin/sources",
+        json={
+            "craft_slug": "zellige-fes",
+            "title": "Same",
+            "creator": "Someone",
+            "url": "https://youtu.be/rWCMDGdGcFI",
+            "rights_status": "AUTHORIZED_TRANSCRIPT",
+        },
     )
-    assert (
-        admin.post(
-            f"{API}/admin/sources",
-            json={
-                "craft_slug": "zellige-fes",
-                "title": "Inside",
-                "creator": "Someone",
-                "url": "http://192.168.1.10/film.mp4",
-            },
-        ).status_code
-        == 422
+    assert copied.status_code == 422 and copied.json()["detail"]["code"] == "shown_only"
+    inside = admin.post(
+        f"{API}/admin/sources",
+        json={
+            "craft_slug": "zellige-fes",
+            "title": "Inside",
+            "creator": "Someone",
+            "url": "http://192.168.1.10/film.mp4",
+        },
     )
+    assert inside.status_code == 422 and inside.json()["detail"]["code"] == "address"
     assert admin.delete(f"{API}/admin/sources/{source['id']}").status_code == 204
     assert visitor.get(f"{API}/crafts/zellige-fes").json()["recordings"] == []
 

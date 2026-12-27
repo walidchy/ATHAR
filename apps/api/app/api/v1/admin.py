@@ -291,7 +291,7 @@ def add_reference(body: ReferenceIn, db: Db, admin: Admin, request: Request):
     """Register a link or a YouTube video to show beside a craft. It is embedded or linked, never copied."""
     ok, reason = validate_external_url(body.url)
     if not ok:
-        raise HTTPException(422, reason)
+        raise HTTPException(422, {"code": "address", "message": reason})
     craft = db.scalar(select(Craft).where(Craft.slug == body.craft_slug))
     if craft is None:
         raise HTTPException(404, "Craft not found.")
@@ -302,7 +302,11 @@ def add_reference(body: ReferenceIn, db: Db, admin: Admin, request: Request):
     ):
         raise HTTPException(
             422,
-            "A YouTube link can only be embedded. To process a recording, its owner uploads the file with their agreement.",
+            {
+                "code": "shown_only",
+                "message": "A YouTube link can only be embedded. "
+                "To process a recording, its owner uploads the file with their agreement.",
+            },
         )
     source = Source(
         craft_id=craft.id,
@@ -322,7 +326,9 @@ def add_reference(body: ReferenceIn, db: Db, admin: Admin, request: Request):
     if match and (details := _youtube_details(match.group(1))):
         verified = bool(details.get("status", {}).get("embeddable"))
         if not verified:
-            raise HTTPException(422, "The owner of this video does not allow it to be embedded.")
+            raise HTTPException(
+                422, {"code": "not_embeddable", "message": "The owner of this video does not allow it to be embedded."}
+            )
         source.title, source.creator = details["snippet"]["title"][:200], details["snippet"]["channelTitle"][:160]
     db.add(source)
     db.flush()
