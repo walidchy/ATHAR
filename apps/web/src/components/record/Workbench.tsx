@@ -184,9 +184,9 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
           {t(`record.next.${standing}`)}
         </p>
         {recording.is_sample && (
-          <p className="mt-3 max-w-[62ch] text-sm text-muted">
-            <span className="chip me-2">{t("record.list.sample")}</span>
-            {t("record.list.sampleHelp")}
+          <p className="mt-3 flex max-w-[62ch] items-baseline gap-2.5 text-sm text-muted">
+            <span className="chip shrink-0">{t("record.list.sample")}</span>
+            <span>{t("record.list.sampleHelp")}</span>
           </p>
         )}
 

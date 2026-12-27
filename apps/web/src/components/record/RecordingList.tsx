@@ -98,9 +98,9 @@ export function RecordingList({ initial }: { initial: RecordingSummary[] }) {
                 </div>
               )}
               {recording.is_sample && (
-                <p className="mt-2 text-sm text-muted">
-                  <span className="chip me-2">{t("record.list.sample")}</span>
-                  {t("record.list.sampleHelp")}
+                <p className="mt-2 flex items-baseline gap-2.5 text-sm text-muted">
+                  <span className="chip shrink-0">{t("record.list.sample")}</span>
+                  <span>{t("record.list.sampleHelp")}</span>
                 </p>
               )}
             </div>
