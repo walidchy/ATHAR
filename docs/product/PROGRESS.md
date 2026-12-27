@@ -1,6 +1,6 @@
 # ATHAR — progress notes
 
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 Maintainer: Walid Chyboub (`chyboubwalid@gmail.com` — https://walidchyboub.com/)
 
 This file says what exists, what was checked and how, and what is still open.
@@ -18,7 +18,8 @@ It is kept current while work is in progress, so it can be read cold.
 | Learner space (`/dashboard`, `/paths`, `/profile`, `/portfolio/[slug]`) | Works. |
 | Accounts | Works. Cookie session, e-mail confirmation, password reset, list of devices, export and deletion of one's data. |
 | Recording pipeline (API) | Works, tested end to end: upload, rights statement, transcript, steps, draft lesson, review, publication, withdrawal. |
-| Contributor, reviewer and administrator screens | **Missing.** The API is complete, the pages are not built. See F01, F02. |
+| Contributor screens (`/contribute`, `/studio`, `/studio/new`, `/studio/[id]`) | Works. Name a craft, send a film, a sound recording or a written account with its statement of rights, follow the preparation, correct the words and the steps, send the lesson to a reviewer, withdraw or delete. Driven in a browser with real films, see the checks of 2026-12-27. |
+| Reviewer and administrator screens (`/review`, `/admin`) | **Missing.** The API is complete, the pages are not built. See F01, F02. |
 | Project and rules pages | About, mission, roadmap, contact, privacy, terms, content and rights: written in three languages. Accessibility: not written until its claims are checked again. |
 
 ## Checks run on 2026-12-26, before the finishing pass
@@ -33,6 +34,21 @@ It is kept current while work is in progress, so it can be read cold.
 | Production build, 31 screens in 7 combinations of language, theme and width (390, 1440, 2200 px) | 217 loads, none failed, no sideways overflow, no control or field without a name, one `h1` on every page |
 | Keyboard only, bad input, a brand-new account | see F07 and F09; empty states and error messages are in place |
 
+## Checks run on 2026-12-27, on the contributor screens
+
+| Check | Result |
+|---|---|
+| `pytest` (API) | 288 passed |
+| `ruff check`, `ruff format --check` | clean |
+| `npm run check` (web: eslint, tsc, prettier, vitest) | clean; 337 tests, 13 files |
+| `next build` | passes; 103 kB of shared script, heaviest page 145 kB, the workbench 127 kB |
+| A film in English, sent and prepared in a browser | stopped, started again, six lines and two steps; a corrected line marks the steps as behind the words, cutting them again clears it; withdrawn, deleted, its address answers 404 |
+| A film with no sound | stops with "Nobody is heard speaking", leads to the box for the words; typed, saved, prepared into a step; deleted |
+| A written account | untimed lines, steps moved with the keyboard and saved; publication held back, then allowed in place with the focus on "Not now" first; sent to a reviewer; deleted |
+| A film that was only kept | "Kept, not prepared", one button; allowed, prepared into six lines and two steps; deleted |
+| The draft's page in English, French and Arabic, light and dark, at 390, 768 and 1440 px | no sideways overflow, no console error |
+| The draft's page with the keyboard only | 70 stops in reading order, a visible ring on each |
+
 ## Finishing pass
 
 Started 2026-12-26. Goal: from "it works" to finished.
@@ -42,8 +58,8 @@ Weight says how much a finding matters to someone who opens the product or the r
 
 | # | Finding | Where | Weight | Status |
 |---|---|---|---|---|
-| F01 | Links that lead to a missing page: Contribute (header, footer, landing, craft pages), About, Mission, Roadmap, Contact, Privacy, Terms, Content and rights, Accessibility, and Studio, Review, Admin in the account menu | 12 routes | high | About, Mission, Roadmap, Contact in `49b3851`; Privacy, Terms, Content and rights in `60367ca`; Accessibility, Contribute, Studio, Review, Admin still open |
-| F02 | No screen to send a recording and prepare its lesson, none to review, none to administer: the pipeline can only be driven through the API | web | high | open |
+| F01 | Links that lead to a missing page: Contribute (header, footer, landing, craft pages), About, Mission, Roadmap, Contact, Privacy, Terms, Content and rights, Accessibility, and Studio, Review, Admin in the account menu | 12 routes | high | About, Mission, Roadmap, Contact in `49b3851`; Privacy, Terms, Content and rights in `60367ca`; Contribute in `80273fc`; Studio in `766cc83`; Accessibility, Review, Admin still open |
+| F02 | No screen to send a recording and prepare its lesson, none to review, none to administer: the pipeline can only be driven through the API | web | high | contributor screens built (`766cc83`, `a04c9c1`, `41ea51a`, on the rules of `58cb798`); review and administration still open |
 | F03 | `Start-ATHAR.bat` runs a module that no longer exists (`app.seed`), starts the API on port 8000 and prints the wrong addresses | launcher | high | fixed in `a70f766`, run on Windows 11 |
 | F04 | `docker-compose.yml`: the API image cannot see `content/`, the web image is built with a variable the app no longer reads, Redis is started and never used | compose, Dockerfiles | high | fixed in `38d269e`; CI builds and starts the containers (`e68b3b5`) |
 | F05 | README, ROADMAP and the documents under `docs/` describe the application as it was before the rebuild | docs | high | open |
@@ -72,6 +88,18 @@ Weight says how much a finding matters to someone who opens the product or the r
 | F24 | The outbox kept the whole text of a message after sending it, with its single-use link, while the token itself is stored as a hash | `app/core/mailer.py` | medium | fixed in `5764744` |
 | F25 | The landing page printed the date of the programme's figures as stored: "as of 2026-06" | landing | low | fixed in `ef4a9ba` |
 | F26 | The mark under the current page was dark green on charcoal in the dark theme | header, tabs | low | fixed in `49b3851` |
+| F27 | An upload that was opened and never finished stayed on the disk and counted against its owner for ever: after three of them nobody could send anything | API | medium | fixed in `5007047`, with a test |
+| F28 | The trail at the top of a page was announced as "Breadcrumb" in every language | `ui.tsx` | low | fixed in `1f3a1b0` |
+| F29 | An address that points inside a page (`#rights`) scrolled its target under the fixed header | `globals.css` | low | fixed in `c8918f9` |
+| F30 | Every form said what stopped it in its own way, and half of them showed the API's English sentence | door, profile, contribute | medium | fixed in `16a0c78` and `a919cd7` |
+| F31 | A recording had to leave in one request: a cut connection lost the whole file, and a line that went quiet hung without ever saying so | web, API | high | resumable upload in `07f9bb9`; pieces of 1 MiB that halve after a failure and give up after 90 s of silence in `b306daf`, with tests. Cut and resumed in a browser |
+| F32 | A contributor could not read what the reviewer wrote, nor know before sending whether the server can write down speech. An account that sent a recording was not shown the way back to it | API | medium | fixed in `fb09658` and `8b26dde` |
+| F33 | Saving a corrected transcript erased the machine's doubt on the lines nobody had touched | API | medium | fixed in `21da8ad`, with a test |
+| F34 | A sentence about a field stayed on screen after the field was put right | every form | medium | fixed in `eb0964c`; the studio screens are written the same way |
+| F35 | The speech model handed back 28 seconds of English as one segment: one caption, one line, one step. It also wrote "This is" into the silence after the last sentence | `speech.py` | high | cut into sentences timed by their own words in `0ac238f`; words put into a silence left out in `3d29325`. Both with tests, and measured on two real films: six lines each |
+| F36 | A film with no sound track stopped with "The sound of this recording could not be read", or blamed a missing speech model | pipeline | medium | fixed in `f67e561`, with a test; the workbench then leads to the box for the words instead of offering the same request again |
+| F37 | Dates were written in the time zone of whoever drew the page: a server in UTC and a reader in Morocco disagree about the day late in the evening, and always about the hour, which React reports as hydration errors. In Arabic the date was all figures (27/12/2026) | `format.ts` | medium | fixed in `534bddf`: UTC on both sides, month in words in the three languages. The test changes the machine's time zone itself |
+| F38 | A statement of rights could never be widened: a draft made without the permission to publish could not be sent to a reviewer, and a recording sent without the permission to draft stayed "kept" for good | API, workbench | high | fixed in `77dbbd0` (API, only the holder, the earlier statement kept and closed) and `9ca8d45` (asked in place) |
 | D01 | Small labels in tracked capitals above most headings and panels; arrows appended to link texts | most screens | medium | open |
 | D02 | Colours written inside components instead of tokens (25 files); no scale for spacing, radius, shadow or motion | web | medium | scales named in `d1eddfc`; components still to move onto them |
 | D03 | The sentence under the landing headline could be about any product | landing | low | open |
@@ -88,8 +116,18 @@ Cut corners instead of rounding, the warm palette, Kufam for display and IBM Ple
 
 ### Ideas, not built
 
-Filled in as the pass goes on.
+| Idea | Why | Size |
+|---|---|---|
+| Change the answer about training after sending, in both directions | Consent should be as easy to take back as to give; today the only way to narrow a statement is to withdraw the recording. It needs a decision on what narrowing means once a model has been trained | small in code, a decision first |
+| Let a contributor move the start of a line by listening, with a waveform under the film | Typed transcripts get their times by estimate | medium |
+| A second language for the same lesson, translated by a person from the first | Recordings are published in the language they are spoken in | large |
 
 ### Cannot be checked from this machine
 
-Filled in as the pass goes on, with the steps to check each item.
+| What | How to check it |
+|---|---|
+| A recording made with a real phone, of a real voice in Darija or Arabic | The films used here carry synthetic French and English voices. Record 30 seconds on a phone, sign in as `artisan@athar.example`, open `/studio/new`, send it with "Arabic or Darija". The workbench should show one line per sentence, mark the lines the model doubted, and cut at least two steps |
+| An upload over a slow, real connection | It was cut and throttled in the browser's own tools. On a phone, start sending a film of 100 MB or more from `/studio/new`, switch to airplane mode for a minute, switch back: the form should say the connection was lost and continue from where the server has it |
+| A screen reader | Focus order, names and live regions were checked by script. With NVDA or VoiceOver, walk `/studio/new` and a draft at `/studio/[id]`: every field should be announced with its label and its help, an error with its field, and a saved change by the toast |
+| `docker compose up` | Docker Desktop was not running. CI builds and starts the containers on every push |
+
