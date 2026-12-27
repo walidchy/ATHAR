@@ -73,6 +73,15 @@ export function Providers({
   }, []);
   const themeValue = useMemo(() => ({ theme: current, setTheme }), [current, setTheme]);
 
+  useEffect(() => {
+    // The worker shows a page of its own when the network does not answer (public/sw.js). Not
+    // while developing, where it would stand between the browser and a server that keeps changing.
+    // A browser may refuse it, in a private window for one: the app is the same without it.
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
+  }, []);
+
   const [missing, setMissing] = useState(false);
   const missingValue = useMemo(() => ({ missing, setMissing }), [missing]);
 
