@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatMonth } from "@/lib/format";
+import { formatDate, formatMonth, ltr } from "@/lib/format";
 
 describe("a day", () => {
   it("is written with its month in words, in the reader's language", () => {
@@ -41,5 +41,12 @@ describe("a month", () => {
     expect(formatMonth("2025", "en")).toBe("2025");
     expect(formatMonth("June 2026", "fr")).toBe("June 2026");
     expect(formatMonth("", "ar")).toBe("");
+  });
+});
+
+describe("a code inside a sentence", () => {
+  it("is kept apart from the direction of the words around it", () => {
+    expect(ltr("2026-12")).toBe("\u20662026-12\u2069");
+    expect(ltr(40)).toBe("\u206640\u2069");
   });
 });

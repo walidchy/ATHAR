@@ -49,4 +49,10 @@ export function number(value: number, locale: Locale, digits = 0): string {
   return new Intl.NumberFormat(TAG[locale], { maximumFractionDigits: digits, numberingSystem: "latn" }).format(value);
 }
 
+/**
+ * A code or a figure that reads left to right whatever the sentence around it: after Arabic
+ * letters "2026-12" is otherwise drawn as "12-2026".
+ */
+export const ltr = (text: string | number): string => `\u2066${text}\u2069`;
+
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
