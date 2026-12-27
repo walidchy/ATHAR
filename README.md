@@ -61,7 +61,7 @@ ATHAR/
 
 ### Prerequisites
 - Python 3.11+ (tested on 3.13)
-- Node.js 20+ (tested on 26)
+- Node.js 20.9+ (tested on 26)
 - Optional: Docker Desktop (for PostgreSQL + pgvector + Redis)
 
 ### One-Click Local Start

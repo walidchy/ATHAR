@@ -45,6 +45,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: { unoptimized: true },
+  // left to itself, `next dev` writes an AGENTS.md of its own in this folder, and puts it back when it is removed
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   async redirects() {
     return MOVED.map(([source, destination]) => ({ source, destination, permanent: false }));
   },

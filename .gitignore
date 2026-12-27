@@ -9,6 +9,7 @@ __pycache__/
 
 # Next.js / Frontend
 .next/
+next-env.d.ts
 out/
 dist/
 build/

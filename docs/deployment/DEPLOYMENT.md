@@ -2,7 +2,7 @@
 
 ## 1. Local Windows Development (Recommended)
 
-1. Ensure Python 3.11+ and Node.js 20+ are installed.
+1. Ensure Python 3.11+ and Node.js 20.9+ are installed.
 2. Double-click or run `Start-ATHAR.bat`.
 3. Services:
    - Frontend: `http://localhost:3000`

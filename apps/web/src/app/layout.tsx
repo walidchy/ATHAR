@@ -41,7 +41,8 @@ const THEME_SCRIPT = `(function(){try{var d=document.documentElement;if(!d.datas
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [{ locale }, theme, user] = await Promise.all([getI18n(), getTheme(), serverUser()]);
   return (
-    <html lang={locale} dir={DIR[locale]} data-theme={theme} suppressHydrationWarning>
+    // data-scroll-behavior: the page glides to a place on itself (globals.css), but opens another page at its top at once
+    <html lang={locale} dir={DIR[locale]} data-theme={theme} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
