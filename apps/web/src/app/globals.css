@@ -372,6 +372,11 @@ textarea.field {
   min-height: 7rem;
   resize: vertical;
 }
+/* One line of a transcript: as tall as its words, where the browser can measure them. */
+textarea.field-line {
+  min-height: 2.9rem;
+  field-sizing: content;
+}
 .label {
   display: block;
   font-size: var(--text-sm);
