@@ -76,8 +76,17 @@ export function QuickCheck({
   );
 }
 
-/** The way out of the page and onto the bench, to the one exercise this lesson prepares. */
-export function BenchCard({ workshop }: { workshop: { slug: string; challenge: string; body: string } }) {
+/**
+ * The way out of the page and onto the bench, to the one exercise this lesson prepares.
+ * Before the lesson is published its exercise is closed too: the card then says so and leads nowhere.
+ */
+export function BenchCard({
+  workshop,
+  closed,
+}: {
+  workshop: { slug: string; challenge: string; body: string };
+  closed?: boolean;
+}) {
   const { t } = useT();
   return (
     <section className="cut cut-lg p-5 sm:p-6" style={{ background: "var(--env-deep)", color: "#F5EFE4" }}>
@@ -88,17 +97,30 @@ export function BenchCard({ workshop }: { workshop: { slug: string; challenge: s
       <p className="display mt-2 text-xl">
         <Said>{workshop.body}</Said>
       </p>
-      <Link
-        href={`/workshops/${workshop.slug}?challenge=${encodeURIComponent(workshop.challenge)}`}
-        className="btn mt-5"
-        style={{ background: "#F5EFE4", borderColor: "#F5EFE4", color: "var(--env-deep)" }}
-      >
-        {t("learn.block.openExercise")}
-        <ArrowRight size={16} aria-hidden="true" className="rtl:rotate-180" />
-      </Link>
+      {closed ? (
+        <p className="mt-4 text-[0.95rem] opacity-80">{t("learn.block.exerciseLater")}</p>
+      ) : (
+        <Link
+          href={`/workshops/${workshop.slug}?challenge=${encodeURIComponent(workshop.challenge)}`}
+          className="btn mt-5"
+          style={{ background: "#F5EFE4", borderColor: "#F5EFE4", color: "var(--env-deep)" }}
+        >
+          {t("learn.block.openExercise")}
+          <ArrowRight size={16} aria-hidden="true" className="rtl:rotate-180" />
+        </Link>
+      )}
     </section>
   );
 }
+
+type HeadingLevel = "h2" | "h3" | "h4";
+/** a heading set lower on the page is also set smaller: [a heading of the text, the title of a step] */
+const HEADING_SIZE: Record<HeadingLevel, [string, string]> = {
+  h2: ["text-2xl", "text-xl"],
+  h3: ["text-xl", "text-xl"],
+  // the site's heading face stops at h3: a fourth level asks for it by name
+  h4: ["display text-lg", "display text-lg"],
+};
 
 /**
  * One step of a recording: the picture of that moment, the words that were said, the tools
@@ -109,11 +131,13 @@ function Clip({
   n,
   names,
   onSeek,
+  Heading,
 }: {
   block: Extract<Block, { type: "clip" }>;
   n: number;
   names: Map<string, string>;
   onSeek?: (seconds: number) => void;
+  Heading: HeadingLevel;
 }) {
   const { t } = useT();
   const { lang } = useTongue();
@@ -137,9 +161,9 @@ function Clip({
           <bdi>{t("learn.block.span", { from: clock(block.start_seconds), to: clock(block.end_seconds) })}</bdi>
         </p>
         {/* what was said keeps the direction of its own letters, whatever the page reads in */}
-        <h2 className="mt-1.5 text-xl" dir="auto" lang={lang}>
+        <Heading className={cx("mt-1.5", HEADING_SIZE[Heading][1])} dir="auto" lang={lang}>
           {block.title}
-        </h2>
+        </Heading>
         <blockquote className="mt-2 border-s-2 border-[var(--env-accent2)] ps-3 text-[1.02rem]" dir="auto" lang={lang}>
           {block.body}
         </blockquote>
@@ -170,9 +194,14 @@ function Clip({
 export function Blocks({
   blocks,
   onSeek,
+  unpublished,
+  heading: Heading = "h2",
 }: {
   blocks: Block[];
   /** given when the lesson's recording can be played here */ onSeek?: (seconds: number) => void;
+  /** read by a reviewer before any learner: what opens with publication is shown closed */ unpublished?: boolean;
+  /** the level of the lesson's own headings, for a page that puts the lesson under a heading of its own */
+  heading?: HeadingLevel;
 }) {
   const { t } = useT();
   const written = useTongue();
@@ -187,11 +216,11 @@ export function Blocks({
         switch (block.type) {
           case "clip":
             step += 1;
-            return <Clip key={i} block={block} n={step} names={names} onSeek={onSeek} />;
+            return <Clip key={i} block={block} n={step} names={names} onSeek={onSeek} Heading={Heading} />;
           case "text":
             return (
               <div key={i} className="prose-athar text-[1.08rem]" {...written}>
-                {block.heading && <h2 className="mb-3 text-2xl">{block.heading}</h2>}
+                {block.heading && <Heading className={cx("mb-3", HEADING_SIZE[Heading][0])}>{block.heading}</Heading>}
                 {paragraphs(block.body).map((text, n) => (
                   <p key={n}>{text}</p>
                 ))}
@@ -202,7 +231,7 @@ export function Blocks({
           case "check":
             return <QuickCheck key={i} check={block} />;
           case "workshop":
-            return <BenchCard key={i} workshop={block} />;
+            return <BenchCard key={i} workshop={block} closed={unpublished} />;
           case "terms":
             return block.terms.length > 0 ? (
               <div key={i}>

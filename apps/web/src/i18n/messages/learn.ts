@@ -170,6 +170,11 @@ export const learn = {
     wrong: m("Not this one. Choose again.", "Pas celle-ci. Choisissez encore.", "ليست هذه. اختر من جديد."),
     bench: m("On the bench", "À l'établi", "على الطاولة"),
     openExercise: m("Open this exercise", "Ouvrir cet exercice", "افتح هذا التمرين"),
+    exerciseLater: m(
+      "The exercise opens with the lesson, once it is published.",
+      "L'exercice s'ouvre avec la leçon, une fois celle-ci publiée.",
+      "يُفتح التمرين مع الدرس بعد نشره.",
+    ),
     terms: m("Tools and materials of this lesson", "Outils et matériaux de cette leçon", "أدوات هذا الدرس ومواده"),
     warning: m("Safety", "Sécurité", "السلامة"),
     said: m("Said in the recording", "Dit dans l'enregistrement", "قيل في التسجيل"),

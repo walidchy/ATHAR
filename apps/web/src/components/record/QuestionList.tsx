@@ -14,11 +14,15 @@ import { expectedAnswer, said, type Recording } from "@/lib/contribute";
 export function QuestionList({
   recording,
   readOnly,
+  lead,
   onChanged,
   onConflict,
 }: {
-  recording: Recording;
+  /** a reviewer reads the same list from the lesson itself: only these two are needed */
+  recording: Pick<Recording, "id" | "questions">;
   readOnly: boolean;
+  /** where the questions come from, when it is not the steps of a recording */
+  lead?: string;
   /** the list changed and nothing else did: the corrections in progress on the page are kept */
   onChanged: (next: Recording) => void;
   onConflict: () => void;
@@ -55,7 +59,7 @@ export function QuestionList({
         {t("record.bench.questions.title")}
       </h2>
       <p className="mt-2 max-w-[62ch] text-muted">
-        {t("record.bench.questions.lead")}
+        {lead ?? t("record.bench.questions.lead")}
         {!readOnly && questions.length > 0 && <> {t("record.bench.questions.prune")}</>}
       </p>
       {questions.length === 0 ? (
