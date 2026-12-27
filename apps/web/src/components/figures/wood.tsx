@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useId, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Button } from "@/components/Button";
 import { useT } from "@/i18n/client";
 import { number } from "@/lib/format";
@@ -109,12 +109,11 @@ const THICK = 24,
 export function Tenon() {
   const { t, locale } = useT();
   const [pins, setPins] = useState<[number, number]>([5, 15]);
-  const svg = useRef<SVGSVGElement>(null);
   const cut = tenon(THICK, pins[0], pins[1]);
   const [first, second] = [Math.min(...pins), Math.max(...pins)];
   const mm = (value: number) => number(value, locale, 1);
   const move = (event: ReactPointerEvent<SVGElement>) => {
-    const [x] = at(svg.current, event);
+    const [x] = at(event);
     // both drawings share the gauge: read the position on whichever was touched
     const value = Math.min(THICK, Math.max(0, Math.round((((x - 20) % 160) / MM) * 2) / 2));
     setPins(Math.abs(value - pins[0]) <= Math.abs(value - pins[1]) ? [value, pins[1]] : [pins[0], value]);
@@ -153,7 +152,6 @@ export function Tenon() {
     <Shell
       stage={
         <svg
-          ref={svg}
           viewBox="0 0 320 180"
           role="img"
           aria-label={t("figure.tenon.aria", { n: mm(cut.tongue) })}
@@ -220,12 +218,11 @@ const SCALE = 0.56,
 export function Diagonals() {
   const { t, locale } = useT();
   const [push, setPush] = useState(34);
-  const svg = useRef<SVGSVGElement>(null);
   const frame = leaning(400, 300, push);
   const [a, b, c, d] = frame.corners.map(([x, y]) => [px(LEFT + x * SCALE), px(FLOOR - y * SCALE)] as const);
   const mm = (value: number) => number(value, locale, 1);
   const move = (event: ReactPointerEvent<SVGElement>) => {
-    const [x] = at(svg.current, event);
+    const [x] = at(event);
     const next = Math.min(60, Math.max(-60, Math.round((x - LEFT) / SCALE)));
     setPush(Math.abs(next) <= 2 ? 0 : next);
   };
@@ -237,7 +234,6 @@ export function Diagonals() {
     <Shell
       stage={
         <svg
-          ref={svg}
           viewBox="0 0 320 210"
           role="img"
           aria-label={t("figure.diagonals.aria", { n: push })}

@@ -36,10 +36,11 @@ export const ltr = (text: string | number) => `\u2066${text}\u2069`;
 export const path = (points: readonly Point[], flip = true) =>
   points.map(([x, y]) => `${x.toFixed(2)},${(flip ? -y : y).toFixed(2)}`).join(" ");
 
-/** Where a pointer is, in the units of the drawing. */
-export function at(svg: SVGSVGElement | null, event: { clientX: number; clientY: number }): Point {
-  const matrix = svg?.getScreenCTM();
-  if (!svg || !matrix) return [0, 0];
+/** Where a pointer is, in the units of the drawing it moves over. */
+export function at(event: ReactPointerEvent<SVGElement>): Point {
+  const drawing = event.currentTarget.ownerSVGElement ?? (event.currentTarget as unknown as SVGSVGElement);
+  const matrix = drawing.getScreenCTM();
+  if (!matrix) return [0, 0];
   const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
   return [point.x, point.y];
 }

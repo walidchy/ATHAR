@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useId, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/Button";
 import { useT } from "@/i18n/client";
@@ -32,13 +32,12 @@ const polar = (radius: number, degrees: number): Point => [
 export function Khatam() {
   const { t, locale } = useT();
   const [turn, setTurn] = useState(20);
-  const svg = useRef<SVGSVGElement>(null);
   const star = twoSquares(turn);
   const single = turn === 0 || turn === 90;
   const mm = (value: number) => number(value, locale, 1);
 
   const move = (event: ReactPointerEvent<SVGElement>) => {
-    const [x, y] = at(svg.current, event);
+    const [x, y] = at(event);
     let angle = Math.atan2(-y, x) / RAD - 45;
     if (angle <= -135) angle += 360;
     const next = Math.min(90, Math.max(0, angle));
@@ -51,7 +50,6 @@ export function Khatam() {
     <Shell
       stage={
         <svg
-          ref={svg}
           viewBox="-115 -115 230 230"
           role="img"
           aria-label={t("figure.khatam.aria", { n: turn })}
@@ -277,11 +275,9 @@ export function Vertex() {
   const [laid, setLaid] = useState<number[]>([225]);
   const hatch = useId();
   const { sum, left, state } = aroundPoint(laid);
-  let from = 0;
   const wedges = laid.map((corner, i) => {
-    const wedge = { corner, from, to: from + corner, i };
-    from += corner;
-    return wedge;
+    const from = laid.slice(0, i).reduce((turned, before) => turned + before, 0);
+    return { corner, from, to: from + corner, i };
   });
   return (
     <Shell
@@ -677,11 +673,10 @@ export function Cell() {
   const [columns, setColumns] = useState(2);
   const [rows, setRows] = useState(1);
   const [outlined, setOutlined] = useState(true);
-  const svg = useRef<SVGSVGElement>(null);
   const clip = useId();
   const stars = wallStars(columns, rows);
   const move = (event: ReactPointerEvent<SVGElement>) => {
-    const [x, y] = at(svg.current, event);
+    const [x, y] = at(event);
     setColumns(Math.min(MAX_C, Math.max(1, Math.ceil(x / SIZE))));
     // the wall is built from the floor up
     setRows(Math.min(MAX_R, Math.max(1, Math.ceil((MAX_R * SIZE - y) / SIZE))));
@@ -691,7 +686,6 @@ export function Cell() {
     <Shell
       stage={
         <svg
-          ref={svg}
           viewBox={`-1 -1 ${MAX_C * SIZE + 2} ${MAX_R * SIZE + 2}`}
           role="img"
           aria-label={t("figure.cell.aria", { a: columns, b: rows })}
