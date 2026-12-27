@@ -887,7 +887,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
               </button>
             </>
           ) : (
-            <p className="truncate text-xs text-muted">{t("studio.zellige.board")}</p>
+            <p className="min-w-0 truncate text-xs text-muted">{t("studio.zellige.board")}</p>
           )}
         </div>
       </div>
