@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Check, Download, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/Button";
@@ -492,6 +493,8 @@ function Devices({ initial }: { initial: SessionRow[] }) {
 
 function Data({ demo }: { demo: boolean }) {
   const { t } = useT();
+  const router = useRouter();
+  const { signOut } = useAuth();
   const toast = useToast();
   const say = useProblem();
   const [busy, setBusy] = useState(false);
@@ -532,8 +535,10 @@ function Data({ demo }: { demo: boolean }) {
     setBusy(true);
     try {
       await api.del("/users/me", { password });
+      await signOut();
       toast(t("space.profile.data.gone"));
-      window.location.assign("/"); // the whole site is read again: nobody is signed in any more
+      router.push("/");
+      router.refresh();
     } catch (error) {
       const status = error instanceof ApiError ? error.status : 0;
       if (status === 400) blame(t("space.profile.data.wrong"));
