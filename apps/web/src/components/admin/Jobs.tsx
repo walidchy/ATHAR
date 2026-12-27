@@ -141,10 +141,8 @@ export function Jobs({ initial }: { initial: JobRow[] }) {
                 </div>
               )}
 
-              <details className="mt-3 max-w-[34rem] text-sm" open={isLive(job) || undefined}>
-                <summary className="cursor-pointer py-0.5 font-semibold text-muted hover:text-fg">
-                  {t("admin.jobs.showStages")}
-                </summary>
+              <details className="fold mt-3 max-w-[34rem] text-sm" open={isLive(job) || undefined}>
+                <summary>{t("admin.jobs.showStages")}</summary>
                 <Stages job={job} />
               </details>
 

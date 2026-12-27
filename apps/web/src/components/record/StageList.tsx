@@ -58,8 +58,8 @@ export function StageList({ job, children }: { job: Job; children?: ReactNode })
 
   if (job.status === "completed")
     return (
-      <details className="text-sm">
-        <summary className="cursor-pointer font-semibold text-muted hover:text-fg">{title}</summary>
+      <details className="fold text-sm">
+        <summary>{title}</summary>
         {stages}
       </details>
     );

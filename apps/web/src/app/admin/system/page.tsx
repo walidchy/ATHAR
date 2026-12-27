@@ -218,10 +218,8 @@ export default async function AdminSystemPage() {
                       {mail.error && <span className="break-words">{code(mail.error)}</span>}
                     </p>
                     {mail.body !== null && (
-                      <details className="mt-2 text-sm">
-                        <summary className="cursor-pointer py-0.5 font-semibold text-muted hover:text-fg">
-                          {t("admin.system.mail.read")}
-                        </summary>
+                      <details className="fold mt-2 text-sm">
+                        <summary>{t("admin.system.mail.read")}</summary>
                         <p dir="auto" className="mt-2 max-w-[68ch] whitespace-pre-wrap break-words">
                           {mail.body}
                         </p>
