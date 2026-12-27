@@ -23,6 +23,7 @@ import {
 import { Star } from "@/components/Logo";
 import { useToast } from "@/components/Providers";
 import { Sign } from "@/components/Sign";
+import { StarMark } from "@/components/space/StarMark";
 import { Bar, EnvScope } from "@/components/ui";
 import { Waiting } from "@/components/Waiting";
 import { useT } from "@/i18n/client";
@@ -317,7 +318,7 @@ export function Studio({
     level: c.level,
     minutes: c.minutes ?? 0,
     passed: Boolean(sessions[c.id]?.passed),
-    best: sessions[c.id]?.best_score,
+    tried: Boolean(sessions[c.id]?.attempts),
   }));
 
   const body = (
@@ -413,25 +414,24 @@ export function Studio({
                     type="button"
                     onClick={() => open(item.challenge)}
                     aria-current={on ? "step" : undefined}
+                    aria-label={wide ? undefined : `${i + 1}. ${item.label}`}
                     title={item.label}
                     className={cx(
                       "flex w-full items-start gap-2.5 border-b border-line px-3 py-2.5 text-start transition-colors",
-                      on ? "bg-raise" : "hover:bg-raise",
+                      on ? "bg-raise" : "hover:bg-raise/60",
                     )}
-                    style={on ? { boxShadow: "inset 3px 0 0 var(--env-accent)" } : undefined}
                   >
-                    <span
-                      className={cx(
-                        "mt-0.5 grid h-6 w-6 shrink-0 place-items-center text-xs font-bold",
-                        item.passed ? "bg-env text-ivory" : "border border-line text-muted",
+                    <span className="flex shrink-0 flex-col items-center gap-0.5">
+                      <StarMark state={item.passed ? "laid" : item.tried ? "begun" : "pencil"} size={24} />
+                      {!wide && (
+                        <span className={cx("text-xs tabular-nums", on ? "font-semibold" : "text-muted")}>{i + 1}</span>
                       )}
-                    >
-                      {item.passed ? <Check size={13} aria-label={t("studio.passedBefore")} /> : i + 1}
                     </span>
                     {wide && (
                       <span className="min-w-0">
                         <span className={cx("block text-sm leading-snug", on && "font-semibold")}>{item.label}</span>
                         <span className="flex flex-wrap gap-x-2.5 text-xs text-muted">
+                          {item.passed && <span className="font-semibold text-fg">{t("studio.passedBefore")}</span>}
                           <span>{tx(`difficulty.${item.level}`, item.level)}</span>
                           {item.minutes ? <span>{t("unit.min", { n: item.minutes })}</span> : null}
                         </span>
@@ -449,12 +449,12 @@ export function Studio({
                     type="button"
                     onClick={() => open(p.challenge, p.slug)}
                     aria-current={on ? "step" : undefined}
+                    aria-label={wide ? undefined : `${t("studio.project")}: ${p.title}`}
                     title={p.title}
                     className={cx(
                       "flex w-full items-start gap-2.5 border-b border-line px-3 py-2.5 text-start transition-colors",
-                      on ? "bg-raise" : "hover:bg-raise",
+                      on ? "bg-raise" : "hover:bg-raise/60",
                     )}
-                    style={on ? { boxShadow: "inset 3px 0 0 var(--env-accent2)" } : undefined}
                   >
                     <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center text-envtext">
                       <Package size={15} aria-hidden="true" />
@@ -567,15 +567,8 @@ export function Studio({
                     const proved = Boolean(line?.ok);
                     return (
                       <li key={step.criterion + i} className="flex gap-3">
-                        <span
-                          className={cx(
-                            "mt-0.5 grid h-6 w-6 shrink-0 place-items-center text-xs font-bold",
-                            proved ? "bg-env text-ivory" : "border border-line text-muted",
-                          )}
-                        >
-                          {proved ? <Check size={13} aria-label={t("studio.stepProved")} /> : i + 1}
-                        </span>
-                        {!proved && <span className="sr-only">{t("studio.stepOpen")}:</span>}
+                        <StarMark state={proved ? "laid" : "pencil"} size={22} />
+                        <span className="sr-only">{t(proved ? "studio.stepProved" : "studio.stepOpen")}:</span>
                         <span>
                           <span className="block text-sm font-semibold">{step.title}</span>
                           <span className="block text-sm text-muted">{step.body}</span>
