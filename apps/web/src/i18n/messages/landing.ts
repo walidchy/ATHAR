@@ -73,11 +73,11 @@ export const landing = {
       "La parole devient texte, le film est découpé en gestes, outils et matières sont reconnus. Tout cela reste un brouillon.",
       "يصير الكلام نصاً ويُقسَّم الفيلم إلى حركات ويُتعرَّف على الأدوات والمواد. وكل ذلك مسودة.",
     ),
-    s3t: m("A person checks", "Une personne vérifie", "إنسان يتحقق"),
+    s3t: m("Two people check", "Deux personnes vérifient", "شخصان يتحققان"),
     s3b: m(
-      "A reviewer corrects the transcript and the steps, and answers four questions by hand: accuracy, safety, sources, respect.",
-      "Un relecteur corrige la transcription et les étapes, et répond lui-même à quatre questions : exactitude, sécurité, sources, respect.",
-      "مراجع يصحّح النص والخطوات ويجيب بنفسه عن أربعة أسئلة: الدقة والسلامة والمصادر والاحترام.",
+      "The practitioner corrects the words and the steps. Then a reviewer answers four questions by hand: accuracy, safety, sources, respect.",
+      "Le praticien corrige les paroles et les étapes. Puis un relecteur répond lui-même à quatre questions : exactitude, sécurité, sources, respect.",
+      "يصحّح الحِرفيّ الكلام والخطوات. ثم يجيب مراجع بنفسه عن أربعة أسئلة: الدقة والسلامة والمصادر والاحترام.",
     ),
     s4t: m("You learn, then you try", "Vous apprenez, puis vous essayez", "تتعلّم ثم تجرّب"),
     s4b: m(
