@@ -1,29 +1,49 @@
-# Source Rights, Security & Privacy Policy
+# Rights and privacy
 
-## 1. Source Rights States
+What ATHAR allows itself to do with what people entrust to it. These are rules in the code, checked by its tests, not promises on a page.
 
-Every knowledge source in `sources` carries an explicit rights status enforced by backend policy:
+## The state of a source
 
-| Status | Embed/View | Transcript | AI Processing / RAG | Model Training |
-|---|---|---|---|---|
-| `EMBED_ONLY` | Yes | No | No | No |
-| `AUTHORIZED_TRANSCRIPT` | Yes | Yes | Retrieve only | No |
-| `AUTHORIZED_PROCESSING` | Yes | Yes | Yes | No |
-| `AUTHORIZED_TRAINING` | Yes | Yes | Yes | Yes (with review) |
-| `PUBLIC_DOMAIN` | Yes | Yes | Yes | Yes |
-| `REVIEW_REQUIRED` | Admin only | No | No | No |
-| `RESTRICTED` | No | No | No | No |
+Every source has one of seven states. The API reads it before it does anything (`RIGHTS` in `app/models/entities.py`).
 
-## 2. Moroccan Data Protection (Law 09-08) Awareness
+| State | Shown or played | Its words may be read | Its film or sound may be processed |
+|---|---|---|---|
+| `EMBED_ONLY` | In the player of the site that holds it | No | No |
+| `AUTHORIZED_TRANSCRIPT` | Yes | Yes | No |
+| `AUTHORIZED_PROCESSING` | Yes | Yes | Yes |
+| `AUTHORIZED_TRAINING` | Yes | Yes | Yes |
+| `PUBLIC_DOMAIN` | Yes | Yes | Yes |
+| `REVIEW_REQUIRED` | To administrators | No | No |
+| `RESTRICTED` | No | No | No |
 
-ATHAR collects only essential data for authentication, learning progress, and saved projects. Planned and implemented privacy controls include:
-- Transparent AI processing disclosures
-- Personal data export (`GET /api/v1/users/me/export`)
-- Account deletion (`DELETE /api/v1/users/me`)
-- Zero use of private learner or artisan data for model training without explicit opt-in consent
+ATHAR trains nothing. `AUTHORIZED_TRAINING` records that a person allowed it, so that nobody has to guess later, and it is never assumed.
 
-> Note: Legal compliance review by qualified counsel is required before public production launch.
+## Films published elsewhere
 
-## 3. Physical Safety Policy
+A film on YouTube is `EMBED_ONLY` and cannot be made anything else. It plays in YouTube's own player, which is loaded when somebody presses play and not before. ATHAR does not download it, does not read its captions and does not transcribe it. Its title and its length are asked for through the official Data API and forgotten after a month without an answer.
 
-ATHAR workshops simulate **geometry, planning, measurement, and simplified assembly only**. They do not simulate or certify hazardous power tool operation (table saws, routers, chisels under force) or structural load engineering.
+## What a practitioner hands down
+
+- They say who made the recording, that the people in it agree, and what they allow: preparing it, publishing it. Each is a separate box, and none is ticked in advance. The statement is stored with its date.
+- They see the words and the steps before anyone else, and correct them.
+- Nothing is published without a reviewer. The reviewer checks among other things that no home address and nobody who did not agree is shown.
+- They can withdraw the recording alone and at once. The files are deleted, the lesson goes offline, and the mentor can no longer quote it.
+
+## What is kept about a learner
+
+An address, a name, a password that cannot be read back, sessions, and what they did: lessons, answers, work on the benches, notes, questions to the mentor. There is no tracking and no advertising, and no page loads anything from another site until a film is played.
+
+From their profile a learner can:
+
+- download everything (`GET /api/v1/users/me/export`);
+- delete the account (`DELETE /api/v1/users/me`);
+- refuse that a language model reads their questions, where one is connected;
+- open a public page of their work, which is closed until they do.
+
+## Moroccan law 09-08
+
+The rules above were written with law 09-08 in mind. No lawyer has reviewed them, no declaration has been made to the CNDP, and ATHAR does not claim to comply. That has to happen before it is opened to the public.
+
+## What the benches do not teach
+
+They teach geometry, order, measures and planning. They do not teach how to hold a blade, and no result on a screen says that somebody can use one. Every verdict says so.
