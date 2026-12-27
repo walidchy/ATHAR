@@ -68,7 +68,7 @@ async function startAthar() {
     spawn(program, args, { cwd: here(cwd), env: { ...process.env, ...env }, stdio: ["ignore", "ignore", "inherit"] });
   const server = run(
     process.env.ATHAR_PYTHON ?? python ?? "python",
-    ["-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8010", "--log-level", "warning"],
+    ["-m", "app.cli", "serve", "--port", "8010", "--log-level", "warning"],
     "../../apps/api",
     {
       APP_ENV: "development",

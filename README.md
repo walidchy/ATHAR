@@ -59,7 +59,7 @@ Open http://localhost:3010. `Stop-ATHAR.bat` stops the two programs that were st
 On macOS and Linux the environment is in `.venv/bin`, and the two programs are started by hand:
 
 ```bash
-cd apps/api && ../../.venv/bin/python -m uvicorn app.main:app --port 8010
+cd apps/api && ../../.venv/bin/python -m app.cli serve
 cd apps/web && npm run dev          # in a second terminal
 ```
 

@@ -18,6 +18,8 @@ from pathlib import Path
 
 import uvicorn
 
+from app.cli import KEEP_ALIVE
+
 STILL = Path(__file__).resolve().parents[2] / "web" / "src" / "app" / "opengraph-image.jpg"
 
 
@@ -41,7 +43,7 @@ def main(port: int, site: str) -> None:
     from app.services import youtube  # only now: its settings are read from what was just set
 
     youtube.still = lambda video_id, size: STILL.read_bytes()
-    uvicorn.run("app.main:app", host="127.0.0.1", port=port, log_level="warning")
+    uvicorn.run("app.main:app", host="127.0.0.1", port=port, log_level="warning", timeout_keep_alive=KEEP_ALIVE)
 
 
 if __name__ == "__main__":

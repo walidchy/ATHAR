@@ -9,10 +9,19 @@ import sys
 
 from sqlalchemy import select
 
+#: Seconds a quiet connection stays open. The web app keeps its connections to the API for the next request, and never
+#: closes one itself. With the five seconds uvicorn gives, a request that left just as one was being closed was lost,
+#: and the visitor got an error.
+KEEP_ALIVE = 3600
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description="ATHAR operator commands")
     sub = parser.add_subparsers(dest="command", required=True)
+    serve = sub.add_parser("serve", help="start the API")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8010)
+    serve.add_argument("--log-level", default=None, help="critical | error | warning | info | debug")
     sub.add_parser("migrate", help="bring the database schema up to date")
     sub.add_parser("load-content", help="load the content/ folder (crafts, lessons, workshops)")
     sub.add_parser("reindex", help="rebuild the search index and the knowledge graphs")
@@ -24,6 +33,13 @@ def main() -> int:
     admin.add_argument("email")
     admin.add_argument("--name", default="Administrator")
     args = parser.parse_args()
+
+    if args.command == "serve":
+        import uvicorn
+
+        listen = {"host": args.host, "port": args.port, "log_level": args.log_level}
+        uvicorn.run("app.main:app", **listen, timeout_keep_alive=KEEP_ALIVE)
+        return 0
 
     from app.core.config import get_settings
     from app.core.database import SessionLocal, migrate

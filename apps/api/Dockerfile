@@ -22,4 +22,4 @@ EXPOSE 8010
 HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=12 \
     CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/api/v1/health', timeout=3)"]
 # One process: the job worker and the rate limiter live inside it.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8010"]
+CMD ["python", "-m", "app.cli", "serve", "--host", "0.0.0.0"]

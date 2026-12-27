@@ -130,7 +130,7 @@ function Start-Athar {
         }
     }
 
-    $api = Start-Window "ATHAR API" "`"$python`" -m uvicorn app.main:app --host 127.0.0.1 --port $apiPort" $apiFolder
+    $api = Start-Window "ATHAR API" "`"$python`" -m app.cli serve --port $apiPort" $apiFolder
     $web = Start-Window "ATHAR web" "npm run dev" $webFolder
     @{
         api = @{ pid = $api.Id; started = $api.StartTime.ToFileTimeUtc() }
