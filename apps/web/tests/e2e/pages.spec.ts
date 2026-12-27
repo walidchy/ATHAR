@@ -83,6 +83,22 @@ test("a link to a page introduces that page", async ({ page, request }) => {
   }
 });
 
+test("the name of a craft stands over its star", async ({ page }) => {
+  await page.goto("/");
+  const wall = page.locator("main canvas");
+  await expect(wall.or(page.getByRole("list", { name: "The crafts on the wall" })).first()).toBeAttached();
+  test.skip(!(await wall.isVisible()), "nothing draws in 3D here: the stars are plain links");
+  const box = (await wall.boundingBox())!;
+  const name = page.locator("canvas + a");
+  // somewhere on this line the pointer meets a star
+  const y = box.y + box.height * 0.45;
+  let x = box.x + box.width * 0.45;
+  while (!(await name.isVisible()) && x < box.x + box.width) await page.mouse.move((x += 8), y);
+  const at = (await name.boundingBox())!;
+  expect(Math.abs(at.x + at.width / 2 - x), "it is centred on the star").toBeLessThan(40);
+  expect(Math.abs(at.y + at.height - y), "it stands just above the star").toBeLessThan(60);
+});
+
 test("the back button leads back to the page it left", async ({ page }) => {
   // the first four write their filters or their exercise in the address as they open
   for (const path of ["/crafts?q=zel", "/crafts", "/films", "/workshops/zellige", "/courses"]) {

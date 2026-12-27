@@ -284,8 +284,10 @@ main:focus-visible {
 /* A cut clips whatever is drawn outside it, the focus ring included, and the panel inside a cut
    link is painted over an outline drawn inward. So the ring is a frame laid on top: inside,
    clear of the cut, in the ivory the panel's text is set in. */
-a.cut {
-  position: relative;
+@layer components {
+  a.cut {
+    position: relative; /* unless it says where it stands, like the name over a star of the wall */
+  }
 }
 a.cut:focus-visible {
   outline: none;
