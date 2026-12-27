@@ -1,33 +1,43 @@
-# Contributing to ATHAR — أثر
+# Contributing
 
-Thank you for helping preserve human knowledge and empower future generations.
+Two kinds of help are welcome, and the first one matters more.
 
-## Ground Rules
+## If you know a craft, or somebody who does
 
-1. **No fake functionality**: Every button, chart, citation, and status must connect to real backend logic or clearly labeled development fixtures.
-2. **Respect copyright & cultural heritage**: Never submit unauthorized transcripts, scraped video content, or fabricated source URLs.
-3. **Safety first**: Do not allow AI or simulations to claim real-world competence or certify hazardous tool operation.
-4. **Conventional atomic commits**:
-   - `feat(scope): ...`
-   - `fix(scope): ...`
-   - `test(scope): ...`
-   - `docs(scope): ...`
+ATHAR has the tools and very few voices. A craft that is missing can be named from the page "Contribute", without an account. A recording can be sent from the same place: a film from a phone is enough. The person who made it says what may be done with it, corrects the words, and can take it back at any time.
 
-## Local Verification Before Opening a PR
+If a word is wrong, or a tradition is described the way an outsider would, open an issue. That is a bug.
+
+## If you write code
+
+[README.md](README.md#run-it) has what is needed to start. [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) says where things are and why.
+
+Rules that are not up for discussion in a pull request:
+
+1. Nothing pretends to work. A button does what it says, a number is counted from real data, a missing thing is shown as missing.
+2. No invented artisan, testimony, figure or source, even as an example. What is made up for a test or a demonstration says so where it is seen.
+3. Nothing is downloaded, transcribed or indexed without the right to do so.
+4. A verdict on a piece of work comes from an engine that can be read, not from a model.
+5. No screen says that somebody can do in a workshop what they did here.
+
+How the code is kept:
+
+- A rule of a bench is written in Python and in TypeScript, and a case is added to `content/simulations/golden`. Both test suites read it.
+- Every word a visitor reads exists in English, French and Arabic. A test finds the ones that do not.
+- Colours come from the tokens in `globals.css` or from `src/lib/paint.ts`. A test refuses the others.
+- Comments say why, not what.
+- A commit does one thing and leaves the project building. Its message says what changed for the person who uses it, and why.
+
+Before a pull request:
 
 ```powershell
-# Backend tests
-.\.venv\Scripts\python.exe -m pytest apps\api\tests -v
-
-# Frontend typecheck & build
-Set-Location apps\web
-npm run typecheck
+cd apps\web
+npm run check
 npm run build
+npm run e2e
+
+cd ..\api
+..\..\.venv\Scripts\python -m ruff check --config pyproject.toml . ..\..\tools ..\..\video\sound
+..\..\.venv\Scripts\python -m ruff format --check --config pyproject.toml . ..\..\tools ..\..\video\sound
+..\..\.venv\Scripts\python -m pytest
 ```
-
-## Architecture Principles
-
-- Keep the backend modular (domain boundaries inside `apps/api/app`).
-- Keep simulation logic deterministic and separate from React rendering.
-- Validate every external input with Pydantic (backend) and TypeScript/Zod (frontend).
-- Enforce authorization on every protected backend route.

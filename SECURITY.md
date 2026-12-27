@@ -1,17 +1,38 @@
-# Security Policy — ATHAR
+# Security
 
-## Reporting a Vulnerability
+## Telling us about a problem
 
-Please report security vulnerabilities responsibly by emailing **chyboubwalid@gmail.com** with a clear description and reproduction steps. Do not open public issues for active security vulnerabilities.
+Write to **chyboubwalid@gmail.com** with what you found and how to see it again. Please do not open a public issue for something that can still be used against people.
 
-## Implemented Controls
+ATHAR is developed by one person and is not hosted anywhere yet. The version that receives fixes is the one on `main`.
 
-- **Password hashing**: `hashlib.scrypt` with per-user cryptographically random salts (and optional `argon2-cffi` when installed) with constant-time verification.
-- **Sessions**: Cryptographically random opaque tokens stored hashed (SHA-256) in the database and delivered via `HttpOnly`, `SameSite=Lax` (and `Secure` in production) cookies.
-- **Authorization**: Server-side RBAC enforcement on all protected routes (`learner`, `reviewer`, `artisan`, `admin`).
-- **SSRF Protection**: Source registration validates URL schemes (`https`/`http` only), blocks localhost, link-local, RFC1918 private IPs, and unsafe redirects.
-- **Prompt Injection Defense**: External transcripts and user-provided documents are strictly delimited as untrusted data and never executed as system instructions or code.
-- **Simulation Safety**: Deterministic rule engines validate all workshop actions; zero `eval` or AI-generated code execution.
-- **Security Headers**: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and strict `Content-Security-Policy` headers on API responses.
-- **Rate Limiting**: In-memory sliding window rate limiter for auth and AI Tutor endpoints (Redis-backed when configured for multi-instance deployment).
-- **Audit Logging**: Authentication events, role changes, source rights updates, course publications, and admin operations are logged to `audit_logs`.
+## What is in place
+
+**Accounts.** Passwords are hashed with Argon2id (46 MiB, two passes). The answer to a wrong password takes the same time whether the account exists or not. The session is an opaque cookie, `HttpOnly` and `SameSite=Lax`, and `Secure` in production; the database keeps an HMAC of it, which cannot be replayed. A person sees the devices that are signed in and can end each one. Changing or resetting a password ends the others.
+
+**Who may do what.** Every route that needs it checks the role on the server: learner, artisan, reviewer, administrator. Somebody else's recording answers 404, not 403.
+
+**Requests from other sites.** A request that changes something is refused when it comes from an origin that is not on the list. Bodies are limited to 256 kB, except for the pieces of an upload.
+
+**Files.** An uploaded file is opened to find out what it is; its name and its declared type are not trusted. It is stored under a name the server chooses. ffmpeg is started with a list of arguments, never through a shell, and only on those files.
+
+**Links.** The address of a source is checked and shown. The server never fetches it.
+
+**Pages.** A content security policy allows nothing from other sites, except YouTube's player in its own frame once a film is played. No page can be framed.
+
+**Too many attempts.** Signing in, creating an account, resetting a password, sending mail, uploads, contributions, the mentor and the benches each have a limit, by address or by account.
+
+**Words from outside.** A transcript or a question is data. A language model, when there is one, receives numbered passages; its answer is checked against them, and nothing it writes is run. The benches run no code that comes from anywhere but this repository.
+
+**Production.** The API refuses to start with the built-in secret, an insecure cookie or the demonstration accounts.
+
+**A trace.** Signing in, changes of role, rights, publications and what administrators do are written to a log that the application cannot edit.
+
+**Dependencies.** Every push runs `npm audit` and `pip-audit`.
+
+## What is known to be missing
+
+- The policy of the pages allows inline scripts, which Next.js needs to start a page. Without them it would need a nonce on every request.
+- The limits are counted inside one process. A second copy of the API would count apart.
+- There is no second factor for reviewers and administrators.
+- Uploads are not scanned for viruses. They are only read by the media tools and played back as a new file.
