@@ -33,21 +33,33 @@ def test_three_studios_are_open(visitor):
         "level": "beginner",
         "minutes": 3,
         "passed": False,
+        "attempts": 0,
+        "best_score": None,
     }
 
 
-def test_the_list_of_studios_marks_what_a_learner_passed(visitor):
+def test_the_list_of_studios_tells_what_a_learner_tried_and_passed(visitor):
     client, _ = new_account()
     good = next(c for c in GOLDEN["loom"] if c["challenge"] == "plain-weave" and c["passed"])
     bad = next(c for c in GOLDEN["loom"] if c["challenge"] == "twill" and not c["passed"])
     for case in (good, bad):
         client.post(f"{API}/workshops/loom/validate", json={"challenge_id": case["challenge"], "state": case["state"]})
+    draft = {"picks": [{"t": 0, "y": "indigo"}]}
+    client.put(f"{API}/workshops/loom/draft", json={"challenge_id": "free", "state": draft})
 
-    def passed(who) -> list[str]:
-        return [c["id"] for s in who.get(f"{API}/workshops").json() for c in s["challenges"] if c["passed"]]
+    def known(who) -> dict[str, tuple]:
+        """The exercises that carry anything of the learner."""
+        rows = [c for s in who.get(f"{API}/workshops").json() for c in s["challenges"]]
+        told = {c["id"]: (c["passed"], c["attempts"], c["best_score"]) for c in rows}
+        return {name: values for name, values in told.items() if values != (False, 0, None)}
 
-    assert passed(client) == ["plain-weave"], "tried is not passed"
-    assert passed(visitor) == [] and passed(new_account()[0]) == [], "nobody sees somebody else's work"
+    # tried is not passed, and a draft that was never checked has no score, not a score of nothing
+    assert known(client) == {"plain-weave": (True, 1, 100), "twill": (False, 1, round(bad["score"]))}
+    assert known(visitor) == {} and known(new_account()[0]) == {}, "nobody sees somebody else's work"
+    world = client.get(f"{API}/crafts/hand-weaving/world").json()
+    here = next(s for s in client.get(f"{API}/workshops").json() if s["slug"] == "loom")
+    kept = ("id", "title", "level", "minutes", "passed", "attempts", "best_score")
+    assert [{k: c[k] for k in kept} for c in world["workshops"][0]["challenges"]] == here["challenges"]
 
 
 def test_the_loom_shows_the_cloth_to_weave_not_the_treadles(visitor):

@@ -96,6 +96,21 @@ class Standing:
         return bool(row and row.passed)
 
 
+def exercise_card(bench: str, exercise: dict[str, Any], standing: Standing, lang: Lang) -> dict[str, Any]:
+    """An exercise in the list of its bench. Until it is tried there is no score to show."""
+    session = standing.sessions.get((bench, exercise["id"]))
+    tried = bool(session and session.attempts)
+    return {
+        "id": exercise["id"],
+        "title": pick(exercise.get("title"), lang) or exercise["id"],
+        "level": exercise.get("level", "beginner"),
+        "minutes": exercise.get("minutes", 0),
+        "passed": bool(session and session.passed),
+        "best_score": round(session.best_score) if session and tried else None,
+        "attempts": session.attempts if session else 0,
+    }
+
+
 def _lessons(db: Session) -> dict[tuple[str, str], dict[str, Any]]:
     return {
         (c.slug, each["slug"]): each
@@ -171,18 +186,10 @@ def world(db: Session, craft: Craft, lang: Lang, user: User | None) -> dict[str,
     for sim, card in zip(library.published_benches(db, craft.id), base["workshops"], strict=True):
         rows = []
         for c in registry.definition(sim)["challenges"]:
-            session = standing.sessions.get((sim.slug, c["id"]))
             lesson = taught_by.get((sim.slug, c["id"]))
             rows.append(
-                {
-                    "id": c["id"],
-                    "title": pick(c.get("title"), lang) or c["id"],
-                    "story": pick(c.get("story"), lang),
-                    "level": c.get("level", "beginner"),
-                    "minutes": c.get("minutes", 0),
-                    "passed": bool(session and session.passed),
-                    "best_score": session.best_score if session else None,
-                    "attempts": session.attempts if session else 0,
+                exercise_card(sim.slug, c, standing, lang)
+                | {
                     "lesson": {
                         "title": pick(lesson[1]["title"], lang),
                         "href": f"/learn/{lesson[0]}/{lesson[1]['slug']}",
