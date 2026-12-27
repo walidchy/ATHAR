@@ -138,7 +138,7 @@ export function FilmWall({
   return (
     <>
       <div className="wrap pb-8 pt-10 lg:pt-14">
-        <h1 className="text-[clamp(2rem,4vw,3.2rem)]">{t("films.title")}</h1>
+        <h1 className="title-page">{t("films.title")}</h1>
         <p className="mt-4 max-w-[62ch] text-lg text-muted">{t("films.lead", { n: total })}</p>
         <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
           <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("films.family")}>

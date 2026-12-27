@@ -137,7 +137,7 @@ export function MentorDesk({
 
       <aside className="min-w-0 space-y-10">
         <section aria-labelledby="earlier-title">
-          <h2 id="earlier-title" className="text-[1.5rem]">
+          <h2 id="earlier-title" className="text-2xl">
             {t("space.mentor.earlier")}
           </h2>
           {talks === null ? (
@@ -236,7 +236,7 @@ export function MentorDesk({
         </section>
 
         <section aria-labelledby="how-title">
-          <h2 id="how-title" className="text-[1.5rem]">
+          <h2 id="how-title" className="text-2xl">
             {t("space.mentor.how.title")}
           </h2>
           <div className="mt-3 space-y-3 text-[0.95rem] text-muted">

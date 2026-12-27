@@ -88,7 +88,7 @@ export default async function DashboardPage() {
     <Words of={["space"]}>
       <div className="wrap pb-16 pt-10 lg:pt-12">
         <header>
-          <h1 className="text-[2.5rem]">{t("space.board.title")}</h1>
+          <h1 className="title-page">{t("space.board.title")}</h1>
           <p className="mt-3 text-lg">{lead}</p>
           <p className="mt-1 max-w-[72ch] text-muted">
             {t("space.board.rule")} {t("space.board.grows")}

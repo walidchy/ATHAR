@@ -25,7 +25,7 @@ export default async function ProfilePage() {
     <Words of={["space", "auth"]}>
       <div className="wrap pb-16 pt-10 lg:pt-12">
         <header className="pb-8">
-          <h1 className="text-[2.5rem]">{t("nav.profile")}</h1>
+          <h1 className="title-page">{t("nav.profile")}</h1>
           <p className="mt-3 max-w-[60ch] text-lg text-muted">{t("space.profile.lead")}</p>
         </header>
         <ProfileSpace initial={profile.data} sessions={sessions ?? []} mail={door?.mail ?? false} />

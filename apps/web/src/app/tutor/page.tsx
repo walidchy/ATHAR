@@ -33,7 +33,7 @@ export default async function TutorPage({ searchParams }: { searchParams: Promis
     <Words of={["space", "learn"]}>
       <div className="wrap pb-16 pt-10 lg:pt-12">
         <header className="pb-8">
-          <h1 className="text-[2.5rem]">{t("nav.tutor")}</h1>
+          <h1 className="title-page">{t("nav.tutor")}</h1>
           <p className="mt-3 max-w-[60ch] text-lg text-muted">{t("space.mentor.lead")}</p>
         </header>
         <MentorDesk
