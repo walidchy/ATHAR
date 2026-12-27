@@ -6,6 +6,9 @@ import type { User } from "@/lib/types";
 const API = (process.env.ATHAR_API_URL ?? "http://127.0.0.1:8010").replace(/\/$/, "");
 const SESSION = process.env.SESSION_COOKIE_NAME ?? "athar_session";
 
+/** The public address of this install, for what has to name it in full: the sitemap, a shared link. */
+export const SITE = (process.env.ATHAR_SITE_URL ?? "http://localhost:3010").replace(/\/$/, "");
+
 export async function getLocale(): Promise<Locale> {
   const chosen = (await cookies()).get("athar_locale")?.value;
   if (chosen && (LOCALES as readonly string[]).includes(chosen)) return chosen as Locale;
