@@ -49,32 +49,56 @@ async function answer(response: Response): Promise<UploadState> {
   throw new Refused(response.status, typeof detail === "string" ? detail : (detail?.message ?? ""));
 }
 
-/** The carrier of a browser. `send` is `fetch`; the session cookie travels with every piece. */
-export function carrierOver(send: typeof fetch): Carrier {
+/**
+ * The carrier of a browser. `send` is `fetch`; the session cookie travels with every piece.
+ * A line that went quiet never answers, so a piece is given up after `patience` milliseconds
+ * and counted as lost, like any other failure of the network.
+ */
+export function carrierOver(send: typeof fetch, patience = 90_000): Carrier {
+  const within = async (
+    ms: number,
+    outer: AbortSignal | undefined,
+    ask: (signal: AbortSignal) => Promise<Response>,
+  ) => {
+    const control = new AbortController();
+    const stop = () => control.abort();
+    outer?.addEventListener("abort", stop);
+    const timer = setTimeout(stop, ms);
+    try {
+      return await answer(await ask(control.signal));
+    } finally {
+      clearTimeout(timer);
+      outer?.removeEventListener("abort", stop);
+    }
+  };
   return {
-    async put(id, offset, piece, signal) {
-      return answer(
-        await send(`/api/v1/uploads/${id}?offset=${offset}`, {
+    put: (id, offset, piece, signal) =>
+      within(patience, signal, (quiet) =>
+        send(`/api/v1/uploads/${id}?offset=${offset}`, {
           method: "PUT",
           credentials: "same-origin",
           headers: { "content-type": "application/octet-stream" },
           body: piece,
-          signal,
+          signal: quiet,
         }),
-      );
-    },
-    async state(id) {
-      return answer(await send(`/api/v1/uploads/${id}`, { credentials: "same-origin" }));
-    },
+      ),
+    state: (id) =>
+      within(Math.min(patience, 15_000), undefined, (quiet) =>
+        send(`/api/v1/uploads/${id}`, { credentials: "same-origin", signal: quiet }),
+      ),
     wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   };
 }
 
-const PIECE = 4 * 1024 * 1024;
+/** What is sent at once on a line that works: small enough for the progress to move and for a loss to cost little. */
+const PIECE = 1024 * 1024;
+/** Each failure halves the piece, down to this: a weak line gets pieces it can carry before it is given up. */
+const SMALLEST = 64 * 1024;
 
 /**
  * Sends what the server does not hold yet, one piece at a time, and answers the final state.
- * A dropped connection is retried `tries` times in a row, each time after asking the server where it is.
+ * A dropped connection is retried `tries` times in a row, each time with a smaller piece and
+ * after asking the server where it is.
  */
 export async function sendInPieces(
   file: Blob,
@@ -86,7 +110,7 @@ export async function sendInPieces(
 ): Promise<UploadState> {
   let state = start;
   let failures = 0;
-  const piece = start.chunk_bytes ?? PIECE;
+  let piece = Math.min(start.chunk_bytes ?? PIECE, PIECE);
   while (state.status === "open" && state.received_bytes < state.size_bytes) {
     if (signal?.aborted) throw new Stopped();
     const offset = state.received_bytes;
@@ -104,6 +128,7 @@ export async function sendInPieces(
       }
       failures += 1;
       if (failures > tries) throw error;
+      piece = Math.max(Math.min(piece, SMALLEST), Math.floor(piece / 2));
       await carrier.wait(500 * 2 ** (failures - 1));
       try {
         state = { ...state, ...(await carrier.state(state.id)) };

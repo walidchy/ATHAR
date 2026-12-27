@@ -187,6 +187,39 @@ describe("the size of a file", () => {
   });
 });
 
+describe("the size of a piece", () => {
+  const MB = 1024 * 1024;
+
+  it("is one megabyte on a line that works, whatever larger piece the server would take", async () => {
+    const { carrier, calls } = server(3 * MB);
+    await sendInPieces(film(3 * MB), open(3 * MB, 0, 4 * MB), carrier);
+    expect(calls).toEqual([`put 0+${MB}`, `put ${MB}+${MB}`, `put ${2 * MB}+${MB}`]);
+  });
+
+  it("is halved by every failure, down to what a weak line can carry", async () => {
+    const { carrier, calls, fail } = server(2 * MB);
+    let failures = 3;
+    fail(() => {
+      if (failures-- > 0) throw new Error("dropped");
+    });
+    await sendInPieces(film(2 * MB), open(2 * MB, 0, 4 * MB), carrier);
+    const sizes = calls.filter((call) => call.startsWith("put")).map((call) => Number(call.split("+")[1]));
+    expect(sizes.slice(0, 4)).toEqual([MB, MB / 2, MB / 4, MB / 8]);
+    expect(Math.min(...sizes.slice(0, -1))).toBe(MB / 8);
+  });
+
+  it("never goes under 64 KB", async () => {
+    const { carrier, calls, fail } = server(MB);
+    let failures = 4;
+    fail(() => {
+      if (failures-- > 0) throw new Error("dropped");
+    });
+    await sendInPieces(film(MB), open(MB, 0, 100 * 1024), carrier);
+    const sizes = calls.filter((call) => call.startsWith("put")).map((call) => Number(call.split("+")[1]));
+    expect(sizes.slice(0, 5)).toEqual([102400, 65536, 65536, 65536, 65536]);
+  });
+});
+
 describe("the carrier of a browser", () => {
   const reply = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -232,6 +265,26 @@ describe("the carrier of a browser", () => {
     expect(error).toBeInstanceOf(Error);
     expect(error).not.toBeInstanceOf(Refused);
     expect(error).not.toBeInstanceOf(Behind);
+  });
+
+  it("gives up a piece on a line that went quiet, and counts it as lost", async () => {
+    // a request that is only ever ended by being called off, as on a phone that left coverage
+    const quiet: typeof fetch = (_url, init) =>
+      new Promise((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(new Error("called off"))));
+    const error = await carrierOver(quiet, 20)
+      .put("u1", 0, film(1))
+      .catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(Refused);
+  });
+
+  it("stops a piece at once when the person stops the upload", async () => {
+    const control = new AbortController();
+    const quiet: typeof fetch = (_url, init) =>
+      new Promise((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(new Error("called off"))));
+    const sent = carrierOver(quiet, 60_000).put("u1", 0, film(1), control.signal);
+    control.abort();
+    await expect(sent).rejects.toThrow("called off");
   });
 
   it("sends a whole file through a server that drops a piece once", async () => {
