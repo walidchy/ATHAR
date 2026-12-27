@@ -16,15 +16,18 @@ depends_on = None
 
 
 def upgrade() -> None:
-    with op.batch_alter_table("sources") as table:
-        table.add_column(sa.Column("about", sa.JSON(), nullable=False, server_default=sa.text("'{}'")))
-        table.add_column(sa.Column("subtitles", sa.String(length=16), nullable=False, server_default=""))
-        table.add_column(sa.Column("display_order", sa.Integer(), nullable=False, server_default="0"))
-        table.add_column(sa.Column("available", sa.Boolean(), nullable=False, server_default=sa.true()))
-        table.add_column(sa.Column("checked_at", sa.DateTime(timezone=True), nullable=True))
+    # Added in place, not through a batch: a batch rebuilds the table, and dropping the old copy takes
+    # along everything that points at a source.
+    for column in (
+        sa.Column("about", sa.JSON(), nullable=False, server_default=sa.text("'{}'")),
+        sa.Column("subtitles", sa.String(length=16), nullable=False, server_default=""),
+        sa.Column("display_order", sa.Integer(), nullable=False, server_default="0"),
+        sa.Column("available", sa.Boolean(), nullable=False, server_default=sa.true()),
+        sa.Column("checked_at", sa.DateTime(timezone=True), nullable=True),
+    ):
+        op.add_column("sources", column)
 
 
 def downgrade() -> None:
-    with op.batch_alter_table("sources") as table:
-        for column in ("checked_at", "available", "display_order", "subtitles", "about"):
-            table.drop_column(column)
+    for column in ("checked_at", "available", "display_order", "subtitles", "about"):
+        op.drop_column("sources", column)
