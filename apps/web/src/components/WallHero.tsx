@@ -238,16 +238,18 @@ export function WallHero({ crafts }: { crafts: WallCraft[] }) {
         <Link
           href={tip.craft ? `/crafts/${tip.craft.slug}` : "/contribute"}
           tabIndex={-1}
-          className="cut cut-sm absolute z-10 max-w-60 -translate-x-1/2 -translate-y-full bg-char px-3 py-2 text-sm text-ivory shadow-xl"
+          className="cut cut-sm absolute z-10 max-w-60 -translate-x-1/2 -translate-y-full bg-char px-3 py-2 text-sm text-ivory"
           style={{ left: tip.x, top: tip.y }}
         >
           {tip.craft ? (
             <>
               <span className="block font-semibold">{tip.craft.name}</span>
-              <span className="flex items-center gap-1.5 text-xs opacity-80">
-                <LevelStar level={tip.craft.level} size={12} onDark />
-                {t(`level.${tip.craft.level}`)}
-                {tip.craft.place ? ` · ${tip.craft.place}` : ""}
+              <span className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-ivory/80">
+                <span className="flex items-center gap-1.5">
+                  <LevelStar level={tip.craft.level} size={12} onDark />
+                  {t(`level.${tip.craft.level}`)}
+                </span>
+                {tip.craft.place && <span>{tip.craft.place}</span>}
               </span>
             </>
           ) : (

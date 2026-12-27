@@ -8,18 +8,13 @@ export const landing = {
       "المستقبل يُبنى على المعرفة الإنسانية.",
     ),
     body: m(
-      "ATHAR transforms real human expertise into intelligent learning experiences, interactive workshops, and practical skills for future generations.",
-      "ATHAR transforme le savoir-faire réel en expériences d'apprentissage intelligentes, en ateliers interactifs et en compétences pratiques pour les générations futures.",
-      "يحوّل أثر الخبرة الإنسانية الحقيقية إلى تجارب تعلّم ذكية وورشات تفاعلية ومهارات عملية للأجيال القادمة.",
+      "one:{n} Moroccan craft on the wall. Watch it at work, learn the rule behind the gesture, then try it yourself at the bench.|other:{n} Moroccan crafts on one wall. Watch them at work, learn the rule behind the gesture, then try it yourself at the bench.",
+      "one:{n} métier marocain sur le mur. Regardez-le à l'œuvre, comprenez la règle derrière le geste, puis essayez à l'établi.|other:{n} métiers marocains sur un même mur. Regardez-les à l'œuvre, comprenez la règle derrière le geste, puis essayez à l'établi.",
+      "one:حرفة مغربية واحدة على الجدار. شاهدها أثناء العمل، وافهم القاعدة وراء الحركة، ثم جرّبها بنفسك على الطاولة.|two:حرفتان مغربيتان على جدار واحد. شاهدهما أثناء العمل، وافهم القاعدة وراء الحركة، ثم جرّبها بنفسك على الطاولة.|few:{n} حرف مغربية على جدار واحد. شاهدها أثناء العمل، وافهم القاعدة وراء الحركة، ثم جرّبها بنفسك على الطاولة.|many:{n} حرفة مغربية على جدار واحد. شاهدها أثناء العمل، وافهم القاعدة وراء الحركة، ثم جرّبها بنفسك على الطاولة.|other:{n} حرفة مغربية على جدار واحد. شاهدها أثناء العمل، وافهم القاعدة وراء الحركة، ثم جرّبها بنفسك على الطاولة.",
     ),
     explore: m("Explore the crafts", "Explorer les métiers", "استكشف الحرف"),
     enter: m("Enter the workshop", "Entrer dans l'atelier", "ادخل الورشة"),
     legend: m("Each star is a craft", "Chaque étoile est un métier", "كل نجمة حرفة"),
-    count: m(
-      "{total} crafts on this wall. {taught} are taught here. {raw} are still raw clay: nobody has recorded them.",
-      "{total} métiers sur ce mur. {taught} sont enseignés ici. {raw} sont encore en terre crue : personne ne les a enregistrés.",
-      "{total} حرفة على هذا الجدار. {taught} منها تُدرَّس هنا. و{raw} ما زالت طيناً خاماً: لم يسجّلها أحد.",
-    ),
     emptyPlace: m(
       "An empty place. Name the craft that is missing.",
       "Une place vide. Nommez le métier qui manque.",
@@ -34,38 +29,37 @@ export const landing = {
     hint: m("Move over the wall. Open a star.", "Survolez le mur. Ouvrez une étoile.", "مرّر على الجدار وافتح نجمة."),
   },
   problem: {
-    eyebrow: m("Why", "Pourquoi", "لماذا"),
     title: m(
-      "A craft does not die in a day. It stops being shown.",
-      "Un métier ne meurt pas en un jour. On cesse de le montrer.",
-      "الحرفة لا تموت في يوم واحد. بل يتوقف أحدٌ عن إظهارها.",
+      "A craft does not die in a day.\nIt stops being shown.",
+      "Un métier ne meurt pas en un jour.\nOn cesse de le montrer.",
+      "الحرفة لا تموت في يوم واحد.\nبل يتوقف أحدٌ عن إظهارها.",
     ),
     body: m(
-      "A master sets down their tools, and thirty years of gestures leave with them. Morocco's national programme lists the crafts threatened with disappearance and trains apprentices beside masters. That work needs hands. ATHAR adds what a screen can honestly add: a place where the gesture is recorded, explained and practised before the first day at the bench.",
-      "Un maître pose ses outils, et trente ans de gestes partent avec lui. Le programme national marocain recense les métiers menacés de disparition et forme des apprentis auprès des maîtres. Ce travail a besoin de mains. ATHAR ajoute ce qu'un écran peut honnêtement ajouter : un lieu où le geste est enregistré, expliqué et exercé avant le premier jour à l'établi.",
-      "يضع المعلّم أدواته فترحل معه ثلاثون سنة من الحركات. البرنامج الوطني المغربي يحصي الحرف المهددة بالاندثار ويكوّن المتعلمين إلى جانب المعلّمين. هذا العمل يحتاج إلى أيدٍ. ويضيف أثر ما تستطيع الشاشة أن تضيفه بصدق: مكاناً تُسجَّل فيه الحركة وتُشرح ويُتمرَّن عليها قبل اليوم الأول في الورشة.",
+      "A master sets down their tools, and a lifetime of gestures leaves with them. ATHAR adds what a screen can honestly add: a place where the gesture is kept, explained and practised before the first day at the bench.",
+      "Un maître pose ses outils, et les gestes d'une vie partent avec lui. ATHAR ajoute ce qu'un écran peut honnêtement ajouter : un lieu où le geste est gardé, expliqué et exercé avant le premier jour à l'établi.",
+      "يضع المعلّم أدواته فترحل معه حركات عمر كامل. ويضيف أثر ما تستطيع الشاشة أن تضيفه بصدق: مكاناً تُحفظ فيه الحركة وتُشرح ويُتمرَّن عليها قبل اليوم الأول في الورشة.",
     ),
-    covered: m("crafts listed as threatened", "métiers recensés comme menacés", "حرفة مصنّفة مهددة"),
-    preserved: m("of them counted as passed on", "d'entre eux comptés comme transmis", "منها اعتُبرت منقولة"),
-    masters: m("masters teaching", "maîtres qui enseignent", "معلّماً يدرّسون"),
-    apprentices: m(
-      "apprentices, trained or in training",
-      "apprentis, formés ou en formation",
-      "متعلم، مكوَّنون أو في طور التكوين",
+    programme: m(
+      "“{name}” ({operator}) lists {covered} crafts as threatened and counts {preserved} of them as passed on. {masters} masters teach there, for {apprentices} apprentices trained or in training. Figures of {date}. ATHAR is independent and only cites them.",
+      "« {name} » ({operator}) recense {covered} métiers menacés et en compte {preserved} comme transmis. {masters} maîtres y enseignent, pour {apprentices} apprentis formés ou en formation. Chiffres de {date}. ATHAR est indépendant et ne fait que les citer.",
+      "يحصي برنامج «{name}» ({operator}) {covered} من الحرف المهددة، ويعتبر {preserved} منها منقولة. ويدرّس فيه {masters} من المعلّمين، لفائدة {apprentices} من المتعلمين المكوَّنين أو في طور التكوين. أرقام {date}. أثر مستقل ويكتفي بالاستشهاد بها.",
     ),
-    source: m(
-      "Figures from the public record of the programme “{name}” ({operator}), as of {date}. ATHAR is independent and only cites it.",
-      "Chiffres issus du bilan public du programme « {name} » ({operator}), état {date}. ATHAR est indépendant et ne fait que le citer.",
-      "أرقام من الحصيلة العلنية لبرنامج «{name}» ({operator})، بتاريخ {date}. أثر مستقل ويكتفي بالاستشهاد بها.",
+    watch: m(
+      "one:Watch {n} craft at work|other:Watch {n} crafts at work",
+      "one:Voir {n} métier à l'œuvre|other:Voir {n} métiers à l'œuvre",
+      "one:شاهد حرفة أثناء العمل|two:شاهد حرفتين أثناء العمل|few:شاهد {n} حرف أثناء العمل|many:شاهد {n} حرفة أثناء العمل|other:شاهد {n} حرفة أثناء العمل",
     ),
-    sources: m("Sources", "Sources", "المصادر"),
   },
   how: {
-    eyebrow: m("How it works", "Comment ça marche", "كيف يعمل"),
     title: m(
       "From one recording to a lesson you can practise",
       "D'un enregistrement à une leçon que l'on peut exercer",
       "من تسجيل واحد إلى درس يمكن التمرّن عليه",
+    ),
+    raw: m(
+      "{raw} of the {total} stars on the wall are still raw clay. This is how one gets its glaze.",
+      "{raw} des {total} étoiles du mur sont encore en terre crue. Voici comment l'une d'elles reçoit son émail.",
+      "{raw} من نجوم الجدار الـ{total} ما زالت طيناً خاماً. هكذا تنال النجمة طلاءها.",
     ),
     s1t: m("A practitioner records", "Un praticien enregistre", "حِرفيّ يسجّل"),
     s1b: m(
@@ -93,29 +87,36 @@ export const landing = {
     ),
   },
   worlds: {
-    eyebrow: m("Worlds", "Mondes", "العوالم"),
     title: m("Each craft has a workshop of its own", "Chaque métier a son propre atelier", "لكل حرفة ورشتها الخاصة"),
     body: m(
       "A craft is not a playlist. Zellige is geometry, a stool is an order of assembly, a cloth is a rhythm. Each world is built around what the craft really asks of you.",
       "Un métier n'est pas une liste de vidéos. Le zellige est une géométrie, un tabouret un ordre de montage, une étoffe un rythme. Chaque monde est construit autour de ce que le métier vous demande vraiment.",
       "الحرفة ليست قائمة مقاطع. الزليج هندسة، والكرسي ترتيب تركيب، والقماش إيقاع. كل عالَم مبني حول ما تطلبه الحرفة منك حقاً.",
     ),
-    enter: m("Enter this world", "Entrer dans ce monde", "ادخل هذا العالَم"),
     open: m("{n} of 10 steps open", "{n} étapes ouvertes sur 10", "{n} من 10 خطوات مفتوحة"),
     all: m("See all {n} crafts in the atlas", "Voir les {n} métiers de l'atlas", "شاهد الحرف الـ{n} في الأطلس"),
   },
   bench: {
-    eyebrow: m("Try it now", "Essayez maintenant", "جرّب الآن"),
     title: m("Eight almonds around a star", "Huit amandes autour d'une étoile", "ثماني لوزات حول نجمة"),
     body: m(
-      "No account needed. Slide a piece into each notch: the engine checks the angles the way a wall would.",
-      "Sans compte. Glissez une pièce dans chaque creux : le moteur vérifie les angles comme le ferait un mur.",
-      "دون حساب. أدخل قطعة في كل تجويف: المحرّك يتحقق من الزوايا كما يفعل الجدار.",
+      "Three almonds are missing. Put them in their places.",
+      "Il manque trois amandes. Posez-les à leur place.",
+      "تنقص ثلاث لوزات. ضعها في أماكنها.",
     ),
-    cta: m("Open the studio", "Ouvrir l'atelier", "افتح الورشة"),
+    place: m("Put an almond in notch {n}", "Poser une amande dans le creux {n}", "ضع لوزة في التجويف {n}"),
+    left: m(
+      "one:{n} almond to go.|other:{n} almonds to go.",
+      "one:Encore {n} amande.|other:Encore {n} amandes.",
+      "one:بقيت لوزة واحدة.|two:بقيت لوزتان.|few:بقيت {n} لوزات.|many:بقيت {n} لوزة.|other:بقيت {n} لوزة.",
+    ),
+    closed: m(
+      "The ring is closed. Eight fit, because each one fills an eighth of the turn: 8 × 45° = 360°.",
+      "L'anneau est fermé. Huit suffisent, car chacune occupe un huitième de tour : 8 × 45° = 360°.",
+      "اكتملت الحلقة. ثمانٍ تكفي، لأن كل واحدة تملأ ثُمن الدورة: 8 × 45° = 360°.",
+    ),
+    cta: m("Go on in the studio", "Continuer dans l'atelier", "تابع في الورشة"),
   },
   ask: {
-    eyebrow: m("Ask the sources", "Interroger les sources", "اسأل المصادر"),
     title: m(
       "An answer with its source, or an honest “not here”",
       "Une réponse avec sa source, ou un honnête « pas ici »",
@@ -128,7 +129,6 @@ export const landing = {
     ),
   },
   human: {
-    eyebrow: m("What a screen cannot do", "Ce qu'un écran ne peut pas faire", "ما لا تستطيعه الشاشة"),
     title: m(
       "The hand is learned beside a master",
       "Le geste s'apprend auprès d'un maître",
