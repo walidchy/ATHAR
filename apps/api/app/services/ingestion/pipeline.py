@@ -115,6 +115,10 @@ class Ctx:
 Result = tuple[str, dict[str, Any]] | None  # (message, data); None means "nothing to do"
 
 
+def _count(n: int, what: str) -> str:
+    return f"{n} {what}" if n == 1 else f"{n} {what}s"
+
+
 def _info(ctx: Ctx) -> MediaInfo | None:
     data = ctx.data("inspect_media").get("media")
     return MediaInfo(**data) if data else None
@@ -185,13 +189,13 @@ def find_scenes(ctx: Ctx) -> Result:
     if info is None or not info.has_video or playback is None:
         return None
     cuts = scenes.find_cuts(ctx.path_of(playback), info.duration, progress=ctx.tick, cancelled=ctx.stopped)
-    return (f"{len(cuts) + 1} shots", {"cuts": cuts})
+    return (_count(len(cuts) + 1, "shot"), {"cuts": cuts})
 
 
 def transcribe(ctx: Ctx) -> Result:
     existing = ctx.db.scalar(select(SourceTranscript).where(SourceTranscript.source_id == ctx.source.id))
     if existing is not None and existing.segments:
-        return (f"{len(existing.segments)} lines, {existing.origin}", {"origin": existing.origin})
+        return (f"{_count(len(existing.segments), 'line')}, {existing.origin}", {"origin": existing.origin})
     media = ctx.asset("playback") or (ctx.asset("original") if ctx.data("check_rights").get("media") else None)
     if media is None:
         raise StageError("no_words", "There is no recording to listen to and no transcript was typed.")
@@ -271,7 +275,7 @@ def find_steps(ctx: Ctx) -> Result:
     db.add_all(rows)
     db.flush()
     attach_stills(db, source, rows)
-    return (f"{len(rows)} steps", {"steps": len(rows), "tools": sorted({t for s in found for t in s.tools})})
+    return (_count(len(rows), "step"), {"steps": len(rows), "tools": sorted({t for s in found for t in s.tools})})
 
 
 def attach_stills(db: Session, source: Source, rows: list[ProcessStep]) -> None:
