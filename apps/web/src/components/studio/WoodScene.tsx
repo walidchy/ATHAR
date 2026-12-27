@@ -5,7 +5,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { apart, quarterTurns, solids, type PartId, type Slot, type StoolDef } from "@/lib/wood";
-import { LIT, REFUSED, TIMBER } from "./timber";
+import { LIT, REFUSED, ROOM, TIMBER } from "./timber";
 
 /** Distance between the two benches, in millimetres like everything else here. */
 const GAP = 540;
@@ -36,7 +36,7 @@ export interface SceneProps {
 function grain(): THREE.CanvasTexture {
   const canvas = Object.assign(document.createElement("canvas"), { width: 256, height: 256 });
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = "white";
   ctx.fillRect(0, 0, 256, 256);
   let seed = 7;
   const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
@@ -68,6 +68,7 @@ function Plate({ text, at, lit, night }: { text: string; at: THREE.Vector3Tuple;
   useEffect(() => {
     let alive = true;
     let made: THREE.CanvasTexture | null = null;
+    const room = night ? ROOM.night : ROOM.day;
     const draw = () => {
       if (!alive) return;
       const k = 3;
@@ -79,15 +80,15 @@ function Plate({ text, at, lit, night }: { text: string; at: THREE.Vector3Tuple;
       const h = 24;
       canvas.width = w * k;
       canvas.height = h * k;
-      ctx.fillStyle = lit ? LIT : night ? "#2b241d" : "#fbf6ec";
+      ctx.fillStyle = lit ? LIT : room.plate;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = lit ? "#8a5d10" : night ? "#5a4c3d" : "#b9a88f";
+      ctx.strokeStyle = lit ? ROOM.lit.rim : room.rim;
       ctx.lineWidth = k * 2;
       ctx.strokeRect(0, 0, canvas.width, canvas.height);
       ctx.font = font;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = lit ? "#1a140c" : night ? "#f5efe4" : "#26231f";
+      ctx.fillStyle = lit ? ROOM.lit.ink : room.ink;
       ctx.fillText(text, canvas.width / 2, canvas.height / 2 + k);
       made?.dispose();
       made = new THREE.CanvasTexture(canvas);
@@ -387,19 +388,19 @@ function Stage({
   );
   const slots = useMemo(() => new Map(stool.slots.map((s) => [s.id, s])), [stool]);
   const filled = new Set([...onA, ...onB]);
-  const slab = night ? "#3a3027" : "#8d7a64";
+  const room = night ? ROOM.night : ROOM.day;
   return (
     <>
       <ambientLight intensity={night ? 0.75 : 1.25} />
-      <hemisphereLight args={[night ? "#ffd9a8" : "#fff4e0", "#5a4634", night ? 0.55 : 0.8]} />
+      <hemisphereLight args={[room.sky, ROOM.ground, night ? 0.55 : 0.8]} />
       <directionalLight position={[500, 1300, 900]} intensity={night ? 1.5 : 2.1} />
       <directionalLight position={[-700, 500, -600]} intensity={0.5} />
       {(["A", "B"] as const).map((id) => (
         <group key={id} position={[id === "B" ? GAP : 0, 0, 0]}>
           <mesh position={[0, -20, 0]}>
             <boxGeometry args={[SLAB, 40, SLAB]} />
-            <meshStandardMaterial color={slab} roughness={0.95} />
-            <Edges color={bench === id ? LIT : night ? "#1c1611" : "#4f4234"} lineWidth={bench === id ? 2.5 : 1} />
+            <meshStandardMaterial color={room.slab} roughness={0.95} />
+            <Edges color={bench === id ? LIT : room.edge} lineWidth={bench === id ? 2.5 : 1} />
           </mesh>
           <Plate text={labels[id]} at={[-SLAB / 2, -52, SLAB / 2 + 6]} lit={bench === id} night={night} />
         </group>

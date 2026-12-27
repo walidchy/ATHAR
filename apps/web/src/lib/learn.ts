@@ -4,6 +4,7 @@
  * recording are being spoken. Kept free of React so every rule can be tested.
  */
 import { fold } from "@/lib/format";
+import { PAINT } from "@/lib/paint";
 import type { Citation, Environment, SourceCard } from "@/lib/types";
 
 // -------------------------------------------------------------------- courses
@@ -63,10 +64,10 @@ export const HOUSE: Environment = {
   key: "athar",
   label: "",
   bench: "",
-  accent: "#27594D",
-  accent2: "#B58B50",
+  accent: PAINT.green,
+  accent2: PAINT.gold,
   surface: "#EFE6D6",
-  deep: "#201B15",
+  deep: PAINT.char,
   ink: "#26231F",
   pattern: "khatam",
 };

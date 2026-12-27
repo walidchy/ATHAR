@@ -116,7 +116,7 @@ function TenonBench({ challenge, state, set }: Props) {
       <line x1={-8} y1={y} x2={66} y2={y} stroke="transparent" strokeWidth={4} />
       <line x1={0} y1={y} x2={60} y2={y} stroke="var(--env-accent2)" strokeWidth={0.5} />
       <path d={`M-8 ${y - 1.2} L0 ${y} L-8 ${y + 1.2} Z`} fill={TIMBER.steel} />
-      <circle cx={63.5} cy={y} r={1.9} fill="var(--env-accent2)" stroke="#fff" strokeWidth={0.4} />
+      <circle cx={63.5} cy={y} r={1.9} fill="var(--env-accent2)" stroke="var(--color-ivory)" strokeWidth={0.4} />
     </g>
   );
   return (
@@ -291,7 +291,7 @@ function FrameBench({ challenge, state, set }: Props) {
               cy={corner.tr[1]}
               r={12}
               fill="var(--env-accent2)"
-              stroke="#fff"
+              stroke="var(--color-ivory)"
               strokeWidth={3}
             />
           </g>
@@ -425,7 +425,7 @@ function PanelBench({ challenge, state, set }: Props) {
               <path d="M1 4 H92 V26 H64 V58 H92 V80 H1 Z" fill={TIMBER.frame} stroke={TIMBER.edge} />
               <rect x={64 + gap * 2} y={28} width={135 - gap * 2} height={28} fill={TIMBER.rail} stroke={TIMBER.edge} />
               {gap > 0 && <rect x={64} y={28} width={gap * 2} height={28} fill="var(--env-accent2)" opacity={0.55} />}
-              <text x={8} y={18} fontSize={8} fill="#fff">
+              <text x={8} y={18} fontSize={8} fill="var(--color-ivory)">
                 {t("studio.wood.stile")}
               </text>
               <text x={193} y={45} fontSize={8} textAnchor="end" fill={TIMBER.hollow}>

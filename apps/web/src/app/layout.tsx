@@ -12,6 +12,7 @@ import { Header } from "@/components/Header";
 import { Providers } from "@/components/Providers";
 import { DIR } from "@/i18n";
 import { BASE, wordsOf } from "@/i18n/messages";
+import { PAGE } from "@/lib/paint";
 import { getI18n, getTheme, serverUser } from "@/lib/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,8 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F5EFE4" },
-    { media: "(prefers-color-scheme: dark)", color: "#17130F" },
+    { media: "(prefers-color-scheme: light)", color: PAGE.day },
+    { media: "(prefers-color-scheme: dark)", color: PAGE.night },
   ],
   width: "device-width",
   initialScale: 1,

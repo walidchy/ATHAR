@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { Download, Undo2 } from "lucide-react";
 import { useT } from "@/i18n/client";
-import { drawCloth, drawdown, lifted, WARP, type Pick } from "@/lib/loom";
+import { BED, drawCloth, drawdown, lifted, WARP, type Pick } from "@/lib/loom";
 import type { BenchProps } from "@/lib/studio";
 
 interface LState {
@@ -19,7 +19,6 @@ type Yarns = Record<string, { hex: string; names: string }>;
 
 const MOST = 96;
 /** What shows between the threads. A cloth keeps its own colours in the light theme and in the dark one. */
-const BED = "#c9bca4";
 
 /** One grid of a weaving draft. With `onCell` it can be worked with the pointer or the arrow keys. */
 function Draft({
@@ -136,7 +135,7 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
   const [width, setWidth] = useState(640);
   const holder = useRef<HTMLDivElement>(null);
   const rows = useMemo(() => drawdown(threading, tieup, picks), [threading, tieup, picks]);
-  const hex = (id: string) => yarns[id]?.hex ?? "#888";
+  const hex = (id: string) => yarns[id]?.hex ?? WARP;
 
   const W = threading.length;
   const T = tieup.length;

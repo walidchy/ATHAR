@@ -33,7 +33,9 @@
   --color-saffron: #d48e27;
   --color-cobalt: #1c4f9c;
   --color-emerald: #1b6a54;
+  --color-manganese: #251c20;
   --color-bone: #ede4d0;
+  --color-pearl: #dce5d5;
   --color-joint: #2b2219;
 
   /* Type. Tailwind's steps are the scale (xs 12, sm 14, base 16, lg 18, xl 20, 2xl 24,

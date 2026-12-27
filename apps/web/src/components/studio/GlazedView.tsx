@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { useTheme } from "@/components/Providers";
 import { useT } from "@/i18n/client";
+import { PLASTER } from "@/lib/paint";
 import { hexToLinear, type WallTile } from "@/lib/wall/pattern";
 import { DAY, NIGHT, WallRenderer, type WallView } from "@/lib/wall/renderer";
 import { GLAZES, tilePolygon, type Tile } from "@/lib/zellige/engine";
@@ -37,7 +38,7 @@ export function GlazedView({ tiles, onClose }: { tiles: readonly Tile[]; onClose
     try {
       renderer = new WallRenderer(el, {
         ...(night ? NIGHT : DAY),
-        plaster: hexToLinear(night ? "#1F1914" : "#EFE5D3"),
+        plaster: hexToLinear(night ? PLASTER.night : PLASTER.day),
       });
     } catch {
       setFlat(true);

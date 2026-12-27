@@ -5,9 +5,6 @@ import { WARP } from "@/lib/loom";
 import type { PieceLooks } from "@/lib/pieces";
 import type { KeptPiece } from "@/lib/space";
 
-const JOINT = "#2B2219";
-const PLASTER = "#F5EFE4";
-
 type Drawable = Pick<KeptPiece, "kind" | "craft_slug" | "workshop" | "challenge_id" | "state">;
 
 /**
@@ -34,10 +31,10 @@ export function PieceThumb({
         role="img"
         aria-label={label}
         className={className}
-        style={{ background: PLASTER }}
+        style={{ background: "var(--color-ivory)" }}
         preserveAspectRatio="xMidYMid meet"
       >
-        <g stroke={JOINT} strokeWidth="0.035" strokeLinejoin="round">
+        <g stroke="var(--color-joint)" strokeWidth="0.035" strokeLinejoin="round">
           {panel.tiles.map((tile, i) => (
             <polygon key={i} points={tile.points} fill={tile.fill} />
           ))}
@@ -53,7 +50,7 @@ export function PieceThumb({
         role="img"
         aria-label={label}
         className={className}
-        style={{ background: PLASTER }}
+        style={{ background: "var(--color-ivory)" }}
         preserveAspectRatio="xMidYMid slice"
       >
         {cloth.rows.map((row, r) =>

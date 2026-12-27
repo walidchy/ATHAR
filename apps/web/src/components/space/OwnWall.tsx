@@ -27,10 +27,11 @@ export interface CraftLook {
   accent2: string;
 }
 
-const IVORY = "#EDE4D0";
-const ARMS = ["#DCE5D5", "#E3CDA6"] as const;
-const JOINT = "#2B2219";
-const HOUSE: CraftLook = { name: "", accent: "#27594D", accent2: "#B58B50" };
+/** The arms of a cross are laid in two pale glazes, turn about. */
+const ARMS = ["var(--color-pearl)", "var(--color-sand)"] as const;
+const JOINT = "var(--color-joint)";
+/** A star earned outside any craft is glazed in the colours of ATHAR. */
+const HOUSE: CraftLook = { name: "", accent: "var(--color-green)", accent2: "var(--color-gold)" };
 /** Where the browser keeps the date of the last star this learner saw laid: nothing else, and it never leaves the device. */
 const SEEN = "athar:wall:seen";
 /** A pointer resting on a star waits this long for its name; once a name is up, the next ones follow at once. */
@@ -205,8 +206,8 @@ export function OwnWall({ pieces, crafts }: { pieces: WallPiece[]; crafts: Recor
         >
           <defs>
             <linearGradient id={sheen} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#fff" stopOpacity="0.34" />
-              <stop offset="0.55" stopColor="#fff" stopOpacity="0" />
+              <stop offset="0" stopColor="white" stopOpacity="0.34" />
+              <stop offset="0.55" stopColor="white" stopOpacity="0" />
             </linearGradient>
           </defs>
           {/* the crosses nobody has reached yet are only drawn */}
@@ -263,14 +264,14 @@ export function OwnWall({ pieces, crafts }: { pieces: WallPiece[]; crafts: Recor
               >
                 {piece.done ? (
                   <g stroke={JOINT} strokeWidth="0.06" strokeLinejoin="round">
-                    <path d={star.points} fill={IVORY} />
+                    <path d={star.points} fill="var(--color-bone)" />
                     <path d={star.almonds} fill={colours.accent2} />
                     <path d={star.heart} fill={colours.accent} />
                     <path d={star.heart + star.almonds} fill={`url(#${sheen})`} stroke="none" />
                     {fresh.has(seat) && (
                       <path
                         d={star.ring}
-                        fill="#fff"
+                        fill="white"
                         stroke="none"
                         className="star-new"
                         style={{ animationDelay: `${(n % 12) * 60}ms` }}

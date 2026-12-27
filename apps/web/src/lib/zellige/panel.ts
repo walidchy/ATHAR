@@ -3,6 +3,7 @@
  * new one, the cutting list of a panel, and a drawing of it that can be kept.
  * Pure functions: nothing here decides whether a panel is right.
  */
+import { PAINT } from "@/lib/paint";
 import {
   GLAZES,
   SHAPES,
@@ -142,13 +143,12 @@ export function cuttingList(tiles: readonly Tile[]): CutList {
   };
 }
 
-const JOINT = "#2b2219";
 const fixed = (n: number) => String(Math.round(n * 1000) / 1000);
 
 /** The panel as a drawing that stands on its own: no script, no outside reference. */
 export function panelSvg(
   tiles: readonly Tile[],
-  { margin = 0.6, px = 60, background = "#f5efe4" }: { margin?: number; px?: number; background?: string } = {},
+  { margin = 0.6, px = 60, background = PAINT.ivory }: { margin?: number; px?: number; background?: string } = {},
 ): string {
   const [minX, minY, maxX, maxY] = panelBox(tiles, null, margin);
   const w = maxX - minX;
@@ -164,7 +164,7 @@ export function panelSvg(
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${fixed(minX)} ${fixed(-maxY)} ${fixed(w)} ${fixed(h)}" width="${Math.round(w * px)}" height="${Math.round(h * px)}">` +
     `<rect x="${fixed(minX)}" y="${fixed(-maxY)}" width="${fixed(w)}" height="${fixed(h)}" fill="${background}"/>` +
-    `<g stroke="${JOINT}" stroke-width="0.035" stroke-linejoin="round">${shapes}</g></svg>`
+    `<g stroke="${PAINT.joint}" stroke-width="0.035" stroke-linejoin="round">${shapes}</g></svg>`
   );
 }
 
@@ -186,13 +186,13 @@ export function drawPanel(
   tiles: readonly Tile[],
   box: Box,
   scale: number,
-  background = "#f5efe4",
+  background = PAINT.ivory,
 ) {
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, (box[2] - box[0]) * scale, (box[3] - box[1]) * scale);
   ctx.lineJoin = "round";
   ctx.lineWidth = Math.max(1, 0.035 * scale);
-  ctx.strokeStyle = JOINT;
+  ctx.strokeStyle = PAINT.joint;
   for (const t of tiles) {
     ctx.beginPath();
     tilePolygon(t).forEach(([x, y], i) => {

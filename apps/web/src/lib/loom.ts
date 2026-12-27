@@ -1,4 +1,5 @@
 /** What a loom does with a treadle: nothing here judges a cloth. */
+import { PAINT } from "@/lib/paint";
 
 export interface Pick {
   t: number;
@@ -15,7 +16,9 @@ export const lifted = (mask: number, shafts: number): number[] =>
     .filter((s) => (mask >> s) & 1)
     .map((s) => s + 1);
 
+/** What the loom itself is made of: the warp thread, and the bed the cloth is woven on. */
 export const WARP = "#75685a";
+export const BED = "#c9bca4";
 
 /** The cloth as a picture: upright bars are warp on top, lying bars are weft on top. First pick at the bottom. */
 export function drawCloth(
@@ -23,7 +26,7 @@ export function drawCloth(
   rows: readonly (readonly number[])[],
   colours: readonly string[],
   cell = 18,
-  background = "#f5efe4",
+  background = PAINT.ivory,
 ) {
   const width = (rows[0]?.length ?? 0) * cell;
   const height = rows.length * cell;

@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/Providers";
 import { LevelStar } from "@/components/ui";
 import { useT } from "@/i18n/client";
+import { PAINT, PLASTER } from "@/lib/paint";
 import type { Level } from "@/lib/types";
 import { buildField, draftLines, hash, hexToLinear, PITCH, type Rgb } from "@/lib/wall/pattern";
 import { DAY, NIGHT, WallRenderer, type WallView } from "@/lib/wall/renderer";
@@ -18,12 +19,12 @@ export interface WallCraft {
 }
 
 const lin = hexToLinear;
-const TILE = { ivory: lin("#EFE6D2"), pearl: lin("#DCE5D5"), black: lin("#251C20"), sand: lin("#E3CDA6") };
+const TILE = { ivory: lin(PAINT.bone), pearl: lin(PAINT.pearl), black: lin(PAINT.manganese), sand: lin(PAINT.sand) };
 const HEART: Record<Level, Rgb> = {
-  named: lin("#A65C39"),
-  sourced: lin("#D48E27"),
-  recorded: lin("#1C4F9C"),
-  taught: lin("#1B6A54"),
+  named: lin(PAINT.terra),
+  sourced: lin(PAINT.saffron),
+  recorded: lin(PAINT.cobalt),
+  taught: lin(PAINT.emerald),
 };
 const FOV_HALF = Math.tan(0.3);
 
@@ -57,7 +58,7 @@ export function WallHero({ crafts }: { crafts: WallCraft[] }) {
     const night = theme === "dark";
     let renderer: WallRenderer;
     try {
-      renderer = new WallRenderer(el, { ...(night ? NIGHT : DAY), plaster: lin(night ? "#1F1914" : "#EFE5D3") });
+      renderer = new WallRenderer(el, { ...(night ? NIGHT : DAY), plaster: lin(night ? PLASTER.night : PLASTER.day) });
     } catch {
       setSupported(false);
       return;

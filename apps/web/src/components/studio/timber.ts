@@ -20,6 +20,15 @@ export const TIMBER = {
   tape: "#d6992f",
 } as const;
 
+/** The room the stool stands in: the slab, the two lights and the name plates, by day and by night. */
+export const ROOM = {
+  day: { slab: "#8d7a64", edge: "#4f4234", sky: "#fff4e0", plate: "#fbf6ec", rim: "#b9a88f", ink: "#26231f" },
+  night: { slab: "#3a3027", edge: "#1c1611", sky: "#ffd9a8", plate: "#2b241d", rim: "#5a4c3d", ink: "#f5efe4" },
+  ground: "#5a4634",
+  /** A name plate under the light. */
+  lit: { rim: "#8a5d10", ink: "#1a140c" },
+} as const;
+
 /** Light thrown on a place or a part: what is chosen, and what the engine refused. */
 export const LIT = "#f0b040";
 export const REFUSED = "#d9482b";

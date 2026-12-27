@@ -81,7 +81,7 @@ interface Ghost {
   over: boolean;
 }
 
-const JOINT = "#2b2219";
+const JOINT = "var(--color-joint)";
 const points = (poly: readonly Vec[]) => poly.map(([x, y]) => `${x},${-y}`).join(" ");
 const save = (blob: Blob, name: string) => {
   const url = URL.createObjectURL(blob);
@@ -391,7 +391,14 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
   );
   const ring = (pts: string) => (
     <>
-      <polygon points={pts} fill="none" stroke="#fff" strokeWidth={0.15} strokeLinejoin="round" pointerEvents="none" />
+      <polygon
+        points={pts}
+        fill="none"
+        stroke="var(--color-ivory)"
+        strokeWidth={0.15}
+        strokeLinejoin="round"
+        pointerEvents="none"
+      />
       <polygon
         points={pts}
         fill="none"
@@ -431,7 +438,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
             cx={tile.x}
             cy={-tile.y}
             r={0.09}
-            fill="#fff"
+            fill="var(--color-ivory)"
             stroke={JOINT}
             strokeWidth={0.03}
             pointerEvents="none"
@@ -458,7 +465,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     const pts = points(tilePolygon(ghost.tile));
     return (
       <g pointerEvents="none" aria-hidden="true">
-        <polygon points={pts} fill="#000" opacity={0.28} transform="translate(0.07 0.1)" />
+        <polygon points={pts} fill="black" opacity={0.28} transform="translate(0.07 0.1)" />
         {face(pts, ghost.tile.glaze)}
         {ring(pts)}
         {ghost.snap && (
@@ -580,9 +587,9 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
                 <circle cx="0.5" cy="0.5" r="0.035" fill="var(--fg)" opacity="0.22" />
               </pattern>
               <linearGradient id="zellige-sheen" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#fff" stopOpacity="0.26" />
-                <stop offset="0.45" stopColor="#fff" stopOpacity="0" />
-                <stop offset="1" stopColor="#000" stopOpacity="0.14" />
+                <stop offset="0" stopColor="white" stopOpacity="0.26" />
+                <stop offset="0.45" stopColor="white" stopOpacity="0" />
+                <stop offset="1" stopColor="black" stopOpacity="0.14" />
               </linearGradient>
             </defs>
             <rect x={-200} y={-200} width={400} height={400} fill="url(#zellige-dots)" />
