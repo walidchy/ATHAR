@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import func, select
 
+from app.core.clock import aware
 from app.core.database import find_or_add
 from app.core.deps import CurrentUser, Db, Lang, MaybeUser, limit
 from app.core.i18n import pick, pick_all
@@ -97,6 +98,7 @@ def workshop(slug: str, db: Db, lang: Lang, user: MaybeUser):
                 "passed": s.passed,
                 "attempts": s.attempts,
                 "hints_used": s.hints_used,
+                "kept_at": aware(s.updated_at).isoformat(),
             }
     skills = {s.slug: s for s in db.scalars(select(Skill).where(Skill.craft_id == sim.craft_id))}
     return library.workshop_card(sim, lang) | {
@@ -143,7 +145,8 @@ def save_draft(slug: str, body: DraftIn, user: CurrentUser, db: Db):
     row = _session(db, user.id, sim, body.challenge_id)
     row.state = bounded(body.state)
     db.commit()
-    return {"saved": True}
+    # a browser that keeps a copy can tell which of the two is the later one
+    return {"saved": True, "kept_at": aware(row.updated_at).isoformat()}
 
 
 def explain(
@@ -197,6 +200,7 @@ def validate(slug: str, body: AttemptIn, db: Db, lang: Lang, user: MaybeUser, re
         "saved": True,
         "best_score": row.best_score,
         "attempts": row.attempts,
+        "kept_at": aware(row.updated_at).isoformat(),
         "earned": earned,
         "coach": explain(db, sim, body.challenge_id, verdict, lang, state),
     }

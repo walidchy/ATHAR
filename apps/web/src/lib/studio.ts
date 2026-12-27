@@ -61,6 +61,7 @@ export type Checked = Verdict & {
   saved: boolean;
   best_score?: number;
   attempts?: number;
+  kept_at?: string;
   earned: string[];
   coach: Coaching;
 };
@@ -71,6 +72,8 @@ export interface Session {
   passed: boolean;
   attempts: number;
   hints_used: number;
+  /** when the account received this, by the server's clock */
+  kept_at: string;
 }
 
 export interface ProjectBrief {
@@ -140,8 +143,8 @@ export interface Draft {
   state: Record<string, unknown>;
   /** the account it was made in; null for a visitor */
   by: string | null;
-  /** whether that account has received it */
-  sent: boolean;
+  /** when that account received it, by the server's clock; null while it has not */
+  sent: string | null;
 }
 
 const key = (shop: string, challenge: string) => `athar:bench:${shop}:${challenge}`;
@@ -163,11 +166,21 @@ export function writeDraft(shop: string, challenge: string, draft: Draft) {
   }
 }
 
-/** What the server holds of an exercise: the learner's work, or the bench as it is found the first time. */
-export function heldState(shop: Shop, challenge: StudioChallenge): Record<string, unknown> {
-  const state = shop.sessions[challenge.id]?.state;
-  return state && Object.keys(state).length ? state : startState(shop.kind, challenge);
+/**
+ * What the account holds of an exercise, or null when it holds nothing. This browser may know better than the page:
+ * the back button brings a page back as it was first read, and the work may have been sent since.
+ */
+function inAccount(shop: Shop, challenge: StudioChallenge, account: string | null): Record<string, unknown> | null {
+  const session = shop.sessions[challenge.id];
+  const draft = readDraft(shop.slug, challenge.id);
+  if (account && draft?.sent && draft.by === account)
+    if (!session || Date.parse(draft.sent) > Date.parse(session.kept_at)) return draft.state;
+  return session?.state && Object.keys(session.state).length ? session.state : null;
 }
+
+/** What the server holds of an exercise: the learner's work, or the bench as it is found the first time. */
+export const heldState = (shop: Shop, challenge: StudioChallenge, account: string | null): Record<string, unknown> =>
+  inAccount(shop, challenge, account) ?? startState(shop.kind, challenge);
 
 /**
  * Where an exercise is taken up. The account comes first, because the work may have gone on from
@@ -179,7 +192,7 @@ export function takeUp(shop: Shop, challenge: StudioChallenge, account: string |
   const draft = readDraft(shop.slug, challenge.id);
   const mine = draft !== null && draft.by === account;
   if (draft && mine && account && !draft.sent) return draft.state;
-  const held = shop.sessions[challenge.id]?.state;
-  if (held && Object.keys(held).length) return held;
+  const held = inAccount(shop, challenge, account);
+  if (held) return held;
   return draft && (mine || draft.by === null) ? draft.state : startState(shop.kind, challenge);
 }

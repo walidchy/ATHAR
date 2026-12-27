@@ -138,11 +138,14 @@ def test_hints_cost_points_and_are_remembered_by_the_server():
 def test_a_draft_is_saved_and_found_again():
     client, _ = new_account()
     state = {"picks": [{"t": 0, "y": "indigo"}, {"t": 1, "y": "ivory"}]}
-    assert client.put(f"{API}/workshops/loom/draft", json={"challenge_id": "twill", "state": state}).json() == {
-        "saved": True
-    }
+    kept = client.put(f"{API}/workshops/loom/draft", json={"challenge_id": "twill", "state": state}).json()
     session = client.get(f"{API}/workshops/loom").json()["sessions"]["twill"]
     assert session["state"] == state and session["attempts"] == 0 and session["passed"] is False
+    # a browser that keeps a copy of its own compares the times to know which is the later one
+    assert kept == {"saved": True, "kept_at": session["kept_at"]}
+    state["picks"].pop()
+    later = client.put(f"{API}/workshops/loom/draft", json={"challenge_id": "twill", "state": state}).json()
+    assert later["kept_at"] > kept["kept_at"]
     assert client.put(f"{API}/workshops/loom/draft", json={"challenge_id": "nope", "state": state}).status_code == 404
 
 

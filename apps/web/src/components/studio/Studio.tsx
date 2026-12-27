@@ -147,10 +147,11 @@ export function Studio({
       if (written.current[exercise] === as) return;
       written.current[exercise] = as;
       const by = user?.id ?? null;
-      writeDraft(shop.slug, exercise, { state, by, sent: false });
+      writeDraft(shop.slug, exercise, { state, by, sent: null });
       if (!by) return;
-      api.put(`/workshops/${shop.slug}/draft`, { challenge_id: exercise, state }).then(
-        () => written.current[exercise] === as && writeDraft(shop.slug, exercise, { state, by, sent: true }),
+      api.put<{ kept_at: string }>(`/workshops/${shop.slug}/draft`, { challenge_id: exercise, state }).then(
+        ({ kept_at }) =>
+          written.current[exercise] === as && writeDraft(shop.slug, exercise, { state, by, sent: kept_at }),
         () => written.current[exercise] === as && delete written.current[exercise],
       );
     },
@@ -158,10 +159,10 @@ export function Studio({
   );
   // it is kept as it goes: in this browser always, in the account when there is one
   useEffect(() => {
-    written.current[id] ??= JSON.stringify(heldState(shop, challenge));
+    written.current[id] ??= JSON.stringify(heldState(shop, challenge, user?.id ?? null));
     const timer = window.setTimeout(() => save(id, work.now, text), 900);
     return () => window.clearTimeout(timer);
-  }, [shop, id, challenge, work.now, text, save]);
+  }, [shop, id, challenge, user, work.now, text, save]);
   // and closing the page, or only turning away from it, is the last moment to write the rest down
   const last = useRef(() => save(id, work.now, text));
   useEffect(() => {
@@ -293,6 +294,7 @@ export function Studio({
             passed: Boolean(all[id]?.passed || checked.passed),
             attempts: checked.attempts ?? 1,
             hints_used: hints,
+            kept_at: checked.kept_at ?? "",
           },
         }));
       }

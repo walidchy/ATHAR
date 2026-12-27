@@ -5,13 +5,15 @@ const challenge = { id: "eight-points", start: [] } as unknown as StudioChalleng
 const bare = { tiles: [] };
 const older = { tiles: ["one"] };
 const newer = { tiles: ["one", "two"] };
-/** A zellige bench on which the server holds `state`, or nothing. */
+const NOON = "2026-01-01T12:00:00.5+00:00";
+const EVENING = "2026-01-01T19:00:00+00:00";
+/** A zellige bench on which the server has held `state` since noon, or holds nothing. */
 const shop = (state?: Record<string, unknown>) =>
   ({
     slug: "zellige",
     kind: "zellige",
     sessions: state
-      ? { "eight-points": { state, best_score: 0, passed: false, attempts: 1, hints_used: 0 } }
+      ? { "eight-points": { state, best_score: 0, passed: false, attempts: 1, hints_used: 0, kept_at: NOON } }
       : ({} as Shop["sessions"]),
   }) as unknown as Shop;
 
@@ -26,20 +28,29 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const draft = (state: Record<string, unknown>, by: string | null, sent = false) =>
+const draft = (state: Record<string, unknown>, by: string | null, sent: string | null = null) =>
   writeDraft("zellige", "eight-points", { state, by, sent });
 
 describe("taking an exercise up", () => {
   it("starts on a bare bench when nobody has touched it", () => {
     expect(takeUp(shop(), challenge, null)).toEqual(bare);
     expect(takeUp(shop({}), challenge, "nour")).toEqual(bare);
-    expect(heldState(shop({}), challenge)).toEqual(bare);
+    expect(heldState(shop({}), challenge, "nour")).toEqual(bare);
   });
 
   it("goes on from the account, wherever the work was done last", () => {
-    draft(older, "nour", true);
+    draft(older, "nour", "2026-01-01T08:00:00+00:00");
     expect(takeUp(shop(newer), challenge, "nour")).toEqual(newer);
-    expect(heldState(shop(newer), challenge)).toEqual(newer);
+    expect(heldState(shop(newer), challenge, "nour")).toEqual(newer);
+  });
+
+  it("goes on from what this browser sent last when the page itself is older", () => {
+    draft(newer, "nour", EVENING);
+    for (const page of [shop(older), shop()]) {
+      expect(takeUp(page, challenge, "nour")).toEqual(newer);
+      expect(heldState(page, challenge, "nour")).toEqual(newer);
+    }
+    expect(heldState(shop(older), challenge, "sami")).toEqual(older);
   });
 
   it("goes on from this browser when the account never received the work", () => {
