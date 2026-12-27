@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import { Button } from "@/components/Button";
-import { Mentor, type MentorPick } from "@/components/learn/Mentor";
+import { Mentor, type MentorControl } from "@/components/learn/Mentor";
 import { useToast } from "@/components/Providers";
 import { envVars } from "@/components/ui";
 import { useT } from "@/i18n/client";
@@ -42,12 +42,12 @@ export function MentorDesk({
   const { t, locale } = useT();
   const toast = useToast();
   const [talks, setTalks] = useState<Talk[] | null>(initial);
-  const [pick, setPick] = useState<MentorPick>();
   const [inHand, setInHand] = useState<string | null>(null);
   const [craft, setCraft] = useState(first);
   const [asking, setAsking] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [all, setAll] = useState(false);
+  const mentor = useRef<MentorControl>(null);
   const list = useRef<HTMLUListElement>(null);
   const triggers = useRef<Record<string, HTMLButtonElement | null>>({});
   const chosen = crafts.find((c) => c.slug === craft);
@@ -66,13 +66,12 @@ export function MentorDesk({
     },
     [reload],
   );
-  const open = (id: string | null) => setPick((before) => ({ id, n: (before?.n ?? 0) + 1 }));
   const forget = async (talk: Talk) => {
     setBusy(talk.id);
     try {
       await api.del(`/tutor/conversations/${talk.id}`);
       setTalks((rows) => rows?.filter((row) => row.id !== talk.id) ?? rows);
-      if (inHand === talk.id) open(null); // the one in hand is gone: the desk is cleared
+      if (inHand === talk.id) mentor.current?.putAway(); // the one in hand is gone: the desk is cleared
       toast(t("space.mentor.forgotten"));
       list.current?.focus(); // the row is gone: the keyboard stays in the list it was in
     } catch {
@@ -128,7 +127,7 @@ export function MentorDesk({
           <Mentor
             back="/tutor"
             craftSlug={craft || null}
-            pick={pick}
+            control={mentor}
             onConversation={onConversation}
             intro={t("space.mentor.intro")}
             placeholder={t("space.mentor.placeholder")}
@@ -155,7 +154,7 @@ export function MentorDesk({
                     <li key={talk.id} className="py-3.5">
                       <button
                         type="button"
-                        onClick={() => open(talk.id)}
+                        onClick={() => mentor.current?.open(talk.id)}
                         aria-current={here ? "true" : undefined}
                         className={cx("link-name block w-full text-start", here ? "font-semibold" : "font-medium")}
                       >

@@ -1,7 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+  type RefObject,
+} from "react";
 import { CircleHelp, Hammer, Quote, RotateCcw, ThumbsDown, ThumbsUp, TriangleAlert } from "lucide-react";
 import { AskSources } from "@/components/AskSources";
 import { Button } from "@/components/Button";
@@ -228,10 +239,10 @@ function Practice({ question, labelledBy }: { question: Question; labelledBy: st
 type Trouble = "learn.mentor.tooShort" | "learn.mentor.limit" | "state.signInNeeded" | "state.failed";
 type Thread = { id: string; messages: MentorMessage[] };
 
-/** At the mentor's own desk: an earlier conversation to pick up (`id`), or the one in hand to put away (`null`). `n` tells two requests apart. */
-export interface MentorPick {
-  id: string | null;
-  n: number;
+/** What the mentor's own desk may ask of it: take an earlier conversation up again, or put the one in hand away. */
+export interface MentorControl {
+  open: (conversation: string) => void;
+  putAway: () => void;
 }
 
 /**
@@ -244,7 +255,7 @@ export function Mentor({
   craftSlug,
   back,
   onSeek,
-  pick,
+  control,
   onConversation,
   intro,
   placeholder,
@@ -256,7 +267,7 @@ export function Mentor({
   /** this page's own address: where to come back after signing in, and how a passage of this page is told apart */
   back: string;
   onSeek?: (seconds: number) => void;
-  pick?: MentorPick;
+  control?: RefObject<MentorControl | null>;
   /** told which conversation is in hand whenever that changes, and again after every answer */
   onConversation?: (id: string | null) => void;
   intro?: string;
@@ -285,10 +296,9 @@ export function Mentor({
   /** Whatever was asked for last wins: an answer or a conversation that arrives after something newer was asked for is left aside. */
   const latest = useRef(0);
 
-  const open = useCallback(
+  const read = useCallback(
     (id: string, chosen: boolean) => {
       const mine = ++latest.current;
-      if (chosen) setOpening(true);
       api
         .get<Thread>(`/tutor/conversations/${encodeURIComponent(id)}`)
         .then((found) => {
@@ -311,7 +321,21 @@ export function Mentor({
     },
     [store],
   );
-  const putAway = useCallback(() => {
+  // within one tab, the conversation is picked up where it was left
+  useEffect(() => {
+    if (!signedIn) return;
+    const id = kept(store);
+    if (id) read(id, false);
+  }, [signedIn, store, read]);
+
+  /** A conversation chosen among the earlier ones takes the place of the one in hand. */
+  const open = (id: string) => {
+    setProblem("");
+    setBusy(false);
+    setOpening(true);
+    read(id, true);
+  };
+  const putAway = () => {
     latest.current += 1;
     setTurns([]);
     setConversation(null);
@@ -320,23 +344,8 @@ export function Mentor({
     setOpening(false);
     keep(store, null);
     told.current?.(null);
-  }, [store]);
-
-  // within one tab, the conversation is picked up where it was left
-  useEffect(() => {
-    if (!signedIn) return;
-    const id = kept(store);
-    if (id) open(id, false);
-  }, [signedIn, store, open]);
-
-  // at the desk, a conversation chosen among the earlier ones takes the place of the one in hand
-  useEffect(() => {
-    if (!signedIn || !pick) return;
-    if (pick.id === null) return putAway();
-    setProblem("");
-    setBusy(false);
-    open(pick.id, true);
-  }, [signedIn, pick, open, putAway]);
+  };
+  useImperativeHandle(control, () => ({ open, putAway }));
 
   // the latest exchange is the first one under the place to ask: its box goes back to the top
   useEffect(() => {
