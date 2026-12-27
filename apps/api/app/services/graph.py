@@ -12,16 +12,13 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.models.entities import (
-    Course,
     Craft,
     KnowledgeEntity,
     KnowledgeRelationship,
     ProcessStep,
-    Skill,
     Source,
 )
-from app.services.library import lexicon_terms, published_benches
-from app.services.publishing import current_snapshot
+from app.services.library import lexicon_terms, published_benches, published_courses, published_skills
 
 
 def rebuild_graph(db: Session, craft: Craft) -> int:
@@ -67,17 +64,16 @@ def rebuild_graph(db: Session, craft: Craft) -> int:
     for tid in craft.materials:
         if (n := term(tid)) is not None:
             edge(root, "made_of", n)
+    courses = published_courses(db, craft.id)
+    benches = published_benches(db, craft.id)
     skills = {
         s.slug: node("skill", s.slug, s.name, "skill", s.id)
-        for s in db.scalars(select(Skill).where(Skill.craft_id == craft.id))
+        for s in published_skills(db, craft.id, [snap for _, snap in courses], benches)
     }
     for s in skills.values():
         edge(root, "requires", s)
 
-    for course in db.scalars(select(Course).where(Course.craft_id == craft.id, Course.status == "published")):
-        snap = current_snapshot(db, course)
-        if not snap:
-            continue
+    for course, snap in courses:
         previous: KnowledgeEntity | None = None
         for lesson in (each for m in snap["modules"] for each in m["lessons"]):
             n = node("lesson", lesson["slug"], lesson["title"], "lesson", f"{course.slug}/{lesson['slug']}")
@@ -93,7 +89,7 @@ def rebuild_graph(db: Session, craft: Craft) -> int:
                 edge(previous, "leads_to", n)
             previous = n
 
-    for sim in published_benches(db, craft.id):
+    for sim in benches:
         shop = node("workshop", sim.slug, sim.title, "workshop", sim.slug)
         for slugs in (sim.challenge_skills or {}).values():
             for slug in slugs:

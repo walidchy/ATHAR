@@ -206,6 +206,18 @@ def published_benches(db: Session, craft_id: str | None = None) -> list[Simulati
     return [sim for sim in db.scalars(query.order_by(SimulationDefinition.display_order)) if bench_open(db, sim)]
 
 
+def published_skills(
+    db: Session, craft_id: str, snapshots: list[dict[str, Any]], benches: list[SimulationDefinition]
+) -> list[Skill]:
+    """The skills a published lesson teaches or an open bench checks. One drafted with a recording waits for it."""
+    open_slugs = {
+        slug for snap in snapshots for m in snap["modules"] for each in m["lessons"] for slug in each["skill_slugs"]
+    }
+    open_slugs |= {slug for sim in benches for slugs in (sim.challenge_skills or {}).values() for slug in slugs}
+    skills = db.scalars(select(Skill).where(Skill.craft_id == craft_id).order_by(Skill.order_index))
+    return [skill for skill in skills if skill.slug in open_slugs]
+
+
 def workshop_card(sim: SimulationDefinition, lang: str) -> dict[str, Any]:
     return {
         "id": sim.id,
@@ -235,7 +247,6 @@ def craft_detail(db: Session, craft: Craft, lang: str) -> dict[str, Any]:
         if usable(s)
     ]
     shelf = films.by_craft(db)
-    skills = db.scalars(select(Skill).where(Skill.craft_id == craft.id).order_by(Skill.order_index)).all()
     siblings = db.scalars(
         select(Craft)
         .where(Craft.family == craft.family, Craft.id != craft.id, Craft.is_published.is_(True))
@@ -257,7 +268,15 @@ def craft_detail(db: Session, craft: Craft, lang: str) -> dict[str, Any]:
         "recordings": [source_card(s) for s in beside if s.kind in ("video", "audio")],
         "links": [source_card(s) for s in beside if s.kind == "document"],
         "skills": [
-            {"id": s.id, "slug": s.slug, "name": pick(s.name, lang), "difficulty": s.difficulty} for s in skills
+            {
+                "id": s.id,
+                "slug": s.slug,
+                "name": pick(s.name, lang),
+                # a skill drafted from a recording is named in the recording's language, whoever reads it
+                "language": served(list(s.name or {}), lang),
+                "difficulty": s.difficulty,
+            }
+            for s in published_skills(db, craft.id, [snap for _, snap in courses], benches)
         ],
         "siblings": [craft_card(c, levels[c.id], lang, len(shelf[c.id])) for c in siblings],
     }

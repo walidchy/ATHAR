@@ -115,6 +115,11 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
     original = db.scalar(select(MediaAsset).where(MediaAsset.source_id == source_id, MediaAsset.kind == "original"))
     assert original is not None and artisan.get(f"{API}/media/{original.id}").status_code == 404
     assert visitor.get(f"{API}/courses/{studio['course']['slug']}").status_code == 404
+    # nor is it announced: the craft's page and its graph say nothing of a draft, not even the skill it would teach
+    follow = f"follow-{source_id[:8]}"
+    world = visitor.get(f"{API}/crafts/zellige-tetouan/world").json()
+    assert world["recordings"] == world["courses"] == world["workshops"] == world["skills"] == []
+    assert artisan.get(f"{API}/crafts/zellige-tetouan").json()["skills"] == []
 
     # 4 — a machine draft cannot be sent as it is; the artisan checks the words and corrects a step
     refused = artisan.post(f"{API}/contributions/{source_id}/submit")
@@ -177,6 +182,11 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
         and said[0]["at_seconds"] == 14.0
     )
     assert lesson["citations"][0]["id"] == source_id and lesson["workshop"]["challenge"] == "order"
+    # its skill is named from now on, in the language of the recording
+    world = learner.get(f"{API}/crafts/zellige-tetouan/world?lang=en").json()
+    assert [(s["slug"], s["language"]) for s in world["skills"]] == [(follow, "fr")]
+    graph = visitor.get(f"{API}/crafts/zellige-tetouan/graph").json()
+    assert follow in {n["slug"] for n in graph["nodes"] if n["type"] == "skill"}
     stream = visitor.get(playback, headers={"Range": "bytes=100-299"})
     assert stream.status_code == 206 and len(stream.content) == 200 and "public" in stream.headers["cache-control"]
     captions = visitor.get(lesson["video"]["captions"])
@@ -285,7 +295,7 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
     }
     mine = next(c for c in board["courses"] if c["slug"] == slug)
     assert mine["percent"] == 100 and mine["completed"] is True
-    skill = next(s for s in learner.get(f"{API}/skills").json() if s["slug"] == f"follow-{source_id[:8]}")
+    skill = next(s for s in learner.get(f"{API}/skills").json() if s["slug"] == follow)
     assert skill["mastery"] > 0.8 and skill["state"] == "solid" and skill["language"] == "fr"
     assert "keeper" in [a["code"] for a in artisan.get(f"{API}/dashboard").json()["achievements"]]
 
@@ -300,7 +310,7 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
     assert visitor.get(playback).status_code == 404 and artisan.get(playback).status_code == 404
     assert visitor.get(f"{API}/workshops/{bench['slug']}").status_code == 404
     world = visitor.get(f"{API}/crafts/zellige-tetouan/world").json()
-    assert world["recordings"] == world["courses"] == world["workshops"] == []
+    assert world["recordings"] == world["courses"] == world["workshops"] == world["skills"] == []
     assert visitor.get(f"{API}/atlas").json()["counts"]["by_level"] == {
         k: sum(1 for v in before.values() if v == k) for k in ("named", "sourced", "recorded", "taught")
     }
