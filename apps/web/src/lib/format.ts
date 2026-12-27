@@ -2,14 +2,26 @@ import type { Locale } from "@/i18n";
 
 const TAG: Record<Locale, string> = { en: "en-GB", fr: "fr-FR", ar: "ar-MA" };
 
+/**
+ * Dates are written in UTC. The server and the browser must write the same day, or a page drawn
+ * on the server is redrawn with another date once it reaches the reader. A region's zone would
+ * not do: its offset comes from the time-zone data each side ships, and Morocco's has changed.
+ */
+const ZONE = "UTC";
+
+/** "27 Dec 2026", "27 déc. 2026", "27 دجنبر 2026": the month in words, where the short form of ar-MA is all figures. */
 export function formatDate(value: string | number | Date | null | undefined, locale: Locale, withTime = false): string {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat(
-    TAG[locale],
-    withTime ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" },
-  ).format(date);
+  return new Intl.DateTimeFormat(TAG[locale], {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
+    numberingSystem: "latn",
+    timeZone: ZONE,
+  }).format(date);
 }
 
 /** "2026-06" → "June 2026". Anything else is returned as it came. */
