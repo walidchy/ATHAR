@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Box, Combine, Expand, ListChecks, RotateCw, X } from "lucide-react";
 import { useTheme } from "@/components/Providers";
-import { Spinner } from "@/components/ui";
+import { Waiting } from "@/components/Waiting";
 import { useT } from "@/i18n/client";
 import { cx, number } from "@/lib/format";
 import type { BenchProps, Reading } from "@/lib/studio";
@@ -21,14 +21,7 @@ import {
 } from "@/lib/wood";
 import { TIMBER } from "./timber";
 
-const WoodScene = dynamic(() => import("./WoodScene").then((m) => m.WoodScene), {
-  ssr: false,
-  loading: () => (
-    <div className="grid h-full place-items-center">
-      <Spinner label="…" />
-    </div>
-  ),
-});
+const WoodScene = dynamic(() => import("./WoodScene").then((m) => m.WoodScene), { ssr: false, loading: Waiting });
 
 type Props = BenchProps<Record<string, unknown>>;
 /** A technical drawing reads the same way in every language. */
@@ -97,7 +90,7 @@ const inDrawing = (e: ReactPointerEvent<SVGElement>) => {
 /* ----------------------------------------------------------- marking a tenon */
 
 function TenonBench({ challenge, state, set }: Props) {
-  const { t } = useT();
+  const { t, dir } = useT();
   const thick = Number((challenge.goal ?? {}).thickness ?? 24);
   const near = clamp(Number(state.near ?? 0), 0, thick);
   const far = clamp(Number(state.far ?? thick), 0, thick);
@@ -176,8 +169,9 @@ function TenonBench({ challenge, state, set }: Props) {
             stroke="var(--bg)"
             strokeWidth={0.9}
             paintOrder="stroke"
+            direction={dir}
           >
-            {t("studio.wood.tenonBand")} {number(bottom - top, "en", 1)} mm
+            {t("studio.wood.tenonBand", { n: number(bottom - top, "en", 1) })}
           </text>
           <text x={68} y={near + 1.1} fontSize={3} fill="var(--fg)">
             {number(near, "en", 1)}
@@ -797,7 +791,7 @@ function StoolBench({ shop, state, set, ask }: Props) {
         {fault && (
           <div
             role="alert"
-            className="absolute inset-x-3 bottom-3 mx-auto max-w-xl border-s-4 border-warn bg-card p-3 text-sm shadow-lg"
+            className="absolute inset-x-3 bottom-3 mx-auto max-w-xl border-s-4 border-warn bg-card p-3 text-sm shadow-raise"
           >
             <p className="font-semibold text-warn">{t("studio.wood.refused")}</p>
             <p className="mt-0.5">{said?.text ?? fault.code}</p>
@@ -809,15 +803,15 @@ function StoolBench({ shop, state, set, ask }: Props) {
           </div>
         )}
         {!fault && seen && row && (
-          <div className="absolute bottom-3 start-3 max-w-xs border border-line bg-card p-3 text-sm shadow-lg">
+          <div className="absolute bottom-3 start-3 max-w-xs border border-line bg-card p-3 text-sm shadow-raise">
             <p className="font-semibold">{slotName(seen.id)}</p>
             <p className="text-muted" dir="ltr">
               {t("studio.wood.size", { l: row.length, w: row.width, t: row.thick })}
             </p>
             {row.tenon > 0 && (
-              <p className="text-muted">
-                {t("studio.wood.tenon", { n: row.tenon })} ·{" "}
-                {t("studio.wood.shoulders", { n: row.length - 2 * row.tenon })}
+              <p className="flex flex-wrap gap-x-3 text-muted">
+                <span>{t("studio.wood.tenon", { n: row.tenon })}</span>
+                <span>{t("studio.wood.shoulders", { n: row.length - 2 * row.tenon })}</span>
               </p>
             )}
           </div>
@@ -829,9 +823,9 @@ function StoolBench({ shop, state, set, ask }: Props) {
         )}
 
         {listOpen && (
-          <div className="absolute inset-y-0 end-0 z-10 flex w-full max-w-md flex-col border-s border-line bg-card shadow-xl">
+          <div className="absolute inset-y-0 end-0 z-10 flex w-full max-w-md flex-col border-s border-line bg-card shadow-float">
             <div className="flex items-start justify-between gap-3 border-b border-line p-4">
-              <h3 className="text-lg">{t("studio.wood.list")}</h3>
+              <h2 className="text-lg">{t("studio.wood.list")}</h2>
               <button
                 type="button"
                 className="grid h-9 w-9 place-items-center border border-line hover:border-fg"
@@ -842,37 +836,45 @@ function StoolBench({ shop, state, set, ask }: Props) {
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-4">
-              <table className="w-full text-sm">
+              <table className="table">
                 <thead>
-                  <tr className="border-b border-line text-xs uppercase tracking-wider text-muted">
-                    <th className="py-1.5 text-start font-semibold">{t("studio.wood.part")}</th>
-                    <th className="py-1.5 text-end font-semibold">{t("studio.wood.count")}</th>
-                    <th className="py-1.5 text-end font-semibold">{t("studio.wood.length")}</th>
-                    <th className="py-1.5 text-end font-semibold">{t("studio.wood.width")}</th>
-                    <th className="py-1.5 text-end font-semibold">{t("studio.wood.thick")}</th>
+                  <tr>
+                    <th scope="col">{t("studio.wood.part")}</th>
+                    <th scope="col" className="num">
+                      {t("studio.wood.count")}
+                    </th>
+                    <th scope="col" className="num">
+                      {t("studio.wood.length")}
+                    </th>
+                    <th scope="col" className="num">
+                      {t("studio.wood.width")}
+                    </th>
+                    <th scope="col" className="num">
+                      {t("studio.wood.thick")}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {list.rows.map((r) => (
-                    <tr key={r.part} className="border-b border-line align-top">
-                      <td className="py-1.5">
+                    <tr key={r.part}>
+                      <th scope="row">
                         {r.name}
                         {r.tenon > 0 && (
                           <span className="block text-xs text-muted">{t("studio.wood.tenon", { n: r.tenon })}</span>
                         )}
-                      </td>
-                      <td className="py-1.5 text-end tabular-nums">{r.count}</td>
-                      <td className="py-1.5 text-end tabular-nums">{r.length}</td>
-                      <td className="py-1.5 text-end tabular-nums">{r.width}</td>
-                      <td className="py-1.5 text-end tabular-nums">{r.thick}</td>
+                      </th>
+                      <td className="num">{r.count}</td>
+                      <td className="num">{r.length}</td>
+                      <td className="num">{r.width}</td>
+                      <td className="num">{r.thick}</td>
                     </tr>
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="font-semibold">
-                    <td className="py-2">{t("studio.zellige.total")}</td>
-                    <td className="py-2 text-end tabular-nums">{list.pieces}</td>
-                    <td colSpan={3} className="py-2 text-end text-xs font-normal text-muted">
+                  <tr>
+                    <th scope="row">{t("studio.zellige.total")}</th>
+                    <td className="num">{list.pieces}</td>
+                    <td colSpan={3} className="num text-xs text-muted">
                       mm
                     </td>
                   </tr>

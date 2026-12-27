@@ -21,7 +21,8 @@ import {
   X,
 } from "lucide-react";
 import { useToast } from "@/components/Providers";
-import { EnvScope, Spinner } from "@/components/ui";
+import { EnvScope } from "@/components/ui";
+import { Waiting } from "@/components/Waiting";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -44,17 +45,12 @@ type State = Record<string, unknown>;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the shell cannot name every bench's state
 type Bench = ComponentType<BenchProps<any>>;
 
-const waiting = () => (
-  <div className="grid h-full min-h-80 place-items-center">
-    <Spinner label="…" />
-  </div>
-);
 /** One bench per kind of craft. Each is loaded only when its studio is opened. */
 const BENCHES: Record<Shop["kind"], Bench> = {
-  zellige: dynamic(() => import("./ZelligeBench").then((m) => m.ZelligeBench), { ssr: false, loading: waiting }),
-  loom: dynamic(() => import("./LoomBench").then((m) => m.LoomBench), { ssr: false, loading: waiting }),
-  woodworking: dynamic(() => import("./WoodBench").then((m) => m.WoodBench), { ssr: false, loading: waiting }),
-  process: dynamic(() => import("./ProcessBench").then((m) => m.ProcessBench), { ssr: false, loading: waiting }),
+  zellige: dynamic(() => import("./ZelligeBench").then((m) => m.ZelligeBench), { ssr: false, loading: Waiting }),
+  loom: dynamic(() => import("./LoomBench").then((m) => m.LoomBench), { ssr: false, loading: Waiting }),
+  woodworking: dynamic(() => import("./WoodBench").then((m) => m.WoodBench), { ssr: false, loading: Waiting }),
+  process: dynamic(() => import("./ProcessBench").then((m) => m.ProcessBench), { ssr: false, loading: Waiting }),
 };
 
 interface Work {
@@ -396,7 +392,7 @@ export function Studio({
           <button
             type="button"
             onClick={() => setWide(!wide)}
-            className="flex items-center gap-2 border-b border-line px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-muted hover:text-fg"
+            className="flex items-center gap-2 border-b border-line px-3 py-2.5 text-sm font-semibold text-muted hover:text-fg"
             aria-expanded={wide}
           >
             {wide ? (
@@ -424,8 +420,8 @@ export function Studio({
                   >
                     <span
                       className={cx(
-                        "mt-0.5 grid h-6 w-6 shrink-0 place-items-center text-[0.7rem] font-bold",
-                        item.passed ? "bg-env text-white" : "border border-line text-muted",
+                        "mt-0.5 grid h-6 w-6 shrink-0 place-items-center text-xs font-bold",
+                        item.passed ? "bg-env text-ivory" : "border border-line text-muted",
                       )}
                     >
                       {item.passed ? <Check size={13} aria-label={t("studio.passedBefore")} /> : i + 1}
@@ -433,9 +429,9 @@ export function Studio({
                     {wide && (
                       <span className="min-w-0">
                         <span className={cx("block text-sm leading-snug", on && "font-semibold")}>{item.label}</span>
-                        <span className="block text-xs text-muted">
-                          {tx(`difficulty.${item.level}`, item.level)}
-                          {item.minutes ? ` · ${t("unit.min", { n: item.minutes })}` : ""}
+                        <span className="flex flex-wrap gap-x-2.5 text-xs text-muted">
+                          <span>{tx(`difficulty.${item.level}`, item.level)}</span>
+                          {item.minutes ? <span>{t("unit.min", { n: item.minutes })}</span> : null}
                         </span>
                       </span>
                     )}
@@ -463,9 +459,7 @@ export function Studio({
                     </span>
                     {wide && (
                       <span className="min-w-0">
-                        <span className="block text-[0.65rem] font-semibold uppercase tracking-wider text-muted">
-                          {t("studio.project")}
-                        </span>
+                        <span className="block text-xs font-semibold text-muted">{t("studio.project")}</span>
                         <span className={cx("block text-sm leading-snug", on && "font-semibold")}>{p.title}</span>
                       </span>
                     )}
@@ -542,23 +536,20 @@ export function Studio({
             <div>
               <p className="eyebrow">{project ? t("studio.project") : t("studio.brief")}</p>
               <h2 className="mt-2 text-xl">{project ? project.title : title(challenge)}</h2>
-              <p className="mt-1 text-xs text-muted">
-                {tx(`difficulty.${project?.difficulty ?? challenge.level}`, challenge.level)}
-                {(project?.minutes ?? challenge.minutes)
-                  ? ` · ${t("unit.min", { n: (project?.minutes ?? challenge.minutes)! })}`
-                  : ""}
-                {session?.passed
-                  ? ` · ${t("studio.passedBefore")}`
-                  : session?.attempts
-                    ? ` · ${t("studio.best", { n: Math.round(session.best_score) })}`
-                    : ""}
+              <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
+                <span>{tx(`difficulty.${project?.difficulty ?? challenge.level}`, challenge.level)}</span>
+                {(project?.minutes ?? challenge.minutes) ? (
+                  <span>{t("unit.min", { n: (project?.minutes ?? challenge.minutes)! })}</span>
+                ) : null}
+                {session?.passed ? (
+                  <span>{t("studio.passedBefore")}</span>
+                ) : session?.attempts ? (
+                  <span>{t("studio.best", { n: Math.round(session.best_score) })}</span>
+                ) : null}
               </p>
-              <p className="mt-3 text-[0.95rem]">{project ? project.brief : story}</p>
+              <p className="mt-3 text-ui">{project ? project.brief : story}</p>
               {lesson && !project && (
-                <Link
-                  href={lesson.href}
-                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-envtext underline-offset-4 hover:underline"
-                >
+                <Link href={lesson.href} className="link mt-3 gap-1.5 text-sm text-envtext">
                   <BookOpen size={15} aria-hidden="true" />
                   {lesson.title}
                 </Link>
@@ -576,7 +567,7 @@ export function Studio({
                       <li key={step.criterion + i} className="flex gap-3">
                         <span
                           className={cx(
-                            "mt-0.5 grid h-6 w-6 shrink-0 place-items-center text-[0.7rem] font-bold",
+                            "mt-0.5 grid h-6 w-6 shrink-0 place-items-center text-xs font-bold",
                             proved ? "bg-env text-white" : "border border-line text-muted",
                           )}
                         >
@@ -603,15 +594,20 @@ export function Studio({
                   </p>
                 ))}
                 {hints < challenge.hints!.length && (
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline"
-                    onClick={() => setHints(hints + 1)}
-                    title={t("studio.hintCost")}
-                  >
-                    <Lightbulb size={15} aria-hidden="true" />
-                    {t("studio.hint")} <span className="font-normal text-muted">({t("studio.hintCost")})</span>
-                  </button>
+                  <p className="flex flex-wrap items-center gap-x-3 text-sm">
+                    <button
+                      type="button"
+                      className="link gap-1.5"
+                      onClick={() => setHints(hints + 1)}
+                      aria-describedby="hint-cost"
+                    >
+                      <Lightbulb size={15} aria-hidden="true" />
+                      {t("studio.hint")}
+                    </button>
+                    <span id="hint-cost" className="text-muted">
+                      {t("studio.hintCost")}
+                    </span>
+                  </p>
                 )}
               </div>
             )}
@@ -659,7 +655,7 @@ export function Studio({
                     </div>
                   )}
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted">{t("studio.criteria")}</p>
+                    <p className="eyebrow">{t("studio.criteria")}</p>
                     <ul className="mt-2 space-y-2.5">
                       {verdict.criteria.map((c) => {
                         const tone = c.ok ? "var(--env-accent)" : "var(--warn)";
@@ -674,9 +670,7 @@ export function Studio({
                                 )}
                                 {reading.labels[c.id] ?? c.id}
                                 {challenge.mustPass.includes(c.id) && (
-                                  <span className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted">
-                                    {t("studio.required")}
-                                  </span>
+                                  <span className="text-xs font-semibold text-muted">{t("studio.required")}</span>
                                 )}
                               </span>
                               <span className="shrink-0 text-xs tabular-nums text-muted">
@@ -699,7 +693,7 @@ export function Studio({
                   </div>
                   {reading.findings.length > 0 && (
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-muted">{t("studio.found")}</p>
+                      <p className="eyebrow">{t("studio.found")}</p>
                       <ul className="mt-2 space-y-3">
                         {reading.findings.map((f, i) => (
                           <li
@@ -720,8 +714,8 @@ export function Studio({
                   )}
                   {reading.learn && (
                     <div className="border border-line p-3">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-muted">{t("studio.learned")}</p>
-                      <p className="mt-1 text-[0.95rem]">{reading.learn}</p>
+                      <p className="eyebrow">{t("studio.learned")}</p>
+                      <p className="mt-1 text-ui">{reading.learn}</p>
                       <p className="mt-2 text-xs text-muted">{t("studio.notProof")}</p>
                     </div>
                   )}

@@ -380,8 +380,11 @@ a.cut:focus-visible::after {
 
 /* A small label that names what follows. Set like a sentence: it is read, not decoded. */
 .eyebrow {
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
   color: var(--muted);
 }
 
@@ -450,6 +453,11 @@ textarea.field-line {
   border: 1px solid var(--line);
   border-radius: var(--radius-edge);
   white-space: nowrap;
+}
+/* in a list of names, a long one wraps instead of leaving the page */
+li.chip {
+  max-width: 100%;
+  white-space: normal;
 }
 button.chip {
   cursor: pointer;
@@ -629,6 +637,12 @@ button.chip:disabled {
 }
 .table tbody tr:last-child :is(th, td) {
   border-bottom: 0;
+}
+.table tfoot :is(th, td) {
+  padding: 0.7rem 0.75rem;
+  font-weight: 600;
+  text-align: start;
+  border-top: 1px solid var(--line);
 }
 /* a column of figures: set against the far edge so that units line up */
 .table .num {

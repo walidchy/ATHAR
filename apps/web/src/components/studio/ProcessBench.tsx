@@ -86,9 +86,10 @@ export function ProcessBench({ shop, challenge, state, set }: BenchProps<PState>
   return (
     <div className="grid gap-px bg-line md:grid-cols-2 lg:absolute lg:inset-0 lg:overflow-hidden">
       <section className="bg-card p-4 lg:overflow-y-auto" aria-labelledby="process-tray">
-        <h3 id="process-tray" className="eyebrow">
-          {t("studio.process.tray")} · {waiting.length}
-        </h3>
+        <h2 id="process-tray" className="eyebrow flex gap-x-2.5">
+          {t("studio.process.tray")}
+          <span className="tabular-nums">{waiting.length}</span>
+        </h2>
         <ul className="mt-3 space-y-2">
           {waiting.map((step) => (
             <li key={step.id}>
@@ -111,16 +112,19 @@ export function ProcessBench({ shop, challenge, state, set }: BenchProps<PState>
         style={{ background: "color-mix(in srgb, var(--env-accent) 7%, var(--bg))" }}
         aria-labelledby="process-line"
       >
-        <h3 id="process-line" className="eyebrow">
-          {t("studio.process.line")} · {order.length} / {steps.length}
-        </h3>
+        <h2 id="process-line" className="eyebrow flex gap-x-2.5">
+          {t("studio.process.line")}
+          <span className="tabular-nums">
+            {order.length} / {steps.length}
+          </span>
+        </h2>
         {!order.length && <p className="mt-3 text-sm text-muted">{t("studio.process.emptyLine")}</p>}
         <ol className="mt-3 space-y-2">
           {order.map((id, i) => {
             const step = byId.get(id)!;
             return (
               <li key={id} className="flex items-center gap-3 border border-line bg-card p-2">
-                <span className="grid h-7 w-7 shrink-0 place-items-center bg-env text-xs font-bold text-white">
+                <span className="grid h-7 w-7 shrink-0 place-items-center bg-env text-xs font-bold text-ivory">
                   {i + 1}
                 </span>
                 <Frame step={step} />

@@ -319,7 +319,7 @@ export const studio = {
     flat: m("Simple view", "Vue simple", "عرض مبسّط"),
     three: m("3D view", "Vue 3D", "عرض ثلاثي الأبعاد"),
     face: m("Face: the gauge rides on it", "Parement : le trusquin s'y appuie", "الوجه: يستند إليه المخطط"),
-    tenonBand: m("Tenon", "Tenon", "اللسان"),
+    tenonBand: m("Tenon {n} mm", "Tenon {n} mm", "اللسان {n} مم"),
     replaying: m("The engine is replaying your moves…", "Le moteur rejoue vos gestes…", "المحرّك يعيد حركاتك…"),
     mortises: m(
       "The dark marks show which way its mortises face.",

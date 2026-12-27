@@ -521,11 +521,9 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
                   >
                     {icon(shape)}
                     <span className="min-w-0">
-                      <span className="block truncate text-xs font-semibold leading-tight lg:whitespace-normal lg:text-[0.8rem]">
-                        {shapeName(shape)}
-                      </span>
+                      <span className="block text-xs font-semibold leading-tight lg:text-sm">{shapeName(shape)}</span>
                       {n !== null && (
-                        <span className="block text-[0.7rem] tabular-nums text-muted">
+                        <span className="block text-xs tabular-nums text-muted">
                           {n === 0 ? t("studio.zellige.noMore") : t("studio.zellige.left", { n })}
                         </span>
                       )}
@@ -565,7 +563,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
       {/* ------------------------------------------------------------ board */}
       <div className="order-1 flex min-h-0 flex-col lg:order-2">
         <div
-          className="relative h-[58dvh] min-h-[20rem] lg:h-auto lg:min-h-0 lg:flex-1"
+          className="relative h-[calc(100dvh-25rem)] min-h-[18rem] lg:h-auto lg:min-h-0 lg:flex-1"
           style={{ background: "color-mix(in srgb, var(--env-accent) 7%, var(--bg))" }}
         >
           <svg
@@ -696,10 +694,10 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
 
           {/* the cutting list */}
           {panel === "list" && (
-            <div className="absolute inset-y-0 end-0 z-10 flex w-full max-w-sm flex-col border-s border-line bg-card shadow-xl">
+            <div className="absolute inset-y-0 end-0 z-10 flex w-full max-w-sm flex-col border-s border-line bg-card shadow-float">
               <div className="flex items-start justify-between gap-3 border-b border-line p-4">
                 <div>
-                  <h3 className="text-lg">{t("studio.zellige.list")}</h3>
+                  <h2 className="text-lg">{t("studio.zellige.list")}</h2>
                   <p className="text-sm text-muted">{t("studio.zellige.listBody")}</p>
                 </div>
                 <button
@@ -712,19 +710,21 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
                 </button>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto p-4">
-                <table className="w-full text-sm">
+                <table className="table">
                   <thead>
-                    <tr className="border-b border-line text-start text-xs uppercase tracking-wider text-muted">
-                      <th className="py-1.5 text-start font-semibold">{t("studio.zellige.piece")}</th>
-                      <th className="py-1.5 text-start font-semibold">{t("studio.zellige.glaze")}</th>
-                      <th className="py-1.5 text-end font-semibold">{t("studio.zellige.count")}</th>
+                    <tr>
+                      <th scope="col">{t("studio.zellige.piece")}</th>
+                      <th scope="col">{t("studio.zellige.glaze")}</th>
+                      <th scope="col" className="num">
+                        {t("studio.zellige.count")}
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {list.rows.map((row) => (
-                      <tr key={`${row.shape}:${row.glaze}`} className="border-b border-line">
-                        <td className="py-1.5">{shapeName(row.shape)}</td>
-                        <td className="py-1.5">
+                      <tr key={`${row.shape}:${row.glaze}`}>
+                        <th scope="row">{shapeName(row.shape)}</th>
+                        <td>
                           <span className="inline-flex items-center gap-1.5">
                             <span
                               className="inline-block h-3.5 w-3.5 shrink-0"
@@ -736,16 +736,16 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
                             {glazeName(row.glaze)}
                           </span>
                         </td>
-                        <td className="py-1.5 text-end tabular-nums">{row.count}</td>
+                        <td className="num">{row.count}</td>
                       </tr>
                     ))}
                   </tbody>
                   <tfoot>
-                    <tr className="font-semibold">
-                      <td className="py-2" colSpan={2}>
+                    <tr>
+                      <th scope="row" colSpan={2}>
                         {t("studio.zellige.total")}
-                      </td>
-                      <td className="py-2 text-end tabular-nums">{list.pieces}</td>
+                      </th>
+                      <td className="num">{list.pieces}</td>
                     </tr>
                   </tfoot>
                 </table>
