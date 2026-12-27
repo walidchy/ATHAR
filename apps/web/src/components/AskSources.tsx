@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { Search } from "lucide-react";
 import { Spinner } from "@/components/ui";
 import { useT } from "@/i18n/client";
@@ -27,10 +27,16 @@ export function AskSources({
   const [result, setResult] = useState<SearchResult | null>(null);
   const [error, setError] = useState("");
   const field = useId();
+  const input = useRef<HTMLInputElement>(null);
 
   const run = async (text: string) => {
     const q = text.trim();
-    if (q.length < 3) return;
+    if (q.length < 3) {
+      setResult(null);
+      setError(q ? t("ask.short") : "");
+      input.current?.focus();
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -60,6 +66,7 @@ export function AskSources({
           {t("ask.label")}
         </label>
         <input
+          ref={input}
           id={field}
           className="field flex-1"
           value={query}
@@ -68,7 +75,7 @@ export function AskSources({
           maxLength={200}
           autoComplete="off"
         />
-        <button className="btn btn-env" disabled={busy || query.trim().length < 3}>
+        <button className="btn btn-env" disabled={busy}>
           <Search size={17} aria-hidden="true" />
           {t("ask.button")}
         </button>

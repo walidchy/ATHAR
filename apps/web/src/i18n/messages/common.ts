@@ -17,7 +17,7 @@ export const common = {
       "Né au Maroc. Conçu pour l'humanité.",
       "وُلد في المغرب. صُنع للإنسانية.",
     ),
-    meaning: m("أثر · athar: a trace, a legacy", "أثر · athar : une trace, un héritage", "أثر: ما يبقى بعد صاحبه"),
+    meaning: m("athar: a trace, a legacy", "athar : une trace, un héritage", "أثر: ما يبقى بعد صاحبه"),
   },
   nav: {
     atlas: m("Atlas", "Atlas", "الأطلس"),
@@ -202,6 +202,7 @@ export const common = {
       "لماذا يُركَّب الزليج ووجهه إلى الأسفل؟",
     ),
     button: m("Search", "Chercher", "ابحث"),
+    short: m("Write at least three letters.", "Écrivez au moins trois lettres.", "اكتب ثلاثة أحرف على الأقل."),
     grounded: m("Found in the sources", "Trouvé dans les sources", "موجود في المصادر"),
     related: m("Close, but not an exact answer", "Proche, mais pas une réponse exacte", "قريب، لكنه ليس جواباً دقيقاً"),
     none: m(
