@@ -7,6 +7,7 @@ import { landing } from "./landing";
 import { learn } from "./learn";
 import { pages } from "./pages";
 import { record } from "./record";
+import { review } from "./review";
 import { space } from "./space";
 import { studio } from "./studio";
 import { world } from "./world";
@@ -23,6 +24,7 @@ export const MESSAGES = {
   space,
   pages,
   record,
+  review,
 } as const;
 
 export type Messages = Picked<typeof MESSAGES>;

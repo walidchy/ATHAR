@@ -1,0 +1,157 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { Check, TriangleAlert } from "lucide-react";
+import { NominationCard, type Settled } from "@/components/review/NominationCard";
+import { StatusMark } from "@/components/review/StatusMark";
+import { useToast } from "@/components/Providers";
+import { Empty } from "@/components/ui";
+import { useT } from "@/i18n/client";
+import { useApi } from "@/lib/api";
+import { formatDate } from "@/lib/format";
+import { blockers, type LessonCard, type Queue } from "@/lib/review";
+
+/** What waits for a reviewer: lessons to read, crafts to accept, and the way back to what was decided. */
+export function ReviewQueue({ initial }: { initial: Queue }) {
+  const { t, locale } = useT();
+  const toast = useToast();
+  const { data, reload } = useApi<Queue>("/review/queue", initial);
+  const queue = data ?? initial;
+  /** the crafts put on the wall since the page opened: each keeps the way to its new page */
+  const [added, setAdded] = useState<Settled[]>([]);
+
+  const settled = (done: Settled) => {
+    if (done.slug) setAdded((list) => [...list, done]);
+    toast(t(done.slug ? "review.crafts.accepted" : "review.crafts.declined", { name: done.name }));
+    void reload();
+    // the card that held the keyboard is gone: the heading of its list takes it
+    document.getElementById("crafts-title")?.focus();
+  };
+
+  const meta = (lesson: LessonCard) => (
+    <>
+      <span>{lesson.craft}</span>
+      {lesson.contributor && <span>{t("review.by", { name: lesson.contributor })}</span>}
+      <span>{t(`review.kind.${lesson.kind ?? "none"}`)}</span>
+    </>
+  );
+
+  return (
+    <>
+      <section aria-labelledby="waiting-title" className="pt-10">
+        <h2 id="waiting-title" className="text-2xl">
+          {t("review.waiting.title")}
+        </h2>
+        {queue.courses.length === 0 ? (
+          <div className="mt-5">
+            <Empty title={t("review.waiting.empty")} body={t("review.waiting.emptyBody")} />
+          </div>
+        ) : (
+          <>
+            <p className="mt-2 text-muted">{t("review.waiting.count", { n: queue.courses.length })}</p>
+            <ul className="mt-5 divide-y divide-[var(--line)] border-y border-line">
+              {queue.courses.map((lesson) => {
+                const stops = blockers(lesson).length;
+                return (
+                  <li key={lesson.id} className="py-5">
+                    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                      <h3 className="min-w-0 text-xl leading-snug">
+                        <Link href={`/review/${lesson.id}`} className="underline-offset-4 hover:underline">
+                          <bdi>{lesson.title}</bdi>
+                        </Link>
+                      </h3>
+                      <span
+                        className="chip"
+                        style={{
+                          borderColor: `var(--${stops ? "warn" : "ok"})`,
+                          color: `var(--${stops ? "warn" : "ok"})`,
+                        }}
+                      >
+                        {stops ? (
+                          <TriangleAlert size={13} aria-hidden="true" />
+                        ) : (
+                          <Check size={13} aria-hidden="true" />
+                        )}
+                        {stops ? t("review.waiting.checksFail", { n: stops }) : t("review.waiting.checksPass")}
+                      </span>
+                    </div>
+                    <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+                      {meta(lesson)}
+                      <span>{t("review.since", { date: formatDate(lesson.updated_at, locale) })}</span>
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+      </section>
+
+      <section aria-labelledby="crafts-title" id="crafts" className="mt-12 border-t border-line pt-10">
+        <h2 id="crafts-title" tabIndex={-1} className="text-2xl">
+          {t("review.crafts.title")}
+        </h2>
+        <p className="mt-2 max-w-[68ch] text-muted">{t("review.crafts.lead")}</p>
+        <ul className="mt-4 space-y-1 empty:hidden">
+          {added.map((done) => (
+            <li key={done.id}>
+              {t("review.crafts.accepted", { name: done.name })}{" "}
+              <Link href={`/crafts/${done.slug}`} className="font-semibold underline underline-offset-4">
+                {t("review.crafts.see")}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {queue.nominations.length === 0 ? (
+          <p className="mt-5 text-muted">{t("review.crafts.empty")}</p>
+        ) : (
+          <ul className="mt-6 space-y-4">
+            {queue.nominations.map((nomination) => (
+              <NominationCard
+                key={nomination.id}
+                nomination={nomination}
+                families={queue.families}
+                onSettled={settled}
+                onGone={() => {
+                  toast(t("review.crafts.gone"), "warn");
+                  void reload();
+                  document.getElementById("crafts-title")?.focus();
+                }}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {queue.decided.length > 0 && (
+        <section aria-labelledby="decided-title" className="mt-12 border-t border-line pt-10">
+          <h2 id="decided-title" className="text-2xl">
+            {t("review.decided.title")}
+          </h2>
+          <p className="mt-2 max-w-[68ch] text-muted">{t("review.decided.lead")}</p>
+          <ul className="mt-5 divide-y divide-[var(--line)] border-y border-line">
+            {queue.decided.map((lesson) => (
+              <li key={lesson.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 py-4">
+                <div className="min-w-0">
+                  <h3 className="text-lg leading-snug">
+                    <Link href={`/review/${lesson.id}`} className="underline-offset-4 hover:underline">
+                      <bdi>{lesson.title}</bdi>
+                    </Link>
+                  </h3>
+                  <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+                    {meta(lesson)}
+                    <span>
+                      {t(`review.decided.${lesson.decision}`, { date: formatDate(lesson.decided_at, locale) })}
+                    </span>
+                  </p>
+                </div>
+                <StatusMark status={lesson.status} version={lesson.version} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
