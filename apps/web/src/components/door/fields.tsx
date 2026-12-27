@@ -44,7 +44,7 @@ export function PasswordField({
     <span className="flex flex-wrap items-center gap-x-2">
       {t("auth.field.rule")}
       <span
-        className={cx("inline-flex items-center gap-1 tabular-nums", enough && "font-semibold text-[var(--ok)]")}
+        className={cx("inline-flex items-center gap-1 tabular-nums", enough && "font-semibold text-ok")}
         aria-live="polite"
       >
         {enough && <Check size={14} aria-hidden="true" />}

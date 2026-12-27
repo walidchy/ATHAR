@@ -104,7 +104,7 @@ export function DecisionForm({
           ))}
         </div>
         {unticked && (
-          <p id="points-error" className="mt-2 text-sm font-medium text-[var(--warn)]">
+          <p id="points-error" className="mt-2 text-sm font-medium text-warn">
             {t("review.desk.decide.unchecked")}
           </p>
         )}

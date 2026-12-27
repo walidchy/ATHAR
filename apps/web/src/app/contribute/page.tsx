@@ -134,10 +134,7 @@ export default async function ContributePage({
               </h2>
               <p className="mt-3 text-muted">{t("record.door.yoursBody")}</p>
               <p className="mt-3">
-                <Link
-                  href="/content-policy"
-                  className="font-semibold text-[var(--env-text)] underline underline-offset-4"
-                >
+                <Link href="/content-policy" className="font-semibold text-envtext underline underline-offset-4">
                   {t("record.door.rules")}
                 </Link>
               </p>

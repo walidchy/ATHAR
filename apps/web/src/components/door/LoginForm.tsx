@@ -100,7 +100,7 @@ export function LoginForm({ next, demo }: { next: string; demo: DemoAccount[] })
               <li key={account.email}>
                 <button
                   type="button"
-                  className="flex w-full items-center justify-between gap-3 border border-line bg-[var(--raise)] px-3 py-2 text-start text-sm transition-colors hover:border-fg"
+                  className="flex w-full items-center justify-between gap-3 border border-line bg-raise px-3 py-2 text-start text-sm transition-colors hover:border-fg"
                   onClick={() => {
                     setEmail(account.email);
                     setPassword(account.password);

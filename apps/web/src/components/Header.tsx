@@ -87,7 +87,7 @@ function Popover({
           setOpen((value) => !value);
         }}
         onKeyDown={onTriggerKey}
-        className="flex h-10 items-center gap-1 px-2 text-sm font-semibold hover:bg-[var(--line)]"
+        className="flex h-10 items-center gap-1 px-2 text-sm font-semibold hover:bg-line"
       >
         {button}
       </button>
@@ -207,9 +207,9 @@ export function Header() {
               href={l.href}
               aria-current={active(l.href) ? "page" : undefined}
               className={cx(
-                "relative px-3 py-2 text-[0.95rem] font-medium hover:text-[var(--env-text)]",
+                "relative px-3 py-2 text-[0.95rem] font-medium hover:text-envtext",
                 active(l.href) &&
-                  "text-[var(--env-text)] after:absolute after:inset-x-3 after:-bottom-[13px] after:h-[3px] after:bg-[var(--env-text)]",
+                  "text-envtext after:absolute after:inset-x-3 after:-bottom-[13px] after:h-[3px] after:bg-envtext",
               )}
             >
               {l.label}
@@ -247,7 +247,7 @@ export function Header() {
             type="button"
             aria-label={t("nav.theme")}
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="flex h-10 w-10 items-center justify-center hover:bg-[var(--line)]"
+            className="flex h-10 w-10 items-center justify-center hover:bg-line"
           >
             {theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
           </button>
@@ -298,7 +298,7 @@ export function Header() {
           )}
           <button
             type="button"
-            className="flex h-10 w-10 items-center justify-center hover:bg-[var(--line)] lg:hidden"
+            className="flex h-10 w-10 items-center justify-center hover:bg-line lg:hidden"
             aria-label={t("nav.menu")}
             aria-haspopup="dialog"
             aria-expanded={drawer}
@@ -315,7 +315,7 @@ export function Header() {
             <Logo compact />
             <button
               type="button"
-              className="flex h-10 w-10 items-center justify-center hover:bg-[var(--line)]"
+              className="flex h-10 w-10 items-center justify-center hover:bg-line"
               aria-label={t("nav.close")}
               onClick={() => setDrawer(false)}
             >
@@ -329,10 +329,7 @@ export function Header() {
                 href={l.href}
                 aria-current={active(l.href) ? "page" : undefined}
                 onClick={() => setDrawer(false)}
-                className={cx(
-                  "border-b border-line py-3 text-lg font-medium",
-                  active(l.href) && "text-[var(--env-text)]",
-                )}
+                className={cx("border-b border-line py-3 text-lg font-medium", active(l.href) && "text-envtext")}
               >
                 {l.label}
               </Link>

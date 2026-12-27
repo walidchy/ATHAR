@@ -21,14 +21,9 @@ const still = (keyframe: string) =>
 function Frame({ step }: { step: Step }) {
   return step.keyframe ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={still(step.keyframe)}
-      alt=""
-      loading="lazy"
-      className="h-16 w-28 shrink-0 bg-[var(--line)] object-cover"
-    />
+    <img src={still(step.keyframe)} alt="" loading="lazy" className="h-16 w-28 shrink-0 bg-line object-cover" />
   ) : (
-    <span className="h-16 w-28 shrink-0 bg-[var(--line)]" aria-hidden="true" />
+    <span className="h-16 w-28 shrink-0 bg-line" aria-hidden="true" />
   );
 }
 
@@ -89,7 +84,7 @@ export function ProcessBench({ shop, challenge, state, set }: BenchProps<PState>
   };
 
   return (
-    <div className="grid gap-px bg-[var(--line)] md:grid-cols-2 lg:absolute lg:inset-0 lg:overflow-hidden">
+    <div className="grid gap-px bg-line md:grid-cols-2 lg:absolute lg:inset-0 lg:overflow-hidden">
       <section className="bg-card p-4 lg:overflow-y-auto" aria-labelledby="process-tray">
         <h3 id="process-tray" className="eyebrow">
           {t("studio.process.tray")} · {waiting.length}
@@ -101,7 +96,7 @@ export function ProcessBench({ shop, challenge, state, set }: BenchProps<PState>
                 type="button"
                 onClick={() => put([...order, step.id])}
                 aria-label={`${t("studio.process.add")}: ${step.title}`}
-                className="flex w-full items-center gap-3 border border-line bg-[var(--raise)] p-2 text-start transition-colors hover:border-fg"
+                className="flex w-full items-center gap-3 border border-line bg-raise p-2 text-start transition-colors hover:border-fg"
               >
                 <Frame step={step} />
                 <span className="min-w-0 flex-1 text-sm font-semibold">{step.title}</span>
@@ -125,7 +120,7 @@ export function ProcessBench({ shop, challenge, state, set }: BenchProps<PState>
             const step = byId.get(id)!;
             return (
               <li key={id} className="flex items-center gap-3 border border-line bg-card p-2">
-                <span className="grid h-7 w-7 shrink-0 place-items-center bg-[var(--env-accent)] text-xs font-bold text-white">
+                <span className="grid h-7 w-7 shrink-0 place-items-center bg-env text-xs font-bold text-white">
                   {i + 1}
                 </span>
                 <Frame step={step} />

@@ -333,7 +333,7 @@ export function Studio({
     >
       {/* ------------------------------------------------------------------ bar */}
       <div
-        className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-2.5 text-[#F5EFE4]"
+        className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-2.5 text-ivory"
         style={{ background: "var(--env-deep)" }}
       >
         {shop.craft && (
@@ -418,14 +418,14 @@ export function Studio({
                     title={item.label}
                     className={cx(
                       "flex w-full items-start gap-2.5 border-b border-line px-3 py-2.5 text-start transition-colors",
-                      on ? "bg-[var(--raise)]" : "hover:bg-[var(--raise)]",
+                      on ? "bg-raise" : "hover:bg-raise",
                     )}
                     style={on ? { boxShadow: "inset 3px 0 0 var(--env-accent)" } : undefined}
                   >
                     <span
                       className={cx(
                         "mt-0.5 grid h-6 w-6 shrink-0 place-items-center text-[0.7rem] font-bold",
-                        item.passed ? "bg-[var(--env-accent)] text-white" : "border border-line text-muted",
+                        item.passed ? "bg-env text-white" : "border border-line text-muted",
                       )}
                     >
                       {item.passed ? <Check size={13} aria-label={t("studio.passedBefore")} /> : i + 1}
@@ -454,11 +454,11 @@ export function Studio({
                     title={p.title}
                     className={cx(
                       "flex w-full items-start gap-2.5 border-b border-line px-3 py-2.5 text-start transition-colors",
-                      on ? "bg-[var(--raise)]" : "hover:bg-[var(--raise)]",
+                      on ? "bg-raise" : "hover:bg-raise",
                     )}
                     style={on ? { boxShadow: "inset 3px 0 0 var(--env-accent2)" } : undefined}
                   >
-                    <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center text-[var(--env-text)]">
+                    <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center text-envtext">
                       <Package size={15} aria-hidden="true" />
                     </span>
                     {wide && (
@@ -557,7 +557,7 @@ export function Studio({
               {lesson && !project && (
                 <Link
                   href={lesson.href}
-                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--env-text)] underline-offset-4 hover:underline"
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-envtext underline-offset-4 hover:underline"
                 >
                   <BookOpen size={15} aria-hidden="true" />
                   {lesson.title}
@@ -577,7 +577,7 @@ export function Studio({
                         <span
                           className={cx(
                             "mt-0.5 grid h-6 w-6 shrink-0 place-items-center text-[0.7rem] font-bold",
-                            proved ? "bg-[var(--env-accent)] text-white" : "border border-line text-muted",
+                            proved ? "bg-env text-white" : "border border-line text-muted",
                           )}
                         >
                           {proved ? <Check size={13} aria-label={t("studio.stepProved")} /> : i + 1}
@@ -598,7 +598,7 @@ export function Studio({
             {(challenge.hints?.length ?? 0) > 0 && (
               <div>
                 {challenge.hints!.slice(0, hints).map((hint, i) => (
-                  <p key={i} className="mb-2 border-s-2 border-[var(--env-accent2)] ps-3 text-sm">
+                  <p key={i} className="mb-2 border-s-2 border-env2 ps-3 text-sm">
                     <span className="font-semibold">{t("studio.hintN", { n: i + 1 })}.</span> {hint}
                   </p>
                 ))}
@@ -736,7 +736,7 @@ export function Studio({
                       href={reading.lesson.href}
                       className="flex items-center gap-2 border border-line p-3 text-sm hover:border-fg"
                     >
-                      <BookOpen size={16} aria-hidden="true" className="shrink-0 text-[var(--env-text)]" />
+                      <BookOpen size={16} aria-hidden="true" className="shrink-0 text-envtext" />
                       <span>
                         <span className="block text-xs text-muted">{t("studio.taughtIn")}</span>
                         <span className="font-semibold">{reading.lesson.title}</span>
@@ -757,7 +757,7 @@ export function Studio({
                     {t("studio.signIn")}
                   </Link>
                 ) : keeping.done ? (
-                  <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-[var(--env-text)]">
+                  <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-envtext">
                     <Check size={15} aria-hidden="true" />
                     {t("studio.kept")}{" "}
                     <Link href="/dashboard#projects" className="underline underline-offset-4">

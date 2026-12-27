@@ -98,7 +98,7 @@ export function Providers({
               {toasts.map((t) => (
                 <div
                   key={t.id}
-                  className="rise pointer-events-auto max-w-md bg-[var(--fg)] px-4 py-2.5 text-sm font-medium text-[var(--bg)] shadow-float"
+                  className="rise pointer-events-auto max-w-md bg-fg px-4 py-2.5 text-sm font-medium text-bg shadow-float"
                   style={{ borderInlineStart: `4px solid var(--toast-${t.tone})` }}
                 >
                   {t.text}

@@ -242,7 +242,7 @@ export function VerifyEmail({ mail }: { mail: boolean }) {
     return (
       <div className="space-y-6">
         <p className="flex items-center gap-3 text-lg font-semibold">
-          <CircleCheck size={26} aria-hidden="true" className="shrink-0 text-[var(--ok)]" />
+          <CircleCheck size={26} aria-hidden="true" className="shrink-0 text-ok" />
           {t(state === "done" ? "auth.verify.done" : "auth.verify.already")}
         </p>
         <Link href="/" className="btn">

@@ -319,7 +319,7 @@ export function OwnWall({ pieces, crafts }: { pieces: WallPiece[]; crafts: Recor
               href={shown.href}
               tabIndex={-1}
               data-instant={hand.current === "keyboard"}
-              className="wall-tip cut cut-sm pointer-events-auto block w-max max-w-[min(17rem,78vw)] bg-[var(--fg)] px-3 py-2 text-sm text-[var(--bg)]"
+              className="wall-tip cut cut-sm pointer-events-auto block w-max max-w-[min(17rem,78vw)] bg-fg px-3 py-2 text-sm text-bg"
               style={{ "--tip-origin": `${lean}% ${below ? "0%" : "100%"}` } as CSSProperties}
             >
               <span className="flex items-center gap-1.5 text-xs opacity-80">
@@ -383,15 +383,13 @@ export function OwnWall({ pieces, crafts }: { pieces: WallPiece[]; crafts: Recor
                     {t("space.wall.of", { done: run.done, total: run.pieces.length })}
                   </span>
                 </h3>
-                <ul className="mt-2 divide-y divide-[var(--line)] border-y border-line">
+                <ul className="mt-2 divide-y divide-line border-y border-line">
                   {run.pieces.map((piece) => (
                     <li key={piece.href} className="flex items-start gap-3 py-2">
                       <span
                         className={cx(
                           "mt-0.5 grid h-6 w-6 shrink-0 place-items-center",
-                          piece.done
-                            ? "bg-[var(--fg)] text-[var(--bg)]"
-                            : "border border-dashed border-[var(--muted)] text-muted",
+                          piece.done ? "bg-fg text-bg" : "border border-dashed border-muted text-muted",
                         )}
                       >
                         {piece.done ? <Check size={13} aria-hidden="true" /> : <Pencil size={11} aria-hidden="true" />}

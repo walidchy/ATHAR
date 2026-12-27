@@ -3,7 +3,7 @@ import { cx } from "@/lib/format";
 
 /** Figures and facts set as a ledger: what is counted on one side, the figure on the other. */
 export function Ledger({ className, children }: { className?: string; children: ReactNode }) {
-  return <dl className={cx("divide-y divide-[var(--line)] border-y border-line", className)}>{children}</dl>;
+  return <dl className={cx("divide-y divide-line border-y border-line", className)}>{children}</dl>;
 }
 
 /** One line of a ledger. `part` sets a line under the one it is a part of ("of which published"). */

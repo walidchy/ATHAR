@@ -389,7 +389,7 @@ function PanelBench({ challenge, state, set }: Props) {
                 key={kind}
                 className={cx(
                   "block cursor-pointer border-2 bg-card p-3 transition-colors",
-                  cut === kind ? "border-[var(--env-accent)]" : "border-line hover:border-fg",
+                  cut === kind ? "border-env" : "border-line hover:border-fg",
                 )}
               >
                 <input
@@ -536,10 +536,7 @@ function StoolBench({ shop, state, set, ask }: Props) {
     return (
       <figure
         key={id}
-        className={cx(
-          "min-w-0 flex-1 border-2 bg-card p-2",
-          bench === id ? "border-[var(--env-accent2)]" : "border-line",
-        )}
+        className={cx("min-w-0 flex-1 border-2 bg-card p-2", bench === id ? "border-env2" : "border-line")}
       >
         <figcaption className="mb-1 flex items-center justify-between text-xs font-semibold">
           <span>{t(id === "A" ? "studio.wood.benchA" : "studio.wood.benchB")}</span>
@@ -610,7 +607,7 @@ function StoolBench({ shop, state, set, ask }: Props) {
                     key={id}
                     className={cx(
                       "flex cursor-pointer items-baseline justify-between gap-2 border-2 px-2.5 py-1.5 text-sm transition-colors",
-                      part === id ? "border-[var(--env-accent2)] bg-[var(--raise)]" : "border-line hover:border-fg",
+                      part === id ? "border-env2 bg-raise" : "border-line hover:border-fg",
                       left[id] <= 0 && "cursor-not-allowed opacity-45",
                     )}
                   >
@@ -671,7 +668,7 @@ function StoolBench({ shop, state, set, ask }: Props) {
                   key={id}
                   className={cx(
                     "cursor-pointer border-2 px-2 py-1.5 text-center text-sm font-semibold transition-colors",
-                    bench === id ? "border-[var(--env-accent2)] bg-[var(--raise)]" : "border-line hover:border-fg",
+                    bench === id ? "border-env2 bg-raise" : "border-line hover:border-fg",
                   )}
                 >
                   <input
@@ -757,7 +754,7 @@ function StoolBench({ shop, state, set, ask }: Props) {
           <div className="flex flex-wrap gap-1.5 text-xs" aria-live="polite">
             <span className="chip bg-card">{t("studio.wood.joints", { closed: report.closedJoints, total })}</span>
             {report.faults.length > 0 && (
-              <span className="chip border-[var(--warn)] bg-card font-semibold text-[var(--warn)]">
+              <span className="chip border-warn bg-card font-semibold text-warn">
                 {t("studio.wood.refusedCount", { n: report.faults.length })}
               </span>
             )}
@@ -800,9 +797,9 @@ function StoolBench({ shop, state, set, ask }: Props) {
         {fault && (
           <div
             role="alert"
-            className="absolute inset-x-3 bottom-3 mx-auto max-w-xl border-s-4 border-[var(--warn)] bg-card p-3 text-sm shadow-lg"
+            className="absolute inset-x-3 bottom-3 mx-auto max-w-xl border-s-4 border-warn bg-card p-3 text-sm shadow-lg"
           >
-            <p className="font-semibold text-[var(--warn)]">{t("studio.wood.refused")}</p>
+            <p className="font-semibold text-warn">{t("studio.wood.refused")}</p>
             <p className="mt-0.5">{said?.text ?? fault.code}</p>
             {said?.fix && (
               <p className="mt-1 text-muted">

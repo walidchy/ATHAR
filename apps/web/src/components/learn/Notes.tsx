@@ -139,7 +139,7 @@ export function LessonNotes({
           <label className="mt-2 flex items-center gap-2 text-sm">
             <input
               type="checkbox"
-              className="accent-[var(--env-accent)]"
+              className="accent-env"
               checked={stamp != null}
               onChange={(e) => setStamp(e.target.checked ? moment : null)}
             />
@@ -203,7 +203,7 @@ export function LessonNotes({
                         (onSeek ? (
                           <button
                             type="button"
-                            className="inline-flex items-center gap-1 font-semibold text-[var(--env-text)] underline-offset-4 hover:underline"
+                            className="inline-flex items-center gap-1 font-semibold text-envtext underline-offset-4 hover:underline"
                             onClick={() => onSeek(note.at_seconds!)}
                           >
                             <Clock size={13} aria-hidden="true" />

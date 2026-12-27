@@ -218,7 +218,7 @@ export function KnowledgeDesk({ initial }: { initial: Knowledge }) {
                 ? t("admin.knowledge.quality.misses", { n: evaluation.misses.length })
                 : t("admin.knowledge.quality.noMisses")}
             </h3>
-            <ul className="mt-3 divide-y divide-[var(--line)] border-y border-line empty:hidden">
+            <ul className="mt-3 divide-y divide-line border-y border-line empty:hidden">
               {evaluation.misses.map((miss, at) => (
                 <li key={at} className="py-3">
                   <p className="font-medium">
@@ -243,7 +243,7 @@ export function KnowledgeDesk({ initial }: { initial: Knowledge }) {
         {unanswered.length === 0 ? (
           <p className="mt-5">{t("admin.knowledge.asked.none")}</p>
         ) : (
-          <ul className="mt-5 divide-y divide-[var(--line)] border-y border-line">
+          <ul className="mt-5 divide-y divide-line border-y border-line">
             {unanswered.map((asked) => (
               <li key={asked.question} className="py-3">
                 <p className="font-medium">

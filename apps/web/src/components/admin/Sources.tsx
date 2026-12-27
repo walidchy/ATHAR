@@ -132,7 +132,7 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
         </div>
       </div>
 
-      <ul className="mt-3 divide-y divide-[var(--line)] border-y border-line empty:hidden">
+      <ul className="mt-3 divide-y divide-line border-y border-line empty:hidden">
         {shown.map((source) => {
           const held = fromFiles(source);
           const allowed = PERMISSIONS.filter(([flag]) => source[flag]).map(([, name]) =>

@@ -30,7 +30,7 @@ export function Problem({ id, children }: { id: string; children: ReactNode }) {
       id={id}
       role="alert"
       className={cx(
-        "border-s-4 border-[var(--warn)] bg-[color-mix(in_srgb,var(--warn)_9%,transparent)] px-3 py-2 text-sm font-medium",
+        "border-s-4 border-warn bg-[color-mix(in_srgb,var(--warn)_9%,transparent)] px-3 py-2 text-sm font-medium",
         !children && "hidden",
       )}
     >
@@ -59,7 +59,7 @@ export function Field({
       </label>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-sm font-medium text-[var(--warn)]">
+        <p id={`${id}-error`} className="mt-1.5 text-sm font-medium text-warn">
           {error}
         </p>
       ) : help ? (
@@ -94,7 +94,7 @@ export function Tick({
       htmlFor={id}
       className={cx(
         "flex items-start gap-3 border p-3",
-        invalid ? "border-[var(--warn)]" : "border-line",
+        invalid ? "border-warn" : "border-line",
         disabled ? "opacity-60" : "cursor-pointer",
       )}
     >
@@ -138,10 +138,7 @@ export function Choice({
   return (
     <label
       htmlFor={id}
-      className={cx(
-        "flex cursor-pointer items-center gap-3 border p-3",
-        checked ? "border-[var(--env-accent)]" : "border-line",
-      )}
+      className={cx("flex cursor-pointer items-center gap-3 border p-3", checked ? "border-env" : "border-line")}
     >
       <input
         id={id}

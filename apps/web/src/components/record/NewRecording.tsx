@@ -245,8 +245,8 @@ export function NewRecording({
               onDrop={dropped}
               className={cx(
                 "flex flex-col items-center gap-3 border border-dashed px-5 py-8 text-center",
-                over ? "border-[var(--env-accent)] bg-[var(--raise)]" : "border-line",
-                fileSaid && "border-[var(--warn)]",
+                over ? "border-env bg-raise" : "border-line",
+                fileSaid && "border-warn",
               )}
             >
               <Film size={28} aria-hidden="true" className="text-muted" />
@@ -265,7 +265,7 @@ export function NewRecording({
               />
               <label
                 htmlFor="file"
-                className="btn btn-ghost peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-[3px] peer-focus-visible:outline-[var(--env-accent2)]"
+                className="btn btn-ghost peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-[3px] peer-focus-visible:outline-env2"
               >
                 {t("record.create.file.choose")}
               </label>
@@ -278,7 +278,7 @@ export function NewRecording({
             <div className="panel p-5">
               <p className="flex items-start gap-3 font-semibold">
                 {sending.state === "done" ? (
-                  <Check size={20} aria-hidden="true" className="mt-1 shrink-0 text-[var(--ok)]" />
+                  <Check size={20} aria-hidden="true" className="mt-1 shrink-0 text-ok" />
                 ) : (
                   <Film size={20} aria-hidden="true" className="mt-1 shrink-0 text-muted" />
                 )}
@@ -306,7 +306,7 @@ export function NewRecording({
                 <p className="mt-2 text-sm text-muted">{t("record.create.file.resumed")}</p>
               )}
               {sending.state === "lost" && (
-                <p role="alert" className="mt-3 font-medium text-[var(--warn)]">
+                <p role="alert" className="mt-3 font-medium text-warn">
                   {t("record.create.file.lost")}
                 </p>
               )}
@@ -514,7 +514,7 @@ export function NewRecording({
               version: ltr(form.statement_version),
               license: ltr(form.license),
             })}{" "}
-            <Link href="/content-policy" className="font-semibold text-[var(--env-text)] underline underline-offset-4">
+            <Link href="/content-policy" className="font-semibold text-envtext underline underline-offset-4">
               {t("record.door.rules")}
             </Link>
           </p>

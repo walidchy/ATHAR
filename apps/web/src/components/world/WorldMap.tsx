@@ -125,11 +125,11 @@ export function WorldMap({
               onBlur={() => setFocus(null)}
               className={cx(
                 "relative z-[1] flex items-center gap-2 border bg-card px-3 py-2 text-sm font-medium leading-snug transition-[opacity,border-color]",
-                focus === node.id ? "border-[var(--env-accent)]" : "border-line",
+                focus === node.id ? "border-env" : "border-line",
                 !linked(node.id) && "opacity-35",
               )}
             >
-              {node.done && <Check size={14} aria-hidden="true" className="shrink-0 text-[var(--env-accent)]" />}
+              {node.done && <Check size={14} aria-hidden="true" className="shrink-0 text-env" />}
               {node.title}
             </Link>
           </li>

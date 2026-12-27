@@ -88,7 +88,7 @@ export function AuditLog({ initial }: { initial: AuditEntry[] }) {
         </div>
       </div>
 
-      <ul className="mt-3 divide-y divide-[var(--line)] border-y border-line empty:hidden">
+      <ul className="mt-3 divide-y divide-line border-y border-line empty:hidden">
         {entries.map((entry) => (
           <li key={entry.id} className="py-3">
             <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">

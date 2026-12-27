@@ -169,12 +169,10 @@ export async function WorldPage({ world }: { world: World }) {
             <h2 id="cycle-title" className="text-xl">
               {t("world.cycleTitle")}
             </h2>
-            <p className="text-sm font-semibold text-[var(--env-text)]">
-              {t("world.openSteps", { n: world.open_steps })}
-            </p>
+            <p className="text-sm font-semibold text-envtext">{t("world.openSteps", { n: world.open_steps })}</p>
           </div>
           <p className="mt-1 max-w-[70ch] text-sm text-muted">{t("world.cycleBody")}</p>
-          <ol className="mt-5 grid grid-cols-2 gap-px border border-line bg-[var(--line)] sm:grid-cols-5 lg:grid-cols-10">
+          <ol className="mt-5 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-5 lg:grid-cols-10">
             {world.cycle.map((c, i) => {
               const body = (
                 <>
@@ -182,7 +180,7 @@ export async function WorldPage({ world }: { world: World }) {
                     <span className="text-xs font-bold tabular-nums text-muted">{String(i + 1).padStart(2, "0")}</span>
                     {c.open ? (
                       <span className="flex items-center gap-1 text-xs font-bold tabular-nums">
-                        <Star size={12} className="text-[var(--env-accent)]" />
+                        <Star size={12} className="text-env" />
                         {c.step === "feedback" ? "" : c.count}
                       </span>
                     ) : (
@@ -200,7 +198,7 @@ export async function WorldPage({ world }: { world: World }) {
               return (
                 <li key={c.step} className={cx("min-h-28", c.open ? "bg-card" : "bg-bg")}>
                   {c.open && c.href ? (
-                    <Link href={c.href} className="block h-full p-3 transition-colors hover:bg-[var(--raise)]">
+                    <Link href={c.href} className="block h-full p-3 transition-colors hover:bg-raise">
                       {body}
                     </Link>
                   ) : (
@@ -301,11 +299,11 @@ export async function WorldPage({ world }: { world: World }) {
               title={shop.title}
               body={shop.description}
             >
-              <p className="border-s-2 border-[var(--warn)] ps-3 text-sm">
+              <p className="border-s-2 border-warn ps-3 text-sm">
                 <span className="font-semibold">{t("world.studioCannot")}.</span>{" "}
                 <span className="text-muted">{shop.limitation}</span>
               </p>
-              <ul className="mt-5 divide-y divide-[var(--line)] border-y border-line">
+              <ul className="mt-5 divide-y divide-line border-y border-line">
                 {shop.challenges.map((ch) => (
                   <li key={ch.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
                     <span
@@ -374,20 +372,20 @@ export async function WorldPage({ world }: { world: World }) {
                           {t("world.startProject")}
                         </Link>
                         {project.passed && (
-                          <p className="flex items-center justify-center gap-1 text-xs font-semibold text-[var(--env-text)]">
+                          <p className="flex items-center justify-center gap-1 text-xs font-semibold text-envtext">
                             <Check size={14} aria-hidden="true" />
                             {t("world.projectKept")}
                           </p>
                         )}
                       </div>
                     </div>
-                    <div className="grid gap-px bg-[var(--line)] md:grid-cols-2">
+                    <div className="grid gap-px bg-line md:grid-cols-2">
                       <div className="bg-card p-5">
                         <h4 className="eyebrow">{t("world.objectives")}</h4>
                         <ul className="mt-3 space-y-2 text-ui">
                           {project.objectives.map((o) => (
                             <li key={o} className="flex gap-2">
-                              <Star size={10} className="mt-1.5 shrink-0 text-[var(--env-accent)]" />
+                              <Star size={10} className="mt-1.5 shrink-0 text-env" />
                               {o}
                             </li>
                           ))}
@@ -398,7 +396,7 @@ export async function WorldPage({ world }: { world: World }) {
                         <ul className="mt-3 space-y-2 text-ui">
                           {project.materials.map((o) => (
                             <li key={o} className="flex gap-2">
-                              <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[var(--env-accent2)]" />
+                              <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-env2" />
                               {o}
                             </li>
                           ))}
@@ -450,9 +448,7 @@ export async function WorldPage({ world }: { world: World }) {
                       <span>{tongue(r.language)}</span>
                       {r.license && <bdi>{r.license}</bdi>}
                     </p>
-                    {r.is_fixture && (
-                      <p className="mt-2 border-s-2 border-[var(--warn)] ps-2 text-xs">{t("world.fixture")}</p>
-                    )}
+                    {r.is_fixture && <p className="mt-2 border-s-2 border-warn ps-2 text-xs">{t("world.fixture")}</p>}
                   </li>
                 ))}
               </ul>
@@ -467,7 +463,7 @@ export async function WorldPage({ world }: { world: World }) {
                     const href = webLink(link.url);
                     return (
                       <li key={link.id} className="flex gap-3 py-3">
-                        <Icon size={18} aria-hidden="true" className="mt-1 shrink-0 text-[var(--env-text)]" />
+                        <Icon size={18} aria-hidden="true" className="mt-1 shrink-0 text-envtext" />
                         <div className="min-w-0">
                           {href ? (
                             <a href={href} target="_blank" rel="noopener noreferrer" className="link">
@@ -506,14 +502,14 @@ export async function WorldPage({ world }: { world: World }) {
               <ul className="space-y-3">
                 {world.facts.map((fact) => (
                   <li key={fact.text} className="flex gap-3 text-lg">
-                    <Star size={12} className="mt-2.5 shrink-0 text-[var(--env-accent2)]" />
+                    <Star size={12} className="mt-2.5 shrink-0 text-env2" />
                     <span>
                       {fact.text}
                       {fact.source != null && world.sources[fact.source] && (
                         <sup className="ms-1 text-xs font-semibold">
                           <a
                             href={`#source-${fact.source + 1}`}
-                            className="text-[var(--env-text)] underline-offset-2 hover:underline"
+                            className="text-envtext underline-offset-2 hover:underline"
                           >
                             [{fact.source + 1}]
                           </a>
@@ -530,7 +526,7 @@ export async function WorldPage({ world }: { world: World }) {
                 <ul className="mt-3 space-y-2">
                   {world.open_questions.map((q) => (
                     <li key={q} className="flex gap-2">
-                      <span className="font-bold text-[var(--env-text)]">?</span>
+                      <span className="font-bold text-envtext">?</span>
                       {q}
                     </li>
                   ))}
@@ -653,9 +649,9 @@ export async function WorldPage({ world }: { world: World }) {
             </div>
           )}
           {world.safety_notice && (
-            <div className="border-s-4 border-[var(--warn)] bg-card p-4">
+            <div className="border-s-4 border-warn bg-card p-4">
               <p className="flex items-center gap-2 font-semibold">
-                <ShieldAlert size={17} aria-hidden="true" className="text-[var(--warn)]" />
+                <ShieldAlert size={17} aria-hidden="true" className="text-warn" />
                 {t("world.safety")}
               </p>
               <p className="mt-1 text-sm text-muted">{world.safety_notice}</p>

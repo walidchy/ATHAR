@@ -238,7 +238,7 @@ export function WallHero({ crafts }: { crafts: WallCraft[] }) {
         <Link
           href={tip.craft ? `/crafts/${tip.craft.slug}` : "/contribute"}
           tabIndex={-1}
-          className="cut cut-sm absolute z-10 max-w-60 -translate-x-1/2 -translate-y-full bg-[#201B15] px-3 py-2 text-sm text-[#F5EFE4] shadow-xl"
+          className="cut cut-sm absolute z-10 max-w-60 -translate-x-1/2 -translate-y-full bg-char px-3 py-2 text-sm text-ivory shadow-xl"
           style={{ left: tip.x, top: tip.y }}
         >
           {tip.craft ? (

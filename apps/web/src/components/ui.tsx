@@ -120,7 +120,7 @@ export function EnvPanel({
   scale?: number;
 }) {
   return (
-    <div className={cx("relative isolate overflow-hidden text-[#F5EFE4]", className)} style={{ background: env.deep }}>
+    <div className={cx("relative isolate overflow-hidden text-ivory", className)} style={{ background: env.deep }}>
       <div className="pointer-events-none absolute inset-0 -z-10" style={{ color: env.accent2, opacity: strength }}>
         <Pattern id={env.pattern} scale={scale} />
       </div>
@@ -145,7 +145,7 @@ export function Meter({ value, label, className }: { value: number; label?: stri
       aria-valuemax={100}
       aria-label={label}
     >
-      <div className="h-full bg-[var(--env-accent)] transition-[width] duration-500" style={{ width: `${percent}%` }} />
+      <div className="h-full bg-env transition-[width] duration-500" style={{ width: `${percent}%` }} />
     </div>
   );
 }
@@ -153,7 +153,7 @@ export function Meter({ value, label, className }: { value: number; label?: stri
 export function Spinner({ label }: { label: string }) {
   return (
     <span role="status" className="inline-flex items-center gap-2 text-sm text-muted">
-      <Star size={16} className="animate-spin text-[var(--env-accent)] [animation-duration:1.6s]" />
+      <Star size={16} className="animate-spin text-env [animation-duration:1.6s]" />
       {label}
     </span>
   );
@@ -189,7 +189,7 @@ export function Notice({
 export function Empty({ title, body, action }: { title: string; body?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-3 border border-dashed border-line px-6 py-12 text-center">
-      <Star size={30} className="text-[var(--line)]" />
+      <Star size={30} className="text-line" />
       <p className="display text-xl">{title}</p>
       {body && <p className="max-w-md text-muted">{body}</p>}
       {action}

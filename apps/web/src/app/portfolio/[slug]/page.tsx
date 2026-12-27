@@ -157,7 +157,7 @@ export default async function PortfolioPage({ params }: Props) {
         {data.courses.length === 0 ? (
           <p className="mt-4 text-muted">{t("space.portfolio.noCourses")}</p>
         ) : (
-          <ul className="mt-5 max-w-[46rem] divide-y divide-[var(--line)] border-y border-line">
+          <ul className="mt-5 max-w-[46rem] divide-y divide-line border-y border-line">
             {data.courses.map((course) => (
               <li key={course.slug} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
                 <Link href={`/courses/${course.slug}`} className="font-medium underline-offset-4 hover:underline">

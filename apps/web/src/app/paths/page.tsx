@@ -78,7 +78,7 @@ export default async function PathsPage() {
                     {craft && (
                       <Link
                         href={`/crafts/${craft.slug}`}
-                        className="font-medium text-[var(--env-text)] underline-offset-4 hover:underline"
+                        className="font-medium text-envtext underline-offset-4 hover:underline"
                       >
                         {craft.name}
                       </Link>

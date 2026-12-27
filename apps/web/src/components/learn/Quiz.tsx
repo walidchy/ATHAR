@@ -127,7 +127,7 @@ export function LessonQuiz({
       <p className="text-muted">{t("learn.quiz.intro", { pass: quiz.passing_score })}</p>
       {best != null && <p className="mt-1 text-sm font-semibold">{t("learn.quiz.best", { n: Math.round(best) })}</p>}
       {passedBefore && !result && (
-        <p className="mt-3 border-s-2 border-[var(--ok)] ps-3 text-sm">{t("learn.quiz.alreadyPassed")}</p>
+        <p className="mt-3 border-s-2 border-ok ps-3 text-sm">{t("learn.quiz.alreadyPassed")}</p>
       )}
 
       {result && (
@@ -171,7 +171,7 @@ export function LessonQuiz({
                 <div className="mt-3">
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--env-text)] underline-offset-4 hover:underline"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-envtext underline-offset-4 hover:underline"
                     aria-expanded={Boolean(shown[question.id])}
                     onClick={() => setShown({ ...shown, [question.id]: !shown[question.id] })}
                   >

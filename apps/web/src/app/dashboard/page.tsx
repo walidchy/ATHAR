@@ -184,7 +184,7 @@ export default async function DashboardPage() {
                     >
                       {t("space.advice.then")}
                     </h3>
-                    <ol className="mt-2 divide-y divide-[var(--line)] border-y border-line">
+                    <ol className="mt-2 divide-y divide-line border-y border-line">
                       {then.map((advice) => (
                         <li key={advice.href} className="py-3">
                           <p className="text-sm text-muted">{why(t, advice)}</p>
@@ -223,7 +223,7 @@ export default async function DashboardPage() {
                 </Link>
               </div>
             ) : (
-              <ul className="divide-y divide-[var(--line)] border-y border-line">
+              <ul className="divide-y divide-line border-y border-line">
                 {courses.map((course) => {
                   const craft = byId.get(course.craft_id);
                   const door = courseDoor(course);
@@ -285,7 +285,7 @@ export default async function DashboardPage() {
               <>
                 <p>{t("space.skills.body")}</p>
                 {skills.length > 0 && (
-                  <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[var(--fg)]">
+                  <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-fg">
                     {(["solid", "growing", "untouched"] as const).map((state) => (
                       <div key={state} className="contents">
                         <dt>{t(`space.skills.${state}`)}</dt>
@@ -329,7 +329,7 @@ export default async function DashboardPage() {
                                 <bdi {...said(skill.language)}>{skill.name}</bdi>
                               </p>
                               <p className="flex flex-wrap gap-x-4 text-sm text-muted">
-                                <span className="font-medium text-[var(--fg)]">{t(`space.skills.${skill.state}`)}</span>
+                                <span className="font-medium text-fg">{t(`space.skills.${skill.state}`)}</span>
                                 <span>
                                   {t("space.skills.proven", { proven: skill.proven, exercises: skill.exercises })}
                                 </span>
@@ -430,7 +430,7 @@ export default async function DashboardPage() {
               <p className="max-w-[52ch] text-muted">{t("space.notes.empty")}</p>
             ) : (
               <>
-                <ul className="divide-y divide-[var(--line)] border-y border-line">
+                <ul className="divide-y divide-line border-y border-line">
                   {notes.slice(0, NOTES_SHOWN).map((note) => (
                     <li key={note.id} className="py-4">
                       <p className="max-w-[70ch] whitespace-pre-line" dir="auto">
@@ -439,7 +439,7 @@ export default async function DashboardPage() {
                       <p className="mt-1.5 flex flex-wrap gap-x-4 text-sm text-muted">
                         <Link
                           href={note.at_seconds !== null ? `${note.href}?t=${Math.floor(note.at_seconds)}` : note.href}
-                          className="font-medium text-[var(--fg)] underline underline-offset-4"
+                          className="font-medium text-fg underline underline-offset-4"
                         >
                           <bdi>{note.lesson_title}</bdi>
                         </Link>

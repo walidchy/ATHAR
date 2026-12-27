@@ -147,9 +147,7 @@ export function Pill({
       aria-pressed={pressed}
       className={cx(
         "border px-3 py-1.5 text-sm font-semibold transition-colors disabled:opacity-40",
-        pressed
-          ? "border-[var(--env-text)] bg-[var(--env-text)] text-[var(--bg)]"
-          : "border-line bg-[var(--raise)] hover:border-fg",
+        pressed ? "border-envtext bg-envtext text-bg" : "border-line bg-raise hover:border-fg",
       )}
     >
       {children}

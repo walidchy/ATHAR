@@ -25,7 +25,7 @@ export function SourceList({ sources, dense = false }: { sources: (SourceCard | 
         const start = "start_seconds" in source ? source.start_seconds : null;
         return (
           <li key={source.id} className={cx("panel flex gap-3", dense ? "p-3.5" : "p-4")}>
-            <Icon size={18} aria-hidden="true" className="mt-1 shrink-0 text-[var(--env-text)]" />
+            <Icon size={18} aria-hidden="true" className="mt-1 shrink-0 text-envtext" />
             <div className="min-w-0 flex-1">
               <p className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted">
                 {tx(`learn.source.kind.${source.kind}`, source.kind)}
@@ -36,7 +36,7 @@ export function SourceList({ sources, dense = false }: { sources: (SourceCard | 
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="underline decoration-[var(--line)] underline-offset-4 hover:decoration-[var(--env-accent)]"
+                    className="underline decoration-line underline-offset-4 hover:decoration-env"
                   >
                     <bdi>{source.title}</bdi>
                     <ExternalLink size={13} aria-hidden="true" className="ms-1.5 inline align-baseline" />
@@ -67,7 +67,7 @@ export function SourceList({ sources, dense = false }: { sources: (SourceCard | 
                 </p>
               )}
               {source.is_fixture && (
-                <p className="mt-2 flex gap-2 border-s-2 border-[var(--warn)] ps-2.5 text-sm">
+                <p className="mt-2 flex gap-2 border-s-2 border-warn ps-2.5 text-sm">
                   <TriangleAlert size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
                   {t("learn.source.fixture")}
                 </p>

@@ -63,7 +63,7 @@ export default async function CoursePage({ params }: Props) {
           <EnvPanel env={env} strength={0.26} className="border-b border-line">
             <div className="wrap grid gap-10 py-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end lg:py-14">
               <div>
-                <div className="[&_a]:text-[#F5EFE4]/80 [&_nav]:text-[#F5EFE4]/60 [&_span[aria-current]]:text-[#F5EFE4]">
+                <div className="[&_a]:text-ivory/80 [&_nav]:text-ivory/60 [&_span[aria-current]]:text-ivory">
                   <Crumbs
                     label={t("nav.crumbs")}
                     items={[{ href: "/courses", label: t("nav.courses") }, { label: course.title }]}
@@ -74,7 +74,7 @@ export default async function CoursePage({ params }: Props) {
                     <span className="opacity-70">{t("learn.course.partOf")} </span>
                     <Link
                       href={`/crafts/${course.craft.slug}`}
-                      className="font-semibold underline decoration-[#F5EFE4]/40 underline-offset-4 hover:decoration-[#F5EFE4]"
+                      className="font-semibold underline decoration-ivory/40 underline-offset-4 hover:decoration-ivory"
                     >
                       {course.craft.name}
                     </Link>
@@ -196,7 +196,7 @@ export default async function CoursePage({ params }: Props) {
                               <span
                                 className={cx(
                                   "cut grid h-10 w-10 place-items-center text-base font-semibold tabular-nums",
-                                  finished && "bg-[var(--env-accent)] text-white",
+                                  finished && "bg-env text-white",
                                 )}
                                 style={
                                   finished
@@ -214,14 +214,10 @@ export default async function CoursePage({ params }: Props) {
                                     <Said>{lesson.title}</Said>
                                   </span>
                                   {finished && (
-                                    <span className="text-sm font-semibold text-[var(--env-text)]">
-                                      {t("learn.course.done")}
-                                    </span>
+                                    <span className="text-sm font-semibold text-envtext">{t("learn.course.done")}</span>
                                   )}
                                   {current && !finished && (
-                                    <span className="text-sm font-semibold text-[var(--env-text)]">
-                                      {t("learn.course.here")}
-                                    </span>
+                                    <span className="text-sm font-semibold text-envtext">{t("learn.course.here")}</span>
                                   )}
                                 </span>
                                 <span className="mt-1 block text-muted">
@@ -260,7 +256,7 @@ export default async function CoursePage({ params }: Props) {
                                 <ArrowRight
                                   size={16}
                                   aria-hidden="true"
-                                  className="ms-2 hidden text-[var(--env-text)] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 sm:block rtl:rotate-180"
+                                  className="ms-2 hidden text-envtext opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 sm:block rtl:rotate-180"
                                 />
                               </span>
                             </Link>
@@ -282,7 +278,7 @@ export default async function CoursePage({ params }: Props) {
                   <ul className="mt-4 space-y-2.5">
                     {course.objectives.map((objective) => (
                       <li key={objective} className="flex gap-3">
-                        <Check size={18} aria-hidden="true" className="mt-1 shrink-0 text-[var(--env-text)]" />
+                        <Check size={18} aria-hidden="true" className="mt-1 shrink-0 text-envtext" />
                         <span>
                           <Said>{objective}</Said>
                         </span>

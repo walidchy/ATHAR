@@ -337,11 +337,7 @@ export function AtlasView({ atlas, initial }: { atlas: Atlas; initial: AtlasFilt
               </button>
             )}
             {filtered && (
-              <button
-                type="button"
-                className="underline underline-offset-4 hover:text-[var(--env-text)]"
-                onClick={clear}
-              >
+              <button type="button" className="underline underline-offset-4 hover:text-envtext" onClick={clear}>
                 {t("atlas.clear")}
               </button>
             )}

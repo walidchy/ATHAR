@@ -110,7 +110,7 @@ export function People({ initial }: { initial: Account[] }) {
             : t("admin.people.count", { n: accounts.length })}
       </p>
 
-      <ul className="mt-3 divide-y divide-[var(--line)] border-y border-line empty:hidden">
+      <ul className="mt-3 divide-y divide-line border-y border-line empty:hidden">
         {accounts.map((account) => {
           const mine = account.id === user?.id;
           const held = GRANTABLE.filter((role) => account.roles.includes(role));
@@ -137,7 +137,7 @@ export function People({ initial }: { initial: Account[] }) {
                     {account.is_demo && <span>{t("admin.people.demo")}</span>}
                     {!account.email_verified && <span>{t("admin.people.unverified")}</span>}
                     {!account.is_active && (
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--warn)]">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-warn">
                         <Ban size={14} aria-hidden="true" />
                         {t("admin.people.closed")}
                       </span>

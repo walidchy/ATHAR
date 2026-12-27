@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
-@theme {
-  --font-display: "Kufam Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+/* Colours that change with the theme, and with the craft whose room this is. They are inlined so that
+   `text-envtext` reads the variable where it is used: declared once on the root, a craft's own colours
+   would never reach it. */
+@theme inline {
   --color-bg: var(--bg);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
@@ -16,6 +17,11 @@
   --color-envtext: var(--env-text);
   --color-warn: var(--warn);
   --color-ok: var(--ok);
+}
+
+@theme {
+  --font-display: "Kufam Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
   /* The brand, by name. Ivory is also the ink on every dark panel. */
   --color-char: #201b15;
   --color-sand: #e8cba1;

@@ -150,7 +150,7 @@ function Clip({
           src={`/api/v1/media/${encodeURIComponent(block.keyframe)}`}
           alt={t("learn.block.picture", { time: clock(block.start_seconds) })}
           loading="lazy"
-          className="aspect-video w-full bg-[var(--line)] object-cover"
+          className="aspect-video w-full bg-line object-cover"
         />
       ) : (
         <span className="hidden sm:block" aria-hidden="true" />
@@ -164,7 +164,7 @@ function Clip({
         <Heading className={cx("mt-1.5", HEADING_SIZE[Heading][1])} dir="auto" lang={lang}>
           {block.title}
         </Heading>
-        <blockquote className="mt-2 border-s-2 border-[var(--env-accent2)] ps-3 text-[1.02rem]" dir="auto" lang={lang}>
+        <blockquote className="mt-2 border-s-2 border-env2 ps-3 text-[1.02rem]" dir="auto" lang={lang}>
           {block.body}
         </blockquote>
         {named.length > 0 && (
@@ -271,7 +271,7 @@ export function Blocks({
                   {said && block.at_seconds != null && onSeek && (
                     <button
                       type="button"
-                      className="mt-1 inline-flex min-h-6 items-center text-sm font-semibold text-[var(--env-text)] underline-offset-4 hover:underline"
+                      className="mt-1 inline-flex min-h-6 items-center text-sm font-semibold text-envtext underline-offset-4 hover:underline"
                       onClick={() => onSeek(block.at_seconds!)}
                     >
                       {t("learn.video.jump", { time: clock(block.at_seconds) })}

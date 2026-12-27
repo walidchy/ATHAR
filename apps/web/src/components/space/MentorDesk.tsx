@@ -144,11 +144,7 @@ export function MentorDesk({
           ) : (
             <>
               <p className="mt-2 text-[0.95rem] text-muted">{t("space.mentor.earlierNote")}</p>
-              <ul
-                ref={list}
-                tabIndex={-1}
-                className="mt-4 divide-y divide-[var(--line)] border-y border-line outline-none"
-              >
+              <ul ref={list} tabIndex={-1} className="mt-4 divide-y divide-line border-y border-line outline-none">
                 {shown.map((talk) => {
                   const here = inHand === talk.id;
                   return (
@@ -211,7 +207,7 @@ export function MentorDesk({
                             ref={(el) => {
                               triggers.current[talk.id] = el;
                             }}
-                            className="ms-auto font-medium text-[var(--warn)] underline underline-offset-4"
+                            className="ms-auto font-medium text-warn underline underline-offset-4"
                             onClick={() => setAsking(talk.id)}
                           >
                             {t("space.mentor.forget")}

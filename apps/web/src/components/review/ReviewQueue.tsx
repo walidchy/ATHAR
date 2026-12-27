@@ -50,7 +50,7 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
         ) : (
           <>
             <p className="mt-2 text-muted">{t("review.waiting.count", { n: queue.courses.length })}</p>
-            <ul className="mt-5 divide-y divide-[var(--line)] border-y border-line">
+            <ul className="mt-5 divide-y divide-line border-y border-line">
               {queue.courses.map((lesson) => {
                 const stops = blockers(lesson).length;
                 return (
@@ -130,7 +130,7 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
             {t("review.decided.title")}
           </h2>
           <p className="mt-2 max-w-[68ch] text-muted">{t("review.decided.lead")}</p>
-          <ul className="mt-5 divide-y divide-[var(--line)] border-y border-line">
+          <ul className="mt-5 divide-y divide-line border-y border-line">
             {queue.decided.map((lesson) => (
               <li key={lesson.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 py-4">
                 <div className="min-w-0">

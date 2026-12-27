@@ -44,7 +44,7 @@ export function RecordingList({ initial }: { initial: RecordingSummary[] }) {
     );
 
   return (
-    <ul aria-label={t("record.list.region")} className="divide-y divide-[var(--line)] border-y border-line">
+    <ul aria-label={t("record.list.region")} className="divide-y divide-line border-y border-line">
       {recordings.map((recording) => {
         const standing = standingOf(recording);
         const Kind = KIND[recording.kind] ?? Film;
@@ -53,7 +53,7 @@ export function RecordingList({ initial }: { initial: RecordingSummary[] }) {
             key={recording.id}
             className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 py-5 sm:grid-cols-[8rem_minmax(0,1fr)]"
           >
-            <div className="grid aspect-[16/10] place-items-center overflow-hidden bg-[var(--raise)] text-muted">
+            <div className="grid aspect-[16/10] place-items-center overflow-hidden bg-raise text-muted">
               {recording.poster ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={recording.poster} alt="" className="h-full w-full object-cover" loading="lazy" />

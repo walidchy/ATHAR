@@ -169,7 +169,7 @@ export function LessonPlayer({ lesson, startAt }: { lesson: LessonPage; startAt:
       {/* ---------------------------------------------------------------- where we are */}
       <EnvPanel env={env} strength={0.2} className="border-b border-line">
         <div className={cx(WIDE, "py-7")}>
-          <div className="[&_a]:text-[#F5EFE4]/80 [&_nav]:text-[#F5EFE4]/60 [&_span[aria-current]]:text-[#F5EFE4]">
+          <div className="[&_a]:text-ivory/80 [&_nav]:text-ivory/60 [&_span[aria-current]]:text-ivory">
             <Crumbs
               label={t("nav.crumbs")}
               items={[
@@ -288,14 +288,14 @@ export function LessonPlayer({ lesson, startAt }: { lesson: LessonPage; startAt:
                     href={lessonHref(course.slug, item.slug)}
                     aria-current={here ? "page" : undefined}
                     className={cx(
-                      "flex gap-3 border-s-[3px] px-2.5 py-2.5 text-[0.95rem] leading-snug hover:bg-[var(--raise)]",
-                      here ? "border-s-[var(--env-accent)] bg-[var(--raise)] font-semibold" : "border-s-transparent",
+                      "flex gap-3 border-s-[3px] px-2.5 py-2.5 text-[0.95rem] leading-snug hover:bg-raise",
+                      here ? "border-s-env bg-raise font-semibold" : "border-s-transparent",
                     )}
                   >
                     <span
                       className={cx(
                         "grid h-6 w-6 shrink-0 place-items-center text-xs font-semibold tabular-nums",
-                        over && "bg-[var(--env-accent)] text-white",
+                        over && "bg-env text-white",
                       )}
                       style={
                         over ? undefined : { background: "color-mix(in srgb, var(--env-accent) 14%, transparent)" }
@@ -314,7 +314,7 @@ export function LessonPlayer({ lesson, startAt }: { lesson: LessonPage; startAt:
           </ol>
           <Link
             href={`/courses/${course.slug}`}
-            className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--env-text)] underline-offset-4 hover:underline"
+            className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-envtext underline-offset-4 hover:underline"
           >
             <ArrowLeft size={14} aria-hidden="true" className="rtl:rotate-180" />
             {t("learn.lesson.backToCourse")}
@@ -501,7 +501,7 @@ export function LessonPlayer({ lesson, startAt }: { lesson: LessonPage; startAt:
                 onClick={() => setTab(name)}
                 className={cx(
                   "flex flex-1 items-center justify-center gap-1.5 border-b-[3px] px-2 py-3 text-sm font-semibold",
-                  tab === name ? "border-b-[var(--env-accent)]" : "border-b-transparent text-muted hover:text-fg",
+                  tab === name ? "border-b-env" : "border-b-transparent text-muted hover:text-fg",
                 )}
               >
                 <Icon size={15} aria-hidden="true" />

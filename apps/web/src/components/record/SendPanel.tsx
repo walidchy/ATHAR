@@ -67,9 +67,9 @@ export function SendPanel({
         {recording.readiness.map((check) => (
           <li key={check.id} className="flex items-start gap-2.5">
             {check.ok ? (
-              <Check size={18} aria-hidden="true" className="mt-1 shrink-0 text-[var(--ok)]" />
+              <Check size={18} aria-hidden="true" className="mt-1 shrink-0 text-ok" />
             ) : (
-              <X size={18} aria-hidden="true" className="mt-1 shrink-0 text-[var(--warn)]" />
+              <X size={18} aria-hidden="true" className="mt-1 shrink-0 text-warn" />
             )}
             <span>
               {tx(`record.bench.ready.${check.id}`, check.id)}
@@ -102,7 +102,7 @@ export function SendPanel({
                   role="alert"
                   className={
                     left.length
-                      ? "border-s-4 border-[var(--warn)] bg-[color-mix(in_srgb,var(--warn)_9%,transparent)] px-3 py-2 text-sm font-medium"
+                      ? "border-s-4 border-warn bg-[color-mix(in_srgb,var(--warn)_9%,transparent)] px-3 py-2 text-sm font-medium"
                       : "hidden"
                   }
                 >

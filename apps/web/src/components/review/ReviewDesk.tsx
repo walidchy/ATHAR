@@ -220,9 +220,9 @@ export function ReviewDesk({ initial }: { initial: ReviewLesson }) {
               {checks.map((check) => (
                 <li key={check.id} className="flex items-start gap-2.5">
                   {check.ok ? (
-                    <Check size={18} aria-hidden="true" className="mt-1 shrink-0 text-[var(--ok)]" />
+                    <Check size={18} aria-hidden="true" className="mt-1 shrink-0 text-ok" />
                   ) : (
-                    <X size={18} aria-hidden="true" className="mt-1 shrink-0 text-[var(--warn)]" />
+                    <X size={18} aria-hidden="true" className="mt-1 shrink-0 text-warn" />
                   )}
                   <span>
                     {tx(`review.desk.checks.${check.id}`, check.id)}

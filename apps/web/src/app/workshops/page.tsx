@@ -44,7 +44,7 @@ export default async function WorkshopsPage() {
                     {card}
                   </EnvPanel>
                 ) : (
-                  <div className="flex min-h-[11rem] flex-col bg-[var(--fg)] p-6 text-[var(--bg)]">{card}</div>
+                  <div className="flex min-h-[11rem] flex-col bg-fg p-6 text-bg">{card}</div>
                 )}
               </Link>
               <div className="flex flex-1 flex-col p-6">

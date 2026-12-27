@@ -295,7 +295,7 @@ export function VideoPlayer({
         )}
       </div>
       {video.source.is_fixture && (
-        <p className="mt-3 flex gap-2 border-s-2 border-[var(--warn)] ps-2.5 text-sm">
+        <p className="mt-3 flex gap-2 border-s-2 border-warn ps-2.5 text-sm">
           <TriangleAlert size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
           {t("learn.source.fixture")}
         </p>
@@ -334,10 +334,8 @@ export function VideoPlayer({
                       aria-current={i === chapter ? "true" : undefined}
                       onClick={() => seek(item.start_seconds)}
                       className={cx(
-                        "flex w-full items-baseline gap-3 border-s-[3px] px-2 py-2 text-start hover:bg-[var(--raise)]",
-                        i === chapter
-                          ? "border-s-[var(--env-accent)] bg-[var(--raise)] font-semibold"
-                          : "border-s-transparent",
+                        "flex w-full items-baseline gap-3 border-s-[3px] px-2 py-2 text-start hover:bg-raise",
+                        i === chapter ? "border-s-env bg-raise font-semibold" : "border-s-transparent",
                       )}
                     >
                       <span className="w-12 shrink-0 text-sm tabular-nums text-muted" dir="ltr">
@@ -380,7 +378,7 @@ export function VideoPlayer({
                   <label className="flex items-center gap-2 text-sm">
                     <input
                       type="checkbox"
-                      className="accent-[var(--env-accent)]"
+                      className="accent-env"
                       checked={follow}
                       onChange={(e) => setFollow(e.target.checked)}
                     />
@@ -410,8 +408,8 @@ export function VideoPlayer({
                           aria-current={on ? "true" : undefined}
                           onClick={() => seek(segment.start)}
                           className={cx(
-                            "flex w-full gap-3 border-s-[3px] px-3 py-2 text-start hover:bg-[var(--raise)]",
-                            on ? "border-s-[var(--env-accent)] bg-[var(--raise)]" : "border-s-transparent",
+                            "flex w-full gap-3 border-s-[3px] px-3 py-2 text-start hover:bg-raise",
+                            on ? "border-s-env bg-raise" : "border-s-transparent",
                           )}
                         >
                           <span className="w-12 shrink-0 pt-0.5 text-sm tabular-nums text-muted" dir="ltr">

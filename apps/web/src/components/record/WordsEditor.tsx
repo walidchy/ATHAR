@@ -180,7 +180,7 @@ export function WordsEditor({
     return (
       <section aria-labelledby="words-title" className="border-t border-line py-8">
         {head}
-        <ol className="mt-5 divide-y divide-[var(--line)] border-y border-line">
+        <ol className="mt-5 divide-y divide-line border-y border-line">
           {transcript.segments.map((line, i) => (
             <li key={i} className="grid grid-cols-[3.6rem_minmax(0,1fr)] items-baseline gap-x-3 py-2.5">
               {timed ? (
@@ -201,7 +201,7 @@ export function WordsEditor({
     <section aria-labelledby="words-title" className="border-t border-line py-8">
       {head}
       <form onSubmit={save} noValidate>
-        <ol className="mt-5 divide-y divide-[var(--line)] border-y border-line">
+        <ol className="mt-5 divide-y divide-line border-y border-line">
           {lines.map((line, i) => {
             const empty = tried && !line.text.trim();
             const unsure = isUnsure(line);
@@ -242,7 +242,7 @@ export function WordsEditor({
                     aria-describedby={notes || undefined}
                   />
                   {unsure && (
-                    <p id={`line-${i}-unsure`} className="mt-1.5 flex items-start gap-1.5 text-sm text-[var(--warn)]">
+                    <p id={`line-${i}-unsure`} className="mt-1.5 flex items-start gap-1.5 text-sm text-warn">
                       <TriangleAlert size={14} aria-hidden="true" className="mt-1 shrink-0" />
                       {t("record.bench.words.unsure")}
                     </p>

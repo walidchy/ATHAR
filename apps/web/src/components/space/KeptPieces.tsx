@@ -93,7 +93,7 @@ export function KeptPieces({
           </Notice>
         </div>
       )}
-      <ul ref={list} tabIndex={-1} className="divide-y divide-[var(--line)] border-y border-line outline-none">
+      <ul ref={list} tabIndex={-1} className="divide-y divide-line border-y border-line outline-none">
         {pieces.map((piece) => {
           const drawn = hasThumb(piece, looms);
           return (
@@ -162,7 +162,7 @@ export function KeptPieces({
                     <label className="inline-flex cursor-pointer items-center gap-2">
                       <input
                         type="checkbox"
-                        className="h-4 w-4 accent-[var(--env-accent)]"
+                        className="h-4 w-4 accent-env"
                         checked={piece.is_public}
                         disabled={busy === piece.id}
                         onChange={(e) => share(piece, e.target.checked)}
@@ -180,7 +180,7 @@ export function KeptPieces({
                       ref={(el) => {
                         triggers.current[piece.id] = el;
                       }}
-                      className="font-medium text-[var(--warn)] underline underline-offset-4"
+                      className="font-medium text-warn underline underline-offset-4"
                       onClick={() => setAsking(piece.id)}
                     >
                       {t("space.kept.remove")}

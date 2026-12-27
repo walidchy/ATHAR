@@ -41,7 +41,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
           ATHAR
         </span>
         {!compact && (
-          <span className="display text-[1.3rem] text-[var(--muted)]" lang="ar" dir="rtl">
+          <span className="display text-[1.3rem] text-muted" lang="ar" dir="rtl">
             أثر
           </span>
         )}

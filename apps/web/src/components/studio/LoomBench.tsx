@@ -314,7 +314,7 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
                   onClick={() => press(i)}
                   title={`${i + 1}`}
                   aria-label={`${t("studio.loom.treadle", { n: i + 1 })}, ${up.length ? t("studio.loom.lifts", { list: up.join(", ") }) : t("studio.loom.liftsNone")}`}
-                  className="flex w-12 flex-col items-center gap-1.5 border border-line bg-[var(--raise)] px-1 py-2 transition-transform hover:border-fg active:translate-y-0.5 lg:w-auto"
+                  className="flex w-12 flex-col items-center gap-1.5 border border-line bg-raise px-1 py-2 transition-transform hover:border-fg active:translate-y-0.5 lg:w-auto"
                 >
                   <span className="flex flex-col-reverse gap-0.5" aria-hidden="true">
                     {Array.from({ length: shafts }, (_, s) => (

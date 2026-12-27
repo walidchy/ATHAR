@@ -12,13 +12,13 @@ type T = Awaited<ReturnType<typeof getI18n>>["t"];
  */
 export function PathSteps({ items, t, next }: { items: PathItem[]; t: T; next?: string | null }) {
   return (
-    <ol className="divide-y divide-[var(--line)] border-y border-line">
+    <ol className="divide-y divide-line border-y border-line">
       {items.map((item, i) => (
         <li key={item.href}>
           <Link
             href={item.href}
             aria-current={item.href === next ? "step" : undefined}
-            className="group flex items-center gap-3 py-2.5 transition-colors hover:bg-[var(--raise)]"
+            className="group flex items-center gap-3 py-2.5 transition-colors hover:bg-raise"
           >
             <span
               className={cx(
@@ -26,7 +26,7 @@ export function PathSteps({ items, t, next }: { items: PathItem[]; t: T; next?: 
                 item.done
                   ? "bg-env text-ivory"
                   : item.href === next
-                    ? "border-2 border-[var(--env-accent)]"
+                    ? "border-2 border-env"
                     : "border border-line text-muted",
               )}
             >
@@ -35,7 +35,7 @@ export function PathSteps({ items, t, next }: { items: PathItem[]; t: T; next?: 
             <span className="min-w-0 flex-1">
               <span className="font-medium group-hover:underline">{item.title}</span>
               {item.href === next && (
-                <span className="block text-xs font-semibold text-[var(--env-text)]">{t("space.paths.nextStep")}</span>
+                <span className="block text-xs font-semibold text-envtext">{t("space.paths.nextStep")}</span>
               )}
             </span>
             <span className="flex shrink-0 items-center gap-x-3 text-xs text-muted">

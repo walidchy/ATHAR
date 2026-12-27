@@ -83,7 +83,7 @@ export default async function CoursesPage() {
                       {face}
                     </EnvPanel>
                   ) : (
-                    <div className="flex min-h-[11.5rem] flex-col bg-[var(--fg)] p-6 text-[var(--bg)]">{face}</div>
+                    <div className="flex min-h-[11.5rem] flex-col bg-fg p-6 text-bg">{face}</div>
                   )}
                 </Link>
                 <div className="flex flex-1 flex-col p-6">

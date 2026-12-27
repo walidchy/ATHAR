@@ -37,7 +37,7 @@ export function SavedList({ initial }: { initial: SavedItem[] }) {
 
   if (items.length === 0) return <p className="max-w-[52ch] text-muted">{t("space.saved.empty")}</p>;
   return (
-    <ul ref={list} tabIndex={-1} className="divide-y divide-[var(--line)] border-y border-line outline-none">
+    <ul ref={list} tabIndex={-1} className="divide-y divide-line border-y border-line outline-none">
       {items.map((item) => (
         <li key={item.id} className="flex items-center gap-4 py-2">
           <span className="w-16 shrink-0 text-sm text-muted">{t(`space.saved.${item.item_type}`)}</span>
@@ -49,7 +49,7 @@ export function SavedList({ initial }: { initial: SavedItem[] }) {
             disabled={busy === item.id}
             onClick={() => remove(item)}
             aria-label={t("space.saved.remove", { title: item.title })}
-            className="grid h-10 w-10 shrink-0 place-items-center text-muted hover:bg-[var(--line)] hover:text-[var(--fg)] disabled:opacity-50"
+            className="grid h-10 w-10 shrink-0 place-items-center text-muted hover:bg-line hover:text-fg disabled:opacity-50"
           >
             <X size={17} aria-hidden="true" />
           </button>

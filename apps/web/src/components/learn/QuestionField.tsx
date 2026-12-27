@@ -8,7 +8,7 @@ import { moved, type Answer, type Marked, type Question } from "@/lib/learn";
 import { useTongue } from "./tongue";
 
 const ROW =
-  "flex items-start gap-3 border border-line p-3 has-[:checked]:border-fg has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--env-accent2)]";
+  "flex items-start gap-3 border border-line p-3 has-[:checked]:border-fg has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-env2";
 
 /**
  * The place where one question is answered. It only shapes the answer the way the server
@@ -61,7 +61,7 @@ export function QuestionField({
             <input
               type="radio"
               name={id}
-              className="mt-1.5 accent-[var(--env-accent)]"
+              className="mt-1.5 accent-env"
               checked={answer === option.key}
               onChange={() => onChange(option.key)}
             />
@@ -81,7 +81,7 @@ export function QuestionField({
           <label key={option.key} className={cx(ROW, !disabled && "cursor-pointer hover:border-fg")}>
             <input
               type="checkbox"
-              className="mt-1.5 accent-[var(--env-accent)]"
+              className="mt-1.5 accent-env"
               checked={picked.includes(option.key)}
               onChange={(e) =>
                 onChange(e.target.checked ? [...picked, option.key] : picked.filter((key) => key !== option.key))
@@ -222,7 +222,7 @@ export function Marking({
       {mark.evidence_seconds != null && onSeek && (
         <button
           type="button"
-          className="mt-2 text-sm font-semibold text-[var(--env-text)] underline underline-offset-4"
+          className="mt-2 text-sm font-semibold text-envtext underline underline-offset-4"
           onClick={() => onSeek(mark.evidence_seconds!)}
         >
           {t("learn.quiz.evidence", { time: clock(mark.evidence_seconds) })}

@@ -28,7 +28,7 @@ export default async function AdminOverviewPage() {
         {list.length === 0 ? (
           <p className="mt-3 text-muted">{t("admin.overview.waiting.none")}</p>
         ) : (
-          <ul className="mt-4 divide-y divide-[var(--line)] border-y border-line">
+          <ul className="mt-4 divide-y divide-line border-y border-line">
             {list.map((item) => {
               const pressing = item.what === "worker" || item.what === "stopped";
               const Sign = pressing ? TriangleAlert : Hourglass;
@@ -38,7 +38,7 @@ export default async function AdminOverviewPage() {
                     <Sign
                       size={18}
                       aria-hidden="true"
-                      className={pressing ? "mt-1 shrink-0 text-[var(--warn)]" : "mt-1 shrink-0 text-muted"}
+                      className={pressing ? "mt-1 shrink-0 text-warn" : "mt-1 shrink-0 text-muted"}
                     />
                     {t(`admin.overview.waiting.${item.what}`, { n: item.count })}
                   </span>

@@ -199,7 +199,7 @@ export default async function AdminSystemPage() {
             {outbox.every((mail) => mail.body === null) && (
               <p className="mt-2 max-w-[68ch] text-sm text-muted">{t("admin.system.mail.hidden")}</p>
             )}
-            <ul className="mt-3 divide-y divide-[var(--line)] border-y border-line">
+            <ul className="mt-3 divide-y divide-line border-y border-line">
               {outbox.map((mail) => {
                 const state = MAIL_STATES.find((name) => name === mail.status);
                 return (

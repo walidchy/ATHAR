@@ -92,7 +92,7 @@ export function Jobs({ initial }: { initial: JobRow[] }) {
           {t("admin.jobs.live")}
         </p>
       )}
-      <ul className="mt-3 divide-y divide-[var(--line)] border-y border-line">
+      <ul className="mt-3 divide-y divide-line border-y border-line">
         {jobs.map((job) => {
           const moves = jobMoves(job);
           const Sign = job.status === "running" ? null : SIGN[job.status];

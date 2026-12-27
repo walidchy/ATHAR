@@ -39,7 +39,7 @@ export function StandingMark({
   if (standing === "working")
     return (
       <span className={cx("chip", className)}>
-        <Star size={13} className="animate-spin text-[var(--env-accent)] [animation-duration:1.6s]" />
+        <Star size={13} className="animate-spin text-env [animation-duration:1.6s]" />
         {label}
       </span>
     );

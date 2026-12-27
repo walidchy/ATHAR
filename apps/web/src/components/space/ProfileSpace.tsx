@@ -250,7 +250,7 @@ function Switch({
       <input
         id={id}
         type="checkbox"
-        className="mt-1.5 h-4 w-4 shrink-0 accent-[var(--env-accent)]"
+        className="mt-1.5 h-4 w-4 shrink-0 accent-env"
         checked={checked}
         disabled={busy}
         onChange={(e) => onChange(e.target.checked)}
@@ -325,7 +325,7 @@ function PublicPage({ profile, onSaved }: { profile: Profile; onSaved: Saved }) 
         <div>
           <p className="label">{t("space.profile.public.address")}</p>
           <div className="flex flex-wrap items-center gap-3">
-            <bdi dir="ltr" className="min-w-0 break-all border border-line bg-[var(--raise)] px-3 py-2 text-sm">
+            <bdi dir="ltr" className="min-w-0 break-all border border-line bg-raise px-3 py-2 text-sm">
               {origin}
               {path}
             </bdi>
@@ -462,7 +462,7 @@ function Devices({ initial }: { initial: SessionRow[] }) {
   return (
     <div className="mt-10 max-w-[38rem]">
       <h3 className="text-lg">{t("space.profile.security.devices")}</h3>
-      <ul ref={list} tabIndex={-1} className="mt-3 divide-y divide-[var(--line)] border-y border-line outline-none">
+      <ul ref={list} tabIndex={-1} className="mt-3 divide-y divide-line border-y border-line outline-none">
         {ordered.map((row) => {
           const { browser, system } = device(row.user_agent);
           const name =
@@ -564,7 +564,7 @@ function Data({ demo }: { demo: boolean }) {
         ) : !open ? (
           <button
             type="button"
-            className="font-medium text-[var(--warn)] underline underline-offset-4"
+            className="font-medium text-warn underline underline-offset-4"
             onClick={() => setOpen(true)}
           >
             {t("space.profile.data.delete")}

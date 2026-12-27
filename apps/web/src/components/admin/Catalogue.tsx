@@ -149,7 +149,7 @@ export function Catalogue({
         {courses.length === 0 ? (
           <p className="mt-5 text-muted">{t("admin.catalogue.lessons.none")}</p>
         ) : (
-          <ul className="mt-5 divide-y divide-[var(--line)] border-y border-line">
+          <ul className="mt-5 divide-y divide-line border-y border-line">
             {courses.map((course) => (
               <li key={course.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 py-4">
                 <div className="min-w-0 flex-1 basis-80">
@@ -227,7 +227,7 @@ export function Catalogue({
             </>
           )}
         </p>
-        <ul className="mt-3 divide-y divide-[var(--line)] border-y border-line empty:hidden">
+        <ul className="mt-3 divide-y divide-line border-y border-line empty:hidden">
           {shown.map((craft) => {
             const button = `craft-${craft.slug}`;
             return (
@@ -289,7 +289,7 @@ export function Catalogue({
         {allWorkshops.length === 0 ? (
           <p className="mt-5 text-muted">{t("admin.catalogue.studios.none")}</p>
         ) : (
-          <ul className="mt-5 divide-y divide-[var(--line)] border-y border-line">
+          <ul className="mt-5 divide-y divide-line border-y border-line">
             {allWorkshops.map((studio) => {
               const button = `studio-${studio.slug}`;
               return (

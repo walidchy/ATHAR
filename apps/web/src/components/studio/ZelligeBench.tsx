@@ -517,7 +517,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
                       }
                       add(shape);
                     }}
-                    className="flex w-[4.6rem] flex-col items-center gap-1 border border-line bg-[var(--raise)] p-1.5 text-center transition-colors hover:border-fg disabled:opacity-40 lg:w-full lg:flex-row lg:gap-2.5 lg:text-start"
+                    className="flex w-[4.6rem] flex-col items-center gap-1 border border-line bg-raise p-1.5 text-center transition-colors hover:border-fg disabled:opacity-40 lg:w-full lg:flex-row lg:gap-2.5 lg:text-start"
                   >
                     {icon(shape)}
                     <span className="min-w-0">
@@ -625,12 +625,12 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
                 <span className="chip bg-card text-muted">{t("studio.zellige.waiting", { n: waiting.size })}</span>
               )}
               {report.overlaps.length > 0 && (
-                <span className="chip border-[var(--warn)] bg-card font-semibold text-[var(--warn)]">
+                <span className="chip border-warn bg-card font-semibold text-warn">
                   {t("studio.zellige.overlaps", { n: report.overlaps.length })}
                 </span>
               )}
               {spilling.size > 0 && (
-                <span className="chip border-[var(--warn)] bg-card font-semibold text-[var(--warn)]">
+                <span className="chip border-warn bg-card font-semibold text-warn">
                   {t("studio.zellige.outside", { n: spilling.size })}
                 </span>
               )}

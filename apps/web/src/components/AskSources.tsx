@@ -80,7 +80,7 @@ export function AskSources({
             <button
               key={text}
               type="button"
-              className="chip hover:bg-[var(--line)]"
+              className="chip hover:bg-line"
               onClick={() => {
                 setQuery(text);
                 void run(text);
@@ -93,13 +93,13 @@ export function AskSources({
       )}
       <div className="mt-5 min-h-10" aria-live="polite">
         {busy && <Spinner label={t("state.loading")} />}
-        {error && <p className="text-[var(--warn)]">{error}</p>}
+        {error && <p className="text-warn">{error}</p>}
         {!busy && result && !answered && (
-          <div className="border-s-4 border-[var(--warn)] ps-4">
+          <div className="border-s-4 border-warn ps-4">
             <p className="font-semibold">{t("ask.none")}</p>
             <p className="text-muted">
               {t("ask.noneBody")}{" "}
-              <Link href="/contribute" className="font-semibold text-[var(--env-text)] underline underline-offset-4">
+              <Link href="/contribute" className="font-semibold text-envtext underline underline-offset-4">
                 {t("nav.contribute")}
               </Link>
             </p>
@@ -128,7 +128,7 @@ export function AskSources({
                   {hit.href && (
                     <Link
                       href={hit.href}
-                      className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-[var(--env-text)] underline-offset-4 hover:underline"
+                      className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-envtext underline-offset-4 hover:underline"
                     >
                       {t("ask.openPassage")}
                       <ArrowRight size={14} aria-hidden="true" className="rtl:rotate-180" />

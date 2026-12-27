@@ -158,7 +158,7 @@ function Passages({
                 {same && source.start_seconds != null && onSeek ? (
                   <button
                     type="button"
-                    className="mt-1 inline-flex min-h-6 items-center font-semibold text-[var(--env-text)] underline-offset-4 hover:underline"
+                    className="mt-1 inline-flex min-h-6 items-center font-semibold text-envtext underline-offset-4 hover:underline"
                     onClick={() => onSeek(source.start_seconds!)}
                   >
                     {t("learn.video.jump", { time: clock(source.start_seconds) })}
@@ -168,7 +168,7 @@ function Passages({
                 ) : source.href ? (
                   <Link
                     href={source.href}
-                    className="mt-1 inline-flex items-center gap-1 font-semibold text-[var(--env-text)] underline-offset-4 hover:underline"
+                    className="mt-1 inline-flex items-center gap-1 font-semibold text-envtext underline-offset-4 hover:underline"
                   >
                     {t("ask.openPassage")}
                     <ArrowRight size={13} aria-hidden="true" className="rtl:rotate-180" />
@@ -491,7 +491,7 @@ export function Mentor({
             href={`/workshops/${turn.payload.workshop.slug}?challenge=${encodeURIComponent(turn.payload.workshop.challenge)}`}
             className="mt-3 flex items-start gap-2.5 border border-line p-2.5 text-sm hover:border-fg"
           >
-            <Hammer size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--env-text)]" />
+            <Hammer size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-envtext" />
             <span>
               <span className="block text-xs text-muted">{t("learn.block.bench")}</span>
               <span className="font-semibold">{turn.payload.workshop.body}</span>
@@ -588,7 +588,7 @@ export function Mentor({
         <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
           <button
             type="button"
-            className="font-semibold text-[var(--env-text)] underline-offset-4 hover:underline disabled:opacity-50"
+            className="font-semibold text-envtext underline-offset-4 hover:underline disabled:opacity-50"
             disabled={busy || opening}
             onClick={() => void ask("quiz", "")}
           >
@@ -596,7 +596,7 @@ export function Mentor({
           </button>
           <button
             type="button"
-            className="font-semibold text-[var(--env-text)] underline-offset-4 hover:underline disabled:opacity-50"
+            className="font-semibold text-envtext underline-offset-4 hover:underline disabled:opacity-50"
             disabled={busy || opening}
             onClick={() => void ask("mistake", "")}
           >
@@ -630,7 +630,7 @@ export function Mentor({
         {exchanges(turns).map((exchange, i) => (
           <div key={exchange.id} className="space-y-3">
             {exchange.asked && (
-              <div className="border-s-2 border-[var(--env-accent)] ps-3">
+              <div className="border-s-2 border-env ps-3">
                 <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-muted">
                   {t("learn.mentor.you")}
                 </p>

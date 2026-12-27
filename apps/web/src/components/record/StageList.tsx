@@ -10,19 +10,18 @@ import { cx, number } from "@/lib/format";
 
 function Sign({ status }: { status: JobStage["status"] }) {
   const size = 15;
-  if (status === "running")
-    return <Star size={size} className="animate-spin text-[var(--env-accent)] [animation-duration:1.6s]" />;
-  if (status === "completed") return <Check size={size} aria-hidden="true" className="text-[var(--ok)]" />;
-  if (status === "failed") return <TriangleAlert size={size} aria-hidden="true" className="text-[var(--warn)]" />;
+  if (status === "running") return <Star size={size} className="animate-spin text-env [animation-duration:1.6s]" />;
+  if (status === "completed") return <Check size={size} aria-hidden="true" className="text-ok" />;
+  if (status === "failed") return <TriangleAlert size={size} aria-hidden="true" className="text-warn" />;
   if (status === "skipped") return <Minus size={size} aria-hidden="true" className="text-muted" />;
-  return <Circle size={size} aria-hidden="true" className="text-[var(--line)]" />;
+  return <Circle size={size} aria-hidden="true" className="text-line" />;
 }
 
 /** The stages of a preparation in the order they run, each with where it stands. */
 export function Stages({ job }: { job: Pick<Job, "stages"> }) {
   const { t, tx, locale } = useT();
   return (
-    <ol className="mt-3 divide-y divide-[var(--line)] border-y border-line text-sm">
+    <ol className="mt-3 divide-y divide-line border-y border-line text-sm">
       {job.stages.map((stage) => (
         <li
           key={stage.stage}
@@ -35,9 +34,7 @@ export function Stages({ job }: { job: Pick<Job, "stages"> }) {
           <span className={cx("min-w-0 flex-1", stage.status === "running" && "font-semibold")}>
             {tx(`record.bench.stages.${stage.stage}`, stage.stage)}
           </span>
-          <span
-            className={cx("shrink-0", stage.status === "failed" ? "font-semibold text-[var(--warn)]" : "text-muted")}
-          >
+          <span className={cx("shrink-0", stage.status === "failed" ? "font-semibold text-warn" : "text-muted")}>
             {t(`record.bench.stage.${stage.status}`)}
             {stage.status === "completed" && stage.seconds !== null && stage.seconds >= 0.5 && (
               <span className="tabular-nums"> {t("record.bench.took", { n: number(stage.seconds, locale, 1) })}</span>

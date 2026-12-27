@@ -67,7 +67,7 @@ export default async function Home() {
         <div className="pointer-events-none relative z-10 lg:absolute lg:inset-0">
           <div className="wrap flex h-full flex-col justify-center py-12 lg:py-0">
             <div className="hero-words max-w-[30rem]">
-              <p className="rise display text-lg text-[var(--env-text)]">{t("brand.meaning")}</p>
+              <p className="rise display text-lg text-envtext">{t("brand.meaning")}</p>
               <h1 className="rise mt-4 text-[clamp(2.3rem,4.5vw,3.9rem)]" style={{ animationDelay: "80ms" }}>
                 {t("landing.hero.title")}
               </h1>
@@ -129,7 +129,7 @@ export default async function Home() {
           <h2 className="mt-4 text-[clamp(1.9rem,3.6vw,3rem)]">{t("landing.problem.title")}</h2>
           <p className="mt-6 max-w-[58ch] text-lg text-muted">{t("landing.problem.body")}</p>
           {counts && (
-            <p className="mt-6 max-w-[58ch] border-s-4 border-[var(--env-accent2)] ps-4 font-medium">
+            <p className="mt-6 max-w-[58ch] border-s-4 border-env2 ps-4 font-medium">
               {t("landing.hero.count", {
                 total: counts.total,
                 taught: counts.by_level.taught,
@@ -140,7 +140,7 @@ export default async function Home() {
         </div>
         {programme && (
           <div className="self-end">
-            <dl className="grid grid-cols-2 gap-px border border-line bg-[var(--line)]">
+            <dl className="grid grid-cols-2 gap-px border border-line bg-line">
               {[
                 [programme.crafts_covered, t("landing.problem.covered")],
                 [programme.crafts_preserved, t("landing.problem.preserved")],
@@ -169,7 +169,7 @@ export default async function Home() {
                     href={s.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="underline underline-offset-4 hover:text-[var(--env-text)]"
+                    className="underline underline-offset-4 hover:text-envtext"
                   >
                     {s.publisher}, {formatMonth(s.date, locale)}
                   </a>
@@ -217,12 +217,12 @@ export default async function Home() {
       <section className="wrap py-20 lg:py-28">
         <Eyebrow>{t("landing.how.eyebrow")}</Eyebrow>
         <h2 className="mt-4 max-w-3xl text-[clamp(1.9rem,3.6vw,3rem)]">{t("landing.how.title")}</h2>
-        <ol className="mt-12 grid gap-px border border-line bg-[var(--line)] md:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-12 grid gap-px border border-line bg-line md:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => (
             <li key={s.title} className="bg-bg p-6">
               <div className="flex items-center justify-between">
                 <span className="display text-4xl font-semibold tabular-nums text-[var(--level-named)]">{i + 1}</span>
-                <s.icon size={24} aria-hidden="true" className="text-[var(--env-text)]" />
+                <s.icon size={24} aria-hidden="true" className="text-envtext" />
               </div>
               <h3 className="mt-5 text-xl">{s.title}</h3>
               <p className="mt-2 text-muted">{s.body}</p>
@@ -233,7 +233,7 @@ export default async function Home() {
 
       {/* ---------------------------------------------------------- try + ask */}
       <section className="border-y border-line bg-card">
-        <div className="wrap grid gap-px bg-[var(--line)] lg:grid-cols-2">
+        <div className="wrap grid gap-px bg-line lg:grid-cols-2">
           <div className="grid gap-8 bg-card py-16 sm:grid-cols-[1fr_auto] sm:items-center lg:pe-12">
             <div>
               <Eyebrow>{t("landing.bench.eyebrow")}</Eyebrow>
@@ -279,10 +279,10 @@ export default async function Home() {
 
       {/* --------------------------------------------------------------- give */}
       <section className="wrap">
-        <div className="cut cut-lg flex flex-col items-start gap-6 bg-[#201B15] p-8 text-[#F5EFE4] md:flex-row md:items-center md:justify-between md:p-12">
+        <div className="cut cut-lg flex flex-col items-start gap-6 bg-char p-8 text-ivory md:flex-row md:items-center md:justify-between md:p-12">
           <div className="max-w-xl">
             <h2 className="text-3xl">{t("landing.give.title")}</h2>
-            <p className="mt-3 text-[#F5EFE4]/75">{t("landing.give.body")}</p>
+            <p className="mt-3 text-ivory/75">{t("landing.give.body")}</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link href="/contribute?tab=name" className="btn btn-gold">
