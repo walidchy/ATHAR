@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Check, Download, TriangleAlert } from "lucide-react";
+import { Button } from "@/components/Button";
 import { CopyButton } from "@/components/CopyButton";
 import { PasswordField, useProblem } from "@/components/door/fields";
 import { Field, Problem } from "@/components/form";
@@ -146,9 +147,9 @@ function About({ profile, onSaved, mail }: { profile: Profile; onSaved: Saved; m
             {asked === "sent" ? (
               t(mail ? "auth.verify.sentAgain" : "auth.verify.sentAgainNoMail")
             ) : (
-              <button type="button" className="link" disabled={asked === "busy"} onClick={resend}>
+              <Button className="link" busy={asked === "busy"} onClick={resend}>
                 {t("space.profile.resend")}
-              </button>
+              </Button>
             )}
           </p>
         )}
@@ -212,9 +213,9 @@ function About({ profile, onSaved, mail }: { profile: Profile; onSaved: Saved; m
 
       <Problem id="about-problem">{problem}</Problem>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <button className="btn btn-env" aria-disabled={busy || undefined}>
+        <Button type="submit" className="btn btn-env" busy={busy}>
           {busy ? t("space.profile.saving") : t("action.save")}
-        </button>
+        </Button>
         <p className="text-sm text-muted">
           {t("space.profile.since", { date: formatDate(profile.created_at, locale) })}
         </p>
@@ -248,8 +249,8 @@ function Switch({
         type="checkbox"
         className="mt-1.5 h-4 w-4 shrink-0 accent-env"
         checked={checked}
-        disabled={busy}
-        onChange={(e) => onChange(e.target.checked)}
+        aria-disabled={busy || undefined}
+        onChange={(e) => !busy && onChange(e.target.checked)}
         aria-describedby={help ? `${id}-help` : undefined}
       />
       <div className="min-w-0">
@@ -366,6 +367,12 @@ function Password({ demo }: { demo: boolean }) {
   const [next, setNext] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  /** What is wrong with one of the two fields: said under it, and the keyboard goes there. */
+  const [fault, setFault] = useState<{ field: "current" | "new"; text: string } | null>(null);
+  const blame = (field: "current" | "new", text: string) => {
+    setFault({ field, text });
+    document.getElementById(`${field}-password`)?.focus();
+  };
 
   if (demo)
     return (
@@ -376,9 +383,11 @@ function Password({ demo }: { demo: boolean }) {
   const change = async (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
-    if (next.length < PASSWORD_MIN) return setProblem(t("space.profile.security.short"));
-    if (next === current) return setProblem(t("space.profile.security.same"));
     setProblem("");
+    setFault(null);
+    if (!current) return blame("current", t("space.profile.security.needed"));
+    if (next.length < PASSWORD_MIN) return blame("new", t("space.profile.security.short"));
+    if (next === current) return blame("new", t("space.profile.security.same"));
     setBusy(true);
     try {
       await api.post("/auth/change-password", { current_password: current, new_password: next });
@@ -387,16 +396,9 @@ function Password({ demo }: { demo: boolean }) {
       toast(t("space.profile.security.changed"));
     } catch (error) {
       const status = error instanceof ApiError ? error.status : 0;
-      setProblem(
-        status === 400
-          ? t("space.profile.security.wrong")
-          : status === 403
-            ? t("space.profile.security.demo")
-            : status === 422
-              ? t("space.profile.security.short")
-              : say(error),
-      );
-      if (status === 400) document.getElementById("current-password")?.focus(); // the one thing to type again
+      if (status === 400) blame("current", t("space.profile.security.wrong"));
+      else if (status === 422) blame("new", t("space.profile.security.short"));
+      else setProblem(status === 403 ? t("space.profile.security.demo") : say(error));
     } finally {
       setBusy(false);
     }
@@ -408,13 +410,21 @@ function Password({ demo }: { demo: boolean }) {
         label={t("space.profile.security.current")}
         value={current}
         onChange={setCurrent}
+        error={fault?.field === "current" ? fault.text : undefined}
       />
-      <PasswordField id="new-password" label={t("space.profile.security.next")} value={next} onChange={setNext} fresh />
+      <PasswordField
+        id="new-password"
+        label={t("space.profile.security.next")}
+        value={next}
+        onChange={setNext}
+        fresh
+        error={fault?.field === "new" ? fault.text : undefined}
+      />
       <Problem id="password-problem">{problem}</Problem>
       {/* checking a password takes a second or two on purpose: the button says so, and keeps the focus meanwhile */}
-      <button className="btn" disabled={!current || !next} aria-disabled={busy || undefined}>
+      <Button type="submit" className="btn" busy={busy}>
         {busy ? t("auth.reset.busy") : t("space.profile.security.change")}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -465,9 +475,9 @@ function Devices({ initial }: { initial: SessionRow[] }) {
                   {t("space.profile.security.thisOne")}
                 </span>
               ) : (
-                <button type="button" className="link text-sm" disabled={busy === row.id} onClick={() => out(row)}>
+                <Button className="link text-sm" busy={busy === row.id} onClick={() => out(row)}>
                   {t("space.profile.security.signOut")}
-                </button>
+                </Button>
               )}
             </li>
           );
@@ -487,6 +497,11 @@ function Data({ demo }: { demo: boolean }) {
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState("");
   const [problem, setProblem] = useState("");
+  const [wrong, setWrong] = useState("");
+  const blame = (text: string) => {
+    setWrong(text);
+    document.getElementById("delete-password")?.focus();
+  };
 
   const download = async () => {
     setBusy(true);
@@ -511,6 +526,8 @@ function Data({ demo }: { demo: boolean }) {
     e.preventDefault();
     if (busy) return;
     setProblem("");
+    setWrong("");
+    if (!password) return blame(t("space.profile.security.needed"));
     setBusy(true);
     try {
       await api.del("/users/me", { password });
@@ -518,10 +535,8 @@ function Data({ demo }: { demo: boolean }) {
       window.location.assign("/"); // the whole site is read again: nobody is signed in any more
     } catch (error) {
       const status = error instanceof ApiError ? error.status : 0;
-      setProblem(
-        status === 400 ? t("space.profile.data.wrong") : status === 403 ? t("space.profile.data.demo") : say(error),
-      );
-      if (status === 400) document.getElementById("delete-password")?.focus();
+      if (status === 400) blame(t("space.profile.data.wrong"));
+      else setProblem(status === 403 ? t("space.profile.data.demo") : say(error));
       setBusy(false);
     }
   };
@@ -529,10 +544,10 @@ function Data({ demo }: { demo: boolean }) {
   return (
     <div className="max-w-[38rem] space-y-8">
       <div>
-        <button type="button" className="btn btn-ghost" disabled={busy} onClick={download}>
+        <Button className="btn btn-ghost" busy={busy} onClick={download}>
           <Download size={16} aria-hidden="true" />
           {t("space.profile.data.export")}
-        </button>
+        </Button>
         <p className="mt-2 text-ui text-muted">{t("space.profile.data.exportHelp")}</p>
       </div>
       <div className="border-t border-line pt-6">
@@ -551,17 +566,18 @@ function Data({ demo }: { demo: boolean }) {
               label={t("space.profile.data.confirm")}
               value={password}
               onChange={setPassword}
+              error={wrong || undefined}
             />
             <Problem id="delete-problem">{problem}</Problem>
             <div className="flex flex-wrap gap-3">
-              <button
+              <Button
+                type="submit"
                 className="btn"
                 style={{ background: "var(--warn)", color: "var(--bg)" }}
-                disabled={!password}
-                aria-disabled={busy || undefined}
+                busy={busy}
               >
                 {busy ? t("space.profile.data.busy") : t("space.profile.data.button")}
-              </button>
+              </Button>
               <button
                 type="button"
                 className="btn btn-ghost"
@@ -569,6 +585,7 @@ function Data({ demo }: { demo: boolean }) {
                   setOpen(false);
                   setPassword("");
                   setProblem("");
+                  setWrong("");
                 }}
               >
                 {t("action.cancel")}

@@ -353,6 +353,7 @@ export const space = {
         "Mot de passe changé. Vos autres appareils ont été déconnectés.",
         "تغيّرت كلمة المرور. وسُجّل خروج أجهزتك الأخرى.",
       ),
+      needed: m("Type your current password.", "Saisissez votre mot de passe actuel.", "اكتب كلمة مرورك الحالية."),
       wrong: m(
         "The current password is wrong.",
         "Le mot de passe actuel est incorrect.",
