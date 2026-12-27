@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Box, Combine, Expand, ListChecks, RotateCw, X } from "lucide-react";
+import { Button } from "@/components/Button";
 import { useTheme } from "@/components/Providers";
 import { Sign } from "@/components/Sign";
 import { Waiting } from "@/components/Waiting";
@@ -25,6 +26,8 @@ import { TIMBER } from "./timber";
 const WoodScene = dynamic(() => import("./WoodScene").then((m) => m.WoodScene), { ssr: false, loading: Waiting });
 
 type Props = BenchProps<Record<string, unknown>>;
+/** The places of a list or of a plan that can take a part, in their order on the page. */
+const places = (box: Element) => [...box.querySelectorAll<HTMLElement>('button, [role="button"]')];
 /** A technical drawing reads the same way in every language. */
 const LTR = { direction: "ltr" } as const;
 const surface = { background: "color-mix(in srgb, var(--env-accent) 7%, var(--bg))" };
@@ -503,8 +506,21 @@ function StoolBench({ shop, state, set, ask }: Props) {
     if (part && left[part] <= 0) setPart((Object.keys(left) as PartId[]).find((p) => left[p] > 0) ?? null);
   }, [left, part]);
 
-  const place = (slot: string, on: "A" | "B" = bench) => {
+  /** Where the keyboard was when a part was placed: that place is taken now, so the next free one gets the focus. */
+  const from = useRef<{ box: Element; at: number } | null>(null);
+  useEffect(() => {
+    if (waiting || !from.current) return;
+    const { box, at } = from.current;
+    from.current = null;
+    if (document.activeElement !== document.body) return;
+    const open = box.isConnected ? places(box) : [];
+    (open[Math.min(at, open.length - 1)] ?? full.current)?.focus();
+  }, [waiting]);
+  const full = useRef<HTMLParagraphElement>(null);
+  const place = (slot: string, on: "A" | "B" = bench, pressed?: Element) => {
     if (!part || waiting) return;
+    const box = pressed?.closest("[data-places]");
+    from.current = box && pressed ? { box, at: places(box).indexOf(pressed as HTMLElement) } : null;
     set({ ...state, ops: [...ops, { op: "place", part, slot, bench: on, ...(part === "leg" ? { turn } : {}) }] });
     setInspect(null);
   };
@@ -535,7 +551,7 @@ function StoolBench({ shop, state, set, ask }: Props) {
           <span>{t(id === "A" ? "studio.wood.benchA" : "studio.wood.benchB")}</span>
           <span className="font-normal text-muted">{t("studio.wood.plan")}</span>
         </figcaption>
-        <svg style={LTR} viewBox="-190 -190 380 396" className="w-full">
+        <svg style={LTR} viewBox="-190 -190 380 396" className="w-full" data-places>
           <rect x={-165} y={-165} width={330} height={330} fill="none" stroke="var(--line)" strokeDasharray="6 5" />
           {stool.slots.map((s) => {
             const b = shape(s);
@@ -550,13 +566,13 @@ function StoolBench({ shop, state, set, ask }: Props) {
                 tabIndex={can ? 0 : undefined}
                 aria-label={`${slotName(s.id)}${on ? `, ${t("studio.wood.filled")}` : ""}`}
                 className={can ? "cursor-pointer outline-none [&:focus-visible>rect]:stroke-[4]" : undefined}
-                onClick={can ? () => place(s.id, id) : undefined}
+                onClick={can ? (e) => place(s.id, id, e.currentTarget) : undefined}
                 onKeyDown={
                   can
                     ? (e) => {
                         if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault();
-                          place(s.id, id);
+                          place(s.id, id, e.currentTarget);
                         }
                       }
                     : undefined
@@ -680,20 +696,22 @@ function StoolBench({ shop, state, set, ask }: Props) {
           <div>
             <p className="eyebrow mb-2">{t("studio.wood.places")}</p>
             {free.length === 0 ? (
-              <p className="text-sm text-muted">{t("studio.wood.allPlaced")}</p>
+              <p ref={full} tabIndex={-1} className="text-sm text-muted outline-none">
+                {t("studio.wood.allPlaced")}
+              </p>
             ) : (
-              <ul className="flex flex-wrap gap-1.5">
+              <ul className="flex flex-wrap gap-1.5" data-places>
                 {free.map((s) => (
                   <li key={s.id}>
-                    <button
-                      type="button"
+                    <Button
                       className="chip"
-                      disabled={!part || waiting}
-                      onClick={() => place(s.id)}
+                      busy={waiting}
+                      off={!part}
+                      onClick={(e) => place(s.id, bench, e.currentTarget)}
                       aria-label={t("studio.wood.placeAt", { slot: slotName(s.id) })}
                     >
                       {slotName(s.id)}
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>
@@ -703,15 +721,15 @@ function StoolBench({ shop, state, set, ask }: Props) {
         </div>
 
         <div className="border-t border-line p-3">
-          <button
-            type="button"
+          <Button
             className="btn btn-sm w-full justify-center"
             onClick={close}
-            disabled={waiting || !report.aside.length}
+            busy={waiting}
+            off={!report.aside.length}
           >
             <Combine size={15} aria-hidden="true" />
             {t("studio.wood.close")}
-          </button>
+          </Button>
           <p className="mt-1.5 text-xs text-muted">{t("studio.wood.closeBody")}</p>
         </div>
       </div>
