@@ -699,9 +699,11 @@ button.chip[data-off] {
   /* A colour to pick up: a glaze, a yarn. The one in hand stands in a frame. */
   .swatch {
     display: block;
+    flex: none;
+    appearance: none;
     width: 2.25rem;
     height: 2.25rem;
-    border: 1px solid rgb(0 0 0 / 0.25);
+    border: 1px solid color-mix(in srgb, var(--fg) 45%, transparent);
     outline-offset: 2px;
     cursor: pointer;
     transition: transform var(--motion-press) var(--ease-out);
@@ -711,7 +713,7 @@ button.chip[data-off] {
       transform: scale(1.06);
     }
   }
-  .swatch[aria-checked="true"] {
+  .swatch:checked {
     box-shadow:
       0 0 0 2px var(--card),
       0 0 0 4px var(--fg);

@@ -23,6 +23,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { Swatches } from "@/components/studio/Swatches";
 import { useT } from "@/i18n/client";
 import { number } from "@/lib/format";
 import type { BenchProps } from "@/lib/studio";
@@ -540,24 +541,18 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
           </ul>
         </div>
         <div className="shrink-0">
-          <p className="eyebrow mb-2">{t("studio.zellige.glazes")}</p>
-          <ul className="flex gap-1.5 lg:flex-wrap" role="radiogroup" aria-label={t("studio.zellige.glazes")}>
-            {GLAZE_ORDER.map((id, i) => (
-              <li key={id}>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={glaze === id}
-                  aria-label={glazeName(id)}
-                  title={`${glazeName(id)} (${i + 1})`}
-                  onClick={() => paint(id)}
-                  className="swatch"
-                  style={{ background: GLAZES[id].hex }}
-                />
-              </li>
-            ))}
-          </ul>
-          <p className="mt-1.5 hidden text-xs text-muted lg:block">{glazeName(glaze)}</p>
+          <Swatches
+            name="glaze"
+            label={t("studio.zellige.glazes")}
+            colours={GLAZE_ORDER.map((id, i) => ({
+              id,
+              name: glazeName(id),
+              hex: GLAZES[id].hex,
+              title: `${glazeName(id)} (${i + 1})`,
+            }))}
+            value={glaze}
+            onPick={(id) => paint(id as GlazeId)}
+          />
         </div>
         <p className="mt-auto hidden text-xs leading-relaxed text-muted lg:block">{t("studio.zellige.keys")}</p>
       </div>

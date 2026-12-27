@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { Download, Undo2 } from "lucide-react";
+import { Swatches } from "@/components/studio/Swatches";
 import { useT } from "@/i18n/client";
 import { BED, drawCloth, drawdown, lifted, WARP, type Pick } from "@/lib/loom";
 import type { BenchProps } from "@/lib/studio";
@@ -330,24 +331,13 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
           </div>
         </div>
         <div className="shrink-0">
-          <p className="eyebrow mb-2">{t("studio.loom.yarn")}</p>
-          <ul className="flex gap-1.5 lg:flex-wrap" role="radiogroup" aria-label={t("studio.loom.yarn")}>
-            {yarnIds.map((id) => (
-              <li key={id}>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={yarn === id}
-                  aria-label={yarns[id].names}
-                  title={yarns[id].names}
-                  onClick={() => setYarn(id)}
-                  className="swatch"
-                  style={{ background: yarns[id].hex }}
-                />
-              </li>
-            ))}
-          </ul>
-          <p className="mt-1.5 hidden text-xs text-muted lg:block">{yarns[yarn]?.names}</p>
+          <Swatches
+            name="yarn"
+            label={t("studio.loom.yarn")}
+            colours={yarnIds.map((id) => ({ id, name: yarns[id].names, hex: yarns[id].hex }))}
+            value={yarn}
+            onPick={setYarn}
+          />
         </div>
         <div className="flex shrink-0 flex-col gap-2">
           <button
