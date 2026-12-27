@@ -28,6 +28,7 @@ export function Poster({
   wide = false,
   first = false,
   refocus = false,
+  still,
   onPlay,
 }: {
   film: Film;
@@ -37,6 +38,8 @@ export function Poster({
   first?: boolean;
   /** it takes the place of a player that was just closed, and the focus with it */
   refocus?: boolean;
+  /** the address of the picture, for a film that is not on the wall yet */
+  still?: string;
   onPlay: () => void;
 }) {
   const { t } = useT();
@@ -66,7 +69,7 @@ export function Poster({
         // eslint-disable-next-line @next/next/no-img-element
         <img
           ref={picture}
-          src={posterOf(film, wide ? "wide" : "small")}
+          src={still ?? posterOf(film, wide ? "wide" : "small")}
           srcSet={wide ? `${posterOf(film, "small")} 320w, ${posterOf(film, "wide")} 1280w` : undefined}
           sizes={wide ? "(min-width: 64rem) 44rem, 100vw" : undefined}
           alt=""

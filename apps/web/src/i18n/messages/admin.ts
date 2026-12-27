@@ -337,6 +337,88 @@ export const admin = {
         "لم يعد يوتيوب يعرض هذا الفيلم: غادر صفحة حرفته.",
       ),
     },
+    find: {
+      open: m("Find a film on YouTube", "Chercher un film sur YouTube", "ابحث عن فيلم على يوتيوب"),
+      title: m("A film for a craft", "Un film pour un métier", "فيلم لحرفة"),
+      lead: m(
+        "Look for hands at work, filmed by someone who had the right to film them. Watch a film here before you choose it. It stays on YouTube: ATHAR plays it in YouTube's own player and keeps no copy.",
+        "Cherchez des mains à l'ouvrage, filmées par quelqu'un qui en avait le droit. Regardez le film ici avant de le choisir. Il reste sur YouTube : ATHAR le lit dans le lecteur de YouTube et n'en garde aucune copie.",
+        "ابحث عن أيدٍ تعمل، صوّرها من كان له الحق في ذلك. شاهد الفيلم هنا قبل أن تختاره. يبقى على يوتيوب: يعرضه أثر بمشغّل يوتيوب ولا يحتفظ بأي نسخة.",
+      ),
+      waiting: m("Crafts without a film", "Métiers sans film", "حرف بلا فيلم"),
+      filmed: m("Crafts that have one", "Métiers qui en ont un", "حرف لها فيلم"),
+      words: m("Words to search for", "Mots à chercher", "كلمات البحث"),
+      names: m("Its name in", "Son nom en", "اسمها باللغة"),
+      wordsHelp: m(
+        "Each language finds other films. YouTube allows the whole site about a hundred searches a day.",
+        "Chaque langue trouve d'autres films. YouTube accorde à tout le site une centaine de recherches par jour.",
+        "كل لغة تجد أفلاماً أخرى. يسمح يوتيوب للموقع كله بنحو مئة بحث في اليوم.",
+      ),
+      search: m("Search", "Chercher", "ابحث"),
+      searching: m("Searching…", "Recherche…", "جارٍ البحث…"),
+      close: m("Close", "Fermer", "أغلق"),
+      found: m(
+        "one:{n} film found on YouTube for “{words}”|other:{n} films found on YouTube for “{words}”",
+        "one:{n} film trouvé sur YouTube pour « {words} »|other:{n} films trouvés sur YouTube pour « {words} »",
+        "one:فيلم واحد على يوتيوب عن «{words}»|two:فيلمان على يوتيوب عن «{words}»|few:{n} أفلام على يوتيوب عن «{words}»|many:{n} فيلماً على يوتيوب عن «{words}»|other:{n} فيلم على يوتيوب عن «{words}»",
+      ),
+      nothing: m(
+        "YouTube has no film for “{words}” that may be shown here. Try other words.",
+        "YouTube n'a aucun film pour « {words} » qui puisse être montré ici. Essayez d'autres mots.",
+        "لا فيلم على يوتيوب عن «{words}» يجوز عرضه هنا. جرّب كلمات أخرى.",
+      ),
+      openLicence: m("Creative Commons licence", "Licence Creative Commons", "رخصة المشاع الإبداعي"),
+      beside: m("Already beside: {crafts}", "Déjà auprès de : {crafts}", "موجود بجانب: {crafts}"),
+      choose: m("Choose this film", "Choisir ce film", "اختر هذا الفيلم"),
+      chooseOf: m("Choose “{title}”", "Choisir « {title} »", "اختر «{title}»"),
+      about: m("What it shows, in your words", "Ce qu'il montre, avec vos mots", "ما يُظهره، بكلماتك"),
+      aboutHelp: m(
+        "One sentence on what is seen. It is read in place of the film's title.",
+        "Une phrase sur ce qu'on voit. Elle est lue à la place du titre du film.",
+        "جملة واحدة عمّا يُرى. تُقرأ مكان عنوان الفيلم.",
+      ),
+      voice: m("Voice", "Voix", "الصوت"),
+      voiceHelp: m("As you heard it.", "Telle que vous l'avez entendue.", "كما سمعته."),
+      unknown: m("Not known", "Inconnue", "غير معروف"),
+      subtitles: m("Subtitles", "Sous-titres", "الترجمة المكتوبة"),
+      none: m("None, or not known", "Aucun, ou inconnus", "لا توجد، أو غير معروفة"),
+      send: m("Show it beside {craft}", "Le montrer près de {craft}", "اعرضه بجانب {craft}"),
+      done: m(
+        "The film is now beside {craft}.",
+        "Le film est maintenant près de {craft}.",
+        "الفيلم الآن بجانب {craft}.",
+      ),
+      problem: {
+        words: m("Write at least two characters.", "Écrivez au moins deux caractères.", "اكتب حرفين على الأقل."),
+        about: m(
+          "Say in a sentence what is seen in it.",
+          "Dites en une phrase ce qu'on y voit.",
+          "قل في جملة ما يُرى فيه.",
+        ),
+      },
+      trouble: {
+        no_key: m(
+          "This server has no key for YouTube's API. Set YOUTUBE_API_KEY and start it again.",
+          "Ce serveur n'a pas de clé pour l'API de YouTube. Renseignez YOUTUBE_API_KEY et redémarrez-le.",
+          "لا يملك هذا الخادم مفتاحاً لواجهة يوتيوب. عيّن YOUTUBE_API_KEY ثم أعد تشغيله.",
+        ),
+        refused: m(
+          "YouTube refused the server's key. Check in Google Cloud that it is valid and may use the YouTube Data API v3.",
+          "YouTube a refusé la clé du serveur. Vérifiez dans Google Cloud qu'elle est valide et peut utiliser YouTube Data API v3.",
+          "رفض يوتيوب مفتاح الخادم. تحقّق في Google Cloud من أنه صالح ومسموح له باستعمال YouTube Data API v3.",
+        ),
+        quota: m(
+          "Today's searches on YouTube are used up. YouTube counts again from midnight, Pacific time.",
+          "Les recherches du jour sur YouTube sont épuisées. YouTube recompte à partir de minuit, heure du Pacifique.",
+          "استُنفدت عمليات البحث لهذا اليوم على يوتيوب. يبدأ العدّ من جديد عند منتصف الليل بتوقيت المحيط الهادئ.",
+        ),
+        unreachable: m(
+          "YouTube did not answer. Try again in a moment.",
+          "YouTube n'a pas répondu. Réessayez dans un instant.",
+          "لم يُجب يوتيوب. أعد المحاولة بعد لحظة.",
+        ),
+      },
+    },
     add: {
       open: m("Add a link or a video", "Ajouter un lien ou une vidéo", "أضف رابطاً أو فيديو"),
       title: m(

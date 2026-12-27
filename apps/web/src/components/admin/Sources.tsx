@@ -4,12 +4,14 @@ import { useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { ArrowUpRight, Ban, Hourglass } from "lucide-react";
 import { AddReference } from "@/components/admin/AddReference";
+import { FindFilm } from "@/components/admin/FindFilm";
 import { Confirm, Field, Problem, useAsking, useTrouble } from "@/components/form";
 import { useToast } from "@/components/Providers";
 import { useT } from "@/i18n/client";
 import {
   findSources,
   fromFiles,
+  isFilm,
   isRecording,
   lostFirst,
   nameOfSource,
@@ -48,6 +50,7 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
   const [query, setQuery] = useState("");
   const [whole, setWhole] = useState(false);
   const craftName = useMemo(() => new Map(crafts.map((craft) => [craft.slug, craft.name])), [crafts]);
+  const filmed = useMemo(() => new Set(all.filter(isFilm).map((source) => source.craft)), [all]);
   const shown = findSources(kind ? all.filter((source) => source.kind === kind) : lostFirst(all), query, (slug) =>
     craftName.get(slug),
   );
@@ -113,10 +116,25 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
             toast(t("admin.sources.add.done", { title, craft: craftName.get(craft) ?? craft }));
           }}
         />
+      ) : asking === "find" ? (
+        <FindFilm
+          crafts={crafts}
+          filmed={filmed}
+          onClose={() => close()}
+          onAdded={async (craft) => {
+            toast(t("admin.sources.find.done", { craft: craftName.get(craft) ?? craft }));
+            await reload();
+          }}
+        />
       ) : (
-        <button type="button" id="add-open" className="btn btn-env" onClick={() => ask("add", "add-open")}>
-          {t("admin.sources.add.open")}
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <button type="button" id="find-open" className="btn btn-env" onClick={() => ask("find", "find-open")}>
+            {t("admin.sources.find.open")}
+          </button>
+          <button type="button" id="add-open" className="btn btn-ghost" onClick={() => ask("add", "add-open")}>
+            {t("admin.sources.add.open")}
+          </button>
+        </div>
       )}
 
       <div className="mt-10 flex flex-wrap items-end gap-x-6 gap-y-3">

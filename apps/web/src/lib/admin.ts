@@ -1,5 +1,6 @@
 import type { Job } from "@/lib/contribute";
 import type { LessonStatus } from "@/lib/review";
+import type { Locale } from "@/i18n";
 import { fold } from "@/lib/format";
 import { LEVELS, type CraftCard, type Level } from "@/lib/types";
 
@@ -220,6 +221,10 @@ export const lostFirst = <T extends Pick<SourceRow, "kind" | "available">>(sourc
   return [...sources.filter(lost), ...sources.filter((source) => !lost(source))];
 };
 
+/** A film that is on its craft's page: one that YouTube still shows. */
+export const isFilm = (source: Pick<SourceRow, "kind" | "available">): boolean =>
+  source.kind === "youtube" && source.available;
+
 /**
  * What giving a source this status does at once, beyond the status itself.
  *
@@ -285,6 +290,53 @@ export const referenceBody = (draft: ReferenceDraft) => ({
   creator: draft.creator.trim(),
   url: draft.url.trim(),
   license: draft.license.trim(),
+});
+
+/* --------------------------------------------------------------------- films */
+
+/** A film found on YouTube, with the names of the crafts it is already beside. */
+export interface FoundFilm {
+  id: string;
+  url: string;
+  title: string;
+  channel: string;
+  seconds: number;
+  published: string;
+  open_licence: boolean;
+  beside: string[];
+}
+
+const COUNTRY: Record<Locale, string> = { ar: "المغرب", fr: "Maroc", en: "Morocco" };
+
+/** What to ask YouTube for: the craft's name with its country. "Silk buttons" alone finds shirts and saris. */
+export const filmWords = (craft: Pick<CraftName, "names"> | undefined, language: Locale): string => {
+  const name = craft?.names[language];
+  return name ? `${name.replace(/[(),،]+/g, " ")} ${COUNTRY[language]}`.replace(/\s+/g, " ").trim() : "";
+};
+
+/** Why YouTube gave no answer, in the server's words: each has a sentence of its own. */
+export const FILM_TROUBLES = ["no_key", "refused", "quota", "unreachable"] as const;
+/** The voices a film can be marked with. One nobody has listened to is marked with none, and the page claims none. */
+export const VOICES = ["ar", "fr", "en", "zgh"] as const;
+
+export interface FilmDraft {
+  about: string;
+  spoken: "" | (typeof VOICES)[number];
+  subtitles: "" | Locale;
+}
+
+export const emptyFilm: FilmDraft = { about: "", spoken: "", subtitles: "" };
+
+/** A film is only ever shown in YouTube's player. Its title and its publisher are written again by the server. */
+export const filmBody = (craft: string, film: FoundFilm, draft: FilmDraft) => ({
+  craft_slug: craft,
+  title: film.title.slice(0, 200),
+  creator: film.channel.slice(0, 160),
+  url: film.url,
+  language: draft.spoken,
+  subtitles: draft.subtitles,
+  about: draft.about.trim(),
+  rights_status: "EMBED_ONLY",
 });
 
 /* ---------------------------------------------------------------------- jobs */
@@ -381,9 +433,9 @@ export interface CourseRow {
   learners: number;
 }
 
-export type CraftRow = CraftCard & { is_published: boolean };
-/** A craft as a form lists it to choose from. */
-export type CraftName = Pick<CraftCard, "slug" | "name">;
+export type CraftRow = CraftCard & CraftName & { is_published: boolean };
+/** A craft as the forms about sources need it: what to call it here, and its name in each language it has one in. */
+export type CraftName = Pick<CraftCard, "slug" | "name"> & { names: Partial<Record<Locale, string>> };
 
 export interface WorkshopRow {
   id: string;

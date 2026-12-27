@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dollars, fold, formatDate, formatMonth, listOf, ltr, share } from "@/lib/format";
+import { capital, dollars, fold, formatDate, formatMonth, listOf, ltr, share } from "@/lib/format";
 
 describe("a day", () => {
   it("is written with its month in words, in the reader's language", () => {
@@ -57,6 +57,14 @@ describe("a list", () => {
     expect(listOf(["Administrator", "Reviewer", "Contributor"], "en")).toBe("Administrator, Reviewer and Contributor");
     expect(listOf(["Administrateur", "Relecteur"], "fr")).toBe("Administrateur et Relecteur");
     expect(listOf(["مسؤول", "مراجِع"], "ar")).toBe("مسؤول ومراجِع");
+  });
+});
+
+describe("a word on its own", () => {
+  it("starts with a capital where the script has them", () => {
+    expect(capital("français")).toBe("Français");
+    expect(capital("étriers")).toBe("Étriers");
+    expect(capital("العربية")).toBe("العربية");
   });
 });
 

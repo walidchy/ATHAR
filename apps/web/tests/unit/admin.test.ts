@@ -7,11 +7,15 @@ import {
   concerns,
   detailPairs,
   draftOf,
+  emptyFilm,
   emptyReference,
+  filmBody,
+  filmWords,
   findCrafts,
   findSources,
   fromFiles,
   indexBehind,
+  isFilm,
   isYouTube,
   jobMoves,
   levelRows,
@@ -25,6 +29,7 @@ import {
   waiting,
   type Account,
   type Evaluation,
+  type FoundFilm,
   type IndexStatus,
   type Overview,
   type SystemInfo,
@@ -278,6 +283,48 @@ describe("the list of sources", () => {
 
   it("opens on the films that have left YouTube, and keeps the order of the others", () => {
     expect(lostFirst([...rows]).map((row) => row.id)).toEqual(["c", "a", "b"]);
+  });
+});
+
+describe("a film for a craft", () => {
+  const found: FoundFilm = {
+    id: "horseBits01",
+    url: "https://www.youtube.com/watch?v=horseBits01",
+    title: "صناعة اللجام",
+    channel: "A museum",
+    seconds: 149,
+    published: "2021-03-04",
+    open_licence: false,
+    beside: [],
+  };
+
+  it("is looked for by the craft's name and its country, without the signs of a title", () => {
+    const names = { en: "Mokahla, the fantasia rifle", ar: "التابوت (الطين المدكوك)" };
+    expect(filmWords({ names }, "en")).toBe("Mokahla the fantasia rifle Morocco");
+    expect(filmWords({ names }, "ar")).toBe("التابوت الطين المدكوك المغرب");
+    expect(filmWords({ names }, "fr")).toBe("");
+    expect(filmWords(undefined, "ar")).toBe("");
+  });
+
+  it("counts as a film of its craft for as long as YouTube shows it", () => {
+    expect(isFilm({ kind: "youtube", available: true })).toBe(true);
+    expect(isFilm({ kind: "youtube", available: false })).toBe(false);
+    expect(isFilm({ kind: "document", available: true })).toBe(false);
+  });
+
+  it("is sent with our own words, and only ever to be shown", () => {
+    const draft = { about: "  A bit maker at the forge. ", spoken: "ar", subtitles: "fr" } as const;
+    expect(filmBody("horse-bits", found, emptyFilm)).toMatchObject({ language: "", subtitles: "" });
+    expect(filmBody("horse-bits", found, draft)).toEqual({
+      craft_slug: "horse-bits",
+      title: found.title,
+      creator: found.channel,
+      url: found.url,
+      language: "ar",
+      subtitles: "fr",
+      about: "A bit maker at the forge.",
+      rights_status: "EMBED_ONLY",
+    });
   });
 });
 

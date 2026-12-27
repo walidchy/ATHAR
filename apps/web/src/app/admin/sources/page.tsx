@@ -14,8 +14,8 @@ export default async function AdminSourcesPage() {
   const { t } = await getI18n();
   return (
     <AdminPage section="sources" lead={t("admin.sources.lead")}>
-      <Words of={["admin"]}>
-        <Sources initial={sources} crafts={crafts.map(({ slug, name }) => ({ slug, name }))} />
+      <Words of={["admin", "films"]}>
+        <Sources initial={sources} crafts={crafts.map(({ slug, name, names }) => ({ slug, name, names }))} />
       </Words>
     </AdminPage>
   );
