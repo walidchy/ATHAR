@@ -15,8 +15,9 @@ import {
 import { BookOpen, Check, Hammer, Pencil } from "lucide-react";
 import { StarMark } from "@/components/space/StarMark";
 import { useT } from "@/i18n/client";
+import { useBrowser } from "@/lib/browser";
 import { formatDate } from "@/lib/format";
-import { runs, type WallPiece } from "@/lib/space";
+import { laidSince, runs, type WallPiece } from "@/lib/space";
 import { ownWall, stepSeat } from "@/lib/wall/own";
 import { PITCH } from "@/lib/wall/pattern";
 
@@ -34,6 +35,18 @@ const JOINT = "var(--color-joint)";
 const HOUSE: CraftLook = { name: "", accent: "var(--color-green)", accent2: "var(--color-gold)" };
 /** Where the browser keeps the date of the last star this learner saw laid: nothing else, and it never leaves the device. */
 const SEEN = "athar:wall:seen";
+const lastSeen = () => {
+  try {
+    return window.localStorage.getItem(SEEN) ?? "";
+  } catch {
+    return ""; // a browser that keeps nothing still shows the wall
+  }
+};
+/** That date as it stood when the wall was opened. It is read once, because a later one is written right after. */
+const seenBefore = () => {
+  let date: string | null = null;
+  return () => (date ??= lastSeen());
+};
 /** A pointer resting on a star waits this long for its name; once a name is up, the next ones follow at once. */
 const REST = 120;
 
@@ -52,8 +65,9 @@ export function OwnWall({ pieces, crafts }: { pieces: WallPiece[]; crafts: Recor
     pieces.findIndex((p) => !p.done),
   );
   const [focus, setFocus] = useState(first);
-  const [active, setActive] = useState<number | null>(null);
-  const [fresh, setFresh] = useState<ReadonlySet<number>>(new Set());
+  /** The star whose name is up. The keyboard moves from star to star too fast for the name to be drawn in each time. */
+  const [named, setNamed] = useState<{ seat: number; instant: boolean } | null>(null);
+  const active = named?.seat ?? null;
   // React types an <a> inside an <svg> as an HTML link; only its focus() is used here, which both kinds have
   const links = useRef<(HTMLAnchorElement | null)[]>([]);
   /** what last pointed at the wall: a mouse, a finger, or the keyboard */
@@ -63,33 +77,16 @@ export function OwnWall({ pieces, crafts }: { pieces: WallPiece[]; crafts: Recor
   const sheen = `sheen-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 
   // the stars laid since the last visit catch the light once
+  const [read] = useState(seenBefore);
+  const seen = useBrowser<string | null>(read, null);
+  const fresh = useMemo(() => (seen === null ? new Set<number>() : laidSince(pieces, seen)), [pieces, seen]);
   useEffect(() => {
-    const laid = pieces
-      .map((p, i) => [i, p.at] as const)
-      .filter((row): row is readonly [number, string] => Boolean(row[1]) && pieces[row[0]].done);
-    if (laid.length === 0) return;
-    let seen = "";
+    const latest = pieces.reduce((last, { done, at }) => (done && at && at > last ? at : last), "");
+    if (latest <= lastSeen()) return;
     try {
-      seen = window.localStorage.getItem(SEEN) ?? "";
+      window.localStorage.setItem(SEEN, latest);
     } catch {
-      /* a browser that keeps nothing still shows the wall */
-    }
-    const latest = laid.reduce((most, [, at]) => (at > most ? at : most), "");
-    if (latest > seen) {
-      setFresh(
-        new Set(
-          laid
-            .filter(([, at]) => at > seen)
-            .sort((a, b) => a[1].localeCompare(b[1]))
-            .slice(-12)
-            .map(([i]) => i),
-        ),
-      );
-      try {
-        window.localStorage.setItem(SEEN, latest);
-      } catch {
-        /* same */
-      }
+      /* same */
     }
   }, [pieces]);
   useEffect(
@@ -103,7 +100,7 @@ export function OwnWall({ pieces, crafts }: { pieces: WallPiece[]; crafts: Recor
     if (active === null) return;
     const away = (e: PointerEvent) => {
       const target = e.target as Element | null;
-      if (!target?.closest?.(".wall-star, .wall-tip")) setActive(null);
+      if (!target?.closest?.(".wall-star, .wall-tip")) setNamed(null);
     };
     document.addEventListener("pointerdown", away);
     return () => document.removeEventListener("pointerdown", away);
@@ -133,8 +130,9 @@ export function OwnWall({ pieces, crafts }: { pieces: WallPiece[]; crafts: Recor
   const show = (seat: number | null, wait = false) => {
     if (resting.current) clearTimeout(resting.current);
     resting.current = null;
-    if (wait) resting.current = setTimeout(() => setActive(seat), REST);
-    else setActive(seat);
+    const next = seat === null ? null : { seat, instant: hand.current === "keyboard" };
+    if (wait) resting.current = setTimeout(() => setNamed(next), REST);
+    else setNamed(next);
   };
   const move = (e: KeyboardEvent<HTMLAnchorElement>, seat: number) => {
     const forward = rtl ? "ArrowLeft" : "ArrowRight";
@@ -259,7 +257,7 @@ export function OwnWall({ pieces, crafts }: { pieces: WallPiece[]; crafts: Recor
                 onBlur={(e) => {
                   // pressing the name itself takes the focus from the star: the name must still be there when the press ends
                   if (hand.current === "touch" || (e.relatedTarget as Element | null)?.closest?.(".wall-tip")) return;
-                  setActive((now) => (now === seat ? null : now));
+                  setNamed((now) => (now?.seat === seat ? null : now));
                 }}
               >
                 {piece.done ? (
@@ -319,7 +317,7 @@ export function OwnWall({ pieces, crafts }: { pieces: WallPiece[]; crafts: Recor
             <Link
               href={shown.href}
               tabIndex={-1}
-              data-instant={hand.current === "keyboard"}
+              data-instant={named?.instant}
               className="wall-tip cut cut-sm pointer-events-auto block w-max max-w-[min(17rem,78vw)] bg-fg px-3 py-2 text-sm text-bg"
               style={{ "--tip-origin": `${lean}% ${below ? "0%" : "100%"}` } as CSSProperties}
             >

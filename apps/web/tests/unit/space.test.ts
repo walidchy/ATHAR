@@ -6,6 +6,7 @@ import {
   device,
   interestsFrom,
   laidOrder,
+  laidSince,
   lately,
   markHow,
   runs,
@@ -81,6 +82,20 @@ describe("a learner's wall", () => {
     ]);
     expect(lately(WALL, 1)).toHaveLength(1);
     expect(lately(WALL.filter((p) => !p.done))).toEqual([]);
+  });
+});
+
+describe("the stars that catch the light", () => {
+  it("are those laid after the last one this browser saw", () => {
+    expect([...laidSince(WALL, "2026-12-01T10:00:00+00:00")]).toEqual([4, 3]);
+    expect([...laidSince(WALL, "2026-12-03T10:00:00+00:00")]).toEqual([]);
+  });
+
+  it("are the last dozen at most, for a wall opened in this browser for the first time", () => {
+    const many = Array.from({ length: 20 }, (_, i) =>
+      piece({ href: `/learn/a/${i}`, done: true, at: `2026-12-${String(i + 1).padStart(2, "0")}T10:00:00+00:00` }),
+    );
+    expect([...laidSince(many, "")]).toEqual([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
   });
 });
 

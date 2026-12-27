@@ -47,6 +47,17 @@ export function runs(pieces: readonly WallPiece[]): CraftRun[] {
 
 export const laidOrder = (pieces: readonly WallPiece[]): WallPiece[] => runs(pieces).flatMap((run) => run.pieces);
 
+/** The stars laid after a moment, the last dozen of them: those that catch the light when the wall is opened. */
+export function laidSince(pieces: readonly WallPiece[], before: string): ReadonlySet<number> {
+  return new Set(
+    pieces
+      .flatMap(({ done, at }, seat) => (done && at && at > before ? [{ seat, at }] : []))
+      .sort((a, b) => a.at.localeCompare(b.at))
+      .slice(-12)
+      .map(({ seat }) => seat),
+  );
+}
+
 export interface WallCount {
   total: number;
   done: number;

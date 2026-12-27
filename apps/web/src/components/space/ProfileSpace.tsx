@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Check, Download, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/Button";
 import { CopyButton } from "@/components/CopyButton";
@@ -14,6 +14,7 @@ import { LOCALES, LOCALE_NAMES, type Locale } from "@/i18n";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useBrowser } from "@/lib/browser";
 import { rememberLocale } from "@/lib/choices";
 import { NAME_MIN, PASSWORD_MIN } from "@/lib/door";
 import { formatDate } from "@/lib/format";
@@ -296,8 +297,7 @@ function useChoice(profile: Profile, onSaved: Saved) {
 
 function PublicPage({ profile, onSaved }: { profile: Profile; onSaved: Saved }) {
   const { busy, choose, t } = useChoice(profile, onSaved);
-  const [origin, setOrigin] = useState("");
-  useEffect(() => setOrigin(window.location.origin), []);
+  const origin = useBrowser(() => window.location.origin, "");
   const path = profile.portfolio_slug ? `/portfolio/${profile.portfolio_slug}` : null;
   return (
     <div className="max-w-[38rem] space-y-5">
