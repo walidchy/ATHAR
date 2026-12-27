@@ -68,6 +68,7 @@
   --env-deep: #201b15;
   --land: #e7dcc8;
   --level-named: #857562;
+  --level-named-on-dark: #cdbfa9; /* on a panel that is dark in both themes */
   --level-sourced: #c4801c;
   --level-recorded: #2c62b4;
   --level-taught: #17805f;
@@ -728,8 +729,11 @@ button.chip:disabled {
   min-height: 3.25rem;
 }
 .step-star {
+  --star: 1.875rem;
   display: grid;
   flex: none;
+  /* the drawing keeps room around the star: its point, not its box, stands above the words */
+  margin-inline-start: calc(var(--star) * -0.15);
   color: var(--env-accent);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -748,26 +752,61 @@ button.chip:disabled {
     height: 100%;
     padding-inline-end: 0.75rem;
   }
-  /* the line runs from a star to the next one, behind both */
   .step-star {
-    position: relative;
     margin-bottom: 0.5rem;
   }
-  .step-star::after {
+}
+/* the line runs from a star to the next one, behind both */
+@media (min-width: 40rem) {
+  :is(.steps, .stages) .step-star {
+    position: relative;
+  }
+  :is(.steps, .stages) .step-star::after {
     content: "";
     position: absolute;
-    inset-inline: 2.35rem -0.35rem;
+    inset-inline: calc(var(--star) + 0.35rem) 0.2rem;
     top: 50%;
     height: 1.5px;
     background: var(--line);
   }
-  .steps > li:last-child .step-star::after {
+  :is(.steps, .stages) > li:last-child .step-star::after {
     display: none;
   }
 }
 @media (min-width: 64rem) {
   .steps {
     grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}
+
+/* The same line of stars with a few words under each: how one thing becomes another. */
+.stages {
+  display: grid;
+  gap: 1.75rem;
+}
+.stages > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.1rem;
+}
+@media (min-width: 40rem) {
+  .stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 0;
+  }
+  .stages > li {
+    display: block;
+  }
+  .stages > li > div {
+    padding-inline-end: 1.75rem;
+  }
+  .stages .step-star {
+    margin-bottom: 1.1rem;
+  }
+}
+@media (min-width: 64rem) {
+  .stages {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -952,6 +991,16 @@ button.chip:disabled {
 }
 .rise {
   animation: rise var(--motion-panel) var(--ease-out) both;
+}
+/* a piece put in its place: it comes from the hand's side, `--from-x` and `--from-y` say from where */
+.settle {
+  animation: settle var(--motion-panel) var(--ease-out);
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translate(var(--from-x), var(--from-y));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

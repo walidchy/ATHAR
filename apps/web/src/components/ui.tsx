@@ -43,13 +43,18 @@ export function LevelStar({
       style={style}
     >
       {ring && <polygon points={STAR_POINTS} fill={ring} stroke={ring} strokeWidth="11" strokeLinejoin="round" />}
-      <polygon
-        points={STAR_POINTS}
-        fill={hollow ? "none" : GLAZE[level]}
-        stroke={hollow ? (onDark ? "#cdbfa9" : "var(--level-named)") : "none"}
-        strokeWidth={hollow ? 6 : 0}
-        strokeLinejoin="round"
-      />
+      {hollow ? (
+        // drawn smaller, so that with its outline it is the same tile as the others
+        <polygon
+          points={STAR_POINTS}
+          transform="translate(24 24) scale(.83) translate(-24 -24)"
+          fill="none"
+          stroke={onDark ? "var(--level-named-on-dark)" : "var(--level-named)"}
+          strokeWidth="6.5"
+        />
+      ) : (
+        <polygon points={STAR_POINTS} fill={GLAZE[level]} />
+      )}
     </svg>
   );
 }
