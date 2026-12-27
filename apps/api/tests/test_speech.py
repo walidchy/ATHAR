@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -14,6 +15,51 @@ SPOKEN = (
     "D'abord, on trace deux carrés égaux. Ensuite, on tourne le deuxième carré de quarante-cinq degrés. "
     "Enfin, on obtient une étoile à huit pointes."
 )
+
+
+def _heard(*words: tuple[str, float, float, float]) -> SimpleNamespace:
+    """A segment as the model returns it: words with their own times and how sure it was of each."""
+    said = [SimpleNamespace(word=w, start=a, end=b, probability=p) for w, a, b, p in words]
+    return SimpleNamespace(
+        start=said[0].start if said else 0.0,
+        end=said[-1].end if said else 4.0,
+        text="".join(w.word for w in said) or " Un seul bloc. ",
+        avg_logprob=-0.5,
+        words=said or None,
+    )
+
+
+def test_half_a_minute_of_speech_is_cut_into_its_sentences():
+    segment = _heard(
+        (" First,", 0.0, 0.5, 0.9),
+        (" we", 0.5, 0.7, 0.9),
+        (" trace", 0.7, 1.2, 0.6),
+        (" two", 1.2, 1.4, 0.9),
+        (" squares.", 1.4, 2.1, 0.9),
+        (" Then,", 2.6, 3.0, 0.4),
+        (" we", 3.0, 3.2, 0.2),
+        (" turn", 3.2, 3.6, 0.3),
+        (" one?", 3.6, 4.2, 0.3),
+        (" Careful!", 4.5, 5.2, 0.8),
+    )
+    lines = speech.lines_of(segment)
+    assert [line["text"] for line in lines] == ["First, we trace two squares.", "Then, we turn one? Careful!"]
+    # each line starts and ends with its own words, and a word alone stays with what was said before it
+    assert [(line["start"], line["end"]) for line in lines] == [(0.0, 2.1), (2.6, 5.2)]
+    # the doubt is that of the words of the line, not of the whole half minute
+    assert lines[0]["confidence"] == 0.84 and lines[1]["confidence"] == 0.4
+
+
+def test_a_segment_the_model_gave_no_words_for_stays_one_line():
+    lines = speech.lines_of(_heard())
+    assert lines == [{"start": 0.0, "end": 4.0, "text": "Un seul bloc.", "confidence": 0.607}]
+
+
+def test_arabic_sentences_end_where_arabic_ends_them():
+    segment = _heard(
+        (" هل", 0.0, 0.3, 0.9), (" نبدأ؟", 0.3, 0.9, 0.9), (" نعم", 1.2, 1.5, 0.9), (" نبدأ.", 1.5, 2.0, 0.9)
+    )
+    assert [line["text"] for line in speech.lines_of(segment)] == ["هل نبدأ؟", "نعم نبدأ."]
 
 
 def _say(text: str, target) -> bool:

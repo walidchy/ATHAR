@@ -85,6 +85,51 @@ def _samples(path: Path):
     return np.frombuffer(done.stdout, dtype=np.float32)
 
 
+# what closes a sentence in the scripts the atlas is written in
+SENTENCE_END = (".", "!", "?", "…", "؟", "۔")
+
+
+def lines_of(segment) -> list[dict]:
+    """A segment of the model cut into its sentences, each timed by its own words.
+
+    The model may hand back half a minute of speech as one segment: one caption nobody can read
+    and one line nobody can correct. It is cut wherever a sentence ends.
+    """
+    words = [w for w in (segment.words or []) if w.word.strip()]
+    if not words:
+        text = segment.text.strip()
+        return [_line(segment.start, segment.end, text, math.exp(segment.avg_logprob))] if text else []
+    sentences: list[list] = [[]]
+    for word in words:
+        sentences[-1].append(word)
+        if word.word.strip().endswith(SENTENCE_END):
+            sentences.append([])
+    lines: list[list] = []
+    for sentence in sentences:
+        if lines and len(sentence) < 2:
+            lines[-1].extend(sentence)  # a word alone is no sentence: it stays with what was said before it
+        elif sentence:
+            lines.append(sentence)
+    return [
+        _line(
+            line[0].start,
+            line[-1].end,
+            "".join(w.word for w in line).strip(),
+            sum(w.probability for w in line) / len(line),
+        )
+        for line in lines
+    ]
+
+
+def _line(start: float, end: float, text: str, confidence: float) -> dict:
+    return {
+        "start": round(start, 2),
+        "end": round(end, 2),
+        "text": text,
+        "confidence": round(max(0.0, min(1.0, confidence)), 3),
+    }
+
+
 def transcribe(
     path: Path,
     language: str | None,
@@ -102,21 +147,13 @@ def transcribe(
         beam_size=5,
         initial_prompt=hint or None,
         condition_on_previous_text=False,
+        word_timestamps=True,
     )
     out: list[dict] = []
     for seg in segments:  # a generator: the work happens here
         if cancelled and cancelled():
             return info.language, engine_name(), []
-        text = seg.text.strip()
-        if text:
-            out.append(
-                {
-                    "start": round(seg.start, 2),
-                    "end": round(seg.end, 2),
-                    "text": text,
-                    "confidence": round(max(0.0, min(1.0, math.exp(seg.avg_logprob))), 3),
-                }
-            )
+        out.extend(lines_of(seg))
         if progress and info.duration:
             progress(min(1.0, seg.end / info.duration))
     return info.language, engine_name(), out
