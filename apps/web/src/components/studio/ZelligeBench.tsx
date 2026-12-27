@@ -656,7 +656,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
             {said}
           </p>
           {/* what the engine measures while you work */}
-          <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-3">
+          <div className="@container pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-3">
             <div
               className="flex min-w-0 flex-wrap gap-1.5 text-xs"
               title={t("studio.zellige.measured")}
@@ -729,8 +729,9 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
                 title={t("studio.zellige.revealBody")}
               >
                 <FlipVertical2 size={16} aria-hidden="true" />
-                <span className="hidden xl:inline">{t("studio.zellige.reveal")}</span>
-                <span className="sr-only xl:hidden">{t("studio.zellige.reveal")}</span>
+                {/* the name shows where the bench has room for it beside the measures, whatever the screen */}
+                <span className="hidden @xl:inline">{t("studio.zellige.reveal")}</span>
+                <span className="sr-only @xl:hidden">{t("studio.zellige.reveal")}</span>
               </button>
             </div>
           </div>
