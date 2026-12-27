@@ -47,6 +47,7 @@ import {
 import {
   cuttingList,
   drawPanel,
+  freeName,
   freeSpot,
   GLAZE_ORDER,
   panelBox,
@@ -86,7 +87,10 @@ interface Drag {
 interface Ghost {
   tile: Tile;
   snap: Snap | null;
+  /** over the bench, where letting go lays it */
   over: boolean;
+  /** still coming from the tray */
+  fresh: boolean;
 }
 
 const JOINT = "var(--color-joint)";
@@ -143,7 +147,6 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
   const pan = useRef<{ view: View; from: [number, number]; scale: number } | null>(null);
   const pinch = useRef<{ view: View; gap: number } | null>(null);
   const touches = useRef(new Map<number, [number, number]>());
-  const counter = useRef(0);
 
   const left = useMemo(
     () =>
@@ -208,7 +211,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
   /* ---------------------------------------------------------------- edits */
   const commit = (tiles: Tile[], group?: string) => set({ ...state, tiles }, group ? { group } : undefined);
   const fresh = (shape: ShapeId, at: Vec): Tile => ({
-    id: `p${Date.now().toString(36)}${(counter.current++).toString(36)}`,
+    id: freeName(all),
     shape,
     x: at[0],
     y: at[1],
@@ -319,7 +322,11 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     if (!d.moved && Math.hypot(wx - d.from[0], wy - d.from[1]) < view.w / 160) return;
     d.moved = true;
     const others = all.filter((o) => o.id !== d.tile.id);
-    setGhost({ ...settle({ ...d.tile, x: wx + d.dx, y: wy + d.dy }, others, assist), over: inside(clientX, clientY) });
+    setGhost({
+      ...settle({ ...d.tile, x: wx + d.dx, y: wy + d.dy }, others, assist),
+      over: inside(clientX, clientY),
+      fresh: d.fresh,
+    });
   };
   const drop = (clientX: number, clientY: number) => {
     const d = drag.current;
@@ -501,7 +508,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
   };
   /** The piece in the hand: drawn above everything, and it catches no pointer. */
   const inHand = () => {
-    if (!ghost || (drag.current?.fresh && !ghost.over)) return null;
+    if (!ghost || (ghost.fresh && !ghost.over)) return null;
     const pts = points(tilePolygon(ghost.tile));
     return (
       <g pointerEvents="none" aria-hidden="true">

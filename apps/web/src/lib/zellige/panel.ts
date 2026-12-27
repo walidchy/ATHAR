@@ -84,6 +84,12 @@ export function freeSpot(tile: Tile, others: readonly Tile[], near: Vec, step = 
   return near;
 }
 
+/** A name for a new piece that none of those on the bench carries. */
+export function freeName(tiles: readonly Tile[]): string {
+  const numbers = tiles.map((tile) => Number(/^p(\d+)$/.exec(tile.id)?.[1] ?? 0));
+  return `p${Math.max(0, ...numbers) + 1}`;
+}
+
 /**
  * A place beside the frame for a piece that has just left the tray: rows under
  * the frame, filled from the left. The learner carries it in from there.

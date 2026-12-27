@@ -5,6 +5,7 @@ import { area, intersectionArea, tileParts, TOL, type ShapeId, type Tile, type V
 import {
   boxOf,
   cuttingList,
+  freeName,
   freeSpot,
   GLAZE_ORDER,
   panelBox,
@@ -55,6 +56,17 @@ describe("the tray", () => {
   it("is never negative, whatever a saved draft holds", () => {
     const many = Array.from({ length: 12 }, (_, i) => louza(`x${i}`));
     expect(trayLeft(ring.tray, ring.start, many)).toEqual({ louza: 0 });
+  });
+});
+
+describe("a name for a new piece", () => {
+  it("is carried by none of the pieces on the bench, in whatever order they were laid", () => {
+    expect(freeName([])).toBe("p1");
+    expect(freeName([louza("p3"), louza("p1"), ...ring.fixed])).toBe("p4");
+  });
+
+  it("does not trip over the names of an older draft", () => {
+    expect(freeName([louza("pm5x2k0"), louza("p2")])).toBe("p3");
   });
 });
 
