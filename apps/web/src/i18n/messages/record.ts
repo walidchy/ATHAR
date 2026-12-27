@@ -188,9 +188,9 @@ export const record = {
       "تعذّر إتمام إحدى المراحل. السبب في الأسفل.",
     ),
     stopped: m(
-      "You stopped the preparation. Start it again when you are ready.",
-      "Vous avez arrêté la préparation. Relancez-la quand vous voulez.",
-      "أوقفتَ الإعداد. أعد تشغيله متى شئت.",
+      "The preparation was stopped, by you or by an administrator. Start it again when you are ready.",
+      "La préparation a été arrêtée, par vous ou par un administrateur. Relancez-la quand vous voulez.",
+      "أُوقف الإعداد، منك أو من مسؤول. أعد تشغيله متى شئت.",
     ),
     held: m(
       "You did not allow ATHAR to draft a lesson from it, so it is only kept.",
