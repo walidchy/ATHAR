@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { LOCALES, translate, type Locale, type Vars } from "@/i18n";
 import { messagesFor, type Key } from "@/i18n/messages";
+import { LOCALE_COOKIE, THEME_COOKIE, type Theme } from "@/lib/choices";
 import type { User } from "@/lib/types";
 
 const API = (process.env.ATHAR_API_URL ?? "http://127.0.0.1:8010").replace(/\/$/, "");
@@ -10,7 +11,7 @@ const SESSION = process.env.SESSION_COOKIE_NAME ?? "athar_session";
 export const SITE = (process.env.ATHAR_SITE_URL ?? "http://localhost:3010").replace(/\/$/, "");
 
 export async function getLocale(): Promise<Locale> {
-  const chosen = (await cookies()).get("athar_locale")?.value;
+  const chosen = (await cookies()).get(LOCALE_COOKIE)?.value;
   if (chosen && (LOCALES as readonly string[]).includes(chosen)) return chosen as Locale;
   const accepted = ((await headers()).get("accept-language") ?? "").toLowerCase();
   for (const part of accepted.split(",")) {
@@ -26,8 +27,8 @@ export async function getI18n() {
   return { locale, messages, t: (key: Key, vars?: Vars) => translate(messages, key, vars) };
 }
 
-export async function getTheme(): Promise<"light" | "dark" | undefined> {
-  const value = (await cookies()).get("athar_theme")?.value;
+export async function getTheme(): Promise<Theme | undefined> {
+  const value = (await cookies()).get(THEME_COOKIE)?.value;
   return value === "light" || value === "dark" ? value : undefined;
 }
 

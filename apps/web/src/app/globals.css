@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* `dark:` follows the theme of the page, which a visitor may have chosen against that of their system. */
+@custom-variant dark (&:where([data-theme="dark"] *));
+
 /* Colours that change with the theme, and with the craft whose room this is. They are inlined so that
    `text-envtext` reads the variable where it is used: declared once on the root, a craft's own colours
    would never reach it. */

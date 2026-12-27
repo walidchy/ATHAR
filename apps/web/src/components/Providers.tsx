@@ -1,11 +1,22 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { Sign, type Tone } from "@/components/Sign";
 import { I18nProvider } from "@/i18n/client";
 import type { Locale } from "@/i18n";
 import { keepAnchors } from "@/lib/address";
 import { AuthProvider } from "@/lib/auth";
+import { chooseTheme, themeNow, watchTheme, type Theme } from "@/lib/choices";
 import type { User } from "@/lib/types";
 
 interface Toast {
@@ -16,7 +27,6 @@ interface Toast {
 const ToastContext = createContext<(text: string, tone?: Tone) => void>(() => undefined);
 export const useToast = () => useContext(ToastContext);
 
-type Theme = "light" | "dark";
 const ThemeContext = createContext<{ theme: Theme; setTheme: (t: Theme) => void }>({
   theme: "light",
   setTheme: () => undefined,
@@ -61,18 +71,9 @@ export function Providers({
     window.setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 4200);
   }, []);
 
-  const [current, setCurrent] = useState<Theme>(theme ?? "light");
-  useEffect(() => {
-    // no stored choice: the inline script in <head> already followed the system
-    const applied = document.documentElement.dataset.theme;
-    if (applied === "dark" || applied === "light") setCurrent(applied);
-  }, []);
-  const setTheme = useCallback((value: Theme) => {
-    document.documentElement.dataset.theme = value;
-    document.cookie = `athar_theme=${value}; path=/; max-age=31536000; samesite=lax`;
-    setCurrent(value);
-  }, []);
-  const themeValue = useMemo(() => ({ theme: current, setTheme }), [current, setTheme]);
+  // the server only knows a stored choice; with none, the script in <head> has followed the system by now
+  const current = useSyncExternalStore(watchTheme, themeNow, () => theme ?? "light");
+  const themeValue = useMemo(() => ({ theme: current, setTheme: chooseTheme }), [current]);
 
   useEffect(() => {
     // The worker shows a page of its own when the network does not answer (public/sw.js). Not

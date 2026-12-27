@@ -14,6 +14,7 @@ import { LOCALES, LOCALE_NAMES, type Locale } from "@/i18n";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { rememberLocale } from "@/lib/choices";
 import { NAME_MIN, PASSWORD_MIN } from "@/lib/door";
 import { formatDate } from "@/lib/format";
 import { BIO_MAX, device, interestsFrom, type Profile, type SessionRow } from "@/lib/space";
@@ -86,7 +87,7 @@ function About({ profile, onSaved, mail }: { profile: Profile; onSaved: Saved; m
       setInterests(saved.interests.join(", "));
       if (saved.language !== locale) {
         // the whole site changes language, so the page is read again in the new one
-        document.cookie = `athar_locale=${saved.language}; path=/; max-age=31536000; samesite=lax`;
+        rememberLocale(saved.language);
         window.location.reload();
         return;
       }

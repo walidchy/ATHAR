@@ -10,6 +10,7 @@ import { LOCALES, LOCALE_NAMES, type Locale } from "@/i18n";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { rememberLocale } from "@/lib/choices";
 import { signInHref } from "@/lib/door";
 import { cx } from "@/lib/format";
 
@@ -180,7 +181,7 @@ export function Header() {
     path === href || path.startsWith(`${href}/`) || (href === "/courses" && path.startsWith("/learn/"));
 
   const chooseLocale = async (next: Locale) => {
-    document.cookie = `athar_locale=${next}; path=/; max-age=31536000; samesite=lax`;
+    rememberLocale(next);
     if (user) await api.patch("/users/me/profile", { language: next }).catch(() => undefined);
     window.location.reload();
   };
@@ -249,7 +250,9 @@ export function Header() {
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             className="tool tool-bare"
           >
-            {theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+            {/* chosen by the page's own theme, so it is the right one before this script has run */}
+            <Sun size={18} aria-hidden="true" className="hidden dark:block" />
+            <Moon size={18} aria-hidden="true" className="dark:hidden" />
           </button>
           {user ? (
             <div className="hidden lg:block">
