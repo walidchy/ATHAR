@@ -1,0 +1,179 @@
+import { readFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+import { open, person, tabTo } from "./hand";
+
+/** The solved exercises the engine itself is tested with. */
+const golden = <T>(bench: string, challenge: string) =>
+  (
+    JSON.parse(readFileSync(`../../content/simulations/golden/${bench}.json`, "utf8")) as {
+      cases: (T & { challenge: string; name: string })[];
+    }
+  ).cases.find((one) => one.challenge === challenge && one.name === "solution")!;
+
+const coach = (page: Page) => page.getByRole("complementary", { name: "Coach" });
+
+test.describe("with the keyboard alone", () => {
+  test("a ring of almonds is closed, by ear", async ({ page }) => {
+    const { tiles } = golden<{ tiles: { x: number; y: number; r: number }[] }>("zellige", "almond-ring");
+    await open(page, "/workshops/zellige?challenge=almond-ring");
+    const almond = page.getByRole("button", { name: /^Add/ });
+    await tabTo(page, almond);
+
+    // all that is known of the piece in hand is what a screen reader is told
+    const heard = async () => {
+      const text = await page.getByText(/across, .* up, turned/).innerText();
+      const [x, y, r] = text.match(/-?[\d.]+/g)!.map(Number);
+      return { x, y, turn: r / 45 };
+    };
+    for (const { x, y, r } of tiles) {
+      await page.keyboard.press("Enter");
+      // half a turn gives the same almond
+      while (((await heard()).turn - r) % 4) await page.keyboard.press("r");
+      for (let i = 0; i < 40; i++) {
+        const at = await heard();
+        const [dx, dy] = [x - at.x, y - at.y];
+        if (Math.hypot(dx, dy) < 0.16) break;
+        const arrow =
+          Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "ArrowRight" : "ArrowLeft") : dy > 0 ? "ArrowUp" : "ArrowDown";
+        await page.keyboard.press(Math.hypot(dx, dy) < 0.6 ? `Shift+${arrow}` : arrow);
+      }
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Escape");
+      await expect(almond).toBeFocused();
+    }
+    await page.keyboard.press("Control+Enter");
+    await expect(coach(page)).toContainText("This piece passes");
+  });
+
+  test("a plain cloth is woven", async ({ page }) => {
+    await open(page, "/workshops/loom?challenge=plain-weave");
+    // a digit pressed before the loom has the focus was meant for something else
+    await page.keyboard.press("1");
+    await expect(page.getByText("0 picks woven")).toBeVisible();
+    await tabTo(page, page.getByRole("button", { name: /^Treadle 1/ }));
+    for (const key of ["1", "2", "2", "Backspace", "1", "2", "1", "2", "1", "2"]) await page.keyboard.press(key);
+    await expect(page.getByText("8 picks woven")).toBeVisible();
+    await page.keyboard.press("Control+Enter");
+    await expect(coach(page)).toContainText("This piece passes");
+  });
+
+  test("a row of the cloth changes its yarn", async ({ page }) => {
+    await open(page, "/workshops/loom?challenge=free");
+    await tabTo(page, page.getByRole("button", { name: /^Treadle 1/ }));
+    await page.keyboard.press("1");
+    await page.keyboard.press("2");
+    const yarns = page.getByRole("group", { name: "Weft yarn" }).getByRole("radio");
+    const other = yarns.nth(3);
+    const name = (await other.getAttribute("aria-label"))!;
+    await tabTo(page, page.getByRole("radio", { checked: true }).first());
+    while (!(await other.isChecked())) await page.keyboard.press("ArrowRight");
+    await tabTo(page, page.getByRole("application", { name: /^The yarn of each row/ }));
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("Space");
+    await expect(page.getByText(`Row 2: ${name}`, { exact: true })).toBeAttached();
+  });
+
+  test("a tenon is marked", async ({ page }) => {
+    const { state } = golden<{ state: { near: number; far: number } }>("woodworking", "mark-tenon");
+    await open(page, "/workshops/woodworking?challenge=mark-tenon");
+    for (const [pin, at] of [
+      ["First pin", state.near],
+      ["Second pin", state.far],
+    ] as const) {
+      await tabTo(page, page.getByRole("spinbutton", { name: new RegExp(pin) }));
+      await page.keyboard.press("Control+a");
+      await page.keyboard.type(String(at));
+    }
+    await page.keyboard.press("Control+Enter");
+    await expect(coach(page)).toContainText("This piece passes");
+  });
+
+  test("a stool goes together", async ({ page }) => {
+    test.setTimeout(120_000);
+    await open(page, "/workshops/woodworking?challenge=stool");
+    const joints = page.getByText(/ joints closed$/);
+    const choose = async (group: string, name: string) => {
+      const wanted = page.getByRole("group", { name: group }).getByRole("radio", { name: new RegExp(`^${name}`) });
+      if (await wanted.isChecked()) return;
+      await tabTo(page, page.getByRole("group", { name: group }).getByRole("radio", { checked: true }), "Shift+Tab");
+      while (!(await wanted.isChecked())) await page.keyboard.press("ArrowDown");
+    };
+    const put = async (place: string) => {
+      const chip = page.getByRole("button", { name: `Place at: ${place}` });
+      await tabTo(page, chip);
+      await page.keyboard.press("Enter");
+      await expect(chip).toHaveCount(0);
+      // the place is taken and its button gone: the keyboard is on the next one, not back at the top
+      await expect(page.locator(":focus")).toHaveCount(1);
+    };
+    const turn = async () => {
+      await tabTo(page, page.getByRole("button", { name: "Turn the leg" }), "Shift+Tab");
+      await page.keyboard.press("Enter");
+    };
+    await put("Front left leg");
+    await choose("Parts", "Rail");
+    await put("Front rail");
+    await choose("Parts", "Stretcher");
+    await put("Front stretcher");
+    await choose("Parts", "Leg");
+    await turn();
+    await put("Front right leg");
+    await choose("Place on", "Side bench");
+    await turn();
+    await put("Back right leg");
+    await choose("Parts", "Rail");
+    await put("Back rail");
+    await choose("Parts", "Stretcher");
+    await put("Back stretcher");
+    await choose("Parts", "Leg");
+    await turn();
+    await put("Back left leg");
+    await choose("Place on", "Main bench");
+    await choose("Parts", "Rail");
+    await put("Left rail");
+    await put("Right rail");
+    await tabTo(page, page.getByRole("button", { name: "Close the two benches together" }));
+    await page.keyboard.press("Enter");
+    await put("Seat");
+    await expect(joints).toHaveText(/^(\d+) of \1 joints closed$/);
+    await page.keyboard.press("Control+Enter");
+    await expect(coach(page)).toContainText("This piece passes");
+  });
+});
+
+for (const who of ["visitor", "learner"] as const)
+  test(`a ${who} finds the cloth as it was left`, async ({ browser, baseURL }) => {
+    const page = await person(browser, baseURL!, who === "learner" ? who : undefined);
+    await open(page, "/workshops/loom?challenge=plain-weave");
+    const exercise = (name: string) =>
+      page.getByRole("navigation", { name: "Exercises" }).getByRole("button", { name: new RegExp(name) });
+    const weave = async (keys: string) => {
+      await page.getByRole("button", { name: /^Treadle 1/ }).focus();
+      for (const key of keys) await page.keyboard.press(key);
+    };
+    const woven = (picks: number) => expect(page.getByText(`${picks} picks woven`)).toBeVisible();
+
+    // a site that already runs may remember an earlier cloth
+    await page.getByRole("button", { name: "Start over" }).click();
+    await woven(0);
+    await weave("12");
+    await page.keyboard.press("Control+Enter");
+    await expect(coach(page)).toContainText("What was measured");
+    // what is woven after a check counts too, however soon another exercise is opened
+    await weave("121");
+    await exercise("Make the cloth walk").click();
+    await expect(coach(page)).toContainText("Make the cloth walk");
+    await exercise("One over, one under").click();
+    await woven(5);
+    await page.keyboard.press("Control+z");
+    await woven(4);
+
+    // and however soon the page is left
+    await weave("2");
+    await page.getByRole("banner").getByRole("link", { name: "Films", exact: true }).click();
+    await page.waitForURL("**/films");
+    await page.goBack();
+    await woven(5);
+    await page.reload();
+    await woven(5);
+  });

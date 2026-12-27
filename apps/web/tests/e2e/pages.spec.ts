@@ -1,0 +1,105 @@
+import { expect, test } from "@playwright/test";
+import { open, type Locale } from "./hand";
+
+const PHONE = { width: 360, height: 780 };
+
+test("every page of the site map opens on a phone, in three languages", async ({ browser, baseURL, request }) => {
+  test.setTimeout(300_000);
+  const map = await (await request.get("/sitemap.xml")).text();
+  const paths = [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, at]) => new URL(at).pathname);
+  expect(paths.length).toBeGreaterThan(60);
+
+  const wrong: string[] = [];
+  const links = new Map<string, string>();
+  const read = async (locale: Locale) => {
+    const context = await browser.newContext({ baseURL, viewport: PHONE, isMobile: true, hasTouch: true });
+    await context.addCookies([{ name: "athar_locale", value: locale, url: baseURL! }]);
+    const page = await context.newPage();
+    let path = "";
+    const note = (what: string) => wrong.push(`${locale} ${path}: ${what}`);
+    page.on("console", (line) => line.type() === "error" && note(line.text()));
+    page.on("pageerror", (error) => note(String(error)));
+    for (path of paths) {
+      const answer = await page.goto(path);
+      if (answer?.status() !== 200) note(`answers ${answer?.status()}`);
+      const seen = await page.evaluate(() => ({
+        lang: document.documentElement.lang,
+        dir: document.documentElement.dir,
+        titles: document.querySelectorAll("h1").length,
+        wider: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        links: [...document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]')].map((a) => a.getAttribute("href")!),
+        words: [
+          document.title,
+          document.querySelector<HTMLMetaElement>("meta[name=description]")?.content,
+          document.body.innerText,
+        ].join("\n"),
+      }));
+      if (seen.lang !== locale || seen.dir !== (locale === "ar" ? "rtl" : "ltr")) note(`is ${seen.lang} ${seen.dir}`);
+      if (seen.titles !== 1) note(`has ${seen.titles} titles`);
+      if (seen.wider > 0) note(`is ${seen.wider} px wider than the phone`);
+      // a sentence that waits for a number or a name shows its blanks
+      const blank = seen.words.match(/\{\w+\}|(^|\|)other:/m)?.[0];
+      if (blank) note(`says ${blank}`);
+      for (const link of seen.links) if (!links.has(link)) links.set(link, path);
+    }
+    await context.close();
+  };
+  await Promise.all([read("en"), read("fr"), read("ar")]);
+  expect(wrong).toEqual([]);
+
+  // and nothing they link to is missing, down to the place in the page
+  const dead: string[] = [];
+  const pages = new Map<string, Promise<{ status: number; html: string }>>();
+  const fetched = (path: string) => {
+    if (!pages.has(path))
+      pages.set(
+        path,
+        request.get(path).then(async (answer) => ({ status: answer.status(), html: await answer.text() })),
+      );
+    return pages.get(path)!;
+  };
+  const waiting = [...links];
+  const follow = async () => {
+    for (let next = waiting.pop(); next; next = waiting.pop()) {
+      const [link, from] = next;
+      const [path, place] = link.split("#");
+      const { status, html } = await fetched(path);
+      if (status !== 200) dead.push(`${from} leads to ${link}, which answers ${status}`);
+      else if (place && !html.includes(`id="${place}"`)) dead.push(`${from} leads to ${link}: no such place`);
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, follow));
+  expect(dead).toEqual([]);
+});
+
+test("a link to a page introduces that page", async ({ page, request }) => {
+  for (const path of ["/", "/crafts/zellige-fes", "/films"]) {
+    await page.goto(path);
+    const said = (name: string) => page.locator(`meta[property="og:${name}"]`).getAttribute("content");
+    expect(await said("title")).toBe(await page.title());
+    expect(await said("description")).toBe(await page.locator("meta[name=description]").getAttribute("content"));
+    const picture = await request.get((await said("image"))!);
+    expect(picture.headers()["content-type"]).toBe("image/jpeg");
+  }
+});
+
+test("the back button leads back to the page it left", async ({ page }) => {
+  // the first four write their filters or their exercise in the address as they open
+  for (const path of ["/crafts?q=zel", "/crafts", "/films", "/workshops/zellige", "/courses"]) {
+    await open(page, path);
+    const title = page.getByRole("heading", { level: 1 });
+    const left = await title.innerText();
+    await page.getByRole("banner").getByRole("link", { name: "Paths", exact: true }).click();
+    await expect(title).not.toHaveText(left);
+    await page.goBack();
+    await expect(title).toHaveText(left);
+  }
+});
+
+test("an address that does not exist says so, and leads back", async ({ page }) => {
+  const answer = await page.goto("/crafts/no-such-craft");
+  expect(answer?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await page.getByRole("main").getByRole("link").first().click();
+  await expect(page).not.toHaveURL(/no-such-craft/);
+});
