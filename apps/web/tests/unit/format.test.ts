@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatMonth, ltr } from "@/lib/format";
+import { dollars, formatDate, formatMonth, listOf, ltr, share } from "@/lib/format";
 
 describe("a day", () => {
   it("is written with its month in words, in the reader's language", () => {
@@ -48,5 +48,31 @@ describe("a code inside a sentence", () => {
   it("is kept apart from the direction of the words around it", () => {
     expect(ltr("2026-12")).toBe("\u20662026-12\u2069");
     expect(ltr(40)).toBe("\u206640\u2069");
+  });
+});
+
+describe("a list", () => {
+  it("is joined as each language joins one", () => {
+    expect(listOf(["Reviewer"], "en")).toBe("Reviewer");
+    expect(listOf(["Administrator", "Reviewer", "Contributor"], "en")).toBe("Administrator, Reviewer and Contributor");
+    expect(listOf(["Administrateur", "Relecteur"], "fr")).toBe("Administrateur et Relecteur");
+    expect(listOf(["مسؤول", "مراجِع"], "ar")).toBe("مسؤول ومراجِع");
+  });
+});
+
+describe("a share", () => {
+  it("is a percentage with one decimal at most, written as the language writes it", () => {
+    expect(share(0.818, "en")).toBe("81.8%");
+    expect(share(1, "en")).toBe("100%");
+    expect(share(0.0606, "fr").replace(/\s/g, " ")).toBe("6,1 %");
+    expect(share(0, "ar")).toMatch(/^0/);
+  });
+});
+
+describe("an amount", () => {
+  it("is written in dollars with Latin figures in every language", () => {
+    expect(dollars(2, "en")).toBe("$2.00");
+    expect(dollars(0.5, "fr").replace(/\s/g, " ")).toBe("0,50 $");
+    expect(dollars(1.25, "ar")).toMatch(/1[.,]25/);
   });
 });

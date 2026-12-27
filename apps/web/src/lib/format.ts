@@ -49,6 +49,30 @@ export function number(value: number, locale: Locale, digits = 0): string {
   return new Intl.NumberFormat(TAG[locale], { maximumFractionDigits: digits, numberingSystem: "latn" }).format(value);
 }
 
+/** A share between 0 and 1 as a percentage with one decimal at most: 0.818 is "81.8%", "81,8 %" in French. */
+export function share(rate: number, locale: Locale): string {
+  return new Intl.NumberFormat(TAG[locale], {
+    style: "percent",
+    maximumFractionDigits: 1,
+    numberingSystem: "latn",
+  }).format(rate);
+}
+
+/** "a, b and c", joined as the reader's language joins a list. */
+export function listOf(items: string[], locale: Locale): string {
+  return new Intl.ListFormat(TAG[locale], { style: "long", type: "conjunction" }).format(items);
+}
+
+/** An amount in US dollars, the currency the model providers bill in. */
+export function dollars(value: number, locale: Locale): string {
+  return new Intl.NumberFormat(TAG[locale], {
+    style: "currency",
+    currency: "USD",
+    currencyDisplay: "narrowSymbol",
+    numberingSystem: "latn",
+  }).format(value);
+}
+
 /**
  * A code or a figure that reads left to right whatever the sentence around it: after Arabic
  * letters "2026-12" is otherwise drawn as "12-2026".
