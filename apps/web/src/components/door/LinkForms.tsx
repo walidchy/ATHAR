@@ -7,6 +7,7 @@ import { Button } from "@/components/Button";
 import { Notice, Spinner } from "@/components/ui";
 import { Field, Problem } from "@/components/form";
 import { useT } from "@/i18n/client";
+import { writeAddress } from "@/lib/address";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { looksLikeEmail, PASSWORD_MIN, tokenFromHash } from "@/lib/door";
@@ -28,8 +29,7 @@ function useLinkToken(): string | null | undefined {
         setToken((held) => (held === undefined ? null : held));
         return;
       }
-      // `null` lets the router take the new address as its own, so a later refresh cannot bring the token back
-      window.history.replaceState(null, "", pathname + search);
+      writeAddress(pathname + search);
       setToken(tokenFromHash(hash));
     };
     read();

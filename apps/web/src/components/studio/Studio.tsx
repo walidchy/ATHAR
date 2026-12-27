@@ -29,6 +29,7 @@ import { StarMark } from "@/components/space/StarMark";
 import { Bar, EnvScope } from "@/components/ui";
 import { Waiting } from "@/components/Waiting";
 import { useT } from "@/i18n/client";
+import { keepInAddress, queryOf } from "@/lib/address";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { signInHref } from "@/lib/door";
@@ -135,10 +136,9 @@ export function Studio({
     challenge.story ?? (challenge.id === "tools" ? t("studio.process.toolsStory") : t("studio.process.orderStory"));
 
   // ------------------------------------------------------- the work, one exercise at a time
-  const query = String(new URLSearchParams({ challenge: id, ...(projectSlug ? { project: projectSlug } : {}) }));
-  useEffect(() => window.history.replaceState(null, "", `?${query}`), [query]);
+  useEffect(() => keepInAddress({ challenge: id, project: projectSlug }), [id, projectSlug]);
   /** Signing in from here comes back to this exercise, where the draft kept on this device is waiting. */
-  const door = signInHref(`/workshops/${shop.slug}?${query}`);
+  const door = signInHref(`/workshops/${shop.slug}${queryOf({ challenge: id, project: projectSlug })}`);
 
   /** What was last written down of each exercise: the same work is not written twice, nor a bench nobody touched. */
   const written = useRef<Record<string, string>>({});
