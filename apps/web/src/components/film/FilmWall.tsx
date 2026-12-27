@@ -6,10 +6,10 @@ import { FilmScreen, nameOf, Poster, useOwnWords } from "@/components/film/FilmP
 import { YouTubeSign } from "@/components/film/YouTube";
 import { Empty, EnvPanel, envVars, LevelStar } from "@/components/ui";
 import { useT } from "@/i18n/client";
-import { keepInAddress } from "@/lib/address";
 import { follows } from "@/lib/films";
 import { clock, cx } from "@/lib/format";
 import { contactHref } from "@/lib/letter";
+import { useShown } from "@/lib/shown";
 import type { CraftCard, Environment, Film, FilmedCraft } from "@/lib/types";
 
 interface Shown {
@@ -101,21 +101,19 @@ function Tile({
 export function FilmWall({
   crafts,
   unfilmed,
-  initial,
 }: {
   crafts: FilmedCraft[];
   unfilmed: Pick<CraftCard, "slug" | "name">[];
-  initial: { family: string; follow: boolean };
 }) {
   const { t, tx, locale } = useT();
-  const [family, setFamily] = useState(initial.family);
-  const [follow, setFollow] = useState(initial.follow);
+  const [{ family, follow }, show] = useShown((asked) => ({
+    family: crafts.find((craft) => craft.family === asked.get("family"))?.family ?? "",
+    follow: asked.get("follow") === "1" ? "1" : "",
+  }));
   const [open, setOpen] = useState<string[]>([]);
   const [playing, setPlaying] = useState<string | null>(null);
   // the film whose picture takes the focus as it appears: its player was closed, or it was folded away
   const [back, setBack] = useState<string | null>(null);
-
-  useEffect(() => keepInAddress({ family, follow: follow ? "1" : "" }), [family, follow]);
 
   const all = bandsOf(crafts);
   const total = all.reduce((sum, band) => sum + band.films.length, 0);
@@ -125,16 +123,11 @@ export function FilmWall({
     .filter((band) => band.films.length > 0);
   const shown = bands.reduce((sum, band) => sum + band.films.length, 0);
 
-  const filter = (change: () => void) => {
-    change();
+  const filter = (changes: Parameters<typeof show>[0]) => {
+    show(changes);
     setPlaying(null);
     setBack(null);
   };
-  const reset = () =>
-    filter(() => {
-      setFamily("");
-      setFollow(false);
-    });
 
   return (
     <>
@@ -149,7 +142,7 @@ export function FilmWall({
                 type="button"
                 className={cx("chip", family === key && "chip-on")}
                 aria-pressed={family === key}
-                onClick={() => filter(() => setFamily(key))}
+                onClick={() => filter({ family: key })}
               >
                 {key ? tx(`family.${key}`, key) : t("films.all")}{" "}
                 <span className="tabular-nums">
@@ -162,8 +155,8 @@ export function FilmWall({
             <input
               type="checkbox"
               className="h-4 w-4 shrink-0 accent-env"
-              checked={follow}
-              onChange={(event) => filter(() => setFollow(event.target.checked))}
+              checked={follow === "1"}
+              onChange={(event) => filter({ follow: event.target.checked ? "1" : "" })}
             />
             {t("films.follow", { language: tx(`tongue.${locale}`, locale) })}
           </label>
@@ -178,7 +171,7 @@ export function FilmWall({
           <Empty
             title={t("films.empty")}
             action={
-              <button type="button" className="btn btn-sm" onClick={reset}>
+              <button type="button" className="btn btn-sm" onClick={() => filter({ family: "", follow: "" })}>
                 {t("films.reset")}
               </button>
             }

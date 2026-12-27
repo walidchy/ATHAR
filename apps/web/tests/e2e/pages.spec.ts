@@ -112,6 +112,33 @@ test("the back button leads back to the page it left", async ({ page }) => {
   }
 });
 
+test("a search and an exercise are found again, however fast one comes back", async ({ page }) => {
+  await open(page, "/courses");
+  const menu = (name: string) => page.getByRole("banner").getByRole("link", { name, exact: true });
+  const search = page.getByRole("searchbox");
+  await menu("Atlas").click();
+  await search.fill("wood");
+  await page.waitForURL("**/crafts?q=wood");
+  await menu("Films").click();
+  await page.waitForURL("**/films");
+  await page.goBack();
+  await expect(search).toHaveValue("wood");
+  await expect(page).toHaveURL(/\/crafts\?q=wood$/);
+  // the menu leads to the whole atlas, from the atlas too
+  await menu("Atlas").click();
+  await expect(search).toHaveValue("");
+
+  await open(page, "/workshops/loom");
+  const exercise = page.getByRole("navigation", { name: "Exercises" }).getByRole("button", { name: /^The lozenge/ });
+  await exercise.click();
+  await page.waitForURL("**/workshops/loom?challenge=lozenge");
+  await menu("Films").click();
+  await page.waitForURL("**/films");
+  await page.goBack();
+  await expect(exercise).toHaveAttribute("aria-current", "step");
+  await expect(page).toHaveURL(/\?challenge=lozenge$/);
+});
+
 test("an address that does not exist says so, and leads back", async ({ page }) => {
   const answer = await page.goto("/crafts/no-such-craft");
   expect(answer?.status()).toBe(404);

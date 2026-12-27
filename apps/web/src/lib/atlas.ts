@@ -4,7 +4,7 @@
  */
 import coast from "@/content/coast.json";
 import { fold } from "@/lib/format";
-import type { CraftCard, Level } from "@/lib/types";
+import type { Atlas, CraftCard, Level } from "@/lib/types";
 
 /** The most preserved first. */
 export const LEVELS: Level[] = ["taught", "recorded", "sourced", "named"];
@@ -19,6 +19,21 @@ export function matches(craft: CraftCard, query: string): boolean {
   return fold(query)
     .split(/\s+/)
     .every((word) => text.includes(word));
+}
+
+/** What an address asks the atlas to show. A level or a family the atlas does not have filters nothing. */
+export function filtersOf(asked: Pick<URLSearchParams, "get">, counts: Atlas["counts"]) {
+  const known = (name: string, among: Record<string, number>) => {
+    const value = asked.get(name) ?? "";
+    return Object.hasOwn(among, value) ? value : "";
+  };
+  return {
+    q: (asked.get("q") ?? "").slice(0, 80),
+    level: known("level", counts.by_level) as Level | "",
+    family: known("family", counts.by_family),
+    risk: known("risk", counts.by_risk),
+    film: asked.get("film") === "1" ? "1" : "",
+  };
 }
 
 export interface Spot {

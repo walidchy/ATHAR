@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { frameOf, markSize, matches, sidesOf, spotsOf, townOf, type Spot } from "@/lib/atlas";
+import { filtersOf, frameOf, markSize, matches, sidesOf, spotsOf, townOf, type Spot } from "@/lib/atlas";
 import type { CraftCard, Level } from "@/lib/types";
 
 const craft = (
@@ -21,6 +21,33 @@ const crafts = [
 ];
 const frame = frameOf(crafts);
 const spots = spotsOf(crafts, frame.w * 0.062);
+
+describe("what an address asks the atlas", () => {
+  const counts = {
+    total: 3,
+    on_film: 1,
+    by_level: { taught: 1, recorded: 0, sourced: 1, named: 1 },
+    by_family: { wood: 2, clay: 1 },
+    by_risk: { endangered: 1 },
+  };
+  const asks = (query: string) => filtersOf(new URLSearchParams(query), counts);
+
+  it("is read filter by filter", () => {
+    expect(asks("q=loom&level=taught&family=wood&risk=endangered&film=1")).toEqual({
+      q: "loom",
+      level: "taught",
+      family: "wood",
+      risk: "endangered",
+      film: "1",
+    });
+  });
+
+  it("filters nothing with a word the atlas does not know", () => {
+    const nothing = { q: "", level: "", family: "", risk: "", film: "" };
+    expect(asks("")).toEqual(nothing);
+    expect(asks("level=gold&family=toString&risk=&film=yes")).toEqual(nothing);
+  });
+});
 
 describe("the search of the atlas", () => {
   const zellige = {

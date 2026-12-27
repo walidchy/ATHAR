@@ -1,24 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import { AtlasList } from "@/components/atlas/AtlasList";
 import { AtlasMap } from "@/components/atlas/AtlasMap";
 import { Empty, LevelStar } from "@/components/ui";
 import { useT } from "@/i18n/client";
-import { keepInAddress } from "@/lib/address";
-import { byLevel, frameOf, LEVELS, matches, spotsOf } from "@/lib/atlas";
+import { byLevel, filtersOf, frameOf, LEVELS, matches, spotsOf } from "@/lib/atlas";
 import { cx, listOf } from "@/lib/format";
-import type { Atlas, Level, WorkshopCard } from "@/lib/types";
-
-export interface AtlasFilters {
-  q: string;
-  level: Level | "";
-  family: string;
-  risk: string;
-  film: boolean;
-}
+import { useShown } from "@/lib/shown";
+import type { Atlas, WorkshopCard } from "@/lib/types";
 
 /** Two towns closer than this part of the map's width share a mark. */
 const NEAR = 0.062;
@@ -26,19 +18,13 @@ const NEAR = 0.062;
 export function AtlasView({
   atlas,
   benches,
-  initial,
 }: {
   atlas: Atlas;
   /** the kind of bench each taught craft is practised at, by craft */
   benches: Record<string, WorkshopCard["kind"]>;
-  initial: AtlasFilters;
 }) {
   const { t, tx, locale } = useT();
-  const [q, setQ] = useState(initial.q);
-  const [level, setLevel] = useState<Level | "">(initial.level);
-  const [family, setFamily] = useState(initial.family);
-  const [risk, setRisk] = useState(initial.risk);
-  const [film, setFilm] = useState(initial.film);
+  const [{ q, level, family, risk, film }, show] = useShown((asked) => filtersOf(asked, atlas.counts));
   const [place, setPlace] = useState<string | null>(null);
   const [near, setNear] = useState<string | null>(null);
 
@@ -61,18 +47,9 @@ export function AtlasView({
   );
   const lit = useMemo(() => new Set(shown.map((craft) => craft.slug)), [shown]);
 
-  useEffect(
-    () => keepInAddress({ q: q.trim(), level, family, risk, film: film ? "1" : "" }),
-    [q, level, family, risk, film],
-  );
-
   const filtered = Boolean(q.trim() || level || family || risk || film || place);
   const clear = () => {
-    setQ("");
-    setLevel("");
-    setFamily("");
-    setRisk("");
-    setFilm(false);
+    show({ q: "", level: "", family: "", risk: "", film: "" });
     setPlace(null);
   };
 
@@ -105,7 +82,7 @@ export function AtlasView({
                 style={{ paddingInlineStart: "2.6rem" }}
                 type="search"
                 value={q}
-                onChange={(e) => setQ(e.target.value)}
+                onChange={(e) => show({ q: e.target.value })}
                 placeholder={t("atlas.search")}
                 aria-label={t("atlas.search")}
               />
@@ -113,7 +90,7 @@ export function AtlasView({
             <select
               className="field"
               value={family}
-              onChange={(e) => setFamily(e.target.value)}
+              onChange={(e) => show({ family: e.target.value })}
               aria-label={t("atlas.family")}
             >
               <option value="">{t("atlas.allFamilies")}</option>
@@ -126,7 +103,7 @@ export function AtlasView({
             <select
               className="field"
               value={risk}
-              onChange={(e) => setRisk(e.target.value)}
+              onChange={(e) => show({ risk: e.target.value })}
               aria-label={t("atlas.status")}
             >
               <option value="">{t("atlas.allStatuses")}</option>
@@ -146,7 +123,7 @@ export function AtlasView({
                   className={cx("chip", level === key && "chip-on")}
                   aria-pressed={level === key}
                   title={key ? t(`levelHelp.${key}`) : undefined}
-                  onClick={() => setLevel(key)}
+                  onClick={() => show({ level: key })}
                 >
                   {key && <LevelStar level={key} size={14} />}
                   {key ? t(`level.${key}`) : t("action.all")}{" "}
@@ -158,8 +135,8 @@ export function AtlasView({
               <input
                 type="checkbox"
                 className="h-4 w-4 shrink-0 accent-env"
-                checked={film}
-                onChange={(event) => setFilm(event.target.checked)}
+                checked={film === "1"}
+                onChange={(event) => show({ film: event.target.checked ? "1" : "" })}
               />
               {t("atlas.onFilm", { n: atlas.counts.on_film })}
             </label>

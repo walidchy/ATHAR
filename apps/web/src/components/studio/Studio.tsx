@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { flushSync } from "react-dom";
 import {
@@ -78,27 +79,20 @@ const begin = (shop: Shop, challenge: StudioChallenge, account: string | null): 
 /** The form that keeps a finished piece, before anything is typed in it. */
 const NO_PIECE = { title: "", isPublic: false, busy: false, done: false };
 
-export function Studio({
-  shop,
-  challenge: wanted,
-  project: wantedProject,
-}: {
-  shop: Shop;
-  challenge?: string;
-  project?: string;
-}) {
+export function Studio({ shop }: { shop: Shop }) {
   const { t, tx } = useT();
+  const address = useSearchParams();
   const { user } = useAuth();
   const toast = useToast();
   const challenges = shop.definition.challenges;
   const [sessions, setSessions] = useServed(shop.sessions);
-  const [id, setId] = useState(() =>
-    challenges.some((c) => c.id === wanted)
-      ? wanted!
-      : (challenges.find((c) => !shop.sessions[c.id]?.passed) ?? challenges[0]).id,
-  );
-  const [projectSlug, setProjectSlug] = useState<string | null>(() =>
-    shop.projects.some((p) => p.slug === wantedProject && p.challenge === id) ? wantedProject! : null,
+  /** The exercise its address asks for, or else the first one still to do. */
+  const [id, setId] = useState(() => {
+    const wanted = challenges.find((c) => c.id === address.get("challenge"));
+    return (wanted ?? challenges.find((c) => !shop.sessions[c.id]?.passed) ?? challenges[0]).id;
+  });
+  const [projectSlug, setProjectSlug] = useState(
+    () => shop.projects.find((p) => p.slug === address.get("project") && p.challenge === id)?.slug ?? null,
   );
   const challenge = challenges.find((c) => c.id === id) ?? challenges[0];
   const project = shop.projects.find((p) => p.slug === projectSlug) ?? null;
@@ -136,9 +130,11 @@ export function Studio({
     challenge.story ?? (challenge.id === "tools" ? t("studio.process.toolsStory") : t("studio.process.orderStory"));
 
   // ------------------------------------------------------- the work, one exercise at a time
-  useEffect(() => keepInAddress({ challenge: id, project: projectSlug }), [id, projectSlug]);
+  const path = `/workshops/${shop.slug}`;
+  const query = queryOf({ challenge: id, project: projectSlug });
+  useEffect(() => keepInAddress(path, query), [path, query]);
   /** Signing in from here comes back to this exercise, where the draft kept on this device is waiting. */
-  const door = signInHref(`/workshops/${shop.slug}${queryOf({ challenge: id, project: projectSlug })}`);
+  const door = signInHref(path + query);
 
   /** What was last written down of each exercise: the same work is not written twice, nor a bench nobody touched. */
   const written = useRef<Record<string, string>>({});
