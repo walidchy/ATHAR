@@ -132,7 +132,7 @@ export function EnvPanel({
         <Pattern id={env.pattern} scale={scale} />
       </div>
       <div
-        className="pointer-events-none absolute inset-0 -z-10"
+        className="pointer-events-none absolute inset-0 -z-10 rtl:-scale-x-100"
         style={{ background: `linear-gradient(100deg, ${env.deep} 18%, transparent 72%)` }}
       />
       {children}
