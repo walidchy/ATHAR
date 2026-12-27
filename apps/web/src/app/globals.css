@@ -204,6 +204,11 @@ p {
   outline: 3px solid var(--env-accent2);
   outline-offset: 3px;
 }
+/* a radio button drawn by its label: the ring goes round what can be seen */
+label:has(> input.sr-only:focus-visible) {
+  outline: 3px solid var(--env-accent2);
+  outline-offset: 2px;
+}
 /* where the skip link lands: a ring round the whole page would say nothing */
 main:focus-visible {
   outline: none;
