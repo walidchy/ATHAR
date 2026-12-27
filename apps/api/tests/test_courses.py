@@ -80,7 +80,10 @@ def test_the_catalogue_is_what_the_content_folder_published(visitor):
     # each card says which language its words are in, so a page can mark words that are not in the reader's
     assert {c["served_language"] for c in courses} == {"en"}
     assert {c["served_language"] for c in visitor.get(f"{API}/courses?lang=ar").json()} == {"ar"}
-    assert all(len(c["outline"]) == c["lesson_count"] and set(c["outline"][0]) == {"id", "slug"} for c in courses)
+    # the lessons are named in the list, so that any of them can be opened from there
+    assert all(len(c["outline"]) == c["lesson_count"] for c in courses)
+    assert all(sum(each["minutes"] for each in c["outline"]) == c["minutes"] for c in courses)
+    assert courses[0]["outline"][0]["title"] == "One square, turned once"
     assert all(c["languages"] == ["en", "fr", "ar"] and c["version"] == 1 and c["progress"] is None for c in courses)
 
 

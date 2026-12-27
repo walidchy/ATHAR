@@ -32,8 +32,8 @@ export interface CourseItem {
   version: number;
   workshop_slug: string | null;
   craft_id: string;
-  /** the lessons in order: enough to send a learner straight back to the one they were in */
-  outline: { id: string; slug: string }[];
+  /** the lessons in order: any of them can be opened from a list of courses */
+  outline: { id: string; slug: string; title: string; minutes: number }[];
   progress: CourseProgress | null;
 }
 

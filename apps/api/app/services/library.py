@@ -169,8 +169,16 @@ def course_card(course: Course, snap: dict[str, Any], lang: str) -> dict[str, An
         "version": course.published_version,
         "workshop_slug": snap.get("workshop_slug"),
         "craft_id": course.craft_id,
-        # the lessons in order, so a page can send a learner straight to the one they were in
-        "outline": [{"id": each["id"], "slug": each["slug"]} for each in lessons],
+        # the lessons in order, so a list of courses can open any of them and send a learner back to theirs
+        "outline": [
+            {
+                "id": each["id"],
+                "slug": each["slug"],
+                "title": pick(each["title"], lang),
+                "minutes": each["minutes"],
+            }
+            for each in lessons
+        ],
     }
 
 

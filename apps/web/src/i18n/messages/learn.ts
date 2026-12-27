@@ -3,7 +3,6 @@ import { m } from "@/i18n";
 /** The words of the lessons: the catalogue, a course, and the page where a lesson is read and practised. */
 export const learn = {
   list: {
-    eyebrow: m("Lessons", "Leçons", "الدروس"),
     title: m(
       "Short lessons you can test a minute later",
       "Des leçons courtes, à vérifier une minute plus tard",
@@ -15,11 +14,6 @@ export const learn = {
       "كل درس يشرح قاعدة واحدة، ويتركك تحرّكها بيدك، ثم يرسلك إلى الطاولة، ثم يسألك عمّا بقي معك.",
     ),
     empty: m("No course is published yet.", "Aucun cours n'est encore publié.", "لم تُنشر أي دورة بعد."),
-    steps: m("How a lesson goes", "Comment se passe une leçon", "كيف يسير الدرس"),
-    step1: m("Read one rule", "Lire une règle", "اقرأ قاعدة واحدة"),
-    step2: m("Move it yourself", "La manipuler vous-même", "حرّكها بيدك"),
-    step3: m("Try it on the bench", "L'essayer à l'établi", "جرّبها على الطاولة"),
-    step4: m("Say what you kept", "Dire ce que vous avez retenu", "قل ما بقي معك"),
     whyTitle: m("Why only these?", "Pourquoi seulement ceux-ci ?", "لماذا هذه فقط؟"),
     whyBody: m(
       "A course is published only when its sources are public and checked, or when a practitioner recorded it and a reviewer approved it. More crafts open as recordings arrive.",
@@ -60,7 +54,6 @@ export const learn = {
       "أُنجز {done} من {total} من الدروس",
     ),
     finished: m("Finished", "Terminé", "مكتملة"),
-    details: m("See the course", "Voir le cours", "عرض الدورة"),
   },
   course: {
     objectives: m("What you will be able to do", "Ce que vous saurez faire", "ما ستقدر على فعله"),

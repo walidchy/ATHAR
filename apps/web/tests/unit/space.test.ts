@@ -178,8 +178,8 @@ const course = (done: string[], last: string | null): BoardCourse => ({
   workshop_slug: null,
   craft_id: "x",
   outline: [
-    { id: "l1", slug: "one" },
-    { id: "l2", slug: "two" },
+    { id: "l1", slug: "one", title: "One", minutes: 10 },
+    { id: "l2", slug: "two", title: "Two", minutes: 20 },
   ],
   progress: { percent: done.length * 50, completed_lessons: done, last_lesson_id: last, completed: done.length === 2 },
   percent: done.length * 50,
