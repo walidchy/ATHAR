@@ -154,12 +154,12 @@ export function Studio({
     [],
   );
   const reset = () => {
-    if (!window.confirm(t("studio.resetAsk"))) return;
     set(startState(shop.kind, challenge));
     setReading(null);
     setReadOf(null);
     asked.current++;
     era.current++;
+    toast(t("studio.resetDone"));
   };
 
   // the work is kept as it goes: in the account when there is one, in this browser otherwise

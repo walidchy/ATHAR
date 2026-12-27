@@ -22,10 +22,10 @@ export const studio = {
   undo: m("Undo", "Annuler", "تراجع"),
   redo: m("Redo", "Rétablir", "أعد"),
   reset: m("Start over", "Recommencer", "ابدأ من جديد"),
-  resetAsk: m(
-    "Start this exercise over? Your work on it will be cleared.",
-    "Recommencer cet exercice ? Votre travail sera effacé.",
-    "هل تبدأ هذا التمرين من جديد؟ سيُمسح عملك فيه.",
+  resetDone: m(
+    "The bench is as it was at the start. Undo brings your work back.",
+    "L'établi est revenu à son point de départ. « Annuler » vous rend votre travail.",
+    "عادت الطاولة كما كانت في البداية. «تراجع» يعيد لك عملك.",
   ),
   check: m("Check my work", "Vérifier mon travail", "تحقّق من عملي"),
   checking: m("The engine is checking…", "Le moteur vérifie…", "المحرّك يتحقق…"),
