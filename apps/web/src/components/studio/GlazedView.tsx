@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { useTheme } from "@/components/Providers";
+import { useVisit } from "@/components/studio/Sheet";
 import { useT } from "@/i18n/client";
 import { PLASTER } from "@/lib/paint";
 import { hexToLinear, type WallTile } from "@/lib/wall/pattern";
@@ -22,14 +23,7 @@ export function GlazedView({ tiles, onClose }: { tiles: readonly Tile[]; onClose
   const close = useRef<HTMLButtonElement>(null);
   const flat = !useWebgl();
 
-  useEffect(() => {
-    close.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useVisit(close);
 
   useEffect(() => {
     const el = canvas.current;
@@ -110,6 +104,12 @@ export function GlazedView({ tiles, onClose }: { tiles: readonly Tile[]; onClose
       role="dialog"
       aria-modal="true"
       aria-label={t("studio.zellige.reveal")}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onClose();
+        // the view covers the bench, and closing it is all there is to do here
+        if (e.key === "Tab") e.preventDefault();
+        e.stopPropagation();
+      }}
     >
       {flat ? (
         <div className="grid h-full place-items-center p-10">
@@ -134,7 +134,7 @@ export function GlazedView({ tiles, onClose }: { tiles: readonly Tile[]; onClose
         className="absolute end-3 top-3 inline-flex items-center gap-1.5 border border-line bg-card px-3 py-2 text-sm font-semibold hover:border-fg"
       >
         <X size={16} aria-hidden="true" />
-        {t("studio.zellige.close")}
+        {t("nav.close")}
       </button>
     </div>
   );

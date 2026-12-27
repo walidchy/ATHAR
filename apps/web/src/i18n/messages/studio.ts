@@ -170,7 +170,6 @@ export const studio = {
     noMore: m("None left", "Plus aucune", "لم يبقَ شيء"),
     add: m("Add: {shape}", "Ajouter : {shape}", "أضف: {shape}"),
     selected: m("Selected piece", "Pièce sélectionnée", "القطعة المختارة"),
-    close: m("Close", "Fermer", "أغلق"),
     panelSize: m("Panel size", "Taille du panneau", "مقاس اللوح"),
     measured: m(
       "Measured by the engine as you work",
@@ -357,7 +356,6 @@ export const studio = {
     room: m("Room: {n} mm", "Jeu : {n} mm", "الفراغ: {n} مم"),
     shoulders: m("{n} mm between shoulders", "{n} mm entre épaulements", "{n} مم بين الكتفين"),
     plan: m("Seen from above", "Vu de dessus", "منظر من الأعلى"),
-    closeList: m("Close", "Fermer", "أغلق"),
     filled: m("in place", "en place", "في مكانها"),
     front: m("Front", "Avant", "الأمام"),
     slotName: {

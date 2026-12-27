@@ -2,10 +2,11 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { Box, Combine, Expand, ListChecks, RotateCw, X } from "lucide-react";
+import { Box, Combine, Expand, ListChecks, RotateCw } from "lucide-react";
 import { Button } from "@/components/Button";
 import { useTheme } from "@/components/Providers";
 import { Sign } from "@/components/Sign";
+import { Sheet } from "@/components/studio/Sheet";
 import { Waiting } from "@/components/Waiting";
 import { useT } from "@/i18n/client";
 import { cx, number } from "@/lib/format";
@@ -771,7 +772,7 @@ function StoolBench({ shop, state, set, ask }: Props) {
                 <span className="sr-only sm:hidden">{t("studio.wood.explode")}</span>
               </button>
             )}
-            <button type="button" className="tool" aria-pressed={listOpen} onClick={() => setListOpen(!listOpen)}>
+            <button type="button" className="tool" aria-expanded={listOpen} onClick={() => setListOpen(!listOpen)}>
               <ListChecks size={15} aria-hidden="true" />
               <span className="hidden sm:inline">{t("studio.wood.list")}</span>
               <span className="sr-only sm:hidden">{t("studio.wood.list")}</span>
@@ -824,72 +825,59 @@ function StoolBench({ shop, state, set, ask }: Props) {
         )}
 
         {listOpen && (
-          <div className="absolute inset-y-0 end-0 z-10 flex w-full max-w-md flex-col border-s border-line bg-card shadow-float">
-            <div className="flex items-start justify-between gap-3 border-b border-line p-4">
-              <h2 className="text-lg">{t("studio.wood.list")}</h2>
-              <button
-                type="button"
-                className="tool"
-                onClick={() => setListOpen(false)}
-                aria-label={t("studio.wood.closeList")}
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto p-4">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th scope="col">{t("studio.wood.part")}</th>
-                    <th scope="col" className="num">
-                      {t("studio.wood.count")}
+          <Sheet title={t("studio.wood.list")} onClose={() => setListOpen(false)}>
+            <table className="table">
+              <thead>
+                <tr>
+                  <th scope="col">{t("studio.wood.part")}</th>
+                  <th scope="col" className="num">
+                    {t("studio.wood.count")}
+                  </th>
+                  <th scope="col" className="num">
+                    {t("studio.wood.length")}
+                  </th>
+                  <th scope="col" className="num">
+                    {t("studio.wood.width")}
+                  </th>
+                  <th scope="col" className="num">
+                    {t("studio.wood.thick")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.rows.map((r) => (
+                  <tr key={r.part}>
+                    <th scope="row">
+                      {r.name}
+                      {r.tenon > 0 && (
+                        <span className="block text-xs text-muted">{t("studio.wood.tenon", { n: r.tenon })}</span>
+                      )}
                     </th>
-                    <th scope="col" className="num">
-                      {t("studio.wood.length")}
-                    </th>
-                    <th scope="col" className="num">
-                      {t("studio.wood.width")}
-                    </th>
-                    <th scope="col" className="num">
-                      {t("studio.wood.thick")}
-                    </th>
+                    <td className="num">{r.count}</td>
+                    <td className="num">{r.length}</td>
+                    <td className="num">{r.width}</td>
+                    <td className="num">{r.thick}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {list.rows.map((r) => (
-                    <tr key={r.part}>
-                      <th scope="row">
-                        {r.name}
-                        {r.tenon > 0 && (
-                          <span className="block text-xs text-muted">{t("studio.wood.tenon", { n: r.tenon })}</span>
-                        )}
-                      </th>
-                      <td className="num">{r.count}</td>
-                      <td className="num">{r.length}</td>
-                      <td className="num">{r.width}</td>
-                      <td className="num">{r.thick}</td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr>
-                    <th scope="row">{t("studio.zellige.total")}</th>
-                    <td className="num">{list.pieces}</td>
-                    <td colSpan={3} className="num text-xs text-muted">
-                      mm
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
-              <dl className="mt-4 text-sm">
-                <dt className="text-xs text-muted">{t("studio.wood.volume")}</dt>
-                <dd className="text-lg tabular-nums" dir="ltr">
-                  {number(list.volume / 1e6, locale, 2)} dm³
-                </dd>
-              </dl>
-              <p className="mt-2 text-xs text-muted">{t("studio.wood.volumeBody")}</p>
-            </div>
-          </div>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row">{t("studio.zellige.total")}</th>
+                  <td className="num">{list.pieces}</td>
+                  <td colSpan={3} className="num text-xs text-muted">
+                    mm
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+            <dl className="mt-4 text-sm">
+              <dt className="text-xs text-muted">{t("studio.wood.volume")}</dt>
+              <dd className="text-lg tabular-nums" dir="ltr">
+                {number(list.volume / 1e6, locale, 2)} dm³
+              </dd>
+            </dl>
+            <p className="mt-2 text-xs text-muted">{t("studio.wood.volumeBody")}</p>
+          </Sheet>
         )}
       </div>
     </div>

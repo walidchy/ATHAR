@@ -22,10 +22,10 @@ import {
   RotateCw,
   Scan,
   Trash2,
-  X,
 } from "lucide-react";
 import { Button } from "@/components/Button";
 import { BenchKeys } from "@/components/studio/BenchKeys";
+import { Sheet } from "@/components/studio/Sheet";
 import { Swatches } from "@/components/studio/Swatches";
 import { useT } from "@/i18n/client";
 import { number } from "@/lib/format";
@@ -714,7 +714,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
                 type="button"
                 className="tool"
                 onClick={() => setPanel(panel === "list" ? null : "list")}
-                aria-pressed={panel === "list"}
+                aria-expanded={panel === "list"}
                 aria-label={t("studio.zellige.list")}
                 title={t("studio.zellige.list")}
               >
@@ -742,114 +742,98 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
 
           {/* the cutting list */}
           {panel === "list" && (
-            <div className="absolute inset-y-0 end-0 z-10 flex w-full max-w-sm flex-col border-s border-line bg-card shadow-float">
-              <div className="flex items-start justify-between gap-3 border-b border-line p-4">
+            <Sheet title={t("studio.zellige.list")} note={t("studio.zellige.listBody")} onClose={() => setPanel(null)}>
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th scope="col">{t("studio.zellige.piece")}</th>
+                    <th scope="col">{t("studio.zellige.glaze")}</th>
+                    <th scope="col" className="num">
+                      {t("studio.zellige.count")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.rows.map((row) => (
+                    <tr key={`${row.shape}:${row.glaze}`}>
+                      <th scope="row">{shapeName(row.shape)}</th>
+                      <td>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span
+                            className="inline-block h-3.5 w-3.5 shrink-0"
+                            style={{
+                              background: GLAZES[row.glaze].hex,
+                              boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.3)",
+                            }}
+                          />
+                          {glazeName(row.glaze)}
+                        </span>
+                      </td>
+                      <td className="num">{row.count}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row" colSpan={2}>
+                      {t("studio.zellige.total")}
+                    </th>
+                    <td className="num">{list.pieces}</td>
+                  </tr>
+                </tfoot>
+              </table>
+              <div className="mt-4">
+                <label className="label" htmlFor="zellige-edge">
+                  {t("studio.zellige.edge")}
+                </label>
+                <input
+                  id="zellige-edge"
+                  type="number"
+                  inputMode="decimal"
+                  min={0.5}
+                  max={30}
+                  step={0.5}
+                  className="field field-sm w-28"
+                  value={edge}
+                  onChange={(e) => setEdge(Math.min(30, Math.max(0.5, Number(e.target.value) || 0.5)))}
+                />
+              </div>
+              <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <h2 className="text-lg">{t("studio.zellige.list")}</h2>
-                  <p className="text-sm text-muted">{t("studio.zellige.listBody")}</p>
+                  <dt className="text-xs text-muted">{t("studio.zellige.area")}</dt>
+                  <dd className="text-lg tabular-nums" dir="ltr">
+                    {number(list.area * edge * edge, locale, 0)} cm²
+                  </dd>
                 </div>
+                <div>
+                  <dt className="text-xs text-muted">{t("studio.zellige.panelSize")}</dt>
+                  <dd className="text-lg tabular-nums" dir="ltr">
+                    {number(list.width * edge, locale, 1)} × {number(list.height * edge, locale, 1)} cm
+                  </dd>
+                </div>
+              </dl>
+              <p className="mt-3 text-xs text-muted">{t("studio.zellige.estimate")}</p>
+              <div className="mt-4 flex flex-col gap-2">
                 <button
                   type="button"
-                  className="tool"
-                  onClick={() => setPanel(null)}
-                  aria-label={t("studio.zellige.close")}
+                  className="btn btn-ghost btn-sm justify-start"
+                  disabled={!all.length}
+                  onClick={() => download("svg")}
                 >
-                  <X size={16} aria-hidden="true" />
+                  <Download size={15} aria-hidden="true" />
+                  {t("studio.zellige.svg")}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm justify-start"
+                  disabled={!all.length}
+                  onClick={() => download("png")}
+                >
+                  <Download size={15} aria-hidden="true" />
+                  {t("studio.zellige.png")}
                 </button>
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto p-4">
-                <table className="table">
-                  <thead>
-                    <tr>
-                      <th scope="col">{t("studio.zellige.piece")}</th>
-                      <th scope="col">{t("studio.zellige.glaze")}</th>
-                      <th scope="col" className="num">
-                        {t("studio.zellige.count")}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {list.rows.map((row) => (
-                      <tr key={`${row.shape}:${row.glaze}`}>
-                        <th scope="row">{shapeName(row.shape)}</th>
-                        <td>
-                          <span className="inline-flex items-center gap-1.5">
-                            <span
-                              className="inline-block h-3.5 w-3.5 shrink-0"
-                              style={{
-                                background: GLAZES[row.glaze].hex,
-                                boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.3)",
-                              }}
-                            />
-                            {glazeName(row.glaze)}
-                          </span>
-                        </td>
-                        <td className="num">{row.count}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot>
-                    <tr>
-                      <th scope="row" colSpan={2}>
-                        {t("studio.zellige.total")}
-                      </th>
-                      <td className="num">{list.pieces}</td>
-                    </tr>
-                  </tfoot>
-                </table>
-                <div className="mt-4">
-                  <label className="label" htmlFor="zellige-edge">
-                    {t("studio.zellige.edge")}
-                  </label>
-                  <input
-                    id="zellige-edge"
-                    type="number"
-                    inputMode="decimal"
-                    min={0.5}
-                    max={30}
-                    step={0.5}
-                    className="field field-sm w-28"
-                    value={edge}
-                    onChange={(e) => setEdge(Math.min(30, Math.max(0.5, Number(e.target.value) || 0.5)))}
-                  />
-                </div>
-                <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                  <div>
-                    <dt className="text-xs text-muted">{t("studio.zellige.area")}</dt>
-                    <dd className="text-lg tabular-nums" dir="ltr">
-                      {number(list.area * edge * edge, locale, 0)} cm²
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-muted">{t("studio.zellige.panelSize")}</dt>
-                    <dd className="text-lg tabular-nums" dir="ltr">
-                      {number(list.width * edge, locale, 1)} × {number(list.height * edge, locale, 1)} cm
-                    </dd>
-                  </div>
-                </dl>
-                <p className="mt-3 text-xs text-muted">{t("studio.zellige.estimate")}</p>
-                <div className="mt-4 flex flex-col gap-2">
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm justify-start"
-                    disabled={!all.length}
-                    onClick={() => download("svg")}
-                  >
-                    <Download size={15} aria-hidden="true" />
-                    {t("studio.zellige.svg")}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm justify-start"
-                    disabled={!all.length}
-                    onClick={() => download("png")}
-                  >
-                    <Download size={15} aria-hidden="true" />
-                    {t("studio.zellige.png")}
-                  </button>
-                </div>
-              </div>
-            </div>
+            </Sheet>
           )}
 
           {panel === "reveal" && <GlazedView tiles={all} onClose={() => setPanel(null)} />}
