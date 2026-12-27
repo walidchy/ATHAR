@@ -158,4 +158,95 @@ export const record = {
     levels: m("The four states of a star", "Les quatre états d'une étoile", "أحوال النجمة الأربع"),
     atlas: m("Open the atlas", "Ouvrir l'atlas", "افتح الأطلس"),
   },
+
+  kind: {
+    video: m("Film", "Film", "فيلم"),
+    audio: m("Voice", "Voix", "صوت"),
+    transcript: m("Written account", "Récit écrit", "رواية مكتوبة"),
+  },
+  standing: {
+    working: m("Being prepared", "En préparation", "قيد الإعداد"),
+    failed: m("Stopped on an error", "Arrêté sur une erreur", "توقّف بسبب خطأ"),
+    stopped: m("Stopped", "Arrêté", "متوقّف"),
+    held: m("Kept, not prepared", "Gardé, non préparé", "محفوظ دون إعداد"),
+    draft: m("Draft, your turn", "Brouillon, à vous", "مسودة، دورك"),
+    sent: m("With a reviewer", "Chez un relecteur", "عند مراجِع"),
+    back: m("Sent back with a note", "Renvoyé avec une note", "أُعيد مع ملاحظة"),
+    published: m("Published", "Publié", "منشور"),
+    closed: m("Closed", "Fermé", "مغلق"),
+    withdrawn: m("Withdrawn", "Retiré", "مسحوب"),
+  },
+  next: {
+    working: m(
+      "The server is working on it. You can leave this page and come back.",
+      "Le serveur y travaille. Vous pouvez quitter cette page et revenir.",
+      "الخادم يعمل عليه. يمكنك مغادرة الصفحة والعودة.",
+    ),
+    failed: m(
+      "A step could not be finished. The reason is below.",
+      "Une étape n'a pas pu aboutir. La raison est ci-dessous.",
+      "تعذّر إتمام إحدى المراحل. السبب في الأسفل.",
+    ),
+    stopped: m(
+      "You stopped the preparation. Start it again when you are ready.",
+      "Vous avez arrêté la préparation. Relancez-la quand vous voulez.",
+      "أوقفتَ الإعداد. أعد تشغيله متى شئت.",
+    ),
+    held: m(
+      "You did not allow ATHAR to draft a lesson from it, so it is only kept.",
+      "Vous n'avez pas autorisé ATHAR à en tirer une leçon : il est seulement gardé.",
+      "لم تأذن لأثر بإعداد درس منه، فهو محفوظ فقط.",
+    ),
+    draft: m(
+      "Read the words and the steps, correct them, then send the lesson to a reviewer.",
+      "Relisez les paroles et les étapes, corrigez-les, puis envoyez la leçon à un relecteur.",
+      "اقرأ الكلام والخطوات وصحّحها، ثم أرسل الدرس إلى مراجِع.",
+    ),
+    sent: m(
+      "A reviewer is reading it. It cannot be changed until they answer.",
+      "Un relecteur le lit. Il ne peut pas être modifié avant sa réponse.",
+      "مراجِع يقرؤه. لا يمكن تعديله قبل أن يجيب.",
+    ),
+    back: m(
+      "A reviewer asked for changes. Their note is below.",
+      "Un relecteur a demandé des changements. Sa note est ci-dessous.",
+      "طلب مراجِع تعديلات. ملاحظته في الأسفل.",
+    ),
+    published: m("The lesson is open to everyone.", "La leçon est ouverte à tous.", "الدرس مفتوح للجميع."),
+    closed: m(
+      "The lesson was closed and is no longer shown.",
+      "La leçon a été fermée et n'est plus montrée.",
+      "أُغلق الدرس ولم يعد معروضاً.",
+    ),
+    withdrawn: m(
+      "You took this recording back. Its files, its words and its steps were erased.",
+      "Vous avez repris cet enregistrement. Ses fichiers, ses paroles et ses étapes ont été effacés.",
+      "استرددتَ هذا التسجيل. مُحيت ملفاته وكلامه وخطواته.",
+    ),
+  },
+
+  list: {
+    lead: m(
+      "Every recording you sent, and where it stands.",
+      "Chaque enregistrement que vous avez envoyé, et où il en est.",
+      "كل تسجيل أرسلته، وأين وصل.",
+    ),
+    create: m("New recording", "Nouvel enregistrement", "تسجيل جديد"),
+    empty: m("Nothing recorded yet", "Rien d'enregistré pour l'instant", "لا تسجيل بعد"),
+    emptyBody: m(
+      "Ten minutes in a workshop are enough to start: one gesture, shown slowly, with the words that go with it.",
+      "Dix minutes dans un atelier suffisent pour commencer : un geste, montré lentement, avec les mots qui l'accompagnent.",
+      "عشر دقائق في ورشة تكفي للبدء: حركة واحدة تُعرض ببطء مع الكلام الذي يرافقها.",
+    ),
+    sample: m("Sample", "Exemple", "عيّنة"),
+    sampleHelp: m(
+      "Sent by a demonstration account to show how a recording becomes a lesson. No practitioner recorded it.",
+      "Envoyé par un compte de démonstration pour montrer comment un enregistrement devient une leçon. Aucun praticien ne l'a enregistré.",
+      "أرسله حساب تجريبي ليُظهر كيف يصير التسجيل درساً. لم يسجّله أي حِرفيّ.",
+    ),
+    by: m("With {name}", "Avec {name}", "مع {name}"),
+    sent: m("Sent on {date}", "Envoyé le {date}", "أُرسل في {date}"),
+    progress: m("{n} % prepared", "Préparé à {n} %", "أُعدّ {n} ٪"),
+    region: m("Your recordings", "Vos enregistrements", "تسجيلاتك"),
+  },
 } as const;
