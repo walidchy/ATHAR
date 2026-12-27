@@ -4,6 +4,7 @@ import { atlas } from "./atlas";
 import { auth } from "./auth";
 import { common } from "./common";
 import { figure } from "./figure";
+import { films } from "./films";
 import { landing } from "./landing";
 import { learn } from "./learn";
 import { pages } from "./pages";
@@ -21,6 +22,7 @@ export const MESSAGES = {
   studio,
   auth,
   figure,
+  films,
   learn,
   space,
   pages,

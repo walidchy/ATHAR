@@ -1,20 +1,74 @@
 import { m } from "@/i18n";
+import { common } from "./common";
 
 export const world = {
   workshop: m("The workshop", "L'atelier", "الورشة"),
-  openSteps: m(
-    "{n} of 10 steps of the learning cycle are open",
-    "{n} étapes sur 10 du cycle d'apprentissage sont ouvertes",
-    "{n} من 10 خطوات في دورة التعلّم مفتوحة",
-  ),
+  workshopIs: m("{label}: {bench}", "{label} : {bench}", "{label}: {bench}"),
+  place: m("Place", "Lieu", "المكان"),
+  standing: m("Status", "Statut", "الحالة"),
+  programme: {
+    safeguarded: m(
+      "In the national programme since {year}, counted as passed on",
+      "Au programme national depuis {year}, compté comme transmis",
+      "ضمن البرنامج الوطني منذ {year}، ومحسوبة بين ما نُقل",
+    ),
+    in_training: m(
+      "In the national programme since {year}, training under way",
+      "Au programme national depuis {year}, formation en cours",
+      "ضمن البرنامج الوطني منذ {year}، والتكوين جارٍ",
+    ),
+  },
+  question: m("Nobody has told us yet", "Personne ne nous l'a encore dit", "لم يخبرنا به أحد بعد"),
+  answer: m("Answer this question", "Répondre à cette question", "أجب عن هذا السؤال"),
   cycleTitle: m("From seeing to doing", "De voir à faire", "من المشاهدة إلى الفعل"),
-  cycleBody: m(
-    "A craft is learned in this order. A grey step is not hidden: it is missing, and it says what it needs.",
-    "Un métier s'apprend dans cet ordre. Une étape grise n'est pas cachée : elle manque, et dit ce qu'il lui faut.",
-    "تُتعلَّم الحرفة بهذا الترتيب. والخطوة الرمادية ليست مخفية: إنها ناقصة، وتقول ما تحتاجه.",
+  openSteps: m(
+    "one:{n} step of 10 is open here|other:{n} steps of 10 are open here",
+    "one:{n} étape sur 10 est ouverte ici|other:{n} étapes sur 10 sont ouvertes ici",
+    "one:خطوة واحدة من 10 مفتوحة هنا|two:خطوتان من 10 مفتوحتان هنا|few:{n} خطوات من 10 مفتوحة هنا|other:{n} من 10 خطوات مفتوحة هنا",
   ),
-  open: m("Open", "Ouverte", "مفتوحة"),
-  missing: m("Missing", "Manquante", "ناقصة"),
+  cycleMissing: m(
+    "one:What the missing step needs|other:What the {n} missing steps need",
+    "one:Ce qu'il faut à l'étape qui manque|other:Ce qu'il faut aux {n} étapes qui manquent",
+    "one:ما تحتاجه الخطوة الناقصة|two:ما تحتاجه الخطوتان الناقصتان|few:ما تحتاجه الخطوات الـ{n} الناقصة|other:ما تحتاجه الخطوات الـ{n} الناقصة",
+  ),
+  missing: m("missing", "manque encore", "ناقصة"),
+  /** What is behind a step that is open. */
+  count: {
+    facts: m(
+      "one:{n} fact|other:{n} facts",
+      "one:{n} fait|other:{n} faits",
+      "one:حقيقة واحدة|two:حقيقتان|few:{n} حقائق|many:{n} حقيقة|other:{n} حقيقة",
+    ),
+    lessons: common.unit.lessons,
+    films: m(
+      "one:{n} film|other:{n} films",
+      "one:{n} film|other:{n} films",
+      "one:فيلم واحد|two:فيلمان|few:{n} أفلام|many:{n} فيلماً|other:{n} فيلم",
+    ),
+    figures: m(
+      "one:{n} figure|other:{n} figures",
+      "one:{n} figure|other:{n} figures",
+      "one:شكل واحد|two:شكلان|few:{n} أشكال|many:{n} شكلاً|other:{n} شكل",
+    ),
+    passages: m(
+      "one:{n} passage|other:{n} passages",
+      "one:{n} passage|other:{n} passages",
+      "one:مقطع واحد|two:مقطعان|few:{n} مقاطع|many:{n} مقطعاً|other:{n} مقطع",
+    ),
+    exercises: common.unit.exercises,
+    challenges: common.unit.challenges,
+    projects: m(
+      "one:{n} project|other:{n} projects",
+      "one:{n} projet|other:{n} projets",
+      "one:مشروع واحد|two:مشروعان|few:{n} مشاريع|many:{n} مشروعاً|other:{n} مشروع",
+    ),
+    skills: m(
+      "one:{n} skill|other:{n} skills",
+      "one:{n} acquis|other:{n} acquis",
+      "one:مهارة واحدة|two:مهارتان|few:{n} مهارات|many:{n} مهارة|other:{n} مهارة",
+    ),
+    coach: m("a coach", "un coach", "مدرّب"),
+  },
   step: {
     discover: m("Discover", "Découvrir", "اكتشف"),
     understand: m("Understand", "Comprendre", "افهم"),
@@ -26,18 +80,6 @@ export const world = {
     challenge: m("Take a challenge", "Relever un défi", "خُض تحدياً"),
     project: m("Make a project", "Réaliser un projet", "أنجز مشروعاً"),
     track: m("Track your skills", "Suivre ses acquis", "تابع مهاراتك"),
-  },
-  has: {
-    discover: m("Facts with their source", "Faits avec leur source", "حقائق بمصادرها"),
-    understand: m("Lessons checked by a person", "Leçons relues par une personne", "دروس راجعها إنسان"),
-    watch: m("Recordings of practitioners", "Enregistrements de praticiens", "تسجيلات لحِرفيين"),
-    explore: m("Figures you can move", "Figures à manipuler", "أشكال يمكن تحريكها"),
-    ask: m("Passages the mentor can quote", "Passages que le mentor peut citer", "مقاطع يقتبسها المرشد"),
-    practise: m("Exercises checked by an engine", "Exercices vérifiés par un moteur", "تمارين يتحقق منها محرّك"),
-    feedback: m("A coach that reads the verdict", "Un coach qui lit le verdict", "مدرّب يقرأ الحكم"),
-    challenge: m("Harder problems, scored", "Problèmes plus difficiles, notés", "مسائل أصعب بنقاط"),
-    project: m("Projects you keep", "Projets que l'on garde", "مشاريع تحتفظ بها"),
-    track: m("Skills, each with its evidence", "Acquis, chacun avec sa preuve", "مهارات لكل منها دليلها"),
   },
   needs: {
     discover: m(
@@ -64,7 +106,6 @@ export const world = {
     track: m("Needs skills to be defined", "Il faut définir des acquis", "تحتاج تحديد المهارات"),
   },
   next: {
-    title: m("Your next step", "Votre prochaine étape", "خطوتك التالية"),
     start_path: m("Start here", "Commencez ici", "ابدأ من هنا"),
     continue_path: m("Step {position} of {of}", "Étape {position} sur {of}", "الخطوة {position} من {of}"),
     project: m("You are ready for a project", "Vous êtes prêt pour un projet", "أنت جاهز لمشروع"),
@@ -160,9 +201,14 @@ export const world = {
     "one:خطوة واحدة يتحقق منها المحرّك|two:خطوتان يتحقق المحرّك من كل منهما|few:{n} خطوات يتحقق المحرّك من كل منها|many:{n} خطوة يتحقق المحرّك من كل منها|other:{n} خطوة يتحقق المحرّك من كل منها",
   ),
   startProject: m("Start the project", "Commencer le projet", "ابدأ المشروع"),
+  projectMore: m(
+    "What you will learn, and what to do first",
+    "Ce que vous apprendrez, et ce qu'il faut faire avant",
+    "ما ستتعلّمه، وما ينبغي إنجازه أولاً",
+  ),
   projectKept: m("Kept in your portfolio", "Gardé dans votre portfolio", "محفوظ في ملف أعمالك"),
   done: m("Done", "Fait", "تم"),
-  recordings: m("Practitioners at work", "Praticiens au travail", "حِرفيون في العمل"),
+  recordings: m("Recorded for ATHAR", "Enregistré pour ATHAR", "مُسجَّل لأثر"),
   recordingsBody: m(
     "Each recording is here with the consent of the person who made it.",
     "Chaque enregistrement est ici avec l'accord de la personne qui l'a fait.",
@@ -173,17 +219,7 @@ export const world = {
     "Fichier de démonstration réalisé par ATHAR. Ce n'est pas l'enregistrement d'un artisan.",
     "ملف تجريبي من إعداد أثر. ليس تسجيلاً لحِرفيّ.",
   ),
-  noRecording: m(
-    "No practitioner has been recorded yet.",
-    "Aucun praticien n'a encore été enregistré.",
-    "لم يُسجَّل أي حِرفيّ بعد.",
-  ),
-  elsewhere: m("Published elsewhere", "Publié ailleurs", "منشور في مكان آخر"),
-  elsewhereBody: m(
-    "Films and pages that ATHAR links to. It keeps no copy of them.",
-    "Des films et des pages vers lesquels ATHAR renvoie. Il n'en garde aucune copie.",
-    "أفلام وصفحات يحيل إليها أثر، ولا يحتفظ بأي نسخة منها.",
-  ),
+  elsewhere: m("Read about it elsewhere", "À lire ailleurs", "للقراءة في مكان آخر"),
   tools: m("Tools", "Outils", "الأدوات"),
   matter: m("Materials", "Matières", "المواد"),
   story: m("What we know", "Ce que nous savons", "ما نعرفه"),
@@ -192,8 +228,11 @@ export const world = {
     "Chaque phrase porte sa source. Rien ici ne vient de la mémoire.",
     "كل جملة تحمل مصدرها. لا شيء هنا من الذاكرة.",
   ),
-  noFacts: m("No sourced fact yet.", "Aucun fait sourcé pour l'instant.", "لا حقيقة موثّقة بعد."),
-  questions: m("What nobody has told us yet", "Ce que personne ne nous a encore dit", "ما لم يخبرنا به أحد بعد"),
+  noFacts: m(
+    "Its name, and the public list it comes from. We have found nothing else that we could quote.",
+    "Son nom, et la liste publique d'où il vient. Nous n'avons rien trouvé d'autre que nous puissions citer.",
+    "اسمها، والقائمة العلنية التي وردت فيها. لم نجد شيئاً آخر يمكننا الاستشهاد به.",
+  ),
   sources: m("Sources", "Sources", "المصادر"),
   skills: m("Skills", "Acquis", "المهارات"),
   skillsBody: m(
@@ -218,13 +257,8 @@ export const world = {
     "one:{n} passage peut être cité. La réponse montre son passage, ou dit qu'il n'y en a pas.|other:{n} passages peuvent être cités. La réponse montre son passage, ou dit qu'il n'y en a pas.",
     "one:يمكن اقتباس مقطع واحد. الجواب يُظهر مقطعه، أو يقول إنه لا يوجد.|two:يمكن اقتباس مقطعين. الجواب يُظهر مقطعه، أو يقول إنه لا يوجد.|few:يمكن اقتباس {n} مقاطع. الجواب يُظهر مقطعه، أو يقول إنه لا يوجد.|many:يمكن اقتباس {n} مقطعاً. الجواب يُظهر مقطعه، أو يقول إنه لا يوجد.|other:يمكن اقتباس {n} مقطع. الجواب يُظهر مقطعه، أو يقول إنه لا يوجد.",
   ),
-  mentorClosed: m(
-    "Nothing can be quoted for this craft yet.",
-    "Rien ne peut encore être cité pour ce métier.",
-    "لا شيء يمكن اقتباسه لهذه الحرفة بعد.",
-  ),
   mentorFull: m("Open the mentor", "Ouvrir le mentor", "افتح المرشد"),
-  siblings: m("Same family", "Même famille", "من العائلة نفسها"),
+  siblings: m("Same family: {family}", "Même famille : {family}", "من العائلة نفسها: {family}"),
   safety: m("Before you touch a real tool", "Avant de toucher un vrai outil", "قبل أن تلمس أداة حقيقية"),
   mapTitle: m("How this world fits together", "Comment ce monde tient ensemble", "كيف يترابط هذا العالم"),
   mapBody: m(

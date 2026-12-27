@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
-import { ArrowRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { Spinner } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
-import { clock } from "@/lib/format";
+import { clock, cx } from "@/lib/format";
 import type { SearchResult } from "@/lib/types";
 
 /** Public search over approved lessons and recordings. It shows passages, never a made-up answer. */
@@ -91,7 +91,7 @@ export function AskSources({
           ))}
         </p>
       )}
-      <div className="mt-5 min-h-10" aria-live="polite">
+      <div className="[&>*]:mt-5" aria-live="polite">
         {busy && <Spinner label={t("state.loading")} />}
         {error && <p className="text-warn">{error}</p>}
         {!busy && result && !answered && (
@@ -99,7 +99,7 @@ export function AskSources({
             <p className="font-semibold">{t("ask.none")}</p>
             <p className="text-muted">
               {t("ask.noneBody")}{" "}
-              <Link href="/contribute" className="font-semibold text-envtext underline underline-offset-4">
+              <Link href="/contribute" className="link text-envtext">
                 {t("nav.contribute")}
               </Link>
             </p>
@@ -107,31 +107,24 @@ export function AskSources({
         )}
         {!busy && answered && (
           <div>
-            <p
-              className="mb-3 text-sm font-semibold"
-              style={{ color: result.grounded ? "var(--ok)" : "var(--env-accent2)" }}
-            >
+            <p className={cx("mb-3 text-sm font-semibold", result.grounded ? "text-ok" : "text-fg")}>
               {result.grounded ? t("ask.grounded") : t("ask.related")}
             </p>
             <ol className="space-y-3">
               {result.hits.slice(0, result.grounded ? 3 : 1).map((hit) => (
                 <li key={hit.n} className="panel p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                    {kind[hit.kind]}
-                    {hit.context ? ` · ${hit.context}` : ""}
-                    {hit.start_seconds != null ? ` · ${clock(hit.start_seconds)}` : ""}
+                  <p className="flex flex-wrap gap-x-3 text-sm text-muted">
+                    <span>{kind[hit.kind]}</span>
+                    {hit.context && <bdi>{hit.context}</bdi>}
+                    {hit.start_seconds != null && <span className="tabular-nums">{clock(hit.start_seconds)}</span>}
                   </p>
                   <p className="mt-1 font-semibold">{hit.title}</p>
-                  <blockquote className="mt-1 text-[0.95rem] text-muted">
+                  <blockquote className="mt-1 text-ui text-muted">
                     “{hit.quote.length > 260 ? `${hit.quote.slice(0, 260)}…` : hit.quote}”
                   </blockquote>
                   {hit.href && (
-                    <Link
-                      href={hit.href}
-                      className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-envtext underline-offset-4 hover:underline"
-                    >
+                    <Link href={hit.href} className="link mt-2 text-sm text-envtext">
                       {t("ask.openPassage")}
-                      <ArrowRight size={14} aria-hidden="true" className="rtl:rotate-180" />
                     </Link>
                   )}
                 </li>

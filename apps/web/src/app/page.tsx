@@ -200,7 +200,6 @@ export default async function Home() {
                   key={w.slug}
                   craft={w}
                   level={t(`level.${w.level}`)}
-                  enter={t("landing.worlds.enter")}
                   facts={[
                     t("unit.lessons", { n: w.courses.reduce((s, c) => s + c.lesson_count, 0) }),
                     t("unit.challenges", { n: w.workshops.reduce((s, x) => s + x.challenges.length, 0) }),

@@ -63,6 +63,9 @@ export function listOf(items: string[], locale: Locale): string {
   return new Intl.ListFormat(TAG[locale], { style: "long", type: "conjunction" }).format(items);
 }
 
+/** A word that starts a line of its own: in a list of choices, at the head of a row. */
+export const capital = (word: string): string => word.charAt(0).toLocaleUpperCase() + word.slice(1);
+
 /** An amount in US dollars, the currency the model providers bill in. */
 export function dollars(value: number, locale: Locale): string {
   return new Intl.NumberFormat(TAG[locale], {

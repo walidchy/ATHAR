@@ -20,7 +20,7 @@ export default async function CraftPage({ params }: Props) {
   if (status === 404) notFound();
   if (!data) return <Offline />;
   return (
-    <Words of={["world"]}>
+    <Words of={["films"]}>
       <WorldPage world={data} />
     </Words>
   );

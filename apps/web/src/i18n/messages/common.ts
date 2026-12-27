@@ -23,6 +23,7 @@ export const common = {
     atlas: m("Atlas", "Atlas", "الأطلس"),
     courses: m("Lessons", "Leçons", "الدروس"),
     workshops: m("Studios", "Ateliers", "الورشات"),
+    films: m("Films", "Films", "الأفلام"),
     paths: m("Paths", "Parcours", "المسارات"),
     contribute: m("Contribute", "Contribuer", "ساهم"),
     dashboard: m("My wall", "Mon mur", "جداري"),
@@ -115,6 +116,14 @@ export const common = {
       "ضمن البرنامج والتكوين جارٍ",
     ),
   },
+  /** The languages people speak in a recording or read in a lesson, as they are written inside a sentence. */
+  tongue: {
+    en: m("English", "anglais", "الإنجليزية"),
+    fr: m("French", "français", "الفرنسية"),
+    ar: m("Arabic", "arabe", "العربية"),
+    ary: m("Moroccan Arabic (Darija)", "arabe marocain (darija)", "الدارجة المغربية"),
+    zgh: m("Tamazight", "tamazight", "الأمازيغية"),
+  },
   difficulty: {
     beginner: m("Beginner", "Débutant", "مبتدئ"),
     intermediate: m("Intermediate", "Intermédiaire", "متوسط"),
@@ -147,6 +156,7 @@ export const common = {
     no: m("No", "Non", "لا"),
   },
   state: {
+    newTab: m("opens in a new tab", "s'ouvre dans un nouvel onglet", "يُفتح في تبويب جديد"),
     loading: m("Loading…", "Chargement…", "جارٍ التحميل…"),
     empty: m("Nothing here yet.", "Rien ici pour l'instant.", "لا شيء هنا بعد."),
     offline: m(

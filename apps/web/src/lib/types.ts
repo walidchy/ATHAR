@@ -44,7 +44,29 @@ export interface CraftCard {
   programme_year: number | null;
   is_flagship: boolean;
   origin: string;
+  /** How many films of it, published elsewhere, are shown beside it. */
+  film_count: number;
   environment: Environment;
+}
+
+/** A film someone published on YouTube. The title and the length are YouTube's, and may be missing for a while. */
+export interface Film {
+  id: string;
+  video_id: string;
+  /** What it shows, in our own words: in the reader's language, or in `about_language` when nobody has written them there. */
+  about: string;
+  about_language: string | null;
+  title: string;
+  by: string;
+  /** The language of the voice, and of the subtitles its publisher added. Empty when nobody has checked. */
+  spoken: string;
+  subtitles: string;
+  seconds: number;
+  url: string;
+}
+
+export interface FilmedCraft extends CraftCard {
+  films: Film[];
 }
 
 export interface PublicSource {
@@ -73,6 +95,8 @@ export interface Atlas {
   crafts: CraftCard[];
   counts: {
     total: number;
+    /** crafts with at least one film */
+    on_film: number;
     by_level: Record<Level, number>;
     by_family: Record<string, number>;
     by_risk: Record<string, number>;
@@ -190,7 +214,8 @@ export interface World extends CraftCard {
   workshops: (WorkshopCard & { challenges: WorldChallenge[] })[];
   /** Films and voices held here, with their makers' consent. */
   recordings: SourceCard[];
-  /** Films and pages published elsewhere, that an administrator registered beside the craft. */
+  films: Film[];
+  /** Pages published elsewhere, that an administrator registered beside the craft. */
   links: SourceCard[];
   skills: WorldSkill[];
   siblings: CraftCard[];
