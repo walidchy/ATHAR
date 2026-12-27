@@ -2,8 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { Download, Undo2 } from "lucide-react";
+import { Button } from "@/components/Button";
 import { Swatches } from "@/components/studio/Swatches";
 import { useT } from "@/i18n/client";
+import type { Key } from "@/i18n/messages";
+import { listOf } from "@/lib/format";
 import { BED, drawCloth, drawdown, lifted, WARP, type Pick } from "@/lib/loom";
 import type { BenchProps } from "@/lib/studio";
 
@@ -19,29 +22,31 @@ interface Model {
 type Yarns = Record<string, { hex: string; names: string }>;
 
 const MOST = 96;
-/** What shows between the threads. A cloth keeps its own colours in the light theme and in the dark one. */
 
-/** One grid of a weaving draft. With `onCell` it can be worked with the pointer or the arrow keys. */
+/**
+ * One grid of a weaving draft. With `onCell` it can be worked with the pointer or the arrow keys;
+ * `tell` then receives what the cell under the arrows holds, for whoever listens instead of looking.
+ */
 function Draft({
   x,
   y,
   cols,
   rows,
-  on,
+  fill,
   onCell,
   label,
   say,
-  hint,
+  tell,
 }: {
   x: number;
   y: number;
   cols: number;
   rows: number;
-  on: (col: number, row: number) => boolean;
+  fill: (col: number, row: number) => string;
   onCell?: (col: number, row: number) => void;
   label: string;
   say?: (col: number, row: number) => string;
-  hint?: string;
+  tell?: (text: string) => void;
 }) {
   const [at, setAt] = useState<[number, number]>([0, 0]);
   const [live, setLive] = useState(false);
@@ -54,10 +59,12 @@ function Draft({
       ArrowDown: [0, -1],
     };
     if (e.key in step) {
-      setAt([
+      const to: [number, number] = [
         Math.max(0, Math.min(cols - 1, col + step[e.key][0])),
         Math.max(0, Math.min(rows - 1, row + step[e.key][1])),
-      ]);
+      ];
+      setAt(to);
+      if (say) tell?.(say(...to));
     } else if (e.key === " " || e.key === "Enter") onCell?.(col, row);
     else return;
     e.preventDefault();
@@ -74,7 +81,7 @@ function Draft({
           y={y + (rows - 1 - r) + 0.04}
           width={0.92}
           height={0.92}
-          fill={on(c, r) ? "var(--fg)" : "var(--raise)"}
+          fill={fill(c, r)}
           stroke="var(--line)"
           strokeWidth={0.03}
           className={onCell ? "cursor-pointer" : undefined}
@@ -93,7 +100,7 @@ function Draft({
   return (
     <g
       role={onCell ? "application" : "img"}
-      aria-label={onCell && hint ? `${label}. ${hint}` : label}
+      aria-label={label}
       tabIndex={onCell ? 0 : undefined}
       onKeyDown={onCell ? key : undefined}
       onFocus={() => setLive(true)}
@@ -102,26 +109,23 @@ function Draft({
     >
       {cells}
       {onCell && live && (
-        <>
-          <rect
-            x={x + col - 0.03}
-            y={y + (rows - 1 - row) - 0.03}
-            width={1.06}
-            height={1.06}
-            fill="none"
-            stroke="var(--env-accent2)"
-            strokeWidth={0.14}
-            pointerEvents="none"
-          />
-          <title>{say?.(col, row)}</title>
-        </>
+        <rect
+          x={x + col - 0.03}
+          y={y + (rows - 1 - row) - 0.03}
+          width={1.06}
+          height={1.06}
+          fill="none"
+          stroke="var(--env-accent2)"
+          strokeWidth={0.14}
+          pointerEvents="none"
+        />
       )}
     </g>
   );
 }
 
 export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const def = shop.definition as unknown as { shafts: number; yarns: Yarns };
   const shafts = def.shafts ?? 4;
   const yarns = def.yarns;
@@ -182,7 +186,11 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
     weave(picks.map((p, i) => (i === row ? { ...p, t: col } : p)));
     setSaid(t("studio.loom.rowOn", { n: row + 1, s: col + 1 }));
   };
-  const dye = (row: number) => row < picks.length && weave(picks.map((p, i) => (i === row ? { ...p, y: yarn } : p)));
+  const yarnOf = (row: number, id: string) => `${t("studio.loom.row", { n: row + 1 })}: ${yarns[id]?.names ?? id}`;
+  const dye = (row: number) => {
+    weave(picks.map((p, i) => (i === row ? { ...p, y: yarn } : p)));
+    setSaid(yarnOf(row, yarn));
+  };
   const thread = (col: number, shaft: number) => {
     set({ ...state, threading: threading.map((s, i) => (i === col ? shaft : s)), tieup });
     setSaid(t("studio.loom.threadOn", { n: col + 1, s: shaft + 1 }));
@@ -193,22 +201,14 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
     setSaid(t((mask >> shaft) & 1 ? "studio.loom.tieOn" : "studio.loom.tieOff", { n: col + 1, s: shaft + 1 }));
   };
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const el = e.target as HTMLElement | null;
-      if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.closest("[role=application]"))) return;
-      if (/^[1-8]$/.test(e.key) && Number(e.key) <= T) {
-        e.preventDefault();
-        press(Number(e.key) - 1);
-      } else if (e.key === "Backspace") {
-        e.preventDefault();
-        unpick();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+  /** Heard only while the loom holds the focus: a bare digit must not weave when it was meant for something else. */
+  const onKey = (e: ReactKeyboardEvent) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[1-8]$/.test(e.key) && Number(e.key) <= T) press(Number(e.key) - 1);
+    else if (e.key === "Backspace") unpick();
+    else return;
+    e.preventDefault();
+  };
 
   const download = () => {
     const size = 18;
@@ -239,6 +239,9 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
   };
 
   /* ----------------------------------------------------------------- draw */
+  const ink = (on: boolean) => (on ? "var(--fg)" : "var(--raise)");
+  /** The name of a grid that can be worked, with the keys that work it. */
+  const worked = (name: Key, keys: Key) => `${t(name)}. ${t(keys)}`;
   /** A cloth: lying bars where the weft shows, upright bars where the warp covers it. */
   const cloth = (
     x: number,
@@ -298,7 +301,11 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
   );
 
   return (
-    <div className="relative grid lg:absolute lg:inset-0 lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:grid-rows-1">
+    <div
+      tabIndex={-1}
+      onKeyDown={onKey}
+      className="relative grid outline-none lg:absolute lg:inset-0 lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:grid-rows-1"
+    >
       {/* --------------------------------------------------------- controls */}
       <div className="order-2 flex gap-5 overflow-x-auto border-t border-line bg-card p-3 lg:order-1 lg:flex-col lg:overflow-y-auto lg:overflow-x-visible lg:border-e lg:border-t-0">
         <div className="shrink-0">
@@ -340,15 +347,10 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
           />
         </div>
         <div className="flex shrink-0 flex-col gap-2">
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm justify-start whitespace-nowrap"
-            onClick={unpick}
-            disabled={!picks.length}
-          >
+          <Button className="btn btn-ghost btn-sm justify-start whitespace-nowrap" onClick={unpick} off={!picks.length}>
             <Undo2 size={15} aria-hidden="true" />
             {t("studio.loom.unpick")}
-          </button>
+          </Button>
           <button
             type="button"
             className="btn btn-ghost btn-sm justify-start whitespace-nowrap"
@@ -412,22 +414,26 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
             y={top}
             cols={W}
             rows={shafts}
-            on={(c, r) => threading[c] === r}
-            label={t("studio.loom.threading")}
-            hint={t("studio.loom.grid")}
+            fill={(c, r) => ink(threading[c] === r)}
+            label={editable ? worked("studio.loom.threading", "studio.loom.grid") : t("studio.loom.threading")}
             onCell={editable ? thread : undefined}
-            say={(c, r) => t("studio.loom.warp", { n: c + 1 }) + ", " + t("studio.loom.shaft", { n: r + 1 })}
+            say={(c, r) =>
+              threading[c] === r
+                ? t("studio.loom.threadOn", { n: c + 1, s: r + 1 })
+                : listOf([t("studio.loom.warp", { n: c + 1 }), t("studio.loom.shaft", { n: r + 1 })], locale)
+            }
+            tell={setSaid}
           />
           <Draft
             x={treadX}
             y={top}
             cols={T}
             rows={shafts}
-            on={(c, r) => Boolean((tieup[c] >> r) & 1)}
-            label={t("studio.loom.tieup")}
-            hint={t("studio.loom.grid")}
+            fill={(c, r) => ink(Boolean((tieup[c] >> r) & 1))}
+            label={editable ? worked("studio.loom.tieup", "studio.loom.grid") : t("studio.loom.tieup")}
             onCell={editable ? tie : undefined}
-            say={(c, r) => t("studio.loom.treadle", { n: c + 1 }) + ", " + t("studio.loom.shaft", { n: r + 1 })}
+            say={(c, r) => t((tieup[c] >> r) & 1 ? "studio.loom.tieOn" : "studio.loom.tieOff", { n: c + 1, s: r + 1 })}
+            tell={setSaid}
           />
           <g role="img" aria-label={`${t("studio.loom.yours")}: ${t("studio.loom.picks", { n: picks.length })}`}>
             {cloth(
@@ -445,31 +451,29 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
             y={clothY}
             cols={T}
             rows={R}
-            on={(c, r) => picks[r]?.t === c}
-            label={t("studio.loom.treadling")}
-            hint={t("studio.loom.grid")}
+            fill={(c, r) => ink(picks[r]?.t === c)}
+            label={worked("studio.loom.treadling", "studio.loom.grid")}
             onCell={treadle}
-            say={(c, r) => t("studio.loom.rowOn", { n: r + 1, s: c + 1 })}
+            say={(c, r) =>
+              picks[r]?.t === c
+                ? t("studio.loom.rowOn", { n: r + 1, s: c + 1 })
+                : listOf([t("studio.loom.row", { n: r + 1 }), t("studio.loom.treadle", { n: c + 1 })], locale)
+            }
+            tell={setSaid}
           />
-          {/* the yarn of each row: click to dye it with the yarn in hand */}
-          <g aria-hidden="true">
-            {picks.map((p, r) => (
-              <rect
-                key={r}
-                x={yarnX}
-                y={clothY + (R - 1 - r) + 0.08}
-                width={0.84}
-                height={0.84}
-                fill={hex(p.y)}
-                stroke="var(--line)"
-                strokeWidth={0.04}
-                className="cursor-pointer"
-                onClick={() => dye(r)}
-              >
-                <title>{`${t("studio.loom.row", { n: r + 1 })}: ${yarns[p.y]?.names ?? p.y}`}</title>
-              </rect>
-            ))}
-          </g>
+          {picks.length > 0 && (
+            <Draft
+              x={yarnX}
+              y={clothY + R - picks.length}
+              cols={1}
+              rows={picks.length}
+              fill={(_, r) => hex(picks[r].y)}
+              label={worked("studio.loom.dyes", "studio.loom.dye")}
+              onCell={(_, r) => dye(r)}
+              say={(_, r) => yarnOf(r, picks[r].y)}
+              tell={setSaid}
+            />
+          )}
           {/* where the next weft will go */}
           {picks.length < R && (
             <rect

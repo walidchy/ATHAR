@@ -230,6 +230,12 @@ export const studio = {
       "Flèches : se déplacer. Espace : changer la case.",
       "الأسهم للتنقل، والمسافة لتغيير الخانة.",
     ),
+    dyes: m("The yarn of each row", "Le fil de chaque rang", "خيط كل صف"),
+    dye: m(
+      "Arrow keys move, Space gives the row the yarn in hand.",
+      "Flèches : se déplacer. Espace : donner au rang le fil choisi.",
+      "الأسهم للتنقل، والمسافة لإعطاء الصف الخيط المختار.",
+    ),
     threadOn: m("Warp thread {n} on shaft {s}", "Fil de chaîne {n} sur le cadre {s}", "خيط السدى {n} على الإطار {s}"),
     tieOn: m("Treadle {n}, shaft {s}: lifted", "Pédale {n}, cadre {s} : levé", "الدواسة {n}، الإطار {s}: مرفوع"),
     tieOff: m(
