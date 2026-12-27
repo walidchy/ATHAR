@@ -285,6 +285,49 @@ def submit(db: Session, source: Source) -> list[str]:
     return problems
 
 
+class NoStatement(RuntimeError):
+    """No statement of rights is in force for the recording: there is nothing to widen."""
+
+
+def allow(db: Session, source: Source, user: User, what: str) -> bool:
+    """The holder allows now what they held back when they sent the recording.
+
+    A statement is never edited. The one in force is closed and a wider one is written beside it,
+    in today's wording, so the record keeps what was allowed and since when. Returns False when
+    it was allowed already.
+    """
+    if getattr(source, f"allow_{what}"):
+        return False
+    current = db.scalar(
+        select(RightsDeclaration)
+        .where(RightsDeclaration.source_id == source.id, RightsDeclaration.withdrawn_at.is_(None))
+        .order_by(RightsDeclaration.declared_at.desc())
+    )
+    if current is None:
+        raise NoStatement()
+    now = utcnow()
+    current.withdrawn_at = now
+    setattr(source, f"allow_{what}", True)
+    if what == "processing":
+        source.rights_status = "AUTHORIZED_PROCESSING"
+    db.add(
+        RightsDeclaration(
+            source_id=source.id,
+            declared_by_id=user.id,
+            holder_name=current.holder_name,
+            holder_is_declarant=current.holder_is_declarant,
+            people_consented=current.people_consented,
+            license_code=LICENSE,
+            allow_processing=source.allow_processing,
+            allow_publication=source.allow_publication,
+            allow_training=source.allow_training,
+            statement_version=STATEMENT_VERSION,
+            declared_at=now,
+        )
+    )
+    return True
+
+
 def withdraw(db: Session, source: Source) -> None:
     """Take a recording back: files gone, lesson archived, nothing left for the tutor to quote."""
     source.review_status, source.processing_status = "withdrawn", "withdrawn"
@@ -384,7 +427,7 @@ def summary(db: Session, source: Source) -> dict[str, Any]:
     }
 
 
-def studio(db: Session, source: Source) -> dict[str, Any]:
+def studio(db: Session, source: Source, viewer: User | None = None) -> dict[str, Any]:
     transcript = db.scalar(select(SourceTranscript).where(SourceTranscript.source_id == source.id))
     steps = db.scalars(
         select(ProcessStep).where(ProcessStep.source_id == source.id).order_by(ProcessStep.order_index)
@@ -438,6 +481,8 @@ def studio(db: Session, source: Source) -> dict[str, Any]:
             "license": declaration.license_code,
             "declared_at": aware(declaration.declared_at),
             "withdrawn_at": aware(declaration.withdrawn_at) if declaration.withdrawn_at else None,
+            # only the person who made the statement may allow more: nobody consents in their place
+            "is_yours": viewer is not None and source.created_by_id == viewer.id,
         }
         if declaration
         else None,

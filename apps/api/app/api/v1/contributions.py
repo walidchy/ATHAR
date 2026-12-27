@@ -68,6 +68,10 @@ class SegmentIn(BaseModel):
     text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 
 
+class AllowIn(BaseModel):
+    what: Literal["processing", "publication"]
+
+
 class TranscriptIn(BaseModel):
     segments: list[SegmentIn] | None = Field(default=None, max_length=service.MAX_SEGMENTS)
     text: Annotated[str, StringConstraints(max_length=60_000)] | None = None
@@ -275,12 +279,12 @@ def create(body: ContributionIn, user: CurrentUser, db: Db, request: Request):
     db.commit()
     if job:
         worker.poke()
-    return service.studio(db, source)
+    return service.studio(db, source, user)
 
 
 @router.get("/contributions/{source_id}")
 def detail(source_id: str, user: CurrentUser, db: Db):
-    return service.studio(db, _own(db, user, source_id, write=False))
+    return service.studio(db, _own(db, user, source_id, write=False), user)
 
 
 @router.put("/contributions/{source_id}/transcript")
@@ -312,7 +316,7 @@ def edit_transcript(source_id: str, body: TranscriptIn, user: CurrentUser, db: D
         lines=len(segments),
     )
     db.commit()
-    return service.studio(db, source)
+    return service.studio(db, source, user)
 
 
 @router.put("/contributions/{source_id}/steps")
@@ -329,7 +333,7 @@ def edit_steps(source_id: str, body: StepsIn, user: CurrentUser, db: Db, request
     drafts.draft_course(db, source)
     audit(db, "contribution.steps_saved", "source", source.id, user, request, steps=len(steps))
     db.commit()
-    return service.studio(db, source)
+    return service.studio(db, source, user)
 
 
 @router.post("/contributions/{source_id}/process")
@@ -358,7 +362,7 @@ def process(source_id: str, body: ProcessIn, user: CurrentUser, db: Db, request:
         pipeline.restart(db, job, body.from_stage)
     db.commit()
     worker.poke()
-    return service.studio(db, source)
+    return service.studio(db, source, user)
 
 
 @router.post("/contributions/{source_id}/cancel")
@@ -371,7 +375,7 @@ def cancel(source_id: str, user: CurrentUser, db: Db):
         if job.status == "queued":
             job.status = "cancelled"
     db.commit()
-    return service.studio(db, source)
+    return service.studio(db, source, user)
 
 
 @router.delete("/contributions/{source_id}/questions/{question_id}")
@@ -385,7 +389,7 @@ def drop_question(source_id: str, question_id: str, user: CurrentUser, db: Db):
         raise HTTPException(404, "Question not found.")
     db.delete(question)
     db.commit()
-    return service.studio(db, source)
+    return service.studio(db, source, user)
 
 
 @router.post("/contributions/{source_id}/submit")
@@ -399,7 +403,29 @@ def submit(source_id: str, user: CurrentUser, db: Db, request: Request):
         )
     audit(db, "contribution.submitted", "source", source.id, user, request)
     db.commit()
-    return service.studio(db, source)
+    return service.studio(db, source, user)
+
+
+@router.post("/contributions/{source_id}/allow")
+def allow(source_id: str, body: AllowIn, user: CurrentUser, db: Db, request: Request):
+    """The holder allows now what they held back when sending: preparing a lesson, or publishing it."""
+    source = _own(db, user, source_id)
+    if source.created_by_id != user.id:
+        # an administrator may open a recording, never consent in its holder's place
+        raise HTTPException(403, "Only the person who made the statement of rights can allow more.")
+    if source.review_status == "withdrawn":
+        raise HTTPException(409, "This recording was withdrawn.")
+    try:
+        changed = service.allow(db, source, user, body.what)
+    except service.NoStatement as exc:
+        raise HTTPException(409, "No statement of rights is in force for this recording.") from exc
+    if changed:
+        job = pipeline.enqueue(db, source, user.id) if body.what == "processing" else None
+        audit(db, "contribution.rights_widened", "source", source.id, user, request, allowed=body.what)
+        db.commit()
+        if job:
+            worker.poke()
+    return service.studio(db, source, user)
 
 
 @router.post("/contributions/{source_id}/withdraw")

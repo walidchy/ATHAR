@@ -9,7 +9,7 @@ import pytest
 from sqlalchemy import select
 
 from app.core.clock import utcnow
-from app.models.entities import IngestionJob, MediaAsset, Source
+from app.models.entities import IngestionJob, MediaAsset, RightsDeclaration, Source
 from app.services import contributions
 from app.services.ingestion import pipeline
 from app.services.media import speech
@@ -343,6 +343,51 @@ def test_nothing_is_processed_without_permission(video_file):
     assert after["steps"] == [] and after["course"] is None and after["playback"] is None
     assert artisan.delete(f"{API}/contributions/{studio['id']}").status_code == 204
     assert artisan.get(f"{API}/contributions").json() == []
+
+
+def test_a_holder_can_allow_publication_once_the_draft_is_seen(video_file, admin, db):
+    artisan, _ = new_account(artisan=True)
+    studio = send(artisan, video_file, allow_publication=False)
+    run_jobs()
+    path = f"{API}/contributions/{studio['id']}"
+    draft = artisan.get(path).json()
+    assert draft["rights"]["allow_publication"] is False and draft["rights"]["is_yours"] is True
+    lines = [{"start": s["start"], "end": s["end"], "text": s["text"]} for s in draft["transcript"]["segments"]]
+    assert artisan.put(f"{path}/transcript", json={"segments": lines, "verified": True}).status_code == 200
+    assert artisan.post(f"{path}/submit").json()["detail"]["problems"] == ["publication_not_allowed"]
+    # an administrator can open the recording, and cannot consent in its holder's place
+    assert admin.get(path).json()["rights"]["is_yours"] is False
+    assert admin.post(f"{path}/allow", json={"what": "publication"}).status_code == 403
+    assert artisan.post(f"{path}/allow", json={"what": "training"}).status_code == 422
+    allowed = artisan.post(f"{path}/allow", json={"what": "publication"})
+    assert allowed.status_code == 200 and allowed.json()["rights"]["allow_publication"] is True
+    # asking twice writes nothing more
+    assert artisan.post(f"{path}/allow", json={"what": "publication"}).status_code == 200
+    # the first statement is kept beside the new one, closed at the moment the new one begins
+    statements = db.scalars(
+        select(RightsDeclaration)
+        .where(RightsDeclaration.source_id == studio["id"])
+        .order_by(RightsDeclaration.declared_at)
+    ).all()
+    assert [(s.allow_publication, s.withdrawn_at is None) for s in statements] == [(False, False), (True, True)]
+    assert statements[0].withdrawn_at == statements[1].declared_at
+    assert artisan.post(f"{path}/submit").status_code == 200
+
+
+def test_a_recording_that_was_only_kept_is_prepared_once_its_holder_allows_it(video_file):
+    artisan, _ = new_account(artisan=True)
+    studio = send(artisan, video_file, allow_processing=False, allow_publication=False)
+    path = f"{API}/contributions/{studio['id']}"
+    assert studio["job"] is None and run_jobs() == 0
+    allowed = artisan.post(f"{path}/allow", json={"what": "processing"}).json()
+    assert allowed["rights"]["allow_processing"] is True and allowed["rights_status"] == "AUTHORIZED_PROCESSING"
+    assert allowed["job"]["status"] == "queued"
+    run_jobs()
+    after = artisan.get(path).json()
+    assert after["job"]["status"] == "completed" and after["course"]["status"] == "draft" and after["steps"]
+    # what was taken back stays taken back: nothing is allowed again on it
+    assert artisan.post(f"{path}/withdraw").status_code == 200
+    assert artisan.post(f"{path}/allow", json={"what": "publication"}).status_code == 409
 
 
 def test_a_statement_of_rights_is_required(video_file):
