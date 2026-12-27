@@ -405,6 +405,14 @@ a.cut:focus-visible::after {
   font-weight: inherit;
 }
 
+/* The name of a thing, in a list or a table, that opens it. The line comes when it is pointed at. */
+.link-name {
+  text-underline-offset: 4px;
+}
+.link-name:hover {
+  text-decoration: underline;
+}
+
 /* A small label that names what follows. Set like a sentence: it is read, not decoded. */
 .eyebrow {
   font-family: var(--font-sans);

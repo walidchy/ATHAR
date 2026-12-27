@@ -30,7 +30,7 @@ export function SourceList({ sources, dense = false }: { sources: (SourceCard | 
             <div className="min-w-0 flex-1">
               <p className="font-semibold [overflow-wrap:anywhere]">
                 {href ? (
-                  <a href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-4 hover:decoration-env">
+                  <a href={href} target="_blank" rel="noopener noreferrer" className="link-name">
                     <bdi>{source.title}</bdi>
                     <ExternalLink size={13} aria-hidden="true" className="ms-1.5 inline align-baseline" />
                     <span className="sr-only"> ({t("state.newTab")})</span>
