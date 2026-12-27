@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { Clock, Pencil, Trash2 } from "lucide-react";
 import { useToast } from "@/components/Providers";
 import { Spinner } from "@/components/ui";
@@ -44,6 +44,7 @@ export function LessonNotes({
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const box = useRef<HTMLTextAreaElement>(null);
   const field = useId();
 
   if (!user) {
@@ -62,7 +63,11 @@ export function LessonNotes({
   const add = async (event: FormEvent) => {
     event.preventDefault();
     const content = text.trim();
-    if (!content) return;
+    if (busy) return;
+    if (!content) {
+      box.current?.focus();
+      return;
+    }
     setBusy(true);
     try {
       const note = await api.post<Note>("/notes", {
@@ -123,6 +128,7 @@ export function LessonNotes({
           {t("learn.notes.label")}
         </label>
         <textarea
+          ref={box}
           id={field}
           className="field min-h-[6.5rem] resize-y"
           value={text}
@@ -146,7 +152,7 @@ export function LessonNotes({
             {t("learn.notes.stamp", { time: clock(stamp ?? moment) })}
           </label>
         )}
-        <button className="btn btn-env btn-sm mt-3" disabled={busy || !text.trim()}>
+        <button className="btn btn-env btn-sm mt-3" aria-disabled={busy}>
           {t("learn.notes.add")}
         </button>
       </form>
@@ -156,16 +162,16 @@ export function LessonNotes({
         {error && !notes && (
           <p className="text-sm">
             {t("state.failed")}{" "}
-            <button type="button" className="font-semibold underline underline-offset-4" onClick={() => void reload()}>
+            <button type="button" className="link" onClick={() => void reload()}>
               {t("action.retry")}
             </button>
           </p>
         )}
         {notes && notes.length === 0 && <p className="text-sm text-muted">{t("learn.notes.empty")}</p>}
         {notes && notes.length > 0 && (
-          <ul className="space-y-3">
+          <ul className="divide-y divide-line border-y border-line">
             {notes.map((note) => (
-              <li key={note.id} className="border border-line p-3">
+              <li key={note.id} className="py-3.5">
                 {editing?.id === note.id ? (
                   <div>
                     <label className="sr-only" htmlFor={`${field}-${note.id}`}>
@@ -203,7 +209,7 @@ export function LessonNotes({
                         (onSeek ? (
                           <button
                             type="button"
-                            className="inline-flex items-center gap-1 font-semibold text-envtext underline-offset-4 hover:underline"
+                            className="link gap-1 text-envtext"
                             onClick={() => onSeek(note.at_seconds!)}
                           >
                             <Clock size={13} aria-hidden="true" />
@@ -219,19 +225,10 @@ export function LessonNotes({
                       {removing === note.id ? (
                         <span className="ms-auto flex items-center gap-2 text-sm text-fg">
                           {t("learn.notes.confirm")}
-                          <button
-                            type="button"
-                            className="font-semibold underline underline-offset-4"
-                            disabled={busy}
-                            onClick={() => void remove(note.id)}
-                          >
+                          <button type="button" className="link" disabled={busy} onClick={() => void remove(note.id)}>
                             {t("action.yes")}
                           </button>
-                          <button
-                            type="button"
-                            className="font-semibold underline underline-offset-4"
-                            onClick={() => setRemoving(null)}
-                          >
+                          <button type="button" className="link" onClick={() => setRemoving(null)}>
                             {t("action.no")}
                           </button>
                         </span>

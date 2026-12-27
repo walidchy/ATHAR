@@ -198,6 +198,14 @@ p {
   text-wrap: pretty;
 }
 
+/* What someone said stands between the marks of the language it was said in. */
+q:lang(fr) {
+  quotes: "«\202f" "\202f»" "“" "”";
+}
+q:lang(ar) {
+  quotes: "«" "»";
+}
+
 ::selection {
   background: var(--env-accent);
   color: var(--color-ivory);

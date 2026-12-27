@@ -283,7 +283,6 @@ export const learn = {
       "سألت كثيراً هذه الساعة. حاول لاحقاً.",
     ),
     you: m("You", "Vous", "أنت"),
-    practice: m("A question for you", "Une question pour vous", "سؤال لك"),
     check: m("Check my answer", "Vérifier ma réponse", "تحقق من إجابتي"),
     practiceNote: m(
       "Practice only: nothing is recorded.",
@@ -292,12 +291,6 @@ export const learn = {
     ),
     backToBench: m("Back to the bench", "Retour à l'établi", "العودة إلى الطاولة"),
     fresh: m("Start a new conversation", "Commencer une nouvelle conversation", "ابدأ محادثة جديدة"),
-    asked: m("asked for a question", "a demandé une question", "طلب سؤالاً"),
-    askedMistake: m(
-      "asked to go over the last mistake",
-      "a demandé à revoir la dernière erreur",
-      "طلب مراجعة الخطأ الأخير",
-    ),
   },
   notes: {
     intro: m(

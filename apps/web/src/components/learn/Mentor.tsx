@@ -2,17 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import {
-  ArrowRight,
-  CircleHelp,
-  Hammer,
-  Quote,
-  RotateCcw,
-  Send,
-  ThumbsDown,
-  ThumbsUp,
-  TriangleAlert,
-} from "lucide-react";
+import { CircleHelp, Hammer, Quote, RotateCcw, ThumbsDown, ThumbsUp, TriangleAlert } from "lucide-react";
 import { AskSources } from "@/components/AskSources";
 import { Marking, QuestionField } from "@/components/learn/QuestionField";
 import { QuickCheck } from "@/components/learn/QuickCheck";
@@ -124,16 +114,16 @@ function Passages({
   const { t } = useT();
   const kind = { lesson: t("ask.kindLesson"), transcript: t("ask.kindTranscript"), craft: t("ask.kindCraft") };
   return (
-    <div className="mt-3">
-      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted">{title}</p>
-      <ol className="mt-2 space-y-2">
+    <div className="mt-4">
+      <p className="text-sm font-semibold">{title}</p>
+      <ol className="mt-1.5 divide-y divide-line border-y border-line">
         {list.map((source) => {
           const same = source.href?.split("?")[0] === here;
           return (
             <li
               key={source.n}
               id={`${message.id}-s${source.n}`}
-              className="flex scroll-mt-24 gap-2.5 border border-line p-2.5 text-sm target:border-fg"
+              className="flex scroll-mt-24 gap-2.5 py-3 text-sm target:bg-[color-mix(in_srgb,var(--env-accent2)_14%,transparent)]"
             >
               <span
                 className="grid h-5 min-w-5 shrink-0 place-items-center border border-line text-[0.72rem] font-semibold"
@@ -142,23 +132,23 @@ function Passages({
                 {source.n}
               </span>
               <div className="min-w-0">
-                <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-muted">
-                  {kind[source.kind]}
-                  {source.context ? ` · ${source.context}` : ""}
-                  {source.start_seconds != null ? ` · ${clock(source.start_seconds)}` : ""}
+                <p className="flex flex-wrap gap-x-3 text-muted">
+                  <span>{kind[source.kind]}</span>
+                  {source.context && <bdi>{source.context}</bdi>}
+                  {source.start_seconds != null && <span className="tabular-nums">{clock(source.start_seconds)}</span>}
                 </p>
                 <p className="font-semibold">
                   <bdi>{source.title}</bdi>
                 </p>
                 {source.quote && (
-                  <blockquote className="mt-0.5 text-muted" dir="auto">
-                    “{source.quote.length > 240 ? `${source.quote.slice(0, 240)}…` : source.quote}”
-                  </blockquote>
+                  <p className="mt-0.5" dir="auto">
+                    <q>{source.quote.length > 240 ? `${source.quote.slice(0, 240)}…` : source.quote}</q>
+                  </p>
                 )}
                 {same && source.start_seconds != null && onSeek ? (
                   <button
                     type="button"
-                    className="mt-1 inline-flex min-h-6 items-center font-semibold text-envtext underline-offset-4 hover:underline"
+                    className="link mt-1 text-envtext"
                     onClick={() => onSeek(source.start_seconds!)}
                   >
                     {t("learn.video.jump", { time: clock(source.start_seconds) })}
@@ -166,12 +156,8 @@ function Passages({
                 ) : same ? (
                   <p className="mt-1 text-xs text-muted">{t("learn.mentor.thisLesson")}</p>
                 ) : source.href ? (
-                  <Link
-                    href={source.href}
-                    className="mt-1 inline-flex items-center gap-1 font-semibold text-envtext underline-offset-4 hover:underline"
-                  >
+                  <Link href={source.href} className="link mt-1 text-envtext">
                     {t("ask.openPassage")}
-                    <ArrowRight size={13} aria-hidden="true" className="rtl:rotate-180" />
                   </Link>
                 ) : null}
               </div>
@@ -190,7 +176,15 @@ function Practice({ question, labelledBy }: { question: Question; labelledBy: st
   const [answer, setAnswer] = useState<Answer>(() => blank(question));
   const [mark, setMark] = useState<Marked | null>(null);
   const [busy, setBusy] = useState(false);
+  const [missing, setMissing] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   const check = async () => {
+    if (busy) return;
+    if (!ready(question, answer)) {
+      setMissing(true);
+      box.current?.querySelector<HTMLElement>("input, select")?.focus();
+      return;
+    }
     setBusy(true);
     try {
       setMark(await api.post<Marked>(`/quizzes/questions/${question.id}/check`, { answer }));
@@ -201,10 +195,7 @@ function Practice({ question, labelledBy }: { question: Question; labelledBy: st
     }
   };
   return (
-    <div className="mt-3 border border-line p-3">
-      <p className="mb-3 text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted">
-        {t("learn.mentor.practice")}
-      </p>
+    <div ref={box} className="mt-3">
       <QuestionField
         question={question}
         labelledBy={labelledBy}
@@ -212,20 +203,17 @@ function Practice({ question, labelledBy }: { question: Question; labelledBy: st
         onChange={(value) => {
           setAnswer(value);
           setMark(null);
+          setMissing(false);
         }}
         disabled={busy}
       />
-      <button
-        type="button"
-        className="btn btn-env btn-sm mt-3"
-        disabled={busy || !ready(question, answer)}
-        onClick={check}
-      >
+      <button type="button" className="btn btn-env btn-sm mt-3" aria-disabled={busy} onClick={() => void check()}>
         {t("learn.mentor.check")}
       </button>
       <div aria-live="polite">
+        {missing && <p className="mt-2 text-sm font-semibold text-warn">{t("learn.quiz.incomplete", { n: 1 })}</p>}
         {mark && (
-          <div className="mt-3 border-t border-line pt-3">
+          <div className="mt-4">
             <Marking mark={mark} ordered={question.type === "order"} />
           </div>
         )}
@@ -284,6 +272,7 @@ export function Mentor({
   const [problem, setProblem] = useState<Trouble | "">("");
   const [opening, setOpening] = useState(false);
   const log = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
   const follow = useRef(false);
   const field = useId();
   const signedIn = Boolean(user);
@@ -352,11 +341,11 @@ export function Mentor({
   useEffect(() => {
     if (!follow.current) return;
     follow.current = false;
-    const box = log.current;
-    if (!box) return;
-    box.scrollTo({ top: 0 });
+    const said = log.current;
+    if (!said) return;
+    said.scrollTo({ top: 0 });
     // beside the lesson the panel can still reach below the window: the page comes up just enough to show all of it
-    if (getComputedStyle(box).overflowY !== "visible") box.closest("aside")?.scrollIntoView({ block: "nearest" });
+    if (getComputedStyle(said).overflowY !== "visible") said.closest("aside")?.scrollIntoView({ block: "nearest" });
   }, [turns, busy]);
 
   if (!user) {
@@ -432,7 +421,13 @@ export function Mentor({
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!busy && !opening && text.trim().length >= 3) void ask(way, text.trim());
+    if (busy || opening) return;
+    if (text.trim().length < 3) {
+      setProblem("learn.mentor.tooShort");
+      box.current?.focus();
+      return;
+    }
+    void ask(way, text.trim());
   };
   const enter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) submit(event);
@@ -455,9 +450,9 @@ export function Mentor({
     const question = turn.payload.question;
     const leans = turn.grounding === "grounded" || turn.grounding === "related";
     return (
-      <div key={turn.id} data-answer className="panel p-3.5 text-[0.95rem]">
+      <div key={turn.id} data-answer className="text-ui">
         {Sign && (
-          <p className="mb-2 flex items-center gap-1.5 text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-muted">
+          <p className="mb-1.5 flex items-center gap-1.5 text-sm text-muted">
             <Sign size={14} aria-hidden="true" className="shrink-0" />
             {t(`learn.mentor.grounding.${turn.grounding as keyof typeof SIGN}`)}
           </p>
@@ -506,7 +501,7 @@ export function Mentor({
           </Link>
         )}
         {leans && (
-          <p className="mt-3 border-t border-line pt-2.5 text-xs text-muted">
+          <p className="mt-3 text-xs text-muted">
             {turn.engine === "quotes" || !turn.engine
               ? t("learn.mentor.quotes")
               : t("learn.mentor.model", { name: turn.engine })}
@@ -547,7 +542,30 @@ export function Mentor({
     <div className="flex min-h-0 flex-1 flex-col">
       {/* the place to ask comes first: it is in sight wherever the page stands, and the answer appears right under it */}
       <form onSubmit={submit} className="shrink-0">
-        <fieldset>
+        <label className="sr-only" htmlFor={field}>
+          {placeholder ?? t("learn.mentor.placeholder")}
+        </label>
+        <textarea
+          ref={box}
+          id={field}
+          className="field"
+          style={{ resize: "none", minHeight: "4.75rem" }}
+          rows={2}
+          maxLength={QUESTION_MAX}
+          value={text}
+          placeholder={placeholder ?? t("learn.mentor.placeholder")}
+          aria-invalid={problem === "learn.mentor.tooShort" || undefined}
+          aria-describedby={`${field}-problem`}
+          onChange={(e) => {
+            setText(e.target.value);
+            setProblem("");
+          }}
+          onKeyDown={enter}
+        />
+        <p id={`${field}-problem`} role="alert" className={cx("mt-1.5 text-sm text-warn", !problem && "hidden")}>
+          {problem && t(problem)}
+        </p>
+        <fieldset className="mt-2">
           <legend className="sr-only">{t("learn.mentor.mode")}</legend>
           <div className="flex flex-wrap gap-1.5">
             {WAYS.map((name) => (
@@ -563,52 +581,28 @@ export function Mentor({
             ))}
           </div>
         </fieldset>
-        <label className="sr-only" htmlFor={field}>
-          {placeholder ?? t("learn.mentor.placeholder")}
-        </label>
-        <div className="mt-2.5 flex items-end gap-2">
-          <textarea
-            id={field}
-            className="field flex-1"
-            style={{ resize: "none", minHeight: "3.6rem" }}
-            rows={2}
-            maxLength={QUESTION_MAX}
-            value={text}
-            placeholder={placeholder ?? t("learn.mentor.placeholder")}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={enter}
-          />
-          <button className="btn btn-env btn-sm shrink-0" disabled={busy || opening || text.trim().length < 3}>
-            <Send size={15} aria-hidden="true" className="rtl:-scale-x-100" />
+        <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm">
+          <button className="btn btn-env btn-sm" aria-disabled={busy || opening}>
             {t("learn.mentor.send")}
           </button>
-        </div>
-        <p className="mt-1.5 min-h-[1.2em] text-sm" role="alert">
-          {problem && t(problem)}
-        </p>
-        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
           <button
             type="button"
-            className="font-semibold text-envtext underline-offset-4 hover:underline disabled:opacity-50"
-            disabled={busy || opening}
-            onClick={() => void ask("quiz", "")}
+            className="link text-envtext"
+            aria-disabled={busy || opening}
+            onClick={() => !busy && !opening && void ask("quiz", "")}
           >
             {t("learn.mentor.quizMe")}
           </button>
           <button
             type="button"
-            className="font-semibold text-envtext underline-offset-4 hover:underline disabled:opacity-50"
-            disabled={busy || opening}
-            onClick={() => void ask("mistake", "")}
+            className="link text-envtext"
+            aria-disabled={busy || opening}
+            onClick={() => !busy && !opening && void ask("mistake", "")}
           >
             {t("learn.mentor.mistake")}
           </button>
           {turns.length > 0 && (
-            <button
-              type="button"
-              className="ms-auto inline-flex items-center gap-1 text-muted underline-offset-4 hover:text-fg hover:underline"
-              onClick={putAway}
-            >
+            <button type="button" className="link link-quiet gap-1.5 text-muted hover:text-fg" onClick={putAway}>
               <RotateCcw size={13} aria-hidden="true" />
               {t("learn.mentor.fresh")}
             </button>
@@ -619,7 +613,7 @@ export function Mentor({
       <div
         ref={log}
         className={cx(
-          "mt-3 min-h-0 flex-1 space-y-5 border-t border-line pt-4 transition-opacity duration-150 lg:overflow-y-auto lg:pe-1",
+          "mt-4 min-h-0 flex-1 space-y-7 border-t border-line pt-4 transition-opacity lg:overflow-y-auto lg:pe-1",
           opening && "opacity-50",
         )}
         role="log"
@@ -631,20 +625,11 @@ export function Mentor({
         {exchanges(turns).map((exchange, i) => (
           <div key={exchange.id} className="space-y-3">
             {exchange.asked && (
-              <div className="border-s-2 border-env ps-3">
-                <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-muted">
-                  {t("learn.mentor.you")}
-                </p>
-                {exchange.asked.content ? (
-                  <p className="[overflow-wrap:anywhere]" dir="auto">
-                    {exchange.asked.content}
-                  </p>
-                ) : (
-                  <p className="text-sm italic text-muted">
-                    {t(exchange.asked.mode === "mistake" ? "learn.mentor.askedMistake" : "learn.mentor.asked")}
-                  </p>
-                )}
-              </div>
+              <p className="display text-lg [overflow-wrap:anywhere]" dir="auto">
+                <span className="sr-only">{t("learn.mentor.you")}: </span>
+                {exchange.asked.content ||
+                  t(exchange.asked.mode === "mistake" ? "learn.mentor.mistake" : "learn.mentor.quizMe")}
+              </p>
             )}
             {i === 0 && busy && <Spinner label={t("learn.mentor.thinking")} />}
             {exchange.answers.map(answered)}
