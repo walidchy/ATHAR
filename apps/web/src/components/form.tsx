@@ -175,6 +175,17 @@ export function handOver(heir: string, held = document.activeElement, frames = 3
   });
 }
 
+/** What stands where a form was once it is sent. It takes the keyboard, so it is read out and Tab goes on from there. */
+export function Outcome({ className, children }: { className?: string; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => box.current?.focus(), []);
+  return (
+    <div ref={box} tabIndex={-1} className={cx("outline-none", className)}>
+      {children}
+    </div>
+  );
+}
+
 /**
  * A question asked in place of the button that raised it, before something is undone or sent.
  * `ask` takes the id of that button: when the question closes without an answer the keyboard

@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Button } from "@/components/Button";
-import { Choice, Field, Problem, useTrouble } from "@/components/form";
+import { Choice, Field, focusSoon, Outcome, Problem, useTrouble } from "@/components/form";
 import { LevelStar } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
@@ -25,7 +25,6 @@ export function NominateForm() {
   const [received, setReceived] = useState<string | null>(null);
   /** an address the server would not take: only it can tell a public page from a private one */
   const [refused, setRefused] = useState<string | null>(null);
-  const done = useRef<HTMLDivElement>(null);
   const set = <K extends keyof NominationDraft>(key: K, value: NominationDraft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
 
@@ -59,8 +58,6 @@ export function NominateForm() {
       });
       setReceived(draft.name.trim());
       setDraft(BLANK);
-      // the form is gone: the answer takes the focus, so it is read out and the keyboard stays where the eye is
-      requestAnimationFrame(() => done.current?.focus());
     } catch (error) {
       if (error instanceof ApiError && error.status === 422 && typeof error.detail === "string" && draft.evidence_url) {
         setRefused(draft.evidence_url.trim());
@@ -73,13 +70,20 @@ export function NominateForm() {
 
   if (received !== null)
     return (
-      <div ref={done} tabIndex={-1} role="status" className="panel mt-6 flex gap-4 p-6 outline-none">
+      <Outcome className="panel mt-6 flex gap-4 p-6">
         <LevelStar level="named" size={40} className="mt-1" />
         <div>
           <h2 className="text-2xl">{t("record.name.done", { name: received })}</h2>
           <p className="mt-2 text-muted">{t("record.name.doneBody")}</p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <button type="button" className="btn btn-env" onClick={() => setReceived(null)}>
+            <button
+              type="button"
+              className="btn btn-env"
+              onClick={() => {
+                setReceived(null);
+                focusSoon(FIELD.name);
+              }}
+            >
               {t("record.name.again")}
             </button>
             <Link href="/crafts" className="btn btn-ghost">
@@ -87,7 +91,7 @@ export function NominateForm() {
             </Link>
           </div>
         </div>
-      </div>
+      </Outcome>
     );
 
   return (

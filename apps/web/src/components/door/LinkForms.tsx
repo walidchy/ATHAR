@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CircleCheck } from "lucide-react";
 import { Button } from "@/components/Button";
 import { Notice, Spinner } from "@/components/ui";
-import { Field, Problem } from "@/components/form";
+import { Field, Outcome, Problem } from "@/components/form";
 import { useT } from "@/i18n/client";
 import { writeAddress } from "@/lib/address";
 import { api, ApiError } from "@/lib/api";
@@ -70,12 +70,12 @@ export function ForgotForm({ mail }: { mail: boolean }) {
 
   if (sent) {
     return (
-      <div className="space-y-6">
+      <Outcome className="space-y-6">
         <Notice tone={mail ? "ok" : "info"}>{t(mail ? "auth.forgot.sent" : "auth.forgot.sentNoMail")}</Notice>
         <Link href="/login" className="link">
           {t("auth.forgot.back")}
         </Link>
-      </div>
+      </Outcome>
     );
   }
   return (
@@ -162,12 +162,12 @@ function NewPassword({ token }: { token: string }) {
 
   if (done) {
     return (
-      <div className="space-y-6">
+      <Outcome className="space-y-6">
         <Notice tone="ok">{t("auth.reset.done")}</Notice>
         <Link href="/login" className="btn">
           {t("nav.signIn")}
         </Link>
-      </div>
+      </Outcome>
     );
   }
   return (
@@ -240,7 +240,7 @@ export function VerifyEmail({ mail }: { mail: boolean }) {
   if (state === "done" || user?.email_verified) {
     return (
       <div className="space-y-6">
-        <p className="flex items-center gap-3 text-lg font-semibold">
+        <p role="status" className="flex items-center gap-3 text-lg font-semibold">
           <CircleCheck size={26} aria-hidden="true" className="shrink-0 text-ok" />
           {t(state === "done" ? "auth.verify.done" : "auth.verify.already")}
         </p>
@@ -258,7 +258,11 @@ export function VerifyEmail({ mail }: { mail: boolean }) {
         <Notice>{t("auth.verify.noToken")}</Notice>
       )}
       {resent && (
-        <Notice tone={mail ? "ok" : "info"}>{t(mail ? "auth.verify.sentAgain" : "auth.verify.sentAgainNoMail")}</Notice>
+        <Outcome>
+          <Notice tone={mail ? "ok" : "info"}>
+            {t(mail ? "auth.verify.sentAgain" : "auth.verify.sentAgainNoMail")}
+          </Notice>
+        </Outcome>
       )}
       {state !== "failed" && error && <Problem id="verify-problem">{error}</Problem>}
       {user ? (
