@@ -126,10 +126,10 @@ export default async function DashboardPage() {
         </div>
 
         <nav aria-label={t("space.board.sections")} className="mt-12">
-          <ul className="flex flex-wrap gap-x-7 gap-y-1 text-[0.95rem] font-medium">
+          <ul className="flex flex-wrap gap-x-7 gap-y-1 text-ui font-medium">
             {parts.map((part) => (
               <li key={part.id}>
-                <a href={`#${part.id}`} className="inline-block py-2 underline-offset-4 hover:underline">
+                <a href={`#${part.id}`} className="link-name inline-block py-2">
                   {part.label}
                 </a>
               </li>
@@ -228,10 +228,7 @@ export default async function DashboardPage() {
                     <div key={group.craft}>
                       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                         <h3 className="text-lg">{group.name}</h3>
-                        <Link
-                          href={`/crafts/${group.craft}`}
-                          className="text-sm font-medium underline underline-offset-4"
-                        >
+                        <Link href={`/crafts/${group.craft}`} className="link text-sm">
                           {t("space.skills.craft")}
                         </Link>
                       </div>
@@ -257,13 +254,11 @@ export default async function DashboardPage() {
                               </p>
                               {/* where people slip is said for a skill the learner has tried and not yet shown: that is when it helps */}
                               {skill.state === "growing" && skill.mistakes.length > 0 && (
-                                <details className="mt-1 text-sm">
-                                  <summary className="w-fit cursor-pointer text-muted underline-offset-4 hover:underline">
-                                    {t("space.skills.mistakes")}
-                                  </summary>
+                                <details className="fold mt-1.5 text-sm">
+                                  <summary>{t("space.skills.mistakes")}</summary>
                                   <ul className="mt-2 space-y-2" {...said(skill.language)}>
                                     {skill.mistakes.map((mistake) => (
-                                      <li key={mistake.text} className="border-s-2 border-line ps-3">
+                                      <li key={mistake.text}>
                                         <p>{mistake.text}</p>
                                         <p className="text-muted">
                                           <span
@@ -357,10 +352,10 @@ export default async function DashboardPage() {
                       <p className="max-w-[70ch] whitespace-pre-line" dir="auto">
                         {note.content}
                       </p>
-                      <p className="mt-1.5 flex flex-wrap gap-x-4 text-sm text-muted">
+                      <p className="mt-1.5 flex flex-wrap items-baseline gap-x-4 text-sm text-muted">
                         <Link
                           href={note.at_seconds !== null ? `${note.href}?t=${Math.floor(note.at_seconds)}` : note.href}
-                          className="font-medium text-fg underline underline-offset-4"
+                          className="link link-quiet"
                         >
                           <bdi>{note.lesson_title}</bdi>
                         </Link>

@@ -16,13 +16,13 @@ export function Part({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="grid scroll-mt-24 gap-x-12 gap-y-5 border-t border-line py-10 lg:grid-cols-[15rem_minmax(0,1fr)]"
+      className="grid scroll-mt-24 gap-x-12 gap-y-7 border-t border-line py-10 lg:grid-cols-[15rem_minmax(0,1fr)]"
     >
       <div>
-        <h2 id={`${id}-title`} className="text-[1.5rem]">
+        <h2 id={`${id}-title`} className="text-2xl">
           {title}
         </h2>
-        {note && <div className="mt-3 text-[0.95rem] text-muted">{note}</div>}
+        {note && <div className="mt-3 text-ui text-muted">{note}</div>}
       </div>
       <div className="min-w-0">{children}</div>
     </section>

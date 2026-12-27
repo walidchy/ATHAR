@@ -15,7 +15,7 @@ import {
 import { BookOpen, Check, Hammer, Pencil } from "lucide-react";
 import { StarMark } from "@/components/space/StarMark";
 import { useT } from "@/i18n/client";
-import { cx, formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { runs, type WallPiece } from "@/lib/space";
 import { ownWall, stepSeat } from "@/lib/wall/own";
 import { PITCH } from "@/lib/wall/pattern";
@@ -363,21 +363,14 @@ export function OwnWall({ pieces, crafts }: { pieces: WallPiece[]; crafts: Recor
         </li>
       </ul>
 
-      <details className="mt-4 border-t border-line pt-3">
-        <summary className="w-fit cursor-pointer text-sm font-semibold underline-offset-4 hover:underline">
-          {t("space.wall.asList")}
-        </summary>
+      <details className="fold mt-4 border-t border-line pt-3 text-sm">
+        <summary>{t("space.wall.asList")}</summary>
         <div className="mt-5 grid gap-x-10 gap-y-8 md:grid-cols-2">
           {crews.map((run) => {
             const colours = (run.craft && crafts[run.craft]) || HOUSE;
             return (
               <section key={run.craft ?? "other"}>
                 <h2 className="flex flex-wrap items-baseline gap-x-2 text-base font-semibold">
-                  <span
-                    className="inline-block h-3 w-3 shrink-0 self-center"
-                    style={{ background: colours.accent }}
-                    aria-hidden="true"
-                  />
                   {colours.name || t("space.wall.otherCraft")}
                   <span className="text-sm font-normal tabular-nums text-muted">
                     {t("space.wall.of", { done: run.done, total: run.pieces.length })}
@@ -386,16 +379,14 @@ export function OwnWall({ pieces, crafts }: { pieces: WallPiece[]; crafts: Recor
                 <ul className="mt-2 divide-y divide-line border-y border-line">
                   {run.pieces.map((piece) => (
                     <li key={piece.href} className="flex items-start gap-3 py-2">
-                      <span
-                        className={cx(
-                          "mt-0.5 grid h-6 w-6 shrink-0 place-items-center",
-                          piece.done ? "bg-fg text-bg" : "border border-dashed border-muted text-muted",
-                        )}
-                      >
-                        {piece.done ? <Check size={13} aria-hidden="true" /> : <Pencil size={11} aria-hidden="true" />}
-                      </span>
+                      <StarMark
+                        state={piece.done ? "laid" : "pencil"}
+                        accent={colours.accent}
+                        accent2={colours.accent2}
+                        size={24}
+                      />
                       <span className="min-w-0 flex-1">
-                        <Link href={piece.href} className="font-medium underline-offset-4 hover:underline">
+                        <Link href={piece.href} className="link-name font-medium">
                           <bdi {...said(piece.language)}>{piece.title}</bdi>
                         </Link>
                         <span className="flex flex-wrap gap-x-3 text-xs text-muted">
