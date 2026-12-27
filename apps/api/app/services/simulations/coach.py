@@ -140,11 +140,10 @@ def _woodworking(c: dict[str, Any], d: dict[str, Any], verdict: dict[str, Any], 
     if cid == "parts":
         return [_say("woodworking.parts.missing", lang, **d)]
     if cid == "clean":
-        known = _texts()["messages"]
+        # the latest ones: the bench itself explains the move just refused, and the learner is past the first
         return [
             _say(f"woodworking.fault.{f['code']}", lang, move=f["move"] + 1) | {"move": f["move"]}
-            for f in verdict.get("report", {}).get("faults", [])[:6]
-            if f"woodworking.fault.{f['code']}" in known
+            for f in verdict.get("report", {}).get("faults", [])[-6:]
         ]
     return []
 

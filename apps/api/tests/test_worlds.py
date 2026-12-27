@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 
 import pytest
 
 from app.core.config import content_root
+from app.services.simulations import woodworking
 from tests.conftest import API, new_account
 from tests.test_workshops import CASES, GOLDEN, state_of
 
@@ -230,6 +232,23 @@ def test_the_coach_says_only_what_the_engine_saw(visitor, shop, case):
     else:
         assert said["learn"] == "", "the lesson of a piece is given when it is earned"
         assert said["findings"], "a piece that fails always gets a reason"
+
+
+def test_the_coach_explains_the_last_refused_move_however_many_came_before(visitor):
+    wrong_way = {"op": "place", "part": "leg", "slot": "leg-fr", "turn": 2, "bench": "A"}
+    said = visitor.post(
+        f"{API}/workshops/woodworking/coach", json={"challenge_id": "stool", "state": {"ops": [wrong_way] * 9}}
+    ).json()
+    refused = [f["move"] for f in said["verdict"]["report"]["faults"]]
+    explained = [f["move"] for f in said["findings"] if f["criterion"] == "clean"]
+    assert len(refused) > 6 and explained == refused[-6:]
+
+
+def test_every_way_a_move_can_be_refused_has_words():
+    source = Path(woodworking.__file__).read_text(encoding="utf-8")
+    codes = set(re.findall(r'"code": "(\w+)"', source))
+    assert "crossed_tenons" in codes
+    assert not {f"woodworking.fault.{code}" for code in codes} - set(COACHING["messages"])
 
 
 def test_the_coach_explains_a_refused_move_and_points_to_the_lesson(visitor):

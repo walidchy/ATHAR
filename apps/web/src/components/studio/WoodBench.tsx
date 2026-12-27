@@ -794,7 +794,7 @@ function StoolBench({ shop, state, set, ask }: Props) {
             <Sign tone="warn" className="notice-sign" />
             <div className="min-w-0">
               <p className="font-semibold text-warn">{t("studio.wood.refused")}</p>
-              <p className="mt-0.5">{said?.text ?? fault.code}</p>
+              {said && <p className="mt-0.5">{said.text}</p>}
               {said?.fix && (
                 <p className="mt-1 text-muted">
                   <span className="font-semibold text-fg">{t("studio.how")}:</span> {said.fix}
