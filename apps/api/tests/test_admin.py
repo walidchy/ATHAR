@@ -207,6 +207,42 @@ def test_taking_rights_away_takes_the_lesson_down(admin, reviewer, visitor, vide
     assert log["details"] == {"before": "AUTHORIZED_PROCESSING", "after": "RESTRICTED"}
 
 
+def test_a_recording_held_for_review_is_not_shown_and_its_lesson_stays_without_it(admin, reviewer, visitor, video_file):
+    artisan, _ = new_account(artisan=True)
+    studio = send(artisan, video_file, craft_slug="rabat-carpet")
+    run_jobs()
+    studio = verify_and_submit(artisan, artisan.get(f"{API}/contributions/{studio['id']}").json())
+    approve(reviewer, studio["id"])
+    slug = studio["course"]["slug"]
+    lesson = visitor.get(f"{API}/courses/{slug}").json()["modules"][0]["lessons"][0]["slug"]
+    bench = f"bench-{studio['id'][:8]}"
+    learner, _ = new_account()
+    assert learner.post(f"{API}/courses/{slug}/enroll").status_code in (200, 201)
+
+    def shown() -> dict:
+        page = learner.get(f"{API}/courses/{slug}/lessons/{lesson}")
+        assert page.status_code == 200, "the lesson itself stays online"
+        return {
+            "film": page.json()["video"] is not None,
+            "cited": len(page.json()["citations"]),
+            "played": visitor.get(studio["playback"]["src"]).status_code,
+            "bench": visitor.get(f"{API}/workshops/{bench}").status_code,
+            "on its craft": [r["id"] for r in visitor.get(f"{API}/crafts/rabat-carpet").json()["recordings"]],
+        }
+
+    everything = {"film": True, "cited": 1, "played": 200, "bench": 200, "on its craft": [studio["id"]]}
+    assert shown() == everything
+
+    held = admin.patch(f"{API}/admin/sources/{studio['id']}", json={"rights_status": "REVIEW_REQUIRED"})
+    assert held.status_code == 200
+    assert shown() == {"film": False, "cited": 0, "played": 404, "bench": 404, "on its craft": []}
+
+    # shown only: nothing more is prepared from it, and what its holder published is shown again
+    assert admin.patch(f"{API}/admin/sources/{studio['id']}", json={"rights_status": "EMBED_ONLY"}).status_code == 200
+    assert shown() == everything
+    assert admin.patch(f"{API}/admin/sources/{studio['id']}", json={"rights_status": "RESTRICTED"}).status_code == 200
+
+
 def test_a_lesson_taken_offline_can_be_put_back_and_a_refused_one_cannot(admin, reviewer, visitor, video_file, db):
     course = db.scalar(select(Course).where(Course.slug == "reading-a-cloth"))
     version = course.published_version
