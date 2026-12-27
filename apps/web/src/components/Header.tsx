@@ -16,17 +16,9 @@ import { cx } from "@/lib/format";
 
 /**
  * A button that opens a menu, as the keyboard expects one: the arrows move through it,
- * Home and End jump, Escape closes it and gives the focus back to the button.
+ * Home and End jump, Escape closes it and gives the focus back to the button. Choosing an item closes it.
  */
-function Popover({
-  label,
-  button,
-  children,
-}: {
-  label: string;
-  button: ReactNode;
-  children: (close: (refocus?: boolean) => void) => ReactNode;
-}) {
+function Popover({ label, button, children }: { label: string; button: ReactNode; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -36,10 +28,6 @@ function Popover({
   const enter = useRef<"first" | "last">("first");
 
   const items = () => Array.from(menu.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? []);
-  const close = (refocus = true) => {
-    setOpen(false);
-    if (refocus) trigger.current?.focus();
-  };
 
   useEffect(() => {
     if (!open) return;
@@ -70,7 +58,8 @@ function Popover({
     else if (event.key === "End") go(all.length - 1);
     else if (event.key === "Escape") {
       event.preventDefault();
-      close();
+      setOpen(false);
+      trigger.current?.focus();
     } else if (event.key === "Tab") setOpen(false);
   };
 
@@ -93,8 +82,16 @@ function Popover({
         {button}
       </button>
       {open && (
-        <div ref={menu} id={id} role="menu" aria-label={label} className="menu end-0" onKeyDown={onMenuKey}>
-          {children(close)}
+        <div
+          ref={menu}
+          id={id}
+          role="menu"
+          aria-label={label}
+          className="menu end-0"
+          onKeyDown={onMenuKey}
+          onClick={(event) => (event.target as Element).closest('[role^="menuitem"]') && setOpen(false)}
+        >
+          {children}
         </div>
       )}
     </div>
@@ -140,12 +137,14 @@ export function Header() {
   const path = usePathname();
   const router = useRouter();
   const missing = useMissing();
-  const [drawer, setDrawer] = useState(false);
-  useEffect(() => setDrawer(false), [path]);
+  // the drawer belongs to the page it was opened on: whatever leads to another one leaves it behind
+  const [drawerOn, setDrawerOn] = useState<string | null>(null);
+  const drawer = drawerOn === path;
+  const shutDrawer = () => setDrawerOn(null);
   // the drawer belongs to narrow screens: a window widened past them leaves it behind
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 64rem)");
-    const shut = () => wide.matches && setDrawer(false);
+    const shut = () => wide.matches && setDrawerOn(null);
     wide.addEventListener("change", shut);
     return () => wide.removeEventListener("change", shut);
   }, []);
@@ -227,22 +226,20 @@ export function Header() {
               </>
             }
           >
-            {() =>
-              LOCALES.map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={code === locale}
-                  tabIndex={-1}
-                  lang={code}
-                  onClick={() => chooseLocale(code)}
-                  className="menu-item"
-                >
-                  {LOCALE_NAMES[code]}
-                </button>
-              ))
-            }
+            {LOCALES.map((code) => (
+              <button
+                key={code}
+                type="button"
+                role="menuitemradio"
+                aria-checked={code === locale}
+                tabIndex={-1}
+                lang={code}
+                onClick={() => chooseLocale(code)}
+                className="menu-item"
+              >
+                {LOCALE_NAMES[code]}
+              </button>
+            ))}
           </Popover>
           <button
             type="button"
@@ -266,27 +263,16 @@ export function Header() {
                   </>
                 }
               >
-                {(close) => (
-                  <>
-                    {mine.map((l) => (
-                      <Link
-                        key={l.href}
-                        role="menuitem"
-                        tabIndex={-1}
-                        href={l.href}
-                        onClick={() => close(false)}
-                        className="menu-item"
-                      >
-                        {l.label}
-                      </Link>
-                    ))}
-                    <div className="rule my-1" />
-                    <button type="button" role="menuitem" tabIndex={-1} onClick={leave} className="menu-item">
-                      <LogOut size={15} aria-hidden="true" />
-                      {t("nav.signOut")}
-                    </button>
-                  </>
-                )}
+                {mine.map((l) => (
+                  <Link key={l.href} role="menuitem" tabIndex={-1} href={l.href} className="menu-item">
+                    {l.label}
+                  </Link>
+                ))}
+                <div className="rule my-1" />
+                <button type="button" role="menuitem" tabIndex={-1} onClick={leave} className="menu-item">
+                  <LogOut size={15} aria-hidden="true" />
+                  {t("nav.signOut")}
+                </button>
               </Popover>
             </div>
           ) : (
@@ -305,23 +291,18 @@ export function Header() {
             aria-label={t("nav.menu")}
             aria-haspopup="dialog"
             aria-expanded={drawer}
-            onClick={() => setDrawer(true)}
+            onClick={() => setDrawerOn(path)}
           >
             <MenuIcon size={22} aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      <Drawer open={drawer} onClose={() => setDrawer(false)} label={t("nav.menu")}>
+      <Drawer open={drawer} onClose={shutDrawer} label={t("nav.menu")}>
         <div className="flex min-h-full flex-col p-5">
           <div className="flex items-center justify-between">
             <Logo compact />
-            <button
-              type="button"
-              className="tool tool-bare"
-              aria-label={t("nav.close")}
-              onClick={() => setDrawer(false)}
-            >
+            <button type="button" className="tool tool-bare" aria-label={t("nav.close")} onClick={shutDrawer}>
               <X size={22} aria-hidden="true" />
             </button>
           </div>
@@ -331,7 +312,7 @@ export function Header() {
                 key={l.href}
                 href={l.href}
                 aria-current={active(l.href) ? "page" : undefined}
-                onClick={() => setDrawer(false)}
+                onClick={shutDrawer}
                 className={cx("border-b border-line py-3 text-lg font-medium", active(l.href) && "text-envtext")}
               >
                 {l.label}
