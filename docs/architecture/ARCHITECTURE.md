@@ -1,107 +1,98 @@
-# ATHAR — Architecture Decision Document
+# Architecture
 
-## 1. System Architecture
-
-ATHAR uses a **Modular Monolith** optimized for maintainability, security, and modest CPU-only hardware (16 GB RAM, no GPU required).
+ATHAR is two programs and a folder of content: an API that holds the rules, a web app that shows them, and files that say what is taught. It is meant to run on an ordinary laptop with no other service, and to move to a server without being rewritten.
 
 ```mermaid
 flowchart LR
-  subgraph Client["Next.js Web App (EN / FR / AR RTL)"]
-    UI["Pages & Design System"]
-    CP["Course Player & Tutor"]
-    Z2D["Zellige Studio (2D SVG)"]
-    W3D["Woodworking Studio (3D R3F / 2D Fallback)"]
-    KG["Knowledge Graph Viewer"]
+  browser["Browser"]
+  subgraph web["apps/web, port 3010"]
+    pages["Pages, rendered on the server"]
+    benches["Benches: the engines again, in TypeScript"]
   end
-
-  subgraph API["FastAPI Modular Monolith (/api/v1)"]
-    Auth["Identity & RBAC"]
-    Sources["Source Registry & Rights Engine"]
-    Worker["Async Ingestion Worker"]
-    Intel["ATHAR Intelligence (RAG / Extraction / Course Gen)"]
-    Learn["Learning Paths, Assessments & Mastery"]
-    Sim["Deterministic Simulation Validator"]
-    Admin["Review Studio, Analytics & Audit"]
+  subgraph api["apps/api, port 8010"]
+    routes["Routes: who may do what"]
+    engines["Engines: zellige, loom, joinery, order of gestures"]
+    mentor["Search and mentor"]
+    worker["Worker: from a recording to a draft lesson"]
   end
+  content["content/: crafts, lessons, exercises, films"]
+  db[("SQLite or PostgreSQL")]
+  files[("Recordings and still pictures")]
+  outside["Optional: language model, embedding model, YouTube Data API, mail server"]
 
-  subgraph Data["Persistence & Storage"]
-    DB["PostgreSQL + pgvector (SQLite dev fallback)"]
-    Redis["Redis (optional cache/queue in prod)"]
-    Store["Local / Object Storage"]
-  end
-
-  Client -->|"HTTPS + HttpOnly Cookie"| API
-  API --> DB
-  API --> Store
-  Worker --> DB
-  Worker --> Intel
-  API -.-> Redis
+  browser -->|"every request, one origin"| web
+  web -->|"/api/v1 is passed on"| api
+  content -->|"read when the API starts"| api
+  api --> db
+  worker --> db
+  worker --> files
+  api -.-> outside
 ```
 
-## 2. Core Entity-Relationship Diagram
+The browser only ever talks to the web app, which passes `/api/v1` on to the API. The session cookie is therefore first-party, and nothing has to be opened across origins.
 
-```mermaid
-erDiagram
-  users ||--o{ user_roles : has
-  roles ||--o{ user_roles : grants
-  users ||--o{ sessions : owns
-  crafts ||--o{ skills : contains
-  crafts ||--o{ courses : organizes
-  skills ||--o{ knowledge_relationships : links
-  sources ||--o{ source_transcripts : provides
-  source_transcripts ||--o{ transcript_segments : splits_into
-  sources ||--o{ ingestion_jobs : processed_by
-  courses ||--o{ course_modules : contains
-  course_modules ||--o{ lessons : contains
-  lessons ||--o{ lesson_sources : cites
-  courses ||--o{ enrollments : tracks
-  users ||--o{ enrollments : joins
-  users ||--o{ lesson_progress : records
-  users ||--o{ learner_skills : develops
-  courses ||--o{ quizzes : assesses
-  quizzes ||--o{ questions : includes
-  users ||--o{ quiz_attempts : submits
-  courses ||--o{ knowledge_chunks : indexes
-  users ||--o{ tutor_conversations : starts
-  tutor_conversations ||--o{ tutor_messages : logs
-  simulations ||--o{ simulation_sessions : instantiates
-  users ||--o{ workshop_projects : saves
-  courses ||--o{ content_reviews : undergoes
-  users ||--o{ audit_logs : triggers
-```
+## The API
 
-## 3. Architecture Decision Records (ADRs)
+| Where | What it holds |
+|---|---|
+| `app/api/v1` | The routes, one file for each part of the product. They check who is asking, call a service, and return typed answers |
+| `app/services/content.py` | Loads `content/` into the database, entry by entry and by hash. What a reviewer edited in the application is not overwritten |
+| `app/services/simulations` | One engine for each bench, a common verdict that can be read line by line, and the coach that finds the reviewed sentence for each line |
+| `app/services/ingestion` | The road of a recording: seven stages, and the worker that runs them |
+| `app/services/media` | What a file really is, playback copies, changes of scene, speech to text |
+| `app/services/retrieval`, `ai`, `tutor.py` | What may be indexed, how it is searched, when an answer is allowed |
+| `app/services/publishing.py` | Drafts, checks, numbered versions |
+| `app/services/learning.py` | Progress, evidence and advice, all counted from stored results |
+| `app/services/worlds.py`, `graph.py` | A craft seen as a place to learn, and how its lessons, words and benches hold together |
+| `app/services/films.py`, `youtube.py` | Films published elsewhere: which are shown, and whether they are still there |
+| `app/models/entities.py` | Every table. The schema changes through Alembic (`apps/api/migrations`) and is brought up to date at start |
+| `app/core` | Settings, sessions, passwords, rate limits, mail, languages |
 
-### ADR-001: Modular Monolith over Microservices
-- **Decision**: Build all backend domains inside one well-structured FastAPI application with clear service modules.
-- **Rationale**: Eliminates distributed transaction overhead, reduces memory usage on local Windows hardware, and preserves clean boundaries for future extraction.
+The tables fall into six groups:
 
-### ADR-002: Relational Knowledge Graph over Neo4j
-- **Decision**: Store `knowledge_entities` and `knowledge_relationships` in PostgreSQL with indexed `(source_entity_id, relation_type, target_entity_id)`.
-- **Rationale**: Zero extra database service needed for initial scale; joins and recursive CTEs cleanly serve craft dependency graphs.
+- **People**: users, roles, sessions, one-time tokens, the outbox of mail.
+- **Crafts**: crafts, nominations, skills, knowledge entities and the relations between them.
+- **Recordings**: sources, declarations of rights, media files, uploads in progress, transcripts and their segments, steps, jobs and their stages.
+- **Teaching**: courses, modules, lessons, the numbered versions learners read, paths, quizzes and questions.
+- **Learning**: enrolments, progress, attempts, evidence of a skill, bookmarks, notes, work on the benches.
+- **Running it**: reviews, the log, what a language model cost, platform settings.
 
-### ADR-003: PostgreSQL + pgvector with Zero-Friction SQLite Dev Support
-- **Decision**: Use SQLAlchemy 2.0 ORM with portable JSON-serialized vector embeddings and optional `pgvector` indexing in PostgreSQL.
-- **Rationale**: Allows instant local startup and deterministic automated testing without Docker, while Docker Compose and production run PostgreSQL 16 + pgvector.
+## The web app
 
-### ADR-004: HttpOnly Cookie Sessions over localStorage JWT
-- **Decision**: Store hashed opaque session tokens in DB and issue `HttpOnly`, `SameSite=Lax` cookies.
-- **Rationale**: Mitigates XSS token theft and enables instant server-side session revocation.
+| Where | What it holds |
+|---|---|
+| `src/app` | One folder for each address. Pages are rendered on the server with the visitor's session and language |
+| `src/components` | Grouped by place: `atlas`, `world`, `learn`, `studio`, `record`, `review`, `space`, `admin` |
+| `src/lib` | What can be tested without a browser: the engines in TypeScript, the geometry of the wall, addresses, forms, uploads |
+| `src/i18n` | The words, in English, French and Arabic side by side. A page receives only the ones it needs |
+| `src/app/globals.css` | The tokens: colours, type, spacing, corners, both themes. A test forbids a colour written anywhere else |
 
-### ADR-005: Dual-Mode AI Engine (Local Extractive + OpenAI-Compatible)
-- **Decision**: Provide a strict provider interface supporting both zero-cost local hybrid retrieval/extractive synthesis and configurable OpenAI-compatible APIs.
-- **Rationale**: Ensures the platform is genuinely usable offline and free of vendor lock-in while remaining transparent (`mode: "local_extractive"` vs `"llm_grounded"`).
+## Decisions, and what they cost
 
-### ADR-006: Deterministic Simulation Core Separate from AI & Rendering
-- **Decision**: All Zellige geometry constraints and Woodworking assembly/measurement checks execute deterministically in pure TypeScript + mirrored Python validation rules.
-- **Rationale**: Guarantees accurate, reproducible feedback without hallucinated geometry checks or executing AI-generated code.
+**One API, not services.** Everything lives in one process, with one folder for each part. It is easy to run and to follow. The cost is that rate limits, the search index in memory and the worker belong to that process: a second copy of the API would need them moved out first.
 
-## 4. Risk Register
+**Jobs in the database, not in a queue server.** The worker claims a job with a conditional `UPDATE`, so two of them never run the same one, and every stage stores what it produced. A job that was cut off starts again at the stage that had not finished. The cost is that a heavy transcription shares the machine with the requests.
 
-| Risk | Severity | Mitigation |
-|---|---|---|
-| Unauthorized copyrighted content ingestion | High | Explicit rights enum enforced in backend pipeline; embed-only blocks transcript/AI extraction |
-| AI hallucination in craft instructions | High | Mandatory source citations, uncertainty markers, human review gate before publishing |
-| Physical injury from simulated carpentry advice | Critical | Safety notices reviewed by humans; explicit disclaimer that digital practice ≠ certification |
-| Prompt injection via imported transcripts | High | Untrusted data delimiters, output schema validation, zero tool/code execution from AI |
-| Hardware bottleneck on CPU-only laptops | Medium | Lightweight local retrieval, procedural Three.js geometry, automatic 2D WebGL fallback |
+**SQLite by default, PostgreSQL by a setting.** The same tests run on both. Vectors are kept as bytes and compared with numpy in memory, which takes about three milliseconds for the 238 passages ATHAR starts with. Past some tens of thousands it would need an index in the database.
+
+**Engines apart from the model and from the drawing.** A bench sends the state of the work, never a score. The Python engine decides, the TypeScript one answers the hand while it moves. Both are held to `content/simulations/golden`, 65 cases with their verdicts. The cost is that a rule is written twice, and the golden cases are what makes that safe.
+
+**Learners read a snapshot.** Publishing copies a course into a numbered version. Drafts can be edited in peace, a version can be taken offline and put back, and what learners did on it is kept.
+
+**Content as files.** Crafts, lessons and exercises are JSON under version control, so a correction is a diff with an author. What people send through the application lives in the database.
+
+**An opaque cookie, not a token in the browser's storage.** The database holds an HMAC of the session token. A session can be ended at once, from the profile page or by an administrator, and a script on the page cannot read it.
+
+**One construction for every star.** The wall on the home page, a learner's own wall, the brand and the film are laid by the same few functions (`src/lib/wall`), from the geometry of the eight-fold pattern. A colour or a joint changed there changes everywhere.
+
+## What could go wrong
+
+| Risk | What stands in its way |
+|---|---|
+| A recording is processed without the right to | The first stage reads the declaration on the server and stops there. The declaration is kept with who made it and when |
+| The mentor invents something about a craft | It reads approved passages only, an answer has to point at them, and it says so when they are silent |
+| A machine-made lesson reaches learners unread | A draft can only be published by a reviewer who ticked each point, and the log keeps who did |
+| A warning is lost between the recording and the lesson | Warnings are kept word for word. None is written by a model |
+| Somebody takes a score for a proof of skill | The benches say what they measured and what they did not, on the verdict itself |
+| Text in a recording tries to give the mentor orders | It is passed as numbered passages. The answer is checked against them, and nothing it contains is run |
+| A practitioner changes their mind | They withdraw the recording themselves: the lesson, the passages in the search and the files go with it |
