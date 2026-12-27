@@ -1,13 +1,13 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Sign, type Tone } from "@/components/Sign";
 import { I18nProvider } from "@/i18n/client";
 import type { Locale } from "@/i18n";
 import { keepAnchors } from "@/lib/address";
 import { AuthProvider } from "@/lib/auth";
 import type { User } from "@/lib/types";
 
-type Tone = "ok" | "warn" | "info";
 interface Toast {
   id: number;
   text: string;
@@ -101,9 +101,11 @@ export function Providers({
               {toasts.map((t) => (
                 <div
                   key={t.id}
-                  className="rise pointer-events-auto max-w-md bg-fg px-4 py-2.5 text-sm font-medium text-bg shadow-float"
-                  style={{ borderInlineStart: `4px solid var(--toast-${t.tone})` }}
+                  className="rise pointer-events-auto flex max-w-md gap-2.5 bg-fg px-4 py-2.5 text-sm font-medium text-bg shadow-float"
                 >
+                  <span className="mt-px shrink-0" style={{ color: `var(--toast-${t.tone})` }}>
+                    <Sign tone={t.tone} size={18} />
+                  </span>
                   {t.text}
                 </div>
               ))}

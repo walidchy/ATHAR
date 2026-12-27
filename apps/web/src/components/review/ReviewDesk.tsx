@@ -258,11 +258,11 @@ export function ReviewDesk({ initial }: { initial: ReviewLesson }) {
               <h2 id="history-title" className="text-2xl">
                 {t("review.desk.history.title")}
               </h2>
-              <ol className="mt-4 space-y-4">
+              <ol className="mt-4 divide-y divide-line border-y border-line">
                 {lesson.history.map((past, i) => {
                   const ticked = lesson.checklist.filter((point) => past.checklist?.[point]);
                   return (
-                    <li key={i} className="border-s-2 border-line ps-4">
+                    <li key={i} className="py-4">
                       <p className="font-semibold">
                         {t(`review.desk.history.${past.decision}`, { date: formatDate(past.at, locale) })}
                       </p>

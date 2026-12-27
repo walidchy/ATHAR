@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Search } from "lucide-react";
-import { Spinner } from "@/components/ui";
+import { Notice, Spinner } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
 import { clock, cx } from "@/lib/format";
@@ -102,15 +102,12 @@ export function AskSources({
         {busy && <Spinner label={t("state.loading")} />}
         {error && <p className="text-warn">{error}</p>}
         {!busy && result && !answered && (
-          <div className="border-s-4 border-warn ps-4">
-            <p className="font-semibold">{t("ask.none")}</p>
-            <p className="text-muted">
-              {t("ask.noneBody")}{" "}
-              <Link href="/contribute" className="link text-envtext">
-                {t("nav.contribute")}
-              </Link>
-            </p>
-          </div>
+          <Notice title={t("ask.none")}>
+            {t("ask.noneBody")}{" "}
+            <Link href="/contribute" className="link text-envtext">
+              {t("nav.contribute")}
+            </Link>
+          </Notice>
         )}
         {!busy && answered && (
           <div>

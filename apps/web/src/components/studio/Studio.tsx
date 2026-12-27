@@ -20,7 +20,9 @@ import {
   Undo2,
   X,
 } from "lucide-react";
+import { Star } from "@/components/Logo";
 import { useToast } from "@/components/Providers";
+import { Sign } from "@/components/Sign";
 import { EnvScope } from "@/components/ui";
 import { Waiting } from "@/components/Waiting";
 import { useT } from "@/i18n/client";
@@ -589,8 +591,11 @@ export function Studio({
             {(challenge.hints?.length ?? 0) > 0 && (
               <div>
                 {challenge.hints!.slice(0, hints).map((hint, i) => (
-                  <p key={i} className="mb-2 border-s-2 border-env2 ps-3 text-sm">
-                    <span className="font-semibold">{t("studio.hintN", { n: i + 1 })}.</span> {hint}
+                  <p key={i} className="mb-2 flex gap-2.5 text-sm">
+                    <Star size={11} className="mt-[0.35rem] shrink-0 text-env2" />
+                    <span>
+                      <span className="font-semibold">{t("studio.hintN", { n: i + 1 })}.</span> {hint}
+                    </span>
                   </p>
                 ))}
                 {hints < challenge.hints!.length && (
@@ -696,17 +701,18 @@ export function Studio({
                       <p className="eyebrow">{t("studio.found")}</p>
                       <ul className="mt-2 space-y-3">
                         {reading.findings.map((f, i) => (
-                          <li
-                            key={f.key + i}
-                            className="border-s-2 ps-3 text-sm"
-                            style={{ borderColor: f.required ? "var(--warn)" : "var(--line)" }}
-                          >
-                            <p>{f.text}</p>
-                            {f.fix && (
-                              <p className="mt-1 text-muted">
-                                <span className="font-semibold text-fg">{t("studio.how")}:</span> {f.fix}
-                              </p>
-                            )}
+                          <li key={f.key + i} className="flex gap-2.5 text-sm">
+                            <span className={cx("mt-[0.2rem] shrink-0", f.required ? "text-warn" : "text-env2")}>
+                              <Sign tone={f.required ? "warn" : "info"} size={15} />
+                            </span>
+                            <div className="min-w-0">
+                              <p>{f.text}</p>
+                              {f.fix && (
+                                <p className="mt-1 text-muted">
+                                  <span className="font-semibold text-fg">{t("studio.how")}:</span> {f.fix}
+                                </p>
+                              )}
+                            </div>
                           </li>
                         ))}
                       </ul>

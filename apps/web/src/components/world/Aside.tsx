@@ -68,12 +68,12 @@ export async function Aside({ world }: { world: World }) {
       <Names title={t("world.matter")} items={world.materials} />
       <Skills world={world} />
       {world.safety_notice && (
-        <div className="border-s-4 border-warn bg-card p-4">
-          <p className="flex items-center gap-2 font-semibold">
-            <ShieldAlert size={17} aria-hidden="true" className="text-warn" />
-            {t("world.safety")}
-          </p>
-          <p className="mt-1 text-sm text-muted">{world.safety_notice}</p>
+        <div className="notice notice-warn">
+          <ShieldAlert size={19} aria-hidden="true" className="notice-sign" />
+          <div className="min-w-0">
+            <p className="font-semibold">{t("world.safety")}</p>
+            <p className="mt-1 text-sm">{world.safety_notice}</p>
+          </div>
         </div>
       )}
     </aside>

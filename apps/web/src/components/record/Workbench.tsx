@@ -14,6 +14,7 @@ import { StandingMark } from "@/components/record/StandingMark";
 import { StepsEditor } from "@/components/record/StepsEditor";
 import { TakeBack } from "@/components/record/TakeBack";
 import { WordsEditor } from "@/components/record/WordsEditor";
+import { Sign } from "@/components/Sign";
 import { Notice } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
@@ -233,23 +234,19 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
             </button>
           )}
           {review && (
-            <section
-              aria-labelledby="review-title"
-              className="panel p-5"
-              style={{
-                borderInlineStartWidth: 4,
-                borderInlineStartColor: standing === "back" ? "var(--warn)" : "var(--line)",
-              }}
-            >
-              <h2 id="review-title" className="text-lg">
-                {t("record.bench.review.title")}
-              </h2>
-              <p className="mt-1 text-sm text-muted">
-                {t(`record.bench.review.${review.decision}`, { date: formatDate(review.at, locale) })}
-              </p>
-              <p className="mt-3 whitespace-pre-line" dir="auto">
-                {review.notes.trim() || t("record.bench.review.none")}
-              </p>
+            <section aria-labelledby="review-title" className={cx("notice", standing === "back" && "notice-warn")}>
+              <Sign tone={standing === "back" ? "warn" : "info"} className="notice-sign" />
+              <div className="min-w-0">
+                <h2 id="review-title" className="text-lg">
+                  {t("record.bench.review.title")}
+                </h2>
+                <p className="mt-1 text-sm text-muted">
+                  {t(`record.bench.review.${review.decision}`, { date: formatDate(review.at, locale) })}
+                </p>
+                <p className="mt-3 whitespace-pre-line" dir="auto">
+                  {review.notes.trim() || t("record.bench.review.none")}
+                </p>
+              </div>
             </section>
           )}
           {open && recording.craft && !recording.craft.is_published && (

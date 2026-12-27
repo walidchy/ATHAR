@@ -356,9 +356,7 @@ function Models({ profile, onSaved }: { profile: Profile; onSaved: Saved }) {
         help={
           <>
             <p>{t("space.profile.ai.mentorHelp")}</p>
-            {!profile.mentor_uses_model && (
-              <p className="mt-2 border-s-2 border-line ps-3">{t("space.profile.ai.noModel")}</p>
-            )}
+            {!profile.mentor_uses_model && <p className="mt-2">{t("space.profile.ai.noModel")}</p>}
           </>
         }
       />

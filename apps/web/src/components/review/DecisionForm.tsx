@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Confirm, Field, Problem, Tick, useAsking, useTrouble } from "@/components/form";
+import { Sign } from "@/components/Sign";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
 import {
@@ -132,18 +133,16 @@ export function DecisionForm({
       </div>
 
       {stops.length > 0 && (
-        <div
-          id="decide-stops"
-          role="note"
-          className="panel mt-6 max-w-[44rem] p-4"
-          style={{ borderInlineStartWidth: 4, borderInlineStartColor: "var(--warn)" }}
-        >
-          <p className="font-semibold">{t("review.desk.decide.blocked")}</p>
-          <ul className="mt-1 list-disc ps-5 text-[0.95rem] text-muted">
-            {stops.map((stop) => (
-              <li key={stop}>{tx(`review.desk.stops.${stop}`, stop)}</li>
-            ))}
-          </ul>
+        <div id="decide-stops" role="note" className="notice notice-warn mt-6 max-w-[44rem]">
+          <Sign tone="warn" className="notice-sign" />
+          <div className="min-w-0">
+            <p className="font-semibold">{t("review.desk.decide.blocked")}</p>
+            <ul className="mt-1 list-disc ps-5 text-ui">
+              {stops.map((stop) => (
+                <li key={stop}>{tx(`review.desk.stops.${stop}`, stop)}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       )}
 

@@ -97,15 +97,7 @@ export function SendPanel({
           ) : (
             <>
               <div className="mt-4 space-y-2">
-                <div
-                  id="send-problem"
-                  role="alert"
-                  className={
-                    left.length
-                      ? "border-s-4 border-warn bg-[color-mix(in_srgb,var(--warn)_9%,transparent)] px-3 py-2 text-sm font-medium"
-                      : "hidden"
-                  }
-                >
+                <Problem id="send-problem">
                   {left.length > 0 && (
                     <ul className="space-y-1">
                       {left.map((problem) => (
@@ -113,7 +105,7 @@ export function SendPanel({
                       ))}
                     </ul>
                   )}
-                </div>
+                </Problem>
                 <Problem id="send-failure">{failure}</Problem>
               </div>
               <button type="button" className="btn btn-env mt-4" aria-disabled={busy} onClick={() => void send()}>

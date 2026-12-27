@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FileText } from "lucide-react";
 import { Star } from "@/components/Logo";
+import { Sign } from "@/components/Sign";
 import { OutsideLink, Section } from "@/components/world/parts";
 import { clock } from "@/lib/format";
 import { webLink } from "@/lib/learn";
@@ -26,7 +27,14 @@ export async function Recordings({ world }: { world: World }) {
               <span>{tongues[recording.language] ?? recording.language.toUpperCase()}</span>
               {recording.license && <bdi>{recording.license}</bdi>}
             </p>
-            {recording.is_fixture && <p className="mt-2 border-s-2 border-warn ps-2 text-sm">{t("world.fixture")}</p>}
+            {recording.is_fixture && (
+              <p className="mt-1.5 flex gap-2 text-sm">
+                <span className="mt-[0.2rem] shrink-0 text-warn">
+                  <Sign tone="warn" size={15} />
+                </span>
+                {t("world.fixture")}
+              </p>
+            )}
           </li>
         ))}
       </ul>

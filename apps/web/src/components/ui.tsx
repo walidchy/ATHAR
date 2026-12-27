@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Star, STAR_POINTS } from "@/components/Logo";
 import { Pattern } from "@/components/Pattern";
+import { Sign, type Tone } from "@/components/Sign";
 import { cx } from "@/lib/format";
 import type { Environment, Level } from "@/lib/types";
 
@@ -171,23 +172,21 @@ export function Notice({
   children,
   action,
 }: {
-  tone?: "info" | "warn" | "ok";
+  tone?: Tone;
   title?: string;
   children?: ReactNode;
   action?: ReactNode;
 }) {
-  const edge = tone === "warn" ? "var(--warn)" : tone === "ok" ? "var(--ok)" : "var(--env-accent2)";
   return (
-    <div
-      className="panel flex flex-wrap items-start gap-x-4 gap-y-2 p-4"
-      style={{ borderInlineStartWidth: 4, borderInlineStartColor: edge }}
-      role={tone === "warn" ? "alert" : "note"}
-    >
-      <div className="min-w-0 flex-1">
-        {title && <p className="font-semibold">{title}</p>}
-        {children && <div className="text-[0.95rem] text-muted">{children}</div>}
+    <div className={cx("notice", tone !== "info" && `notice-${tone}`)} role={tone === "warn" ? "alert" : "note"}>
+      <Sign tone={tone} className="notice-sign" />
+      <div className="flex min-w-0 flex-1 flex-wrap items-start gap-x-4 gap-y-2">
+        <div className="min-w-0 flex-1 basis-60">
+          {title && <p className="font-semibold">{title}</p>}
+          {children && <div className="text-ui">{children}</div>}
+        </div>
+        {action}
       </div>
-      {action}
     </div>
   );
 }

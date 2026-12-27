@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Sign } from "@/components/Sign";
 import { useT } from "@/i18n/client";
 import { ApiError } from "@/lib/api";
 import { cx } from "@/lib/format";
@@ -26,16 +27,11 @@ export function useTrouble() {
 /** The one place a form says what stopped it. */
 export function Problem({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <p
-      id={id}
-      role="alert"
-      className={cx(
-        "border-s-4 border-warn bg-[color-mix(in_srgb,var(--warn)_9%,transparent)] px-3 py-2 text-sm font-medium",
-        !children && "hidden",
-      )}
-    >
-      {children}
-    </p>
+    // it stands empty until something stops the form: a screen reader only announces what changes in a place it knows
+    <div id={id} role="alert" className={children ? "notice notice-warn text-ui font-medium" : "hidden"}>
+      {children && <Sign tone="warn" className="notice-sign" />}
+      <div className="min-w-0">{children}</div>
+    </div>
   );
 }
 
@@ -226,36 +222,35 @@ export function Confirm({
     <div
       role="group"
       aria-labelledby={`${id}-what`}
-      className="panel max-w-[44rem] p-5"
+      className={cx("notice max-w-[44rem] p-5", tone === "warn" && "notice-warn")}
       // Escape answers no, as it does for every question a page asks
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
         event.stopPropagation();
         onNo();
       }}
-      style={{
-        borderInlineStartWidth: 4,
-        borderInlineStartColor: tone === "warn" ? "var(--warn)" : "var(--env-accent)",
-      }}
     >
-      <p id={`${id}-what`} className="font-semibold">
-        {title}
-      </p>
-      {body && <p className="mt-1 text-muted">{body}</p>}
-      {children && <div className="mt-4">{children}</div>}
-      <div className="mt-4 flex flex-wrap gap-3">
-        <button
-          type="button"
-          id={`${id}-yes`}
-          className={cx("btn btn-sm", tone === "calm" && "btn-env")}
-          aria-disabled={busy}
-          onClick={onYes}
-        >
-          {yes}
-        </button>
-        <button type="button" id={`${id}-no`} ref={safe} className="btn btn-ghost btn-sm" onClick={onNo}>
-          {no}
-        </button>
+      <Sign tone={tone === "warn" ? "warn" : "info"} className="notice-sign" />
+      <div className="min-w-0 flex-1">
+        <p id={`${id}-what`} className="font-semibold">
+          {title}
+        </p>
+        {body && <p className="mt-1 text-muted">{body}</p>}
+        {children && <div className="mt-4">{children}</div>}
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button
+            type="button"
+            id={`${id}-yes`}
+            className={cx("btn btn-sm", tone === "calm" && "btn-env")}
+            aria-disabled={busy}
+            onClick={onYes}
+          >
+            {yes}
+          </button>
+          <button type="button" id={`${id}-no`} ref={safe} className="btn btn-ghost btn-sm" onClick={onNo}>
+            {no}
+          </button>
+        </div>
       </div>
     </div>
   );

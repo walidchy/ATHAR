@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Box, Combine, Expand, ListChecks, RotateCw, X } from "lucide-react";
 import { useTheme } from "@/components/Providers";
+import { Sign } from "@/components/Sign";
 import { Waiting } from "@/components/Waiting";
 import { useT } from "@/i18n/client";
 import { cx, number } from "@/lib/format";
@@ -791,15 +792,18 @@ function StoolBench({ shop, state, set, ask }: Props) {
         {fault && (
           <div
             role="alert"
-            className="absolute inset-x-3 bottom-3 mx-auto max-w-xl border-s-4 border-warn bg-card p-3 text-sm shadow-raise"
+            className="notice notice-warn absolute inset-x-3 bottom-3 mx-auto max-w-xl text-sm shadow-raise"
           >
-            <p className="font-semibold text-warn">{t("studio.wood.refused")}</p>
-            <p className="mt-0.5">{said?.text ?? fault.code}</p>
-            {said?.fix && (
-              <p className="mt-1 text-muted">
-                <span className="font-semibold text-fg">{t("studio.how")}:</span> {said.fix}
-              </p>
-            )}
+            <Sign tone="warn" className="notice-sign" />
+            <div className="min-w-0">
+              <p className="font-semibold text-warn">{t("studio.wood.refused")}</p>
+              <p className="mt-0.5">{said?.text ?? fault.code}</p>
+              {said?.fix && (
+                <p className="mt-1 text-muted">
+                  <span className="font-semibold text-fg">{t("studio.how")}:</span> {said.fix}
+                </p>
+              )}
+            </div>
           </div>
         )}
         {!fault && seen && row && (

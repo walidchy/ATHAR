@@ -1,6 +1,7 @@
 "use client";
 
-import { ExternalLink, FileText, Film, Mic, TriangleAlert } from "lucide-react";
+import { ExternalLink, FileText, Film, Mic } from "lucide-react";
+import { Sign } from "@/components/Sign";
 import { useT } from "@/i18n/client";
 import { clock, cx } from "@/lib/format";
 import { webLink, type LessonCitation } from "@/lib/learn";
@@ -29,12 +30,7 @@ export function SourceList({ sources, dense = false }: { sources: (SourceCard | 
             <div className="min-w-0 flex-1">
               <p className="font-semibold [overflow-wrap:anywhere]">
                 {href ? (
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline decoration-line underline-offset-4 hover:decoration-env"
-                  >
+                  <a href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-4 hover:decoration-env">
                     <bdi>{source.title}</bdi>
                     <ExternalLink size={13} aria-hidden="true" className="ms-1.5 inline align-baseline" />
                     <span className="sr-only"> ({t("state.newTab")})</span>
@@ -64,8 +60,10 @@ export function SourceList({ sources, dense = false }: { sources: (SourceCard | 
                 </p>
               )}
               {source.is_fixture && (
-                <p className="mt-2 flex gap-2 border-s-2 border-warn ps-2.5 text-sm">
-                  <TriangleAlert size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
+                <p className="mt-2 flex gap-2 text-sm">
+                  <span className="mt-[0.2rem] shrink-0 text-warn">
+                    <Sign tone="warn" size={15} />
+                  </span>
                   {t("learn.source.fixture")}
                 </p>
               )}
