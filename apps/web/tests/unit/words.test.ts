@@ -78,8 +78,14 @@ describe("the dictionary", () => {
   });
 });
 
-/** The files a file brings with it. What it only names as a type is not there when the page runs. */
-function parts(file: string): string[] {
+interface Part {
+  /** The files it brings with it. What it only names as a type is not there when the page runs. */
+  brings: string[];
+  /** The branches of the dictionary it speaks from, if it speaks in the browser. */
+  says: string[];
+}
+
+function read(file: string): Part {
   const text = readFileSync(file, "utf8");
   const names = [
     ...text.matchAll(/^(?:import|export)\s+(type\s)?[^;]*?from\s+"([^"]+)"/gm),
@@ -87,18 +93,30 @@ function parts(file: string): string[] {
   ]
     .filter(([, type]) => !type)
     .map(([, , name]) => name);
-  return names
+  const brings = names
     .filter((name) => /^(@\/|\.)/.test(name))
     .map((name) => (name.startsWith("@/") ? join(SRC, name.slice(2)) : join(dirname(file), name)))
     .flatMap((path) =>
       [`${path}.tsx`, `${path}.ts`, join(path, "index.tsx"), join(path, "index.ts")].filter(existsSync).slice(0, 1),
     );
+  const said = /\buseT\(\)/.test(text)
+    ? [...text.matchAll(/["'`]([a-z]\w*)\.[\w.]+(?=["'`]|\$\{)/gi)].map(([, name]) => name)
+    : [];
+  return { brings, says: [...new Set(said)].filter((name) => name in MESSAGES) };
+}
+
+/** Pages share most of their parts: each file is read once for all of them. */
+const known = new Map<string, Part>();
+function part(file: string): Part {
+  const it = known.get(file) ?? read(file);
+  known.set(file, it);
+  return it;
 }
 
 function reached(file: string, seen = new Set<string>()): Set<string> {
   if (!seen.has(file)) {
     seen.add(file);
-    parts(file).forEach((part) => reached(part, seen));
+    part(file).brings.forEach((next) => reached(next, seen));
   }
   return seen;
 }
@@ -113,14 +131,11 @@ describe("the words a page sends to the browser", () => {
       const sent = new Set<string>(BASE);
       for (const [, names] of readFileSync(page, "utf8").matchAll(/<Words of=\{\[([^\]]*)\]\}/g))
         for (const [, name] of names.matchAll(/"(\w+)"/g)) sent.add(name);
-      return [...reached(page)].flatMap((file) => {
-        const text = readFileSync(file, "utf8");
-        if (!/\buseT\(\)/.test(text)) return [];
-        const said = [...text.matchAll(/["'`]([a-z]\w*)\.[\w.]+(?=["'`]|\$\{)/gi)].map(([, name]) => name);
-        return [...new Set(said)]
-          .filter((name) => name in MESSAGES && !sent.has(name))
-          .map((name) => `${page.slice(SRC.length + 5)} lacks "${name}" for ${file.slice(SRC.length + 1)}`);
-      });
+      return [...reached(page)].flatMap((file) =>
+        part(file)
+          .says.filter((name) => !sent.has(name))
+          .map((name) => `${page.slice(SRC.length + 5)} lacks "${name}" for ${file.slice(SRC.length + 1)}`),
+      );
     });
     expect(silent).toEqual([]);
   });
