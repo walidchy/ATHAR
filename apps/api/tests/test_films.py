@@ -268,6 +268,21 @@ def test_a_poster_is_served_from_here_and_only_for_a_film_that_is_shown(db, tube
     db.commit()
 
 
+def test_the_pictures_are_here_before_a_page_asks_for_them(db, tube):
+    first = SHELF[0]["id"]
+    tube.stills = {f"{first}/mqdefault.jpg": JPEG, f"{first}/hqdefault.jpg": JPEG}
+    folder = get_settings().storage_path / "posters"
+    try:
+        assert films.hang_pictures(db) == 2, "one film has both its pictures, the others have none to give"
+        assert (folder / f"{first}-small.jpg").is_file() and (folder / f"{first}-wide.jpg").is_file()
+        asked = len(tube.asked)
+        assert films.hang_pictures(db) == 2 and len(tube.asked) == asked, "nothing is fetched twice"
+        assert films.hang_pictures(db, stopped=lambda: True) == 0, "a server that stops does not wait for it"
+    finally:
+        for size in youtube.SIZES:
+            (folder / f"{first}-{size}.jpg").unlink(missing_ok=True)
+
+
 # ------------------------------------------------------------- administration
 
 

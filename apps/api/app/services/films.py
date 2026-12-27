@@ -11,6 +11,7 @@ import logging
 import time
 import uuid
 from collections import defaultdict
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -137,6 +138,18 @@ def picture(video_id: str, size: str) -> Path | None:
         return path
     path.unlink(missing_ok=True)
     return None
+
+
+def hang_pictures(db: Session, stopped: Callable[[], bool] = lambda: False) -> int:
+    """Have the pictures here before a page asks for them, so that no visitor waits for YouTube."""
+    hung = 0
+    for shelf in by_craft(db).values():
+        for film in shelf:
+            for size in youtube.SIZES:
+                if stopped():
+                    return hung
+                hung += picture(film.external_id, size) is not None
+    return hung
 
 
 def _fetch(video_id: str, size: str, path: Path) -> bool:

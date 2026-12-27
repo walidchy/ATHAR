@@ -101,6 +101,7 @@ class Worker:
                         if time.monotonic() >= self._films_at:
                             self._films_at = time.monotonic() + FILMS_EVERY_SECONDS
                             films.refresh(db)
+                            films.hang_pictures(db, self._stop.is_set)
             except Exception:
                 log.exception("worker loop error")
             self._wake.wait(timeout=2.0)
