@@ -171,6 +171,7 @@ export function LessonPlayer({ lesson, startAt }: { lesson: LessonPage; startAt:
         <div className={cx(WIDE, "py-7")}>
           <div className="[&_a]:text-[#F5EFE4]/80 [&_nav]:text-[#F5EFE4]/60 [&_span[aria-current]]:text-[#F5EFE4]">
             <Crumbs
+              label={t("nav.crumbs")}
               items={[
                 { href: "/courses", label: t("nav.courses") },
                 { href: `/courses/${course.slug}`, label: course.title },

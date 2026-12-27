@@ -64,7 +64,10 @@ export default async function CoursePage({ params }: Props) {
             <div className="wrap grid gap-10 py-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end lg:py-14">
               <div>
                 <div className="[&_a]:text-[#F5EFE4]/80 [&_nav]:text-[#F5EFE4]/60 [&_span[aria-current]]:text-[#F5EFE4]">
-                  <Crumbs items={[{ href: "/courses", label: t("nav.courses") }, { label: course.title }]} />
+                  <Crumbs
+                    label={t("nav.crumbs")}
+                    items={[{ href: "/courses", label: t("nav.courses") }, { label: course.title }]}
+                  />
                 </div>
                 {course.craft && (
                   <p className="mt-8 text-sm">

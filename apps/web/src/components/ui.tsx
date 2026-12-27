@@ -206,9 +206,10 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
   );
 }
 
-export function Crumbs({ items }: { items: { href?: string; label: string }[] }) {
+/** The way back up. `label` names the trail for a screen reader, in the reader's language. */
+export function Crumbs({ label, items }: { label: string; items: { href?: string; label: string }[] }) {
   return (
-    <nav aria-label="Breadcrumb" className="text-sm text-muted">
+    <nav aria-label={label} className="text-sm text-muted">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
         {items.map((item, i) => (
           <li key={i} className="flex items-center gap-2">

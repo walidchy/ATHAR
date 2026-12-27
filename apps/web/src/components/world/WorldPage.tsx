@@ -48,6 +48,7 @@ export async function WorldPage({ world }: { world: World }) {
           <div>
             <div className="[&_a]:text-[#F5EFE4]/80 [&_nav]:text-[#F5EFE4]/60 [&_span[aria-current]]:text-[#F5EFE4]">
               <Crumbs
+                label={t("nav.crumbs")}
                 items={[
                   { href: "/crafts", label: t("nav.atlas") },
                   { href: `/crafts?family=${world.family}`, label: family },

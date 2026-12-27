@@ -41,6 +41,7 @@ export const common = {
     theme: m("Light or dark", "Clair ou sombre", "فاتح أو داكن"),
     account: m("Account", "Compte", "الحساب"),
     home: m("ATHAR, home", "ATHAR, accueil", "أثر، الصفحة الرئيسية"),
+    crumbs: m("You are here", "Vous êtes ici", "أنت هنا"),
   },
   footer: {
     explore: m("Explore", "Explorer", "استكشف"),
