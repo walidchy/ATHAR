@@ -388,7 +388,6 @@ export class WallRenderer {
   private lineCount = 0;
   private lineReach: [number, number, number, number] = [0, 1, 1, 0];
   private vp: Mat = new Float32Array(16);
-  private eye: V3 = [0, 0, 10];
   mood: WallMood;
   fov = 0.6;
   dpr = 1;
@@ -493,7 +492,6 @@ export class WallRenderer {
     const gl = this.gl;
     const m = this.mood;
     const { width, height } = this.canvas;
-    this.eye = view.eye;
     this.vp = multiply(perspective(this.fov, width / Math.max(height, 1), 0.5, 220), lookAt(view.eye, view.target));
     gl.viewport(0, 0, width, height);
     gl.enable(gl.DEPTH_TEST);
