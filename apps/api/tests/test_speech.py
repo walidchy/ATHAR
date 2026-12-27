@@ -25,6 +25,7 @@ def _heard(*words: tuple[str, float, float, float]) -> SimpleNamespace:
         end=said[-1].end if said else 4.0,
         text="".join(w.word for w in said) or " Un seul bloc. ",
         avg_logprob=-0.5,
+        no_speech_prob=0.01,
         words=said or None,
     )
 
@@ -53,6 +54,24 @@ def test_half_a_minute_of_speech_is_cut_into_its_sentences():
 def test_a_segment_the_model_gave_no_words_for_stays_one_line():
     lines = speech.lines_of(_heard())
     assert lines == [{"start": 0.0, "end": 4.0, "text": "Un seul bloc.", "confidence": 0.607}]
+
+
+def test_words_the_model_put_into_a_silence_are_left_out():
+    # measured on a real recording: after the last sentence the model added "This is" in 0.18 s
+    tail = _heard((" This", 25.54, 25.64, 0.02), (" is", 25.64, 25.72, 0.53))
+    tail.avg_logprob, tail.no_speech_prob = -1.384, 0.3
+    assert speech.made_up(tail) and speech.lines_of(tail) == []
+    # unlikely text over what the model itself hears as silence
+    quiet = _heard((" Thank", 30.0, 30.6, 0.2), (" you.", 30.6, 31.4, 0.3))
+    quiet.avg_logprob, quiet.no_speech_prob = -1.2, 0.7
+    assert speech.made_up(quiet)
+    # someone who speaks fast, and whom the model follows, is not made up
+    fast = _heard((" Oui,", 1.0, 1.05, 0.9), (" oui.", 1.05, 1.1, 0.9))
+    assert not speech.made_up(fast) and [line["text"] for line in speech.lines_of(fast)] == ["Oui, oui."]
+    # a mumbled sentence said at a human pace is kept, with its doubt
+    mumbled = _heard((" On", 2.0, 2.4, 0.2), (" taille.", 2.4, 3.2, 0.2))
+    mumbled.avg_logprob = -1.3
+    assert not speech.made_up(mumbled) and speech.lines_of(mumbled)[0]["confidence"] == 0.2
 
 
 def test_arabic_sentences_end_where_arabic_ends_them():

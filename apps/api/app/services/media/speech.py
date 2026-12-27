@@ -88,6 +88,22 @@ def _samples(path: Path):
 # what closes a sentence in the scripts the atlas is written in
 SENTENCE_END = (".", "!", "?", "…", "؟", "۔")
 
+# more words in a second than a mouth can say
+TOO_FAST = 8.0
+
+
+def made_up(segment) -> bool:
+    """Words the model put into a silence, which it does at the end of a recording more than anywhere.
+
+    It gives itself away twice: it rates its own text as unlikely, and either it also hears that
+    nobody is speaking, or the words come faster than anyone can say them.
+    """
+    if segment.avg_logprob >= -1.0:
+        return False
+    words = [w for w in (segment.words or []) if w.word.strip()]
+    span = segment.end - segment.start
+    return segment.no_speech_prob > 0.5 or (bool(words) and span > 0 and len(words) / span > TOO_FAST)
+
 
 def lines_of(segment) -> list[dict]:
     """A segment of the model cut into its sentences, each timed by its own words.
@@ -95,6 +111,8 @@ def lines_of(segment) -> list[dict]:
     The model may hand back half a minute of speech as one segment: one caption nobody can read
     and one line nobody can correct. It is cut wherever a sentence ends.
     """
+    if made_up(segment):
+        return []
     words = [w for w in (segment.words or []) if w.word.strip()]
     if not words:
         text = segment.text.strip()
@@ -122,11 +140,12 @@ def lines_of(segment) -> list[dict]:
 
 
 def _line(start: float, end: float, text: str, confidence: float) -> dict:
+    # the model counts in numpy numbers: plain ones go into the database and into JSON as they are
     return {
-        "start": round(start, 2),
-        "end": round(end, 2),
+        "start": round(float(start), 2),
+        "end": round(float(end), 2),
         "text": text,
-        "confidence": round(max(0.0, min(1.0, confidence)), 3),
+        "confidence": round(max(0.0, min(1.0, float(confidence))), 3),
     }
 
 
