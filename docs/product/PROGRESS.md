@@ -20,7 +20,7 @@ It is kept current while work is in progress, so it can be read cold.
 | Recording pipeline (API) | Works, tested end to end: upload, rights statement, transcript, steps, draft lesson, review, publication, withdrawal. |
 | Contributor screens (`/contribute`, `/studio`, `/studio/new`, `/studio/[id]`) | Works. Name a craft, send a film, a sound recording or a written account with its statement of rights, follow the preparation, correct the words and the steps, send the lesson to a reviewer, withdraw or delete. Driven in a browser with real films, see the checks of 2026-12-27. |
 | Reviewer screens (`/review`, `/review/[id]`) | Works. The queue of lessons waiting, the crafts named by visitors (accepted into a family or declined in place) and the lessons decided lately; the desk where a lesson is read against its recording, then published, sent back with a note or refused. A published lesson can be reopened with a note; an administrator can take one offline and put it back. Driven in a browser, see the checks of 2026-12-27 on the reviewer screens. |
-| Administrator screens (`/admin`) | **Missing.** The API is complete, the pages are not built. See F01, F02. |
+| Administrator screens (`/admin` and seven pages under it) | Works. What is waiting for someone; accounts and roles; sources and their rights, with links to films and pages published elsewhere; the catalogue of crafts, studios and lessons; what the mentor can cite and how well it is found; the preparations; the install and what it costs; the log. Driven in a browser, see the checks of 2026-12-27 on the administrator screens. |
 | Project and rules pages | About, mission, roadmap, contact, privacy, terms, content and rights: written in three languages. Accessibility: not written until its claims are checked again. |
 
 ## Checks run on 2026-12-26, before the finishing pass
@@ -67,6 +67,26 @@ It is kept current while work is in progress, so it can be read cold.
 | The queue and the desk in English, French and Arabic, light and dark, at 390, 768 and 1440 px | no sideways overflow, no console error |
 | The desk with the keyboard only | 32 stops in reading order, a visible ring on each |
 
+## Checks run on 2026-12-27, on the administrator screens
+
+| Check | Result |
+|---|---|
+| `pytest` (API) | 294 passed |
+| `ruff check`, `ruff format --check` | clean |
+| `npm run check` (web: eslint, tsc, prettier, vitest) | clean; 385 tests, 15 files |
+| `next build`, from the committed state in a separate checkout | passes; 103 kB of shared script, the administration pages 107 to 119 kB, heaviest page 146 kB |
+| Who gets in | a visitor is sent to sign in and comes back to the page asked for; a learner and a reviewer are told the page is for administrators, see no link to it, and the API answers 403; the pages are marked `noindex` |
+| Accounts, with the keyboard | found by name; a role given and taken away, the account closed ("May not sign in") and reopened; a save with nothing changed sends nothing; one's own administrator access and own account are disabled and the API answers 409 when forced |
+| Sources and rights | an empty form puts the focus on the first of four field errors; a private address and a YouTube video marked public domain are refused in words; a page is registered, its status changed after the sentence that says what the change does, and deleted after a question that puts the focus on "keep it"; a source from the content files carries no button |
+| A link, from the form to the craft's page | a film appears at once; a page registered as waiting for review appears once cleared; both leave when kept out and when deleted |
+| What a status does to a published recording | held for review: the lesson stays online without the film, the film answers 404, its bench closes; shown only: all of it is back; kept out: the lesson goes offline. Now an API test |
+| Catalogue | a craft hidden (its page answers 404) and shown again; a studio closed and opened; a studio whose recording may not be shown is refused in a sentence under its row; search ignores accents |
+| Knowledge | the measure runs on 49 questions and lists every miss; the index is rebuilt (242 passages) with a busy label; questions that found nothing are listed |
+| Preparations | a preparation started from a contributor's bench appears by itself within 20 s; stopped with the keyboard, the focus goes to its title; started again, it ends as "Prepared, 2 attempts" |
+| Log | a hundred entries, then the rest, with the focus on the count; filtered by area; each entry names its subject |
+| The server stops answering | a save keeps the question open with its ticks and says why; the form to register a link keeps what was typed; every list says it could not be read. With the API really stopped, the page says "That did not work." and "Try again" brings it back once the API runs |
+| The eight pages in English, French and Arabic, light and dark, at 320, 390, 768 and 1440 px | no sideways overflow; tables scroll inside their own box, which takes the keyboard |
+
 ## Finishing pass
 
 Started 2026-12-26. Goal: from "it works" to finished.
@@ -76,8 +96,8 @@ Weight says how much a finding matters to someone who opens the product or the r
 
 | # | Finding | Where | Weight | Status |
 |---|---|---|---|---|
-| F01 | Links that lead to a missing page: Contribute (header, footer, landing, craft pages), About, Mission, Roadmap, Contact, Privacy, Terms, Content and rights, Accessibility, and Studio, Review, Admin in the account menu | 12 routes | high | About, Mission, Roadmap, Contact in `49b3851`; Privacy, Terms, Content and rights in `60367ca`; Contribute in `80273fc`; Studio in `766cc83`; Review in `089ac02` and `0a4d6c1`; Accessibility and Admin still open |
-| F02 | No screen to send a recording and prepare its lesson, none to review, none to administer: the pipeline can only be driven through the API | web | high | contributor screens built (`766cc83`, `a04c9c1`, `41ea51a`, on the rules of `58cb798`); reviewer screens built (`089ac02`, `0a4d6c1`, on the rules of `da062a2`); administration still open |
+| F01 | Links that lead to a missing page: Contribute (header, footer, landing, craft pages), About, Mission, Roadmap, Contact, Privacy, Terms, Content and rights, Accessibility, and Studio, Review, Admin in the account menu | 12 routes | high | About, Mission, Roadmap, Contact in `49b3851`; Privacy, Terms, Content and rights in `60367ca`; Contribute in `80273fc`; Studio in `766cc83`; Review in `089ac02` and `0a4d6c1`; Admin in `fd8faee` and the seven commits after it; Accessibility still open |
+| F02 | No screen to send a recording and prepare its lesson, none to review, none to administer: the pipeline can only be driven through the API | web | high | contributor screens built (`766cc83`, `a04c9c1`, `41ea51a`, on the rules of `58cb798`); reviewer screens built (`089ac02`, `0a4d6c1`, on the rules of `da062a2`); administration built (`fd8faee` to `39ff6f7`, on the rules of `59930be`) |
 | F03 | `Start-ATHAR.bat` runs a module that no longer exists (`app.seed`), starts the API on port 8000 and prints the wrong addresses | launcher | high | fixed in `a70f766`, run on Windows 11 |
 | F04 | `docker-compose.yml`: the API image cannot see `content/`, the web image is built with a variable the app no longer reads, Redis is started and never used | compose, Dockerfiles | high | fixed in `38d269e`; CI builds and starts the containers (`e68b3b5`) |
 | F05 | README, ROADMAP and the documents under `docs/` describe the application as it was before the rebuild | docs | high | open |
@@ -125,9 +145,29 @@ Weight says how much a finding matters to someone who opens the product or the r
 | F43 | The expected answer of a matching question was printed as "[object Object]", several right answers were numbered as if their order mattered, and an angle was written "45 °" | workbench, desk, quiz | medium | fixed in `ee68a36` (web), `2721805` and `3bf70ba` (API), with tests |
 | F44 | Breadcrumb links and the "Go to 0:13" buttons were 20 px tall, under the 24 px a pointer target needs | web | low | fixed in `e793fe7` |
 | F45 | Each question asked in place (take back, allow, refuse) drew its own panel and moved the keyboard its own way | web | low | one shared part in `5f38879` |
+| F46 | A link registered by an administrator was shown nowhere when it was a page, and as a card that led nowhere when it was a video. A video kept out stayed on its craft's page. A link registered as waiting for review, or as public domain, could never be shown | API, craft page | high | fixed in `f60c17e` (API, with tests) and `d2344a6` (the craft page lists them under "Published elsewhere") |
+| F47 | The status of a source that comes from the content files could be changed through the API, and the content loader wrote the old one back at the next start: a source kept out came back without a word | API | medium | refused like its deletion, in `e2f2719`, with a test |
+| F48 | A refused link came back as an English sentence only, which a French or Arabic screen could only repeat. "Last asked" in the list of unanswered questions left the server without a time zone | API | low | fixed in `f225a5f` and `d440b86` |
+| F49 | The log gave an action, a person and an id: "Account changed" did not say whose. A quality measure was logged as a block nested three deep | API | medium | each entry carries today's name of its subject, in `0529d10`; the measure keeps four figures, in `7338505` |
+| F50 | A page whose data could not be read was a notice with no heading and no way to ask again. A page that broke blamed the server whatever had failed. Four dead ends, four layouts | web | medium | one form and a "Try again" that asks in place, in `0237776` |
+| F51 | After an action whose button leaves the page (a job stopped, a craft shown again), the keyboard fell back to the top of the page | web | medium | fixed in `08f16d2`; seen in a browser on both |
+| F52 | A contributor whose preparation an administrator stopped read "You stopped the preparation" | workbench | low | fixed in `57cfd70` |
+| F53 | On a phone, a page of the project or rules group opened with its own tab off the screen | `DocPage.tsx` | low | fixed in `8b86e90` |
+| F54 | A table wider than the screen scrolled inside a box that the keyboard could not reach | web | low | fixed in `4ce367d` |
 | D01 | Small labels in tracked capitals above most headings and panels; arrows appended to link texts | most screens | medium | open |
 | D02 | Colours written inside components instead of tokens (25 files); no scale for spacing, radius, shadow or motion | web | medium | scales named in `d1eddfc`; components still to move onto them |
 | D03 | The sentence under the landing headline could be about any product | landing | low | open |
+
+### Still to tidy
+
+- The names of languages live twice in the dictionaries (`learn.language`, `review.crafts.language`). One list should serve both.
+- Footer links are 20 px tall: under the 24 px a pointer target needs.
+- 38 links are still written as a pair of underline utilities instead of `.link`.
+- The figures of the retrieval measure in the README have to come from a freshly seeded database: the development one holds test recordings.
+
+### Left in the development database
+
+Not in git, and harmless, but it explains what a local run shows: two test recordings and their lessons ("essai", "brouillon d'essai"), a test craft that is hidden, about ten test accounts, and their entries in the log and the outbox. With the API stopped, deleting `apps/api/athar.db` starts again from the content files: the next start creates the tables and loads them. The films sent during the tests are under `apps/api/storage/`.
 
 ### What was already right, and stays
 
@@ -146,6 +186,7 @@ Cut corners instead of rounding, the warm palette, Kufam for display and IBM Ple
 | Change the answer about training after sending, in both directions | Consent should be as easy to take back as to give; today the only way to narrow a statement is to withdraw the recording. It needs a decision on what narrowing means once a model has been trained | small in code, a decision first |
 | Let a contributor move the start of a line by listening, with a waveform under the film | Typed transcripts get their times by estimate | medium |
 | A second language for the same lesson, translated by a person from the first | Recordings are published in the language they are spoken in | large |
+| Record who stopped a preparation | The bench can only say "by you or by an administrator"; the log knows, the job does not | small |
 
 ### Cannot be checked from this machine
 
