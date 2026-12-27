@@ -7,7 +7,7 @@ import { Moment } from "@/components/record/Moment";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
 import { emptyLines, isUnsure, linesBody, type Recording, type Segment } from "@/lib/contribute";
-import { clock } from "@/lib/format";
+import { clock, cx } from "@/lib/format";
 
 /** a line keeps its name while others are removed around it */
 type Line = Segment & { key: number };
@@ -208,9 +208,16 @@ export function WordsEditor({
             const corrected = Boolean(line.heard) && line.heard !== line.text;
             const notes = [unsure && `line-${i}-unsure`, corrected && `line-${i}-heard`].filter(Boolean).join(" ");
             return (
-              <li key={line.key} className="grid grid-cols-[3.6rem_minmax(0,1fr)_auto] items-start gap-x-3 py-3">
+              <li
+                key={line.key}
+                className={cx(
+                  "grid items-start gap-x-3 gap-y-1.5 py-3 sm:grid-cols-[3.6rem_minmax(0,1fr)_auto]",
+                  // on a phone the moment sits above its line, which keeps the words wide enough to read
+                  timed ? "grid-cols-[minmax(0,1fr)_auto]" : "grid-cols-[1.25rem_minmax(0,1fr)_auto]",
+                )}
+              >
                 {timed ? (
-                  <Moment at={line.start} seek={seek} className="mt-2 justify-self-start" />
+                  <Moment at={line.start} seek={seek} className="col-span-2 justify-self-start sm:col-span-1 sm:mt-2" />
                 ) : (
                   <span className="mt-3 text-sm tabular-nums text-muted">{i + 1}</span>
                 )}
