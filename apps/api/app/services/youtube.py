@@ -25,6 +25,7 @@ FOUND = 24
 STILL_LIMIT = 2 * 1024 * 1024
 # The first that exists is served. A wide still is missing for some older films.
 SIZES = {"wide": ("maxresdefault", "sddefault", "hqdefault"), "small": ("mqdefault",)}
+_ARABIC = re.compile(r"[\u0600-\u06ff]")
 _LENGTH = re.compile(r"P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?")
 
 
@@ -125,8 +126,11 @@ def videos(ids: list[str]) -> dict[str, Video]:
     return found
 
 
-def search(words: str, language: str) -> list[Video]:
-    """Films that may be embedded, in YouTube's own order. A project has a hundred searches a day."""
+def search(words: str, reader: str) -> list[Video]:
+    """Films that may be embedded, in YouTube's own order. A project has a hundred searches a day.
+
+    YouTube leans towards one language: that of the words when their letters say it, or else the reader's.
+    """
     answer = _ask(
         "search",
         part="id",
@@ -134,7 +138,7 @@ def search(words: str, language: str) -> list[Video]:
         type="video",
         videoEmbeddable="true",
         safeSearch="strict",
-        relevanceLanguage=language,
+        relevanceLanguage="ar" if _ARABIC.search(words) else reader,
         regionCode="MA",
         maxResults=FOUND,
     )

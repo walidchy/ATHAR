@@ -297,6 +297,7 @@ def test_an_administrator_finds_a_film_and_puts_it_beside_a_craft(tube, admin, v
     assert [v["id"] for v in found] == ["horseBits01", already], "one that may not be embedded is not offered"
     assert found[0]["open_licence"] and found[0]["beside"] == []
     assert found[1]["beside"] == ["Zellige of Fez"]
+    assert tube.asked[0][1]["params"]["relevanceLanguage"] == "ar", "the words were Arabic, whatever the page is in"
 
     made = admin.post(
         f"{API}/admin/sources",
