@@ -25,7 +25,7 @@ from app.models.entities import (
 )
 from app.services import contributions, library
 from app.services.graph import rebuild_graph
-from app.services.publishing import REVIEWER_CHECKLIST, has_unpublished_changes, publish, readiness
+from app.services.publishing import REVIEWER_CHECKLIST, has_unpublished_changes, publish, readiness, usable
 from app.services.retrieval.index import forget_source, index_course, index_craft
 
 router = APIRouter(prefix="/review", tags=["Review"])
@@ -89,6 +89,11 @@ def _option(option: dict, lang: str) -> dict:
     if option.get("match"):
         shown["match"] = pick(option["match"], lang)
     return shown
+
+
+def _can_restore(course: Course, source: Source | None) -> bool:
+    """A lesson taken offline comes back as it was published. One that was refused or withdrawn never does."""
+    return course.status == "archived" and bool(course.published_version) and (source is None or usable(source))
 
 
 def _decided(db: Db, lang: str, limit: int = 10) -> list[dict]:
@@ -161,6 +166,7 @@ def course(course_id: str, db: Db, lang: Lang, reviewer: Reviewer):
         "languages": row.languages,
         "unpublished_changes": has_unpublished_changes(db, row),
         "is_yours": _own(source, reviewer),
+        "can_restore": _can_restore(row, source),
         "checklist": list(REVIEWER_CHECKLIST),
         "lessons": [
             {
@@ -281,6 +287,19 @@ def archive(course_id: str, db: Db, admin: Admin, request: Request):
     audit(db, "course.archived", "course", row.id, admin, request)
     db.commit()
     return {"status": row.status}
+
+
+@router.post("/courses/{course_id}/restore")
+def restore(course_id: str, db: Db, admin: Admin, request: Request):
+    """Put back online, as it was published, a lesson an administrator took offline."""
+    row = _course(db, course_id)
+    if not _can_restore(row, db.get(Source, row.source_id) if row.source_id else None):
+        raise HTTPException(409, "Only a lesson that was published and then taken offline can be put back.")
+    row.status = "published"
+    index_course(db, row)
+    audit(db, "course.restored", "course", row.id, admin, request, version=row.published_version)
+    db.commit()
+    return {"status": row.status, "version": row.published_version}
 
 
 @router.post("/nominations/{nomination_id}/decision")

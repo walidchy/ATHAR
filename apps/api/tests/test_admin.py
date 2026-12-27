@@ -138,6 +138,37 @@ def test_taking_rights_away_takes_the_lesson_down(admin, reviewer, visitor, vide
     assert log["details"] == {"before": "AUTHORIZED_PROCESSING", "after": "RESTRICTED"}
 
 
+def test_a_lesson_taken_offline_can_be_put_back_and_a_refused_one_cannot(admin, reviewer, visitor, video_file, db):
+    course = db.scalar(select(Course).where(Course.slug == "reading-a-cloth"))
+    version = course.published_version
+    assert reviewer.post(f"{API}/review/courses/{course.id}/archive").status_code == 403, "an administrator's call"
+    assert admin.post(f"{API}/review/courses/{course.id}/restore").status_code == 409, "it is not offline"
+    assert admin.post(f"{API}/review/courses/{course.id}/archive").json() == {"status": "archived"}
+    assert visitor.get(f"{API}/courses/reading-a-cloth").status_code == 404
+    assert admin.get(f"{API}/review/courses/{course.id}").json()["can_restore"] is True
+    assert reviewer.post(f"{API}/review/courses/{course.id}/restore").status_code == 403
+    back = admin.post(f"{API}/review/courses/{course.id}/restore").json()
+    assert back == {"status": "published", "version": version}
+    assert visitor.get(f"{API}/courses/reading-a-cloth").status_code == 200
+    assert [e["action"] for e in admin.get(f"{API}/admin/audit", params={"action": "course."}).json()[:2]] == [
+        "course.restored",
+        "course.archived",
+    ]
+
+    # what a reviewer refused was never published: there is nothing to put back
+    artisan, _ = new_account(artisan=True)
+    studio = send(artisan, video_file, craft_slug="rabat-carpet")
+    run_jobs()
+    studio = verify_and_submit(artisan, artisan.get(f"{API}/contributions/{studio['id']}").json())
+    waiting = next(c for c in reviewer.get(f"{API}/review/queue").json()["courses"] if c["source_id"] == studio["id"])
+    refused = reviewer.post(
+        f"{API}/review/courses/{waiting['id']}/decision", json={"decision": "rejected", "notes": "Not a craft."}
+    )
+    assert refused.json()["status"] == "archived"
+    assert admin.get(f"{API}/review/courses/{waiting['id']}").json()["can_restore"] is False
+    assert admin.post(f"{API}/review/courses/{waiting['id']}/restore").status_code == 409
+
+
 def test_a_reviewer_reads_both_halves_of_a_matching_question(reviewer, db):
     course = db.scalar(select(Course).where(Course.slug == "reading-a-cloth"))
     read = reviewer.get(f"{API}/review/courses/{course.id}", headers={"Accept-Language": "fr"}).json()
