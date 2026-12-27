@@ -223,6 +223,11 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
     quiz = learner.get(f"{API}/quizzes/{lesson['quiz_id']}").json()
     key = {q["id"]: q["answer"] for q in studio["questions"]}
     assert {q["id"] for q in quiz["questions"]} == set(key) and "answer" not in str(quiz)
+    # drafted from a recording in French, a question stays in French whole: its choices too, for whoever reads ATHAR in English
+    english = learner.get(f"{API}/quizzes/{lesson['quiz_id']}?lang=en").json()
+    assert english["questions"] == learner.get(f"{API}/quizzes/{lesson['quiz_id']}?lang=fr").json()["questions"]
+    tool = next(q for q in english["questions"] if q["type"] == "single")
+    assert next(o["label"] for o in tool["options"] if o["key"] == key[tool["id"]]) == "marteau"
     wrong = learner.post(f"{API}/quizzes/{lesson['quiz_id']}/submit", json={"answers": dict.fromkeys(key)}).json()
     assert wrong["passed"] is False and wrong["course_percent"] == 0
     # asked for a question, the mentor does not hand an English reader one that exists only in French; beside this course it asks this course's own

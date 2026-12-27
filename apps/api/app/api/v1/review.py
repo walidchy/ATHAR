@@ -23,7 +23,7 @@ from app.models.entities import (
     Source,
     User,
 )
-from app.services import contributions, library
+from app.services import contributions, library, quizzes
 from app.services.graph import rebuild_graph
 from app.services.publishing import REVIEWER_CHECKLIST, has_unpublished_changes, publish, readiness, usable
 from app.services.retrieval.index import forget_source, index_course, index_craft
@@ -81,14 +81,6 @@ def _card(db: Db, course: Course, lang: str) -> dict:
 def _own(source: Source | None, reviewer: User) -> bool:
     """Nobody reviews their own recording. An administrator may, so that a small team is never stuck."""
     return source is not None and source.created_by_id == reviewer.id and not reviewer.has_role("admin")
-
-
-def _option(option: dict, lang: str) -> dict:
-    """One choice of a question, in the reader's language. A matching question carries its other half."""
-    shown = {"key": option["key"], "label": pick(option["label"], lang)}
-    if option.get("match"):
-        shown["match"] = pick(option["match"], lang)
-    return shown
 
 
 def _can_restore(course: Course, source: Source | None) -> bool:
@@ -187,7 +179,7 @@ def course(course_id: str, db: Db, lang: Lang, reviewer: Reviewer):
                 "unit": q.unit,
                 "origin": q.origin,
                 "evidence_seconds": q.evidence_seconds,
-                "options": [_option(o, lang) for o in q.options],
+                "options": quizzes.choices(q, lang),
             }
             for q in questions
         ],

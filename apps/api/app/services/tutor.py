@@ -34,8 +34,9 @@ from app.models.entities import (
 from app.services.ai.embeddings import get_embedder
 from app.services.ai.llm import LLMError, ask_llm, model_configured
 from app.services.publishing import current_snapshot
+from app.services.quizzes import public_question
 from app.services.retrieval.search import Hit, search
-from app.services.retrieval.text import fold, is_arabic, sentences, stem, tokens
+from app.services.retrieval.text import is_arabic, sentences, stem, tokens
 from app.services.simulations import coach, registry
 
 log = logging.getLogger("athar.tutor")
@@ -259,26 +260,6 @@ def _with_model(
 
 
 # --------------------------------------------------------------------- modes
-
-
-def public_question(q: Question, lang: Lang) -> dict[str, Any]:
-    """A question without anything that reveals its answer."""
-    options = [{"key": o["key"], "label": pick(o["label"], lang)} for o in q.options]
-    item: dict[str, Any] = {
-        "id": q.id,
-        "type": q.question_type,
-        "prompt": pick(q.prompt, lang),
-        "options": options,
-        "unit": q.unit,
-        "figure": q.figure,
-    }
-    if q.question_type == "match":
-        # right-hand labels in alphabetical order, so position gives nothing away
-        item["targets"] = sorted(
-            ({"key": q.answer[o["key"]], "label": pick(o["match"], lang)} for o in q.options),
-            key=lambda t: fold(t["label"]),
-        )
-    return item
 
 
 def _quiz(db: Session, user: User, scope: Scope, lang: Lang) -> Reply:

@@ -11,8 +11,7 @@ from app.core.i18n import pick
 from app.models.entities import Course, Question, Quiz, QuizAttempt
 from app.services import learning
 from app.services.publishing import current_snapshot
-from app.services.quizzes import is_correct
-from app.services.tutor import public_question
+from app.services.quizzes import is_correct, public_question, solution
 
 router = APIRouter(prefix="/quizzes", tags=["Assessments"])
 
@@ -34,22 +33,6 @@ def _live_quiz(db: Db, quiz_id: str) -> tuple[Quiz, Course]:
     if quiz.lesson_id and (snap is None or quiz.lesson_id not in learning.lesson_ids(snap)):
         raise HTTPException(404, "Quiz not found.")
     return quiz, course
-
-
-def solution(q: Question, lang: str) -> dict[str, Any]:
-    labels = {o["key"]: pick(o["label"], lang) for o in q.options}
-    if q.question_type == "match":
-        # the arrow points the way the sentence is read
-        arrow = "←" if lang == "ar" else "→"
-        shown: Any = [f"{labels[o['key']]} {arrow} {pick(o['match'], lang)}" for o in q.options]
-    elif q.question_type in ("multiple", "order"):
-        shown = [labels[k] for k in q.answer]
-    elif q.question_type == "number":
-        # a degree sign touches its figure, a unit written in letters does not
-        shown = [f"{q.answer:g}°" if q.unit == "°" else f"{q.answer:g} {q.unit}".strip()]
-    else:
-        shown = [labels.get(q.answer, str(q.answer))]
-    return {"solution": shown, "explanation": pick(q.explanation, lang), "evidence_seconds": q.evidence_seconds}
 
 
 @router.get("/{quiz_id}")

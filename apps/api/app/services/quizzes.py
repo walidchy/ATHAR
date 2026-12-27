@@ -1,11 +1,70 @@
-"""Marking. One function per question type, all on the server."""
+"""Questions: what is shown of one, how an answer is marked, and what is said once it is. All on the server."""
 
 from __future__ import annotations
 
 import math
 from typing import Any
 
+from app.core.i18n import Lang, pick, served
 from app.models.entities import Question
+from app.services.retrieval.text import fold
+
+
+def read_in(q: Question, lang: Lang) -> Lang:
+    """The one language a question is read in, from its prompt to its last choice.
+
+    A question drafted from a recording exists only in the words of that recording, while the tools it
+    offers have a name in every language: the reader would get half of it in one, half in the other.
+    """
+    return served(list(q.prompt), lang)
+
+
+def choices(q: Question, lang: Lang) -> list[dict[str, Any]]:
+    """The choices of a question. For a matching one this gives the pairs away: only a reviewer sees it."""
+    lang = read_in(q, lang)
+    return [
+        {"key": o["key"], "label": pick(o["label"], lang)}
+        | ({"match": pick(o["match"], lang)} if o.get("match") else {})
+        for o in q.options
+    ]
+
+
+def public_question(q: Question, lang: Lang) -> dict[str, Any]:
+    """A question without anything that reveals its answer."""
+    shown = choices(q, lang)
+    item: dict[str, Any] = {
+        "id": q.id,
+        "type": q.question_type,
+        "prompt": pick(q.prompt, lang),
+        "options": [{"key": o["key"], "label": o["label"]} for o in shown],
+        "unit": q.unit,
+        "figure": q.figure,
+    }
+    if q.question_type == "match":
+        # right-hand labels in alphabetical order, so position gives nothing away
+        item["targets"] = sorted(
+            ({"key": q.answer[o["key"]], "label": o["match"]} for o in shown),
+            key=lambda t: fold(t["label"]),
+        )
+    return item
+
+
+def solution(q: Question, lang: Lang) -> dict[str, Any]:
+    """What is shown once a question is marked: the right answer in words, why, and where the recording says it."""
+    lang, shown = read_in(q, lang), choices(q, lang)
+    labels = {o["key"]: o["label"] for o in shown}
+    if q.question_type == "match":
+        # the arrow points the way the sentence is read
+        arrow = "←" if lang == "ar" else "→"
+        said = [f"{o['label']} {arrow} {o['match']}" for o in shown]
+    elif q.question_type in ("multiple", "order"):
+        said = [labels[key] for key in q.answer]
+    elif q.question_type == "number":
+        # a degree sign touches its figure, a unit written in letters does not
+        said = [f"{q.answer:g}°" if q.unit == "°" else f"{q.answer:g} {q.unit}".strip()]
+    else:
+        said = [labels.get(q.answer, str(q.answer))]
+    return {"solution": said, "explanation": pick(q.explanation, lang), "evidence_seconds": q.evidence_seconds}
 
 
 def is_correct(q: Question, given: Any) -> bool:
