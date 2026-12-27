@@ -1,38 +1,89 @@
-# ATHAR Intelligence — AI Pipeline, RAG & Evaluation
+# From a recording to a lesson, and from a question to an answer
 
-## 1. Provider Abstraction
+Two parts of ATHAR use machine learning or language processing: the road of a recording, and the mentor. Both follow one rule. The machine arranges what a person said; it never adds to it, and a person approves the result.
 
-Defined in `apps/api/app/services/ai/providers.py`:
+Nothing here is trained on what people send. ATHAR retrieves and quotes.
 
-- `LanguageModelProvider`: Generates grounded explanations, course drafts, and structured answers.
-- `EmbeddingProvider`: Produces vector representations for semantic retrieval.
-- `SpeechRecognitionProvider`: Hook for authorized media transcription (`faster-whisper` optional).
-- `ContentExtractionProvider`: Extracts skills, tools, materials, concepts, measurements, and safety notices.
-- `RerankingProvider`: Scores retrieved chunks against learner intent and lesson context.
+## 1. The road of a recording
 
-## 2. Asynchronous Ingestion Pipeline
+A practitioner sends a film, a sound recording or a written account, with a statement of rights. The worker then goes through seven stages (`app/services/ingestion/pipeline.py`).
 
-1. Source registration & SSRF check
-2. Rights validation (`AUTHORIZED_TRANSCRIPT`, `AUTHORIZED_PROCESSING`, `AUTHORIZED_TRAINING`, or `PUBLIC_DOMAIN` required for AI stages)
-3. Transcript normalization & timestamp preservation
-4. Semantic chunking with overlap
-5. Structured entity extraction (Skills, Tools, Materials, Safety Notices)
-6. Vector embedding & DB indexing (`knowledge_chunks`)
-7. Knowledge Graph relationship creation
-8. Draft course / lesson / quiz generation
-9. Human review queue (`review_required`) before `published`
+| Stage | What it does | When it stops |
+|---|---|---|
+| `check_rights` | Reads the statement of rights | Processing is not allowed, or the recording was withdrawn |
+| `inspect_media` | Opens the file and says what it really is. Its name and declared type are not trusted | Not a film or a sound, or too long |
+| `make_playback` | Makes a copy every browser plays, 720 lines at most | The file cannot be read |
+| `find_scenes` | Finds where the picture changes | |
+| `transcribe` | Writes down what is said, with [faster-whisper](https://github.com/SYSTRAN/faster-whisper) on the processor of the server. Words the model makes up in a silence are dropped | No speech is heard. The words can then be typed by hand |
+| `find_steps` | Cuts the words into gestures, finds the tools, materials and measures they name, picks a sharp still for each | |
+| `draft_lesson` | Drafts a lesson, questions, and a bench where the gestures are put back in order | |
 
-## 3. RAG vs. Model Training
+Each stage stores its result, so a job that was cut off starts again where it stopped. Asking twice for the same recording gives the same job.
 
-- **Initial Release uses RAG + Structured Knowledge + Human Review**, NOT foundation model training from scratch.
-- Fine-tuning datasets may only be exported from sources carrying explicit `AUTHORIZED_TRAINING` permission.
+There is no language model in this. The steps come from rules and from a lexicon of 57 craft words written by hand in three languages (`content/lexicon/craft_terms.json`). Warnings are kept word for word. The author corrects the words and the steps, and sends the lesson to a reviewer, who reads it beside the recording and ticks each point before it can be published. Later edits do not reach learners until the next review.
 
-## 4. Evaluation Framework
+What it does badly: Darija and Tamazight, which the speech model writes as standard Arabic; people talking over one another; a gesture that nobody names aloud.
 
-Located in `content/fixtures/eval_dataset.json` and runnable via `POST /api/v1/admin/evaluation/run` or pytest:
+## 2. The mentor
 
-- **Recall@K** — Fraction of relevant source chunks retrieved in top K.
-- **Mean Reciprocal Rank (MRR)** — Ranking position of the first relevant chunk.
-- **Citation Validity** — Percentage of returned citations referencing real, authorized segments in the active course.
+### What it may read
 
-No benchmark numbers are fabricated; all reported results are computed live against the database.
+Only three things are ever indexed (`app/services/retrieval/index.py`): the published version of a course, the published page of a craft, and the transcript of a recording whose rights and content were both approved. Quiz questions are left out, because they contain the answers.
+
+### How it searches
+
+Words are scored with BM25, meaning with vectors, and the two are added. Then a gate looks at the best passage and decides between three answers:
+
+- **It answers the question**: the passage is quoted, with its link.
+- **It is close**: the mentor says the lessons do not answer exactly, and shows the closest passage.
+- **Neither**: the mentor says that it does not know.
+
+If the embedding model does not reply, words alone can suggest a passage but never vouch for one.
+
+| Setting | Embedding |
+|---|---|
+| `AI_EMBEDDING_PROVIDER=local` | Built in: hashed words and pieces of words, 512 numbers. It matches spelling, not meaning, and is called `local-hash-512` so that nobody mistakes it for a model |
+| `auto` (default) | A model served by [Ollama](https://ollama.com) on the same machine when it answers, the built-in one otherwise |
+| `ollama`, `openai_compatible` | The model you name. A new model needs its own thresholds: `EMBEDDING_GATE`, from an evaluation run |
+
+### With and without a language model
+
+By default there is none (`AI_LLM_PROVIDER=local`) and the mentor quotes, word for word. `anthropic` and `openai_compatible` let a model rephrase. It then receives the numbered passages and has to answer in JSON, with the numbers it used. An answer that points at no passage, or at one it was not given, is thrown away and the quote is shown. Every call is counted, with its cost, and stops at `AI_DAILY_BUDGET_USD`. A learner can refuse: their questions are then answered from the passages alone and never reach a model.
+
+## 3. What was measured
+
+`content/evaluation/questions.json` holds 49 questions written by hand in English, French and Arabic: 33 that the lessons answer, each with the page where the answer is, and 16 that they do not. Run it with:
+
+```powershell
+cd apps\api
+..\..\.venv\Scripts\python -m app.cli evaluate
+```
+
+An administrator can also run it from the application, in the page about the mentor. The result is stored with its date and the name of the embedding model.
+
+On 27 December 2026, on a freshly loaded database, with the built-in embedding:
+
+| The 33 questions the lessons answer | |
+|---|---|
+| Right page first | 82 % |
+| Right page among the first three | 100 % |
+| Mean reciprocal rank | 0.90 |
+| Answered with a passage from the right page | 39 % |
+| Shown as the closest passage, from the right page | 33 % |
+| Shown as the closest passage, from another page | 6 % |
+| Turned away | 21 % |
+| Answered with a passage from the wrong page | 0 % |
+
+| The 16 questions they do not answer | |
+|---|---|
+| Turned away | 88 % |
+| Shown a "closest passage" that does not help | 12 % |
+| Answered | 0 % |
+
+The search finds the right page almost every time. The gate is what is strict: with an embedding that only knows spelling, it prefers to say "I do not know" to a learner who could have been answered than to answer one who should not. A model that knows meaning moves that line, and has to be measured the same way before it is trusted.
+
+The set is small and was written by the person who wrote the lessons. It shows a change for the worse when the code changes. It does not say how the mentor does with real learners.
+
+## 4. The coach on the benches
+
+The coach that comments a piece of work is not a model either. The engine of the bench measures, and the coach finds the sentence a person wrote for that measure (`content/simulations/coaching.json`). It cannot report something the engine did not see.
