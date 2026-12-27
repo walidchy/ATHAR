@@ -103,6 +103,11 @@ def test_a_video_link_is_embedded_never_copied(admin, visitor):
 def test_content_file_sources_are_changed_in_the_files_not_here(admin):
     reference = next(s for s in admin.get(f"{API}/admin/sources").json() if s["external_id"].startswith("ref:"))
     assert admin.delete(f"{API}/admin/sources/{reference['id']}").status_code == 409
+    # the files write its status again at every start: one set here would silently come back
+    kept_out = admin.patch(f"{API}/admin/sources/{reference['id']}", json={"rights_status": "RESTRICTED"})
+    assert kept_out.status_code == 409
+    after = next(s for s in admin.get(f"{API}/admin/sources").json() if s["id"] == reference["id"])
+    assert after["rights_status"] == reference["rights_status"] == "EMBED_ONLY"
 
 
 def test_taking_rights_away_takes_the_lesson_down(admin, reviewer, visitor, video_file):

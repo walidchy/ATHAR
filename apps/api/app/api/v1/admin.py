@@ -337,11 +337,17 @@ def add_reference(body: ReferenceIn, db: Db, admin: Admin, request: Request):
     return library.source_card(source) | {"embeddable_verified": verified}
 
 
+FROM_FILES = "This source comes from the content files; change it there."
+
+
 @router.patch("/sources/{source_id}")
 def set_rights(source_id: str, body: RightsIn, db: Db, admin: Admin, request: Request):
     source = db.get(Source, source_id)
     if source is None:
         raise HTTPException(404, "Source not found.")
+    if source.external_id.startswith("ref:"):
+        # the content files write these again at every start: a status set here would not last
+        raise HTTPException(409, FROM_FILES)
     if source.kind == "youtube" and body.rights_status not in ("EMBED_ONLY", "REVIEW_REQUIRED", "RESTRICTED"):
         raise HTTPException(422, "A YouTube link can only be embedded.")
     before = source.rights_status
@@ -378,7 +384,7 @@ def remove_source(source_id: str, db: Db, admin: Admin, request: Request):
     if source is None:
         raise HTTPException(404, "Source not found.")
     if source.external_id.startswith("ref:"):
-        raise HTTPException(409, "This source comes from the content files; change it there.")
+        raise HTTPException(409, FROM_FILES)
     audit(db, "source.deleted", "source", source.id, admin, request, title=source.title)
     if source.kind in ("video", "audio", "transcript"):
         contributions.delete_recording(db, source)
