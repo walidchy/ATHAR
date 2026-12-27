@@ -104,22 +104,6 @@ export interface Atlas {
   programme: Programme | null;
 }
 
-export interface CourseCard {
-  id: string;
-  slug: string;
-  title: string;
-  description: string;
-  difficulty: string;
-  minutes: number;
-  lesson_count: number;
-  languages: string[];
-  origin: string;
-  version: number;
-  workshop_slug: string | null;
-  craft_id: string;
-  progress?: number | null;
-}
-
 export interface WorkshopCard {
   id: string;
   slug: string;
@@ -130,11 +114,25 @@ export interface WorkshopCard {
   description: string;
   limitation: string;
   craft_id: string;
+  /** the recording this bench was cut from, when there is one */
+  source_id: string | null;
+}
+
+/** An exercise in the list of its bench, with where the learner stands on it. */
+export interface OpenExercise {
+  id: string;
+  title: string;
+  level: string;
+  minutes: number;
+  passed: boolean;
+  /** null until it has been tried */
+  best_score: number | null;
+  attempts: number;
 }
 
 /** A bench in the list of all of them, with its exercises in the order they get harder. */
 export interface OpenWorkshop extends WorkshopCard {
-  challenges: { id: string; title: string; level: string; minutes: number; passed: boolean }[];
+  challenges: OpenExercise[];
 }
 
 export interface SourceCard {
@@ -163,15 +161,8 @@ export interface PathItem {
   challenge?: string;
 }
 
-export interface WorldChallenge {
-  id: string;
-  title: string;
-  story: string;
-  level: string;
-  minutes: number;
-  passed: boolean;
-  best_score: number | null;
-  attempts: number;
+export interface WorldChallenge extends OpenExercise {
+  /** the lesson that teaches it */
   lesson: { title: string; href: string } | null;
 }
 
@@ -197,12 +188,41 @@ export interface WorldSkill {
   id: string;
   slug: string;
   name: string;
+  /** the language `name` is written in: a skill drafted from a recording keeps the recording's */
+  language: string;
   difficulty: string;
   mastery?: number;
   state?: "solid" | "growing" | "untouched";
   exercises?: number;
   proven?: number;
   tried?: number;
+}
+
+export interface WorldCourse {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  difficulty: string;
+  minutes: number;
+  lesson_count: number;
+  languages: string[];
+  /** the language the words of this course came in */
+  served_language: string;
+  /** the recording it was drafted from, when there is one */
+  source_id: string | null;
+  outline: {
+    id: string;
+    slug: string;
+    title: string;
+    minutes: number;
+    has_video: boolean;
+    figure: string | null;
+    done: boolean;
+  }[];
+  done: number;
+  resume: string | null;
+  figures: number;
 }
 
 export type CycleStep =
@@ -215,10 +235,10 @@ export interface World extends CraftCard {
   tools: { id: string; name: string }[];
   materials: { id: string; name: string }[];
   safety_notice: string;
-  courses: (CourseCard & { done: number; resume: string | null; figures: number })[];
+  courses: WorldCourse[];
   workshops: (WorkshopCard & { challenges: WorldChallenge[] })[];
   /** Films and voices held here, with their makers' consent. */
-  recordings: SourceCard[];
+  recordings: (SourceCard & { poster: string | null })[];
   films: Film[];
   /** Pages published elsewhere, that an administrator registered beside the craft. */
   links: SourceCard[];
