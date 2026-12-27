@@ -1,0 +1,37 @@
+{
+  "name": "athar-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The trailer of ATHAR, made in code: recorded from the running application, narrated, scored and rendered here.",
+  "author": "Walid Chyboub <chyboubwalid@gmail.com>",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "studio": "remotion studio",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write \"{src,capture,scripts,sound}/**/*.{ts,tsx,js,mjs,json}\" \"*.{ts,json}\"",
+    "format:check": "prettier --check \"{src,capture,scripts,sound}/**/*.{ts,tsx,js,mjs,json}\" \"*.{ts,json}\""
+  },
+  "dependencies": {
+    "@fontsource-variable/kufam": "6.0.1",
+    "@fontsource/ibm-plex-sans": "6.0.1",
+    "@remotion/cli": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551",
+    "three": "0.172.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "playwright": "1.66.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  },
+  "prettier": {
+    "printWidth": 120
+  }
+}

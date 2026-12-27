@@ -1,0 +1,5 @@
+node_modules/
+# made on each machine: the recordings of the application, the finished films
+public/footage/
+out/
+.work/
