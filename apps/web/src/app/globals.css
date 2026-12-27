@@ -227,6 +227,22 @@ p {
 .cut-lg {
   --cut: 22px;
 }
+/* A cut clips whatever is drawn outside it, the focus ring included, and the panel inside a cut
+   link is painted over an outline drawn inward. So the ring is a frame laid on top: inside,
+   clear of the cut, in the ivory the panel's text is set in. */
+a.cut {
+  position: relative;
+}
+a.cut:focus-visible {
+  outline: none;
+}
+a.cut:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--cut) / 2);
+  border: 3px solid var(--color-ivory);
+  pointer-events: none;
+}
 
 .btn {
   display: inline-flex;

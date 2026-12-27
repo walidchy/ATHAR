@@ -19,7 +19,7 @@ export function WorldCard({
 }) {
   const env = craft.environment;
   return (
-    <Link href={`/crafts/${craft.slug}`} className="group cut cut-lg block focus-visible:outline-offset-4">
+    <Link href={`/crafts/${craft.slug}`} className="group cut cut-lg block">
       <EnvPanel
         env={env}
         className={compact ? "flex h-full min-h-[15rem] flex-col p-6" : "flex h-full min-h-[22rem] flex-col p-7"}
