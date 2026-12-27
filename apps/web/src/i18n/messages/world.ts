@@ -169,21 +169,12 @@ export const world = {
     "Un court trajet de leçons et d'exercices, dans l'ordre qui marche.",
     "طريق قصير من الدروس والتمارين بالترتيب المناسب.",
   ),
-  pathProgress: m("{done} of {total} done", "{done} sur {total} faits", "أُنجز {done} من {total}"),
   lessons: m("Lessons", "Leçons", "الدروس"),
-  lessonsBody: m(
-    "Each one ends where you can try what it said.",
-    "Chacune se termine là où l'on peut essayer ce qu'elle a dit.",
-    "ينتهي كل درس حيث تستطيع تجربة ما قاله.",
-  ),
   startCourse: m("Start the lessons", "Commencer les leçons", "ابدأ الدروس"),
   resumeCourse: m("Continue the lessons", "Continuer les leçons", "تابع الدروس"),
   studio: m("The studio", "L'atelier", "الورشة"),
-  studioCannot: m("What it cannot teach", "Ce qu'il ne peut pas enseigner", "ما لا تستطيع تعليمه"),
-  openStudio: m("Open the studio", "Ouvrir l'atelier", "افتح الورشة"),
   passed: m("Passed", "Réussi", "ناجح"),
   best: m("Best: {n} / 100", "Meilleur : {n} / 100", "الأفضل: {n} / 100"),
-  taughtIn: m("Taught in “{lesson}”", "Enseigné dans « {lesson} »", "يُدرَّس في «{lesson}»"),
   projects: m("Projects", "Projets", "المشاريع"),
   projectsBody: m(
     "A piece of your own, checked step by step by the engine and kept in your portfolio. It shows that you understand. It is not a certificate of the hand.",
@@ -200,11 +191,6 @@ export const world = {
     "one:خطوة واحدة يتحقق منها المحرّك|two:خطوتان يتحقق المحرّك من كل منهما|few:{n} خطوات يتحقق المحرّك من كل منها|many:{n} خطوة يتحقق المحرّك من كل منها|other:{n} خطوة يتحقق المحرّك من كل منها",
   ),
   startProject: m("Start the project", "Commencer le projet", "ابدأ المشروع"),
-  projectMore: m(
-    "What you will learn, and what to do first",
-    "Ce que vous apprendrez, et ce qu'il faut faire avant",
-    "ما ستتعلّمه، وما ينبغي إنجازه أولاً",
-  ),
   projectKept: m("Kept in your portfolio", "Gardé dans votre portfolio", "محفوظ في ملف أعمالك"),
   done: m("Done", "Fait", "تم"),
   recordings: m("Recorded for ATHAR", "Enregistré pour ATHAR", "مُسجَّل لأثر"),
@@ -223,10 +209,11 @@ export const world = {
   tools: m("Tools", "Outils", "الأدوات"),
   matter: m("Materials", "Matières", "المواد"),
   story: m("What we know", "Ce que nous savons", "ما نعرفه"),
-  storyBody: m(
-    "Each sentence carries its source. Nothing here is from memory.",
-    "Chaque phrase porte sa source. Rien ici ne vient de la mémoire.",
-    "كل جملة تحمل مصدرها. لا شيء هنا من الذاكرة.",
+  storyBody: m("Each sentence carries its source.", "Chaque phrase porte sa source.", "كل جملة تحمل مصدرها."),
+  usual: m(
+    "The tools and materials are the usual ones of the trade.",
+    "Les outils et les matières sont ceux du métier en général.",
+    "الأدوات والمواد هي المعتادة في الحرفة عموماً.",
   ),
   noFacts: m(
     "Its name, and the public list it comes from. We have found nothing else that we could quote.",
@@ -239,6 +226,11 @@ export const world = {
     "What the studio can check, and how far you are.",
     "Ce que l'atelier sait vérifier, et où vous en êtes.",
     "ما تستطيع الورشة التحقق منه، وأين وصلت.",
+  ),
+  skillsBodyVisitor: m(
+    "What the studio can check as you practise.",
+    "Ce que l'atelier sait vérifier pendant que vous vous exercez.",
+    "ما تستطيع الورشة التحقق منه وأنت تتمرّن.",
   ),
   skillState: {
     solid: m("Solid", "Solide", "متين"),

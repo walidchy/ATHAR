@@ -1,229 +1,250 @@
 import Link from "next/link";
-import { Check, Clock } from "lucide-react";
-import { Star } from "@/components/Logo";
-import { PathSteps } from "@/components/PathSteps";
-import { LevelStar, Meter } from "@/components/ui";
+import { Check } from "lucide-react";
+import { BenchPanel } from "@/components/BenchPanel";
+import { LessonDrawing } from "@/components/learn/LessonDrawing";
+import { Said, TongueScope } from "@/components/learn/tongue";
+import { PathArticle } from "@/components/PathArticle";
+import { StarMark } from "@/components/space/StarMark";
+import { StarLine } from "@/components/StarLine";
+import { Meter } from "@/components/ui";
 import { Section } from "@/components/world/parts";
-import { listOf } from "@/lib/format";
+import { signInHref } from "@/lib/door";
+import { capital, cx, listOf } from "@/lib/format";
+import { lessonHref } from "@/lib/learn";
+import { rowsOf } from "@/lib/rows";
 import { getI18n } from "@/lib/server";
-import type { World } from "@/lib/types";
+import type { World, WorldCourse, WorldProject } from "@/lib/types";
 import { own } from "@/lib/world";
 
 const level = (key: string) => `difficulty.${key}` as "difficulty.beginner";
 
-/** The short routes through the craft. The one to follow now is open, the others wait folded. */
+/** The short routes through the craft, each along its line of stars. */
 export async function Paths({ world }: { world: World }) {
   const { t } = await getI18n();
   if (world.paths.length === 0) return null;
-  const now = Math.max(
-    0,
-    world.paths.findIndex((path) => path.done < path.items.length),
-  );
   return (
     <Section id="paths" title={t("world.paths")} body={t("world.pathsBody")}>
-      <div className="divide-y divide-line border-y border-line">
-        {world.paths.map((path, i) => (
-          <details key={path.slug} open={i === now} className="fold py-4">
-            <summary>
-              <h3 className="text-xl">{path.title}</h3>
-              <span className="flex flex-wrap gap-x-3 text-sm font-normal text-muted">
-                <span>{t(level(path.difficulty))}</span>
-                <span>{t("unit.min", { n: path.minutes })}</span>
-                {world.signed_in && (
-                  <span>{t("world.pathProgress", { done: path.done, total: path.items.length })}</span>
-                )}
-              </span>
-            </summary>
-            <p className="mt-2 text-muted">{path.description}</p>
-            <div className="mt-4">
-              <PathSteps items={path.items} t={t} next={path.items.find((item) => !item.done)?.href} />
-            </div>
-          </details>
+      <div className="mt-7 border-b border-line">
+        {world.paths.map((path) => (
+          <PathArticle key={path.slug} path={path} env={world.environment} heading="h3" />
         ))}
       </div>
     </Section>
   );
 }
 
+/** The lessons of a course side by side: their drawings make one frieze, and each has its name under it. */
+async function Frieze({ course, world }: { course: WorldCourse; world: World }) {
+  const { t } = await getI18n();
+  return (
+    <ol className="frieze mt-7" style={rowsOf(course.outline.length)}>
+      {course.outline.map((lesson) => (
+        <li key={lesson.id} className="opened">
+          <LessonDrawing lesson={lesson} env={world.environment} className="frieze-drawing" />
+          <div className="frieze-name">
+            <StarMark state={lesson.done ? "laid" : "pencil"} size={24} />
+            <div className="min-w-0">
+              <Link
+                href={lessonHref(course.slug, lesson.slug)}
+                className="opens link-name block text-balance font-semibold leading-snug"
+              >
+                <Said>{lesson.title}</Said>
+              </Link>
+              <p className="mt-0.5 flex flex-wrap gap-x-3 text-sm text-muted">
+                {lesson.done && <span className="font-semibold text-envtext">{t("world.done")}</span>}
+                <span>{t("unit.min", { n: lesson.minutes })}</span>
+              </p>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** What is taught, course after course. */
 export async function Lessons({ world }: { world: World }) {
   const { t, locale, messages } = await getI18n();
   const courses = own(world, world.courses);
   if (courses.length === 0) return null;
   const tongues: Record<string, string> = messages.tongue;
-  // a lesson written in one language other than the reader's is marked, so that it is read out in its own voice
-  const foreign = (languages: string[]) =>
-    languages.length === 1 && languages[0] !== locale ? languages[0] : undefined;
   return (
-    <Section id="lessons" title={t("world.lessons")} body={t("world.lessonsBody")}>
-      <ul className="divide-y divide-line border-y border-line">
-        {courses.map((course) => (
-          <li key={course.slug} className="flex flex-wrap items-center gap-x-6 gap-y-4 py-5">
-            <div className="min-w-0 flex-1 basis-80">
-              <h3 className="text-xl" lang={foreign(course.languages)}>
-                <Link href={`/courses/${course.slug}`} className="underline-offset-4 hover:underline">
-                  {course.title}
-                </Link>
-              </h3>
-              <p className="mt-1 text-muted" lang={foreign(course.languages)}>
-                {course.description}
-              </p>
-              <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-                <span>{t(level(course.difficulty))}</span>
-                <span>{t("unit.lessons", { n: course.lesson_count })}</span>
-                <span className="inline-flex items-center gap-1">
-                  <Clock size={14} aria-hidden="true" />
-                  {t("unit.min", { n: course.minutes })}
-                </span>
-                {course.figures > 0 && <span>{t("unit.figures", { n: course.figures })}</span>}
-                <span>
-                  {listOf(
-                    course.languages.map((code) => tongues[code] ?? code.toUpperCase()),
-                    locale,
+    <div id="lessons" className="wrap scroll-mt-16">
+      {courses.map((course) => (
+        <TongueScope key={course.slug} language={course.served_language}>
+          <article className="pt-14 lg:pt-20">
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+              <div className="min-w-0 max-w-[62ch]">
+                <h2 className="text-3xl">
+                  <Link href={`/courses/${course.slug}`} className="link-name">
+                    <Said>{course.title}</Said>
+                  </Link>
+                </h2>
+                <p className="mt-2 text-muted">
+                  <Said>{course.description}</Said>
+                </p>
+                <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+                  <span>{t(level(course.difficulty))}</span>
+                  {world.signed_in && course.done > 0 && (
+                    <span className="font-semibold text-fg">
+                      {t("learn.card.done", { done: course.done, total: course.lesson_count })}
+                    </span>
                   )}
-                </span>
-              </p>
-              {world.signed_in && (
-                <div className="mt-3 flex items-center gap-3">
-                  <Meter
-                    value={(course.done / Math.max(course.lesson_count, 1)) * 100}
-                    label={course.title}
-                    className="max-w-56"
-                  />
-                  <span className="shrink-0 text-xs text-muted">
-                    {t("learn.card.done", { done: course.done, total: course.lesson_count })}
+                  <span>{t("unit.min", { n: course.minutes })}</span>
+                  <span>
+                    {capital(
+                      listOf(
+                        course.languages.map((code) => tongues[code] ?? code),
+                        locale,
+                      ),
+                    )}
                   </span>
-                </div>
-              )}
+                </p>
+              </div>
+              <Link href={course.resume ?? `/courses/${course.slug}`} className="btn btn-env">
+                {course.done > 0 ? t("world.resumeCourse") : t("world.startCourse")}
+              </Link>
             </div>
-            <Link href={course.resume ?? `/courses/${course.slug}`} className="btn btn-env">
-              {course.done > 0 ? t("world.resumeCourse") : t("world.startCourse")}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Section>
+            <Frieze course={course} world={world} />
+          </article>
+        </TongueScope>
+      ))}
+    </div>
   );
 }
 
-/** Each bench with its exercises. An exercise is a star here too: raw until it is passed, then glazed. */
-export async function Studios({ world }: { world: World }) {
-  const { t } = await getI18n();
-  return own(world, world.workshops).map((shop, i) => (
-    // the page's own links point at #studio: the first bench answers, the others are named
-    <Section key={shop.slug} id={i === 0 ? "studio" : `studio-${shop.slug}`} title={shop.title} body={shop.description}>
-      <ul className="grid gap-px border border-line bg-line sm:grid-cols-2">
-        {shop.challenges.map((exercise) => (
-          <li key={exercise.id} className="flex gap-3 bg-card p-4 sm:last:odd:col-span-2">
-            <LevelStar level={exercise.passed ? "taught" : "named"} size={22} className="mt-0.5" />
-            <div className="min-w-0 flex-1">
-              <h3 className="font-sans text-base font-semibold leading-snug tracking-normal">
-                <Link
-                  href={`/workshops/${shop.slug}?challenge=${exercise.id}`}
-                  className="underline-offset-4 hover:underline"
-                >
-                  {exercise.title}
-                </Link>
-              </h3>
-              <p className="mt-0.5 flex flex-wrap gap-x-3 text-sm text-muted">
-                <span>{t(level(exercise.level))}</span>
-                {exercise.minutes > 0 && <span>{t("unit.min", { n: exercise.minutes })}</span>}
-                {exercise.passed && <span className="font-semibold text-envtext">{t("world.passed")}</span>}
-                {exercise.best_score != null && <span>{t("world.best", { n: exercise.best_score })}</span>}
-                {exercise.attempts > 0 && <span>{t("unit.attempts", { n: exercise.attempts })}</span>}
-              </p>
-              {exercise.lesson && (
-                <p className="mt-1 text-sm text-muted">
-                  <Link href={exercise.lesson.href} className="link link-quiet">
-                    {t("world.taughtIn", { lesson: exercise.lesson.title })}
-                  </Link>
-                </p>
-              )}
-            </div>
+export function Studios({ world }: { world: World }) {
+  const shops = own(world, world.workshops);
+  if (shops.length === 0) return null;
+  return (
+    <div id="studio" className="wrap grid scroll-mt-20 gap-8 pt-14 lg:pt-20">
+      {shops.map((shop) => (
+        <BenchPanel key={shop.slug} shop={shop} env={world.environment} />
+      ))}
+    </div>
+  );
+}
+
+function Points({ title, items }: { title: string; items: string[] }) {
+  return (
+    <div>
+      <h3 className="text-lg">{title}</h3>
+      <ul className="mt-2 divide-y divide-line border-y border-line">
+        {items.map((item) => (
+          <li key={item} className="py-2">
+            {item}
           </li>
         ))}
       </ul>
-      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <Link href={`/workshops/${shop.slug}`} className="btn">
-          {t("world.openStudio")}
-        </Link>
-        <p className="min-w-0 flex-1 basis-72 text-sm">
-          <span className="font-semibold">{t("world.studioCannot")}.</span>{" "}
-          <span className="text-muted">{shop.limitation}</span>
-        </p>
-      </div>
-    </Section>
-  ));
+    </div>
+  );
 }
 
-export async function Projects({ world }: { world: World }) {
+/** A piece of one's own: what it is, what is learned by making it, and what to have done before. */
+async function Project({ project }: { project: WorldProject }) {
   const { t } = await getI18n();
+  return (
+    <article className="panel grid gap-x-14 gap-y-10 p-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:p-10">
+      <div>
+        <h2 className="text-3xl">{project.title}</h2>
+        <p className="mt-2 flex flex-wrap gap-x-4 text-sm text-muted">
+          <span>{t("world.next.projectType")}</span>
+          <span>{t(level(project.difficulty))}</span>
+          <span>{t("unit.min", { n: project.minutes })}</span>
+          <span>{t("world.checked", { n: project.steps })}</span>
+        </p>
+        <p className="mt-4 text-lg">{project.brief}</p>
+        <p className="mt-3 text-muted">
+          <span className="font-semibold text-fg">{t("world.result")}.</span> {project.result}
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <Link href={project.href} className="btn btn-env">
+            {t("world.startProject")}
+          </Link>
+          {project.passed && (
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-envtext">
+              <Check size={16} aria-hidden="true" />
+              {t("world.projectKept")}
+            </p>
+          )}
+        </div>
+        <p className="mt-5 max-w-[60ch] text-sm text-muted">{t("world.projectsBody")}</p>
+      </div>
+      <Points title={t("world.objectives")} items={project.objectives} />
+      {project.prerequisites.length > 0 && (
+        <div>
+          <h3 className="text-lg">{t("world.before")}</h3>
+          <StarLine
+            className="mt-2"
+            steps={project.prerequisites.map((need) => ({
+              href: need.href,
+              title: need.title,
+              notes: [
+                need.type === "lesson" ? t("world.next.lesson") : t("world.next.challenge"),
+                t("unit.min", { n: need.minutes }),
+              ],
+              done: need.done,
+            }))}
+            doneLabel={t("world.done")}
+          />
+        </div>
+      )}
+      <Points title={t("world.materials")} items={project.materials} />
+    </article>
+  );
+}
+
+export function Projects({ world }: { world: World }) {
   if (world.projects.length === 0) return null;
   return (
-    <Section id="projects" title={t("world.projects")} body={t("world.projectsBody")}>
-      <div className="space-y-6">
-        {world.projects.map((project) => (
-          <article key={project.slug} className="panel p-5 sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
-              <div className="min-w-0 flex-1 basis-72">
-                <h3 className="text-2xl">{project.title}</h3>
-                <p className="mt-1 flex flex-wrap gap-x-3 text-sm text-muted">
-                  <span>{t(level(project.difficulty))}</span>
-                  <span>{t("unit.min", { n: project.minutes })}</span>
-                  <span>{t("world.checked", { n: project.steps })}</span>
+    <div id="projects" className="wrap grid scroll-mt-20 gap-8 pt-14 lg:pt-20">
+      {world.projects.map((project) => (
+        <Project key={project.slug} project={project} />
+      ))}
+    </div>
+  );
+}
+
+/** What the studio can check, and for a learner how much of it they have shown. */
+export async function Skills({ world }: { world: World }) {
+  const { t } = await getI18n();
+  if (world.skills.length === 0) return null;
+  return (
+    <Section
+      id="skills"
+      band
+      title={t("world.skills")}
+      body={t(world.signed_in ? "world.skillsBody" : "world.skillsBodyVisitor")}
+      action={
+        !world.signed_in && (
+          <Link href={signInHref(`/crafts/${world.slug}`)} className="link text-envtext">
+            {t("world.signInTrack")}
+          </Link>
+        )
+      }
+    >
+      <ul className={cx("grid gap-x-10 sm:grid-cols-2", world.signed_in ? "gap-y-7" : "gap-y-3")}>
+        {world.skills.map((skill) => (
+          <li key={skill.id} className={skill.mastery == null ? "border-t border-line pt-3" : undefined}>
+            <p className="flex items-baseline justify-between gap-4">
+              <bdi className="font-semibold" lang={skill.language}>
+                {skill.name}
+              </bdi>
+              <span className="shrink-0 text-sm text-muted">
+                {skill.state ? t(`world.skillState.${skill.state}`) : t(level(skill.difficulty))}
+              </span>
+            </p>
+            {skill.mastery != null && (
+              <>
+                <Meter value={skill.mastery * 100} label={skill.name} className="mt-2" />
+                <p className="mt-1.5 text-sm text-muted">
+                  {t("world.proven", { proven: skill.proven ?? 0, exercises: skill.exercises ?? 0 })}
                 </p>
-                <p className="mt-3">{project.brief}</p>
-                <p className="mt-2 text-muted">
-                  <span className="font-semibold text-fg">{t("world.result")}.</span> {project.result}
-                </p>
-              </div>
-              <div className="flex flex-col items-stretch gap-2">
-                <Link href={project.href} className="btn btn-env">
-                  {t("world.startProject")}
-                </Link>
-                {project.passed && (
-                  <p className="flex items-center justify-center gap-1 text-sm font-semibold text-envtext">
-                    <Check size={14} aria-hidden="true" />
-                    {t("world.projectKept")}
-                  </p>
-                )}
-              </div>
-            </div>
-            <details className="fold mt-5 border-t border-line pt-4">
-              <summary>{t("world.projectMore")}</summary>
-              <div className="mt-4 grid gap-x-8 gap-y-6 md:grid-cols-2">
-                <div>
-                  <h4 className="eyebrow">{t("world.objectives")}</h4>
-                  <ul className="mt-2 space-y-1.5 text-ui">
-                    {project.objectives.map((objective) => (
-                      <li key={objective} className="flex gap-2">
-                        <Star size={10} className="mt-1.5 shrink-0 text-env" />
-                        {objective}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h4 className="eyebrow">{t("world.materials")}</h4>
-                  <ul className="mt-2 space-y-1.5 text-ui">
-                    {project.materials.map((material) => (
-                      <li key={material} className="flex gap-2">
-                        <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-env2" />
-                        {material}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-              {project.prerequisites.length > 0 && (
-                <div className="mt-6">
-                  <h4 className="eyebrow mb-3">{t("world.before")}</h4>
-                  <PathSteps items={project.prerequisites} t={t} />
-                </div>
-              )}
-            </details>
-          </article>
+              </>
+            )}
+          </li>
         ))}
-      </div>
+      </ul>
     </Section>
   );
 }

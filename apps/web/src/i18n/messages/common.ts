@@ -236,15 +236,5 @@ export const common = {
       "one:{n} film|other:{n} films",
       "one:فيلم واحد|two:فيلمان|few:{n} أفلام|many:{n} فيلماً|other:{n} فيلم",
     ),
-    figures: m(
-      "one:{n} figure to move|other:{n} figures to move",
-      "one:{n} figure à manipuler|other:{n} figures à manipuler",
-      "one:شكل واحد للتحريك|two:شكلان للتحريك|few:{n} أشكال للتحريك|many:{n} شكلاً للتحريك|other:{n} شكل للتحريك",
-    ),
-    attempts: m(
-      "one:{n} attempt|other:{n} attempts",
-      "one:{n} essai|other:{n} essais",
-      "one:محاولة واحدة|two:محاولتان|few:{n} محاولات|many:{n} محاولة|other:{n} محاولة",
-    ),
   },
 } as const;
