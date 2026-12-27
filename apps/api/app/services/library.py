@@ -17,6 +17,7 @@ from app.models.entities import (
     Craft,
     KnowledgeEntity,
     KnowledgeRelationship,
+    MediaAsset,
     PlatformSetting,
     Quiz,
     SimulationDefinition,
@@ -153,6 +154,28 @@ def source_card(source: Source) -> dict[str, Any]:
     }
 
 
+def posters(db: Session, sources: list[Source]) -> dict[str, str]:
+    """The still picture of each recording that has one, by the recording's id."""
+    rows = db.execute(
+        select(MediaAsset.source_id, MediaAsset.id).where(
+            MediaAsset.source_id.in_({s.id for s in sources}), MediaAsset.kind == "poster"
+        )
+    )
+    return {source_id: f"/api/v1/media/{asset_id}" for source_id, asset_id in rows}
+
+
+def lesson_card(lesson: dict[str, Any], lang: str) -> dict[str, Any]:
+    """A lesson in a list: its name, its length, and what its small drawing is made from."""
+    return {
+        "id": lesson["id"],
+        "slug": lesson["slug"],
+        "title": pick(lesson["title"], lang),
+        "minutes": lesson["minutes"],
+        "has_video": bool(lesson["video_source_id"]),
+        "figure": next((b["figure"] for b in lesson["blocks"] if b.get("type") == "figure"), None),
+    }
+
+
 def course_card(course: Course, snap: dict[str, Any], lang: str) -> dict[str, Any]:
     lessons = [each for m in snap["modules"] for each in m["lessons"]]
     return {
@@ -166,19 +189,13 @@ def course_card(course: Course, snap: dict[str, Any], lang: str) -> dict[str, An
         "languages": snap["languages"],
         "served_language": served(snap["languages"], lang),
         "origin": course.origin,
+        # the recording this course was drafted from, when there is one
+        "source_id": course.source_id,
         "version": course.published_version,
         "workshop_slug": snap.get("workshop_slug"),
         "craft_id": course.craft_id,
         # the lessons in order, so a list of courses can open any of them and send a learner back to theirs
-        "outline": [
-            {
-                "id": each["id"],
-                "slug": each["slug"],
-                "title": pick(each["title"], lang),
-                "minutes": each["minutes"],
-            }
-            for each in lessons
-        ],
+        "outline": [lesson_card(each, lang) for each in lessons],
     }
 
 
@@ -229,6 +246,7 @@ def workshop_card(sim: SimulationDefinition, lang: str) -> dict[str, Any]:
         "description": pick(sim.description, lang),
         "limitation": pick(sim.limitation, lang),
         "craft_id": sim.craft_id,
+        "source_id": sim.source_id,
     }
 
 
@@ -246,6 +264,8 @@ def craft_detail(db: Session, craft: Craft, lang: str) -> dict[str, Any]:
         )
         if usable(s)
     ]
+    recordings = [s for s in beside if s.kind in ("video", "audio")]
+    stills = posters(db, recordings)
     shelf = films.by_craft(db)
     siblings = db.scalars(
         select(Craft)
@@ -265,7 +285,7 @@ def craft_detail(db: Session, craft: Craft, lang: str) -> dict[str, Any]:
         "safety_notice": pick(craft.safety_notice, lang),
         "courses": [course_card(c, s, lang) for c, s in courses],
         "workshops": [workshop_card(b, lang) for b in benches],
-        "recordings": [source_card(s) for s in beside if s.kind in ("video", "audio")],
+        "recordings": [source_card(s) | {"poster": stills.get(s.id)} for s in recordings],
         "links": [source_card(s) for s in beside if s.kind == "document"],
         "skills": [
             {
@@ -305,14 +325,9 @@ def course_detail(db: Session, course: Course, snap: dict[str, Any], lang: str) 
                 "id": m["id"],
                 "title": pick(m["title"], lang),
                 "lessons": [
-                    {
-                        "id": each["id"],
-                        "slug": each["slug"],
-                        "title": pick(each["title"], lang),
+                    lesson_card(each, lang)
+                    | {
                         "summary": pick(each["summary"], lang),
-                        "minutes": each["minutes"],
-                        "has_video": bool(each["video_source_id"]),
-                        "figure": next((b["figure"] for b in each["blocks"] if b.get("type") == "figure"), None),
                         # what the lesson asks of the learner, so the course page can say it before they open it
                         "workshop": {"slug": each["workshop_slug"], "challenge": each["challenge_id"]}
                         if each.get("workshop_slug")

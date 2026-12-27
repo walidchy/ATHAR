@@ -55,6 +55,8 @@ def test_a_flagship_craft_links_its_lessons_studio_and_graph(visitor):
     assert [c["slug"] for c in craft["courses"]] == ["geometry-of-a-wall"]
     assert [w["slug"] for w in craft["workshops"]] == ["zellige"]
     assert craft["skills"] and craft["tools"] and craft["materials"]
+    # none of it was made from a recording
+    assert craft["courses"][0]["source_id"] is None and craft["workshops"][0]["source_id"] is None
     graph = visitor.get(f"{API}/crafts/zellige-fes/graph").json()
     ids = {n["id"] for n in graph["nodes"]}
     assert {n["type"] for n in graph["nodes"]} >= {"craft", "tool", "material", "skill", "lesson", "workshop"}

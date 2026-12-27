@@ -110,6 +110,10 @@ def test_a_world_follows_the_learner_who_works_in_it():
     after = client.get(f"{API}/crafts/hand-weaving/world").json()
     path = after["paths"][0]
     assert [i["done"] for i in path["items"]][:2] == [False, True] and path["done"] == 1
+    # an exercise is not its lesson: the lessons of the course are all still to do, and each names its drawing
+    outline = after["courses"][0]["outline"]
+    assert [each["slug"] for each in outline] == ["over-under", "the-walking-line", "the-cloth-tells", "there-and-back"]
+    assert not any(each["done"] for each in outline) and all(each["figure"] for each in outline)
     # the lesson before it is still to do, so that is what comes next
     assert after["next"] | {"href": None} == {
         "reason": "continue_path",

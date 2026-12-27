@@ -182,8 +182,15 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
         and said[0]["at_seconds"] == 14.0
     )
     assert lesson["citations"][0]["id"] == source_id and lesson["workshop"]["challenge"] == "order"
-    # its skill is named from now on, in the language of the recording
+    # the craft's page shows the recording once, with its picture, and what was made of it
     world = learner.get(f"{API}/crafts/zellige-tetouan/world?lang=en").json()
+    assert [r["id"] for r in world["recordings"]] == [source_id]
+    assert visitor.get(world["recordings"][0]["poster"]).status_code == 200
+    assert [(c["slug"], c["source_id"]) for c in world["courses"]] == [(slug, source_id)]
+    assert [(w["slug"], w["source_id"]) for w in world["workshops"]] == [(lesson["workshop"]["slug"], source_id)]
+    assert [(each["slug"], each["has_video"], each["done"]) for each in world["courses"][0]["outline"]] == [
+        ("recording", True, False)
+    ]
     assert [(s["slug"], s["language"]) for s in world["skills"]] == [(follow, "fr")]
     graph = visitor.get(f"{API}/crafts/zellige-tetouan/graph").json()
     assert follow in {n["slug"] for n in graph["nodes"] if n["type"] == "skill"}

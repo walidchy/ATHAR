@@ -156,6 +156,7 @@ def world(db: Session, craft: Craft, lang: Lang, user: User | None) -> dict[str,
             card
             | {
                 "done": done,
+                "outline": [each | {"done": each["id"] in standing.lessons} for each in card["outline"]],
                 "resume": f"/learn/{card['slug']}/{first['slug']}" if first else None,
                 "figures": sum(1 for each in mine for b in each["blocks"] if b.get("type") == "figure"),
             }
