@@ -5,6 +5,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { apart, quarterTurns, solids, type PartId, type Slot, type StoolDef } from "@/lib/wood";
+import { LIT, REFUSED, TIMBER } from "./timber";
 
 /** Distance between the two benches, in millimetres like everything else here. */
 const GAP = 540;
@@ -12,7 +13,6 @@ const SLAB = 450;
 /** Where the camera looks, and the direction it looks from. */
 const AIM: THREE.Vector3Tuple = [GAP / 2, 150, 0];
 const FROM = new THREE.Vector3(0.34, 0.4, 0.85).normalize();
-const TONE: Record<PartId, string> = { leg: "#b47a45", rail: "#c68d52", stretcher: "#a86c3a", seat: "#d3a066" };
 
 export interface SceneProps {
   stool: StoolDef;
@@ -79,7 +79,7 @@ function Plate({ text, at, lit, night }: { text: string; at: THREE.Vector3Tuple;
       const h = 24;
       canvas.width = w * k;
       canvas.height = h * k;
-      ctx.fillStyle = lit ? "#f0b040" : night ? "#2b241d" : "#fbf6ec";
+      ctx.fillStyle = lit ? LIT : night ? "#2b241d" : "#fbf6ec";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.strokeStyle = lit ? "#8a5d10" : night ? "#5a4c3d" : "#b9a88f";
       ctx.lineWidth = k * 2;
@@ -169,14 +169,14 @@ function Timber({
             />
           ) : (
             <meshStandardMaterial
-              color={s.tone === "dark" ? "#2e1b0e" : s.tone === "end" ? "#e6c391" : TONE[kind]}
+              color={s.tone === "dark" ? TIMBER.hollow : s.tone === "end" ? TIMBER.end : TIMBER[kind]}
               map={s.tone === "wood" ? wood : undefined}
               roughness={0.82}
               metalness={0}
             />
           )}
           {i === 0 && (
-            <Edges threshold={20} color={edge ?? (flat ? flat.color : "#3a2413")} lineWidth={edge ? 2.5 : 1} />
+            <Edges threshold={20} color={edge ?? (flat ? flat.color : TIMBER.edge)} lineWidth={edge ? 2.5 : 1} />
           )}
         </mesh>
       ))}
@@ -224,13 +224,13 @@ function Placed({
           kind={slot.part}
           stool={stool}
           wood={slot.part === "leg" ? upright : wood}
-          edge={selected ? "#f0b040" : undefined}
+          edge={selected ? LIT : undefined}
         />
       </group>
       {slot.part === "leg" && stretcher && (
         <mesh position={[-inner * (stool.parts.leg.size[0] / 2 + 0.2), stretcher.at[1] - slot.at[1], 0]}>
           <boxGeometry args={[1.6, cut.size[1] * 0.66, cut.size[2] / 3 + 1]} />
-          <meshStandardMaterial color="#2e1b0e" roughness={0.9} />
+          <meshStandardMaterial color={TIMBER.hollow} roughness={0.9} />
         </mesh>
       )}
     </group>
@@ -281,14 +281,14 @@ function Place({
       >
         <mesh>
           <boxGeometry args={stool.parts[slot.part].size} />
-          <meshBasicMaterial color="#f0b040" transparent opacity={over ? 0.06 : 0.1} depthWrite={false} />
-          <Edges color="#f0b040" lineWidth={over ? 2 : 1} />
+          <meshBasicMaterial color={LIT} transparent opacity={over ? 0.06 : 0.1} depthWrite={false} />
+          <Edges color={LIT} lineWidth={over ? 2 : 1} />
         </mesh>
       </group>
       {over && (
         // the part in hand, with its own size and its own turn: a misfit can be seen before it is tried
         <group rotation={[0, (quarterTurns({ ...slot, part }, turn) * Math.PI) / 2, 0]}>
-          <Timber kind={part} stool={stool} flat={{ color: "#f0b040", opacity: 0.3 }} />
+          <Timber kind={part} stool={stool} flat={{ color: LIT, opacity: 0.3 }} />
         </group>
       )}
     </group>
@@ -330,7 +330,7 @@ function Refusal({
       position={[slot.at[0] + (bench === "B" ? GAP : 0), slot.at[1], slot.at[2]]}
       rotation={[0, (quarterTurns({ ...slot, part }, turn) * Math.PI) / 2, 0]}
     >
-      <Timber kind={part} stool={stool} flat={{ color: "#d9482b", opacity: 0.38 }} />
+      <Timber kind={part} stool={stool} flat={{ color: REFUSED, opacity: 0.38 }} />
     </group>
   );
 }
@@ -399,10 +399,7 @@ function Stage({
           <mesh position={[0, -20, 0]}>
             <boxGeometry args={[SLAB, 40, SLAB]} />
             <meshStandardMaterial color={slab} roughness={0.95} />
-            <Edges
-              color={bench === id ? "#f0b040" : night ? "#1c1611" : "#4f4234"}
-              lineWidth={bench === id ? 2.5 : 1}
-            />
+            <Edges color={bench === id ? LIT : night ? "#1c1611" : "#4f4234"} lineWidth={bench === id ? 2.5 : 1} />
           </mesh>
           <Plate text={labels[id]} at={[-SLAB / 2, -52, SLAB / 2 + 6]} lit={bench === id} night={night} />
         </group>

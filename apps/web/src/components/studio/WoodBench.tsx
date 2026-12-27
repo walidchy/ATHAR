@@ -19,6 +19,7 @@ import {
   type StoolDef,
   type StoolReport,
 } from "@/lib/wood";
+import { TIMBER } from "./timber";
 
 const WoodScene = dynamic(() => import("./WoodScene").then((m) => m.WoodScene), {
   ssr: false,
@@ -30,7 +31,6 @@ const WoodScene = dynamic(() => import("./WoodScene").then((m) => m.WoodScene), 
 });
 
 type Props = BenchProps<Record<string, unknown>>;
-const WOOD = "#c68d52";
 /** A technical drawing reads the same way in every language. */
 const LTR = { direction: "ltr" } as const;
 const surface = { background: "color-mix(in srgb, var(--env-accent) 7%, var(--bg))" };
@@ -121,7 +121,7 @@ function TenonBench({ challenge, state, set }: Props) {
     >
       <line x1={-8} y1={y} x2={66} y2={y} stroke="transparent" strokeWidth={4} />
       <line x1={0} y1={y} x2={60} y2={y} stroke="var(--env-accent2)" strokeWidth={0.5} />
-      <path d={`M-8 ${y - 1.2} L0 ${y} L-8 ${y + 1.2} Z`} fill="#3a2f25" />
+      <path d={`M-8 ${y - 1.2} L0 ${y} L-8 ${y + 1.2} Z`} fill={TIMBER.steel} />
       <circle cx={63.5} cy={y} r={1.9} fill="var(--env-accent2)" stroke="#fff" strokeWidth={0.4} />
     </g>
   );
@@ -150,16 +150,16 @@ function TenonBench({ challenge, state, set }: Props) {
             </clipPath>
           </defs>
           {/* the end of the rail, growth rings showing */}
-          <rect x={0} y={0} width={60} height={thick} fill={WOOD} stroke="#3a2413" strokeWidth={0.4} />
-          <g clipPath="url(#rail-end)" fill="none" stroke="#7a4a22" strokeWidth={0.3} opacity={0.55}>
+          <rect x={0} y={0} width={60} height={thick} fill={TIMBER.rail} stroke={TIMBER.edge} strokeWidth={0.4} />
+          <g clipPath="url(#rail-end)" fill="none" stroke={TIMBER.grain} strokeWidth={0.3} opacity={0.55}>
             {Array.from({ length: 9 }, (_, i) => (
               <ellipse key={i} cx={30} cy={thick + 30} rx={12 + i * 7} ry={10 + i * 6} />
             ))}
           </g>
           <rect x={0} y={top} width={60} height={bottom - top} fill="url(#tenon-hatch)" />
           {/* the gauge: its stock rides on the face, its two pins scratch the lines */}
-          <rect x={-22} y={-7} width={30} height={7} fill="#5a3a22" />
-          <rect x={-13} y={-7} width={5} height={thick + 12} fill="#8a5a30" />
+          <rect x={-22} y={-7} width={30} height={7} fill={TIMBER.stock} />
+          <rect x={-13} y={-7} width={5} height={thick + 12} fill={TIMBER.frame} />
           <line x1={0} y1={0} x2={60} y2={0} stroke="var(--env-accent)" strokeWidth={0.9} />
           <text x={11} y={-2.4} fontSize={3} fill="var(--muted)">
             {t("studio.wood.face")}
@@ -236,7 +236,7 @@ function FrameBench({ challenge, state, set }: Props) {
       y1={from[1]}
       x2={to[0]}
       y2={to[1]}
-      stroke="#d6992f"
+      stroke={TIMBER.tape}
       strokeWidth={4}
       strokeDasharray="14 3"
       opacity={0.9}
@@ -265,14 +265,14 @@ function FrameBench({ challenge, state, set }: Props) {
           <polygon
             points={[corner.bl, corner.br, corner.tr, corner.tl].map((p) => p.join(",")).join(" ")}
             fill="none"
-            stroke={WOOD}
+            stroke={TIMBER.rail}
             strokeWidth={22}
             strokeLinejoin="miter"
           />
           <polygon
             points={[corner.bl, corner.br, corner.tr, corner.tl].map((p) => p.join(",")).join(" ")}
             fill="none"
-            stroke="#3a2413"
+            stroke={TIMBER.edge}
             strokeWidth={1}
           />
           {reading(corner.bl, corner.tr, d1, "1 ·")}
@@ -367,8 +367,8 @@ function PanelBench({ challenge, state, set }: Props) {
           <rect x={1} y={1} width={118} height={32} />
         </clipPath>
       </defs>
-      <rect x={1} y={1} width={118} height={32} fill={WOOD} stroke="#3a2413" />
-      <g clipPath={`url(#board-${kind})`} fill="none" stroke="#7a4a22" strokeWidth={1.1} opacity={0.7}>
+      <rect x={1} y={1} width={118} height={32} fill={TIMBER.rail} stroke={TIMBER.edge} />
+      <g clipPath={`url(#board-${kind})`} fill="none" stroke={TIMBER.grain} strokeWidth={1.1} opacity={0.7}>
         {kind === "tangential"
           ? Array.from({ length: 8 }, (_, i) => <ellipse key={i} cx={60} cy={62} rx={18 + i * 13} ry={14 + i * 7} />)
           : Array.from({ length: 17 }, (_, i) => <path key={i} d={`M${6 + i * 7} 0 q 2.5 17 0 34`} />)}
@@ -427,13 +427,13 @@ function PanelBench({ challenge, state, set }: Props) {
               role="img"
               aria-label={t("studio.wood.room", { n: number(gap, "en", 1) })}
             >
-              <path d="M1 4 H92 V26 H64 V58 H92 V80 H1 Z" fill="#8a5a30" stroke="#3a2413" />
-              <rect x={64 + gap * 2} y={28} width={135 - gap * 2} height={28} fill={WOOD} stroke="#3a2413" />
+              <path d="M1 4 H92 V26 H64 V58 H92 V80 H1 Z" fill={TIMBER.frame} stroke={TIMBER.edge} />
+              <rect x={64 + gap * 2} y={28} width={135 - gap * 2} height={28} fill={TIMBER.rail} stroke={TIMBER.edge} />
               {gap > 0 && <rect x={64} y={28} width={gap * 2} height={28} fill="var(--env-accent2)" opacity={0.55} />}
               <text x={8} y={18} fontSize={8} fill="#fff">
                 {t("studio.wood.stile")}
               </text>
-              <text x={193} y={45} fontSize={8} textAnchor="end" fill="#2a1a0c">
+              <text x={193} y={45} fontSize={8} textAnchor="end" fill={TIMBER.hollow}>
                 {t("studio.wood.panelEdge")}
               </text>
             </svg>
@@ -574,9 +574,9 @@ function StoolBench({ shop, state, set, ask }: Props) {
                   y={b.y}
                   width={b.w}
                   height={b.h}
-                  fill={on ? WOOD : bad ? "var(--warn)" : "transparent"}
+                  fill={on ? TIMBER.rail : bad ? "var(--warn)" : "transparent"}
                   fillOpacity={bad ? 0.35 : 1}
-                  stroke={bad ? "var(--warn)" : on ? "#3a2413" : can ? "var(--env-accent2)" : "var(--line)"}
+                  stroke={bad ? "var(--warn)" : on ? TIMBER.edge : can ? "var(--env-accent2)" : "var(--line)"}
                   strokeWidth={on ? 1.5 : 2}
                   strokeDasharray={s.part === "stretcher" && !on ? "5 4" : undefined}
                   opacity={elsewhere ? 0.25 : 1}
@@ -638,7 +638,7 @@ function StoolBench({ shop, state, set, ask }: Props) {
             <div>
               <div className="flex items-center gap-3">
                 <svg viewBox="-20 -20 40 40" width={44} height={44} aria-hidden="true" className="shrink-0">
-                  <rect x={-12} y={-12} width={24} height={24} fill={WOOD} stroke="#3a2413" />
+                  <rect x={-12} y={-12} width={24} height={24} fill={TIMBER.rail} stroke={TIMBER.edge} />
                   {faces.map(([dx, dz], i) => (
                     <line
                       key={i}
@@ -646,7 +646,7 @@ function StoolBench({ shop, state, set, ask }: Props) {
                       y1={dz * 12 - dx * 7}
                       x2={dx * 12 + dz * 7}
                       y2={dz * 12 + dx * 7}
-                      stroke="#2e1b0e"
+                      stroke={TIMBER.hollow}
                       strokeWidth={5}
                     />
                   ))}
