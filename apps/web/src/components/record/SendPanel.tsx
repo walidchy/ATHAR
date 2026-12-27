@@ -11,12 +11,15 @@ import type { Recording } from "@/lib/contribute";
 export function SendPanel({
   recording,
   canSend,
+  onAllow,
   onSent,
   onConflict,
 }: {
   recording: Recording;
   /** the lesson is a draft, or came back with a note */
   canSend: boolean;
+  /** opens the question that allows publication; absent for a reader who is not the holder */
+  onAllow?: () => void;
   onSent: (next: Recording) => void;
   onConflict: () => void;
 }) {
@@ -25,7 +28,7 @@ export function SendPanel({
   const [problems, setProblems] = useState<string[]>([]);
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
-  // a statement of rights cannot be changed afterwards: without publication there is nothing to send
+  // nothing goes to a reviewer that its holder did not allow to be published
   const refused = recording.rights !== null && !recording.rights.allow_publication;
 
   // what the server answered last time, less what has been put right since
@@ -83,7 +86,14 @@ export function SendPanel({
           <h3 className="text-lg">{t("record.bench.send.title")}</h3>
           <p className="mt-1 max-w-[62ch] text-muted">{t("record.bench.send.body")}</p>
           {refused ? (
-            <p className="mt-3 font-medium">{t("record.bench.send.problems.publication_not_allowed")}</p>
+            <>
+              <p className="mt-3 font-medium">{t("record.bench.send.problems.publication_not_allowed")}</p>
+              {onAllow && (
+                <button type="button" className="btn btn-env mt-4" onClick={onAllow}>
+                  {t("record.bench.send.allow")}
+                </button>
+              )}
+            </>
           ) : (
             <>
               <div className="mt-4 space-y-2">

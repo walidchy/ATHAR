@@ -7,6 +7,7 @@ import type { PlayerControl } from "@/components/learn/VideoPlayer";
 import { useToast } from "@/components/Providers";
 import { BenchPlayer } from "@/components/record/BenchPlayer";
 import { QuestionList } from "@/components/record/QuestionList";
+import { RightsPanel } from "@/components/record/RightsPanel";
 import { SendPanel } from "@/components/record/SendPanel";
 import { StageList } from "@/components/record/StageList";
 import { StandingMark } from "@/components/record/StandingMark";
@@ -16,8 +17,16 @@ import { WordsEditor } from "@/components/record/WordsEditor";
 import { Notice } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
-import { isMoving, said, standingOf, wantsWords, type FormInfo, type Recording } from "@/lib/contribute";
-import { clock, cx, formatDate, ltr } from "@/lib/format";
+import {
+  isMoving,
+  said,
+  standingOf,
+  wantsWords,
+  type Allowable,
+  type FormInfo,
+  type Recording,
+} from "@/lib/contribute";
+import { clock, cx, formatDate } from "@/lib/format";
 
 /** how often the page asks the server again while the recording is being prepared */
 const EVERY = 2000;
@@ -36,6 +45,8 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
   const [unsaved, setUnsaved] = useState({ words: false, steps: false });
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
+  /** the permission its holder is being asked about, under "What you allowed" */
+  const [allowing, setAllowing] = useState<Allowable | null>(null);
   const player = useRef<PlayerControl | null>(null);
 
   const { id, job, rights, review } = recording;
@@ -211,6 +222,11 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
               }
             />
           )}
+          {standing === "held" && rights?.is_yours && (
+            <button type="button" className="btn btn-env" onClick={() => setAllowing("processing")}>
+              {t("record.bench.allowDraft")}
+            </button>
+          )}
           {standing === "stopped" && mayPrepare && (
             <button type="button" className="btn btn-env" aria-disabled={busy} onClick={() => void ask("process")}>
               {t("record.bench.start")}
@@ -314,6 +330,7 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
                     <SendPanel
                       recording={recording}
                       canSend={!working && (standing === "draft" || standing === "back")}
+                      onAllow={rights?.is_yours ? () => setAllowing("publication") : undefined}
                       onSent={(next) => {
                         refresh(next);
                         setFailure("");
@@ -327,34 +344,20 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
             </>
           )}
 
-          {rights && (
-            <section aria-labelledby="rights-title" className="border-t border-line py-8">
-              <h2 id="rights-title" className="text-2xl">
-                {t("record.bench.rights.title")}
-              </h2>
-              <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-muted">
-                <span>{t("record.bench.rights.holder", { name: rights.holder_name })}</span>
-                <span>{t("record.bench.rights.stated", { date: formatDate(rights.declared_at, locale) })}</span>
-                <span>{t("record.bench.rights.licence", { license: ltr(rights.license) })}</span>
-              </p>
-              <dl className="mt-4 grid max-w-[30rem] grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-2">
-                {(
-                  [
-                    ["processing", rights.allow_processing],
-                    ["publication", rights.allow_publication],
-                    ["training", rights.allow_training],
-                  ] as const
-                ).map(([what, allowed]) => (
-                  <div key={what} className="contents">
-                    <dt>{t(`record.bench.rights.${what}`)}</dt>
-                    <dd className={allowed ? "font-semibold" : "text-muted"}>
-                      {t(allowed ? "record.bench.rights.yes" : "record.bench.rights.no")}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          )}
+          <RightsPanel
+            recording={recording}
+            withdrawn={withdrawn}
+            asking={allowing}
+            onAsk={setAllowing}
+            onAllowed={(next, what) => {
+              // the corrections in progress stay as they are: only what was allowed changed
+              setRecording(next);
+              setAllowing(null);
+              setFailure("");
+              toast(t(`record.bench.rights.done.${what}`));
+            }}
+            onConflict={() => void conflict()}
+          />
 
           <TakeBack recording={recording} withdrawn={withdrawn} onWithdrawn={refresh} />
         </div>

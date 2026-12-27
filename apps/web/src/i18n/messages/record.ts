@@ -529,6 +529,7 @@ export const record = {
     retry: m("Try again", "Réessayer", "حاول مجدداً"),
     typeWords: m("Type the words", "Taper les paroles", "اكتب الكلام"),
     start: m("Start the preparation", "Lancer la préparation", "ابدأ الإعداد"),
+    allowDraft: m("Allow a lesson to be drafted", "Autoriser à en tirer une leçon", "اسمح بإعداد درس"),
     errors: {
       rights_blocked: m(
         "The statement of rights does not allow this recording to be prepared.",
@@ -787,6 +788,7 @@ export const record = {
         "شخص ثانٍ يقرأ الدرس مقابل التسجيل. لا أحد يراجع تسجيله.",
       ),
       button: m("Send for review", "Envoyer en relecture", "أرسل للمراجعة"),
+      allow: m("Allow publication", "Autoriser la publication", "اسمح بالنشر"),
       sent: m("Sent. A reviewer will read it.", "Envoyé. Un relecteur le lira.", "أُرسل. سيقرؤه مراجِع."),
       problems: {
         no_draft: m("There is no draft lesson yet.", "Il n'y a pas encore de brouillon de leçon.", "لا مسودة درس بعد."),
@@ -806,6 +808,7 @@ export const record = {
     },
     rights: {
       title: m("What you allowed", "Ce que vous avez autorisé", "ما أذنتَ به"),
+      titleOther: m("What its holder allowed", "Ce que son détenteur a autorisé", "ما أذن به صاحبه"),
       holder: m("Rights holder: {name}", "Détenteur des droits : {name}", "صاحب الحقوق: {name}"),
       stated: m("Stated on {date}", "Déclaré le {date}", "صُرّح به في {date}"),
       processing: m("Drafting a lesson", "En tirer une leçon", "إعداد درس"),
@@ -814,6 +817,33 @@ export const record = {
       yes: m("Allowed", "Autorisé", "مأذون"),
       no: m("Not allowed", "Non autorisé", "غير مأذون"),
       licence: m("Licence {license}", "Licence {license}", "الرخصة {license}"),
+      allow: m("Allow it", "L'autoriser", "اسمح به"),
+      allowYes: m("Yes, I allow it", "Oui, je l'autorise", "نعم، أسمح به"),
+      later: m("Not now", "Pas maintenant", "ليس الآن"),
+      then: {
+        processing: m(
+          "The words are written down and the gesture is cut into steps, starting now. Nothing is published by this. Your statement takes today's date.",
+          "Les paroles sont mises par écrit et le geste est découpé en étapes, dès maintenant. Rien n'est publié pour autant. Votre déclaration prend la date d'aujourd'hui.",
+          "يُكتب الكلام وتُقسَّم الحركة إلى خطوات ابتداءً من الآن. لا يُنشر شيء بذلك. ويأخذ تصريحك تاريخ اليوم.",
+        ),
+        publication: m(
+          "Nothing is published yet: a reviewer reads the lesson first, and you can still take the recording back at any time. Your statement takes today's date.",
+          "Rien n'est encore publié : un relecteur lit d'abord la leçon, et vous pouvez toujours reprendre l'enregistrement. Votre déclaration prend la date d'aujourd'hui.",
+          "لا يُنشر شيء بعد: يقرأ مراجِع الدرس أولاً، ويمكنك دائماً استرداد التسجيل. ويأخذ تصريحك تاريخ اليوم.",
+        ),
+      },
+      done: {
+        processing: m(
+          "Allowed. The preparation has started.",
+          "Autorisé. La préparation a commencé.",
+          "تمّ الإذن. بدأ الإعداد.",
+        ),
+        publication: m(
+          "Allowed. The lesson can be sent to a reviewer.",
+          "Autorisé. La leçon peut être envoyée à un relecteur.",
+          "تمّ الإذن. يمكن إرسال الدرس إلى مراجِع.",
+        ),
+      },
     },
     back: {
       title: m("Take it back", "Le reprendre", "استرداده"),

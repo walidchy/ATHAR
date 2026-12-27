@@ -99,7 +99,12 @@ export interface Rights {
   license: string;
   declared_at: string;
   withdrawn_at: string | null;
+  /** the reader made this statement: they alone may allow more */
+  is_yours: boolean;
 }
+
+/** What a holder can still allow after sending. The use for training is stated once, when sending. */
+export type Allowable = "processing" | "publication";
 
 export interface Recording extends RecordingSummary {
   description: string;
