@@ -7,6 +7,7 @@ nothing is published without a reviewer, and one click takes it all back.
 from __future__ import annotations
 
 import shutil
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -44,12 +45,30 @@ from app.services.retrieval.index import forget_source, index_course
 STATEMENT_VERSION = "2026-12"
 LICENSE = "ATHAR-LEARN-1"
 MAX_STEPS, MAX_SEGMENTS = 60, 1200
+UPLOAD_KEPT = timedelta(hours=24)
 
 
 def upload_file(upload_id: str) -> Path:
     folder = get_settings().storage_path / "uploads"
     folder.mkdir(parents=True, exist_ok=True)
     return folder / f"{upload_id}.part"
+
+
+def drop_upload(db: Session, upload: Upload) -> None:
+    """Forget an upload and the bytes it holds."""
+    upload_file(upload.id).unlink(missing_ok=True)
+    db.delete(upload)
+
+
+def drop_stale_uploads(db: Session) -> None:
+    """An upload untouched for a day is dropped, whoever opened it.
+
+    Without this a phone that was lost half-way kept one of its owner's three places for ever,
+    and its bytes stayed on the disk.
+    """
+    for upload in db.scalars(select(Upload).where(Upload.updated_at < utcnow() - UPLOAD_KEPT)):
+        drop_upload(db, upload)
+    db.flush()  # the caller counts what is left
 
 
 def source_folder(source_id: str) -> Path:

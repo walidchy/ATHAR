@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
 from sqlalchemy import select
 
+from app.core.clock import utcnow
 from app.models.entities import IngestionJob, MediaAsset, Source
+from app.services import contributions
 from app.services.ingestion import pipeline
 from app.services.media import speech
 from tests.conftest import API, contribution, make_video, new_account, run_jobs, upload
@@ -371,6 +374,47 @@ def test_a_file_that_is_not_a_recording_is_refused():
     refused = artisan.post(f"{API}/contributions", json=contribution(upload_id=upload_id))
     assert refused.status_code == 422
     assert artisan.get(f"{API}/contributions").json() == []
+    # nothing is kept of it: neither the upload nor its bytes
+    assert artisan.get(f"{API}/uploads/{upload_id}").status_code == 404
+    assert not contributions.upload_file(upload_id).exists()
+
+
+def _half_sent(client, name: str) -> str:
+    opened = client.post(f"{API}/uploads", json={"filename": name, "size_bytes": 10}).json()
+    assert client.put(f"{API}/uploads/{opened['id']}?offset=0", content=b"12345").status_code == 200
+    return opened["id"]
+
+
+def test_an_upload_nobody_finished_is_dropped_after_a_day(monkeypatch):
+    artisan, _ = new_account(artisan=True)
+    left = [_half_sent(artisan, f"lost-{i}.mp4") for i in range(3)]
+    full = artisan.post(f"{API}/uploads", json={"filename": "fourth.mp4", "size_bytes": 10})
+    assert full.status_code == 409
+    assert all(contributions.upload_file(upload_id).exists() for upload_id in left)
+
+    tomorrow = utcnow() + timedelta(hours=25)
+    monkeypatch.setattr(contributions, "utcnow", lambda: tomorrow)
+    assert artisan.post(f"{API}/uploads", json={"filename": "fourth.mp4", "size_bytes": 10}).status_code == 201
+    for upload_id in left:
+        assert artisan.get(f"{API}/uploads/{upload_id}").status_code == 404
+        assert not contributions.upload_file(upload_id).exists()
+
+
+def test_unfinished_uploads_can_be_dropped_at_once():
+    artisan, _ = new_account(artisan=True)
+    stranger, _ = new_account(artisan=True)
+    left = [_half_sent(artisan, f"lost-{i}.mp4") for i in range(3)]
+    theirs = _half_sent(stranger, "theirs.mp4")
+    assert artisan.post(f"{API}/uploads", json={"filename": "fourth.mp4", "size_bytes": 10}).status_code == 409
+
+    assert artisan.delete(f"{API}/uploads").status_code == 204
+    for upload_id in left:
+        assert artisan.get(f"{API}/uploads/{upload_id}").status_code == 404
+        assert not contributions.upload_file(upload_id).exists()
+    # only one's own: another person's upload is still there, with its bytes
+    assert stranger.get(f"{API}/uploads/{theirs}").json()["received_bytes"] == 5
+    assert contributions.upload_file(theirs).exists()
+    assert artisan.post(f"{API}/uploads", json={"filename": "fourth.mp4", "size_bytes": 10}).status_code == 201
 
 
 def test_a_learner_who_sends_a_recording_becomes_a_contributor():

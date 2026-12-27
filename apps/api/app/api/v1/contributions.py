@@ -118,6 +118,7 @@ def _editable(db: Db, source: Source) -> None:
 @router.post("/uploads", status_code=status.HTTP_201_CREATED)
 def open_upload(body: UploadIn, user: CurrentUser, db: Db, request: Request):
     limit(request, "upload-open", 12, 3600, subject=user.id)
+    service.drop_stale_uploads(db)
     cap = get_settings().max_upload_size_mb * 1024 * 1024
     if body.size_bytes > cap:
         raise HTTPException(
@@ -195,9 +196,15 @@ async def send_chunk(upload_id: str, offset: int, request: Request, user: Curren
 
 @router.delete("/uploads/{upload_id}", status_code=status.HTTP_204_NO_CONTENT)
 def cancel_upload(upload_id: str, user: CurrentUser, db: Db):
-    upload = _upload(db, user, upload_id)
-    service.upload_file(upload.id).unlink(missing_ok=True)
-    db.delete(upload)
+    service.drop_upload(db, _upload(db, user, upload_id))
+    db.commit()
+
+
+@router.delete("/uploads", status_code=status.HTTP_204_NO_CONTENT)
+def cancel_uploads(user: CurrentUser, db: Db):
+    """Drop every upload of mine that became no recording: the way out when all three places are taken."""
+    for upload in db.scalars(select(Upload).where(Upload.user_id == user.id, Upload.status != "consumed")):
+        service.drop_upload(db, upload)
     db.commit()
 
 
@@ -256,6 +263,9 @@ def create(body: ContributionIn, user: CurrentUser, db: Db, request: Request):
         source = service.create_recording(db, user, craft, body.model_dump(), upload)
     except service.NotMedia as exc:
         db.rollback()
+        # the bytes are no recording: nothing is kept of them, not even the upload
+        service.drop_upload(db, upload)
+        db.commit()
         raise HTTPException(422, str(exc)) from exc
     job = pipeline.enqueue(db, source, user.id) if source.allow_processing else None
     # Whoever sends a recording is a contributor from then on: the role is what shows them the way back to it.
