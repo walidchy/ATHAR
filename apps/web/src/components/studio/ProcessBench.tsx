@@ -122,7 +122,7 @@ export function ProcessBench({ shop, challenge, state, set }: BenchProps<PState>
             const step = byId.get(id)!;
             return (
               <li key={id} className="flex items-center gap-3 border border-line bg-card p-2">
-                <span className="grid h-7 w-7 shrink-0 place-items-center bg-env text-xs font-bold text-ivory">
+                <span className="grid h-7 w-7 shrink-0 place-items-center bg-envfill text-xs font-bold text-ivory">
                   {i + 1}
                 </span>
                 <Frame step={step} />

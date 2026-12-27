@@ -15,6 +15,9 @@
   --color-env: var(--env-accent);
   --color-env2: var(--env-accent2);
   --color-envtext: var(--env-text);
+  /* what is filled with a craft's accent and written on in ivory: a little darker than the accent itself,
+     so that the lightest of them (ochre, clay, olive) still carry words */
+  --color-envfill: color-mix(in oklab, var(--env-accent) 86%, #000);
   --color-warn: var(--warn);
   --color-ok: var(--ok);
 }
@@ -355,8 +358,8 @@ a.cut:focus-visible::after {
   filter: none;
 }
 .btn-env {
-  background: var(--env-accent);
-  color: #fff;
+  background: color-mix(in oklab, var(--env-accent) 86%, #000);
+  color: var(--color-ivory);
 }
 .btn-gold {
   background: var(--color-saffron);
