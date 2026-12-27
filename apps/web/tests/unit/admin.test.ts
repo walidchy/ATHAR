@@ -15,7 +15,9 @@ import {
   jobMoves,
   levelRows,
   locksOut,
+  lostFirst,
   measureIsOld,
+  nameOfSource,
   rightsEffect,
   rightsFor,
   size,
@@ -227,6 +229,43 @@ describe("a link before it is registered", () => {
     const video = { ...good, url: "https://youtu.be/abcdefghijk" };
     expect(checkReference({ ...video, rights_status: "PUBLIC_DOMAIN" })).toEqual(["rights_status"]);
     expect(checkReference({ ...video, rights_status: "EMBED_ONLY" })).toEqual([]);
+  });
+});
+
+describe("the list of sources", () => {
+  it("calls a film by our words: YouTube's title is forgotten after a month", () => {
+    const row = { about: "", title: "", url: "https://www.youtube.com/watch?v=horseBits01" };
+    expect(nameOfSource(row)).toBe(row.url);
+    expect(nameOfSource({ ...row, title: "صناعة اللجام" })).toBe("صناعة اللجام");
+    expect(nameOfSource({ ...row, title: "صناعة اللجام", about: "A bit maker at the forge." })).toBe(
+      "A bit maker at the forge.",
+    );
+  });
+
+  const rows = [
+    { id: "a", kind: "document", available: true, about: "", title: "Le zellige", creator: "Musée", craft: null },
+    {
+      id: "b",
+      kind: "youtube",
+      available: true,
+      about: "Hands lay a panel.",
+      title: "",
+      creator: "M24",
+      craft: "zellige-fes",
+    },
+    {
+      id: "c",
+      kind: "youtube",
+      available: false,
+      about: "A saddler.",
+      title: "السرج",
+      creator: "Étriers TV",
+      craft: "stirrups",
+    },
+  ] as const;
+
+  it("opens on the films that have left YouTube, and keeps the order of the others", () => {
+    expect(lostFirst([...rows]).map((row) => row.id)).toEqual(["c", "a", "b"]);
   });
 });
 

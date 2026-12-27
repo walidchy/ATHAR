@@ -9,6 +9,8 @@ import { useT } from "@/i18n/client";
 import {
   fromFiles,
   isRecording,
+  lostFirst,
+  nameOfSource,
   rightsEffect,
   rightsFor,
   SOURCE_KINDS,
@@ -18,7 +20,7 @@ import {
   type SourceRow,
 } from "@/lib/admin";
 import { api, ApiError, useApi } from "@/lib/api";
-import { formatDate, listOf } from "@/lib/format";
+import { clock, formatDate, listOf } from "@/lib/format";
 
 /** What a holder can allow beyond keeping the recording, in the order the statement asks it. */
 const PERMISSIONS = [
@@ -38,8 +40,8 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
   const { data, reload } = useApi<SourceRow[]>("/admin/sources", initial);
   const all = data ?? initial;
   const [kind, setKind] = useState<SourceKind | "">("");
-  const shown = kind ? all.filter((source) => source.kind === kind) : all;
   const craftName = useMemo(() => new Map(crafts.map((craft) => [craft.slug, craft.name])), [crafts]);
+  const shown = kind ? all.filter((source) => source.kind === kind) : lostFirst(all);
 
   const { asking, ask, close } = useAsking<string>();
   const [next, setNext] = useState<Rights>("EMBED_ONLY");
@@ -63,7 +65,7 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
       await api.patch(`/admin/sources/${source.id}`, { rights_status: next });
       await reload();
       close();
-      toast(t("admin.sources.rightsChanged", { title: source.title }));
+      toast(t("admin.sources.rightsChanged", { title: nameOfSource(source) }));
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) await behind();
       else setFailure(trouble(error, { 409: t("admin.sources.fromFiles"), 422: t("admin.sources.rightsRefused") }));
@@ -79,7 +81,7 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
     try {
       await api.del(`/admin/sources/${source.id}`);
       close(true);
-      toast(t("admin.sources.removed", { title: source.title }));
+      toast(t("admin.sources.removed", { title: nameOfSource(source) }));
       await reload();
       document.getElementById("sources-count")?.focus();
     } catch (error) {
@@ -135,6 +137,7 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
       <ul className="mt-3 divide-y divide-line border-y border-line empty:hidden">
         {shown.map((source) => {
           const held = fromFiles(source);
+          const title = nameOfSource(source);
           const allowed = PERMISSIONS.filter(([flag]) => source[flag]).map(([, name]) =>
             t(`admin.sources.may.${name}`),
           );
@@ -144,8 +147,8 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
           return (
             <li key={source.id} className="py-5">
               <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-                <p className="min-w-0 text-lg font-semibold leading-snug">
-                  <bdi>{source.title}</bdi>
+                <p className="min-w-0 flex-1 basis-60 text-lg font-semibold leading-snug">
+                  <bdi>{title}</bdi>
                 </p>
                 <span
                   className="chip"
@@ -159,9 +162,17 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
                   {t(`admin.rights.name.${source.rights_status}`)}
                 </span>
               </div>
+              {source.title && source.title !== title && (
+                <p className="mt-0.5 text-sm">
+                  <bdi>{source.title}</bdi>
+                </p>
+              )}
               <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
                 <span>{t(`admin.kind.${source.kind}`)}</span>
                 <span>{t("admin.sources.by", { name: source.creator })}</span>
+                {source.kind === "youtube" && Boolean(source.duration_seconds) && (
+                  <span className="tabular-nums">{clock(source.duration_seconds ?? 0)}</span>
+                )}
                 <span>
                   {source.craft
                     ? t("admin.sources.beside", { craft: craftName.get(source.craft) ?? source.craft })
@@ -169,6 +180,16 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
                 </span>
                 <span>{t("admin.sources.added", { date: formatDate(source.created_at, locale) })}</span>
               </p>
+              {source.kind === "youtube" &&
+                (source.available ? (
+                  <p className="mt-1 text-sm text-muted">
+                    {source.checked_at
+                      ? t("admin.sources.film.checked", { date: formatDate(source.checked_at, locale) })
+                      : t("admin.sources.film.unchecked")}
+                  </p>
+                ) : (
+                  <p className="mt-1 text-sm font-semibold text-warn">{t("admin.sources.film.gone")}</p>
+                ))}
               {isRecording(source) && (
                 <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-ui">
                   <span>
@@ -186,7 +207,7 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
                   <Confirm
                     id="rights"
                     tone={effect === "none" ? "calm" : "warn"}
-                    title={t("admin.sources.rightsTitle", { title: source.title })}
+                    title={t("admin.sources.rightsTitle", { title })}
                     yes={t("admin.sources.saveRights")}
                     no={t("admin.sources.keepRights")}
                     busy={busy}
@@ -221,7 +242,7 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
                 <div className="mt-4">
                   <Confirm
                     id="remove"
-                    title={t("admin.sources.removeTitle", { title: source.title })}
+                    title={t("admin.sources.removeTitle", { title })}
                     body={t(`admin.sources.removeBody.${isRecording(source) ? "recording" : "link"}`)}
                     yes={t("admin.sources.removeYes")}
                     no={t("admin.sources.removeNo")}
@@ -249,7 +270,7 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
                         type="button"
                         id={`rights-${source.id}`}
                         className="btn btn-ghost btn-sm"
-                        aria-label={t("admin.sources.changeRightsOf", { title: source.title })}
+                        aria-label={t("admin.sources.changeRightsOf", { title })}
                         onClick={() => {
                           setNext(source.rights_status);
                           setFailure("");
@@ -262,7 +283,7 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
                         type="button"
                         id={`remove-${source.id}`}
                         className="btn btn-ghost btn-sm"
-                        aria-label={t("admin.sources.removeOf", { title: source.title })}
+                        aria-label={t("admin.sources.removeOf", { title })}
                         onClick={() => {
                           setFailure("");
                           ask(`remove:${source.id}`, `remove-${source.id}`);

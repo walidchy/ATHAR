@@ -162,6 +162,12 @@ export interface SourceRow {
   attribution: string;
   /** the slug of its craft */
   craft: string | null;
+  /** our own words about a film or a page, in the reader's language when they exist in it */
+  about: string;
+  /** false for a film YouTube no longer has, or no longer lets anyone embed */
+  available: boolean;
+  /** when YouTube was last asked about a film */
+  checked_at: string | null;
   /** only a recording is reviewed: a link is marked approved the day it is registered */
   review_status: "pending" | "approved" | "rejected" | "withdrawn";
   processing_status: string;
@@ -181,12 +187,22 @@ export function rightsFor(kind: SourceKind): readonly Rights[] {
   return RIGHTS;
 }
 
+/** What to call a source. YouTube's title is forgotten a month after its last answer: our words and the address stay. */
+export const nameOfSource = (source: Pick<SourceRow, "about" | "title" | "url">): string =>
+  source.about || source.title || source.url;
+
 /** A source that came with the content files is changed there: the server refuses to delete it. */
 export const fromFiles = (source: Pick<SourceRow, "external_id">): boolean => source.external_id.startsWith("ref:");
 
 /** A recording someone sent, as opposed to a link to a page or to a video kept elsewhere. */
 export const isRecording = (source: Pick<SourceRow, "kind">): boolean =>
   source.kind === "video" || source.kind === "audio" || source.kind === "transcript";
+
+/** What someone has to settle comes first: a film that has left YouTube has left its craft's page with it. */
+export const lostFirst = <T extends Pick<SourceRow, "kind" | "available">>(sources: T[]): T[] => {
+  const lost = (source: T) => source.kind === "youtube" && !source.available;
+  return [...sources.filter(lost), ...sources.filter((source) => !lost(source))];
+};
 
 /**
  * What giving a source this status does at once, beyond the status itself.

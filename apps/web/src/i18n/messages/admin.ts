@@ -310,6 +310,23 @@ export const admin = {
       "Cette source a changé ou n'existe plus : la liste a été relue.",
       "تغيّر هذا المصدر أو لم يعد موجوداً: أُعيدت قراءة القائمة.",
     ),
+    film: {
+      checked: m(
+        "Checked with YouTube on {date}",
+        "Vérifiée auprès de YouTube le {date}",
+        "تُحقِّق منه لدى يوتيوب في {date}",
+      ),
+      unchecked: m(
+        "Not checked with YouTube yet",
+        "Pas encore vérifiée auprès de YouTube",
+        "لم يُتحقَّق منه لدى يوتيوب بعد",
+      ),
+      gone: m(
+        "YouTube no longer shows this film: it is off its craft's page.",
+        "YouTube ne montre plus ce film : il a quitté la page de son métier.",
+        "لم يعد يوتيوب يعرض هذا الفيلم: غادر صفحة حرفته.",
+      ),
+    },
     add: {
       open: m("Add a link or a video", "Ajouter un lien ou une vidéo", "أضف رابطاً أو فيديو"),
       title: m(
