@@ -8,13 +8,14 @@ import { handOver } from "@/components/form";
 import { useToast } from "@/components/Providers";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
+import { useServed } from "@/lib/fresh";
 import type { SavedItem } from "@/lib/space";
 
 /** What a learner bookmarked, with the way to let each one go. */
 export function SavedList({ initial }: { initial: SavedItem[] }) {
   const { t } = useT();
   const toast = useToast();
-  const [items, setItems] = useState(initial);
+  const [items, setItems] = useServed(initial);
   const [busy, setBusy] = useState<string | null>(null);
 
   const remove = async (item: SavedItem) => {

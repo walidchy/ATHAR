@@ -19,6 +19,7 @@ import { useBrowser } from "@/lib/browser";
 import { rememberLocale } from "@/lib/choices";
 import { NAME_MIN, PASSWORD_MIN } from "@/lib/door";
 import { formatDate } from "@/lib/format";
+import { useField, useServed } from "@/lib/fresh";
 import { BIO_MAX, device, interestsFrom, type Profile, type SessionRow } from "@/lib/space";
 
 type Saved = (next: Profile) => void;
@@ -30,7 +31,7 @@ type Saved = (next: Profile) => void;
  */
 export function ProfileSpace({ initial, sessions, mail }: { initial: Profile; sessions: SessionRow[]; mail: boolean }) {
   const { t } = useT();
-  const [profile, setProfile] = useState(initial);
+  const [profile, setProfile] = useServed(initial);
   return (
     <>
       <Part id="you" title={t("space.profile.you")}>
@@ -60,11 +61,11 @@ function About({ profile, onSaved, mail }: { profile: Profile; onSaved: Saved; m
   const toast = useToast();
   const say = useProblem();
   const { refresh } = useAuth();
-  const [name, setName] = useState(profile.full_name);
-  const [language, setLanguage] = useState<Locale>(profile.language);
-  const [region, setRegion] = useState(profile.region);
-  const [bio, setBio] = useState(profile.bio);
-  const [interests, setInterests] = useState(profile.interests.join(", "));
+  const [name, setName] = useField(profile.full_name);
+  const [language, setLanguage] = useField<Locale>(profile.language);
+  const [region, setRegion] = useField(profile.region);
+  const [bio, setBio] = useField(profile.bio);
+  const [interests, setInterests] = useField(profile.interests.join(", "));
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   const [nameError, setNameError] = useState("");
@@ -435,7 +436,7 @@ function Devices({ initial }: { initial: SessionRow[] }) {
   const { t, locale } = useT();
   const toast = useToast();
   const say = useProblem();
-  const [rows, setRows] = useState(initial);
+  const [rows, setRows] = useServed(initial);
   const [busy, setBusy] = useState<string | null>(null);
   const list = useRef<HTMLUListElement>(null);
   const out = async (row: SessionRow) => {

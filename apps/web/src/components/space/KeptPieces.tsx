@@ -10,6 +10,7 @@ import { Notice } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
 import { apart, formatDate } from "@/lib/format";
+import { useServed } from "@/lib/fresh";
 import type { PieceLooks } from "@/lib/pieces";
 import type { KeptPiece } from "@/lib/space";
 
@@ -20,7 +21,7 @@ import type { KeptPiece } from "@/lib/space";
 export function KeptPieces({ initial, looks, pageOn }: { initial: KeptPiece[]; looks: PieceLooks; pageOn: boolean }) {
   const { t, locale } = useT();
   const toast = useToast();
-  const [pieces, setPieces] = useState(initial);
+  const [pieces, setPieces] = useServed(initial);
   const { asking, ask, close } = useAsking<string>();
   const [busy, setBusy] = useState<string | null>(null);
 

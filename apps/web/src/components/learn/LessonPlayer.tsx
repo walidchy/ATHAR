@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Blocks, type Bench } from "@/components/learn/Blocks";
 import { LessonDoor } from "@/components/learn/LessonDoor";
 import { LessonEnd } from "@/components/learn/LessonEnd";
@@ -13,6 +13,7 @@ import { Notice } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useServed } from "@/lib/fresh";
 import { HOUSE, lessonHref, type LessonPage, type QuizResult } from "@/lib/learn";
 
 /**
@@ -35,9 +36,10 @@ export function LessonPlayer({
   const { course } = lesson;
   const env = course.craft?.environment ?? HOUSE;
   const back = lessonHref(course.slug, lesson.slug);
-  const [done, setDone] = useState(lesson.progress?.completed ?? false);
-  const [finished, setFinished] = useState<ReadonlySet<string>>(
-    () => new Set(course.lessons.filter((item) => item.done).map((item) => item.id)),
+  const [done, setDone] = useServed(lesson.progress?.completed ?? false);
+  const finished = useMemo<ReadonlySet<string>>(
+    () => new Set(course.lessons.filter((item) => item.done || (done && item.id === lesson.id)).map((item) => item.id)),
+    [course.lessons, lesson.id, done],
   );
   const [busy, setBusy] = useState(false);
   const control = useRef<PlayerControl | null>(null);
@@ -55,12 +57,8 @@ export function LessonPlayer({
     api.post(`/lessons/${lesson.id}/progress`, {}).catch(() => undefined);
   }, [signedIn, lesson.id]);
 
-  const close = () => {
-    setDone(true);
-    setFinished((before) => new Set(before).add(lesson.id));
-  };
   const marked = (result: QuizResult) => {
-    if (result.passed) close();
+    if (result.passed) setDone(true);
   };
   const finish = async () => {
     setBusy(true);
@@ -68,7 +66,7 @@ export function LessonPlayer({
       const answer = await api.post<{ completed: boolean; earned: string[] }>(`/lessons/${lesson.id}/progress`, {
         completed: true,
       });
-      if (answer.completed) close();
+      if (answer.completed) setDone(true);
       answer.earned.forEach((code) => toast(t("achievement.earned", { name: tx(`achievement.${code}`, code) })));
     } catch (e) {
       const status = e instanceof ApiError ? e.status : 0;

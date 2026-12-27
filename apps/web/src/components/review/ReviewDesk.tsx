@@ -19,6 +19,7 @@ import { Notice } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
 import { clock, cx, formatDate } from "@/lib/format";
+import { useServed } from "@/lib/fresh";
 import type { ReviewLesson } from "@/lib/review";
 
 const nothing = () => undefined;
@@ -31,7 +32,7 @@ const nothing = () => undefined;
 export function ReviewDesk({ initial }: { initial: ReviewLesson }) {
   const { t, tx, locale } = useT();
   const toast = useToast();
-  const [lesson, setLesson] = useState(initial);
+  const [lesson, setLesson] = useServed(initial);
   const [failure, setFailure] = useState("");
   const player = useRef<PlayerControl | null>(null);
   const [spoken, setSpoken] = useState(-1);

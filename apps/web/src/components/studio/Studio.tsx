@@ -34,6 +34,7 @@ import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { signInHref } from "@/lib/door";
 import { cx } from "@/lib/format";
+import { useServed } from "@/lib/fresh";
 import {
   heldState,
   startState,
@@ -42,7 +43,6 @@ import {
   type BenchProps,
   type Checked,
   type Reading,
-  type Session,
   type Shop,
   type StudioChallenge,
 } from "@/lib/studio";
@@ -91,7 +91,7 @@ export function Studio({
   const { user } = useAuth();
   const toast = useToast();
   const challenges = shop.definition.challenges;
-  const [sessions, setSessions] = useState<Record<string, Session>>(shop.sessions);
+  const [sessions, setSessions] = useServed(shop.sessions);
   const [id, setId] = useState(() =>
     challenges.some((c) => c.id === wanted)
       ? wanted!
@@ -310,7 +310,7 @@ export function Studio({
     } finally {
       if (mine === era.current) setBusy(false);
     }
-  }, [shop.slug, id, work.now, text, hints, toast, t, tx]);
+  }, [shop.slug, id, work.now, text, hints, setSessions, toast, t, tx]);
 
   const keep = async () => {
     setKeeping((k) => ({ ...k, busy: true }));

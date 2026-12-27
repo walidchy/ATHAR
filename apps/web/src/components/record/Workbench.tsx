@@ -45,6 +45,16 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
   // an editor starts again from the server's version each time its number changes
   const [stamp, setStamp] = useState({ words: 0, steps: 0 });
   const [unsaved, setUnsaved] = useState({ words: false, steps: false });
+  // the page is sent again when something was saved as it opened: that version is the one to correct,
+  // unless corrections have already begun on this one
+  const [served, setServed] = useState(initial);
+  if (served !== initial) {
+    setServed(initial);
+    if (!unsaved.words && !unsaved.steps) {
+      setRecording(initial);
+      setStamp({ words: stamp.words + 1, steps: stamp.steps + 1 });
+    }
+  }
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
   /** the permission its holder is being asked about, under "What you allowed" */

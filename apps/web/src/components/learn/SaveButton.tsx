@@ -10,6 +10,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { signInHref } from "@/lib/door";
 import { cx } from "@/lib/format";
+import { useServed } from "@/lib/fresh";
 
 /** Keeps a course or a lesson on the learner's wall. One press saves it, the same press lets it go. */
 export function SaveButton({
@@ -28,7 +29,7 @@ export function SaveButton({
   const { user } = useAuth();
   const { t } = useT();
   const toast = useToast();
-  const [saved, setSaved] = useState(initial);
+  const [saved, setSaved] = useServed(initial);
   const [busy, setBusy] = useState(false);
   const look = cx("btn btn-ghost", className);
 

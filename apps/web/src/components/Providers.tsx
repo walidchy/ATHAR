@@ -17,6 +17,7 @@ import type { Locale } from "@/i18n";
 import { keepAnchors } from "@/lib/address";
 import { AuthProvider } from "@/lib/auth";
 import { chooseTheme, themeNow, watchTheme, type Theme } from "@/lib/choices";
+import { useFreshPages } from "@/lib/fresh";
 import type { User } from "@/lib/types";
 
 interface Toast {
@@ -85,6 +86,7 @@ export function Providers({
   }, []);
 
   useEffect(keepAnchors, []);
+  useFreshPages();
 
   const [missing, setMissing] = useState(false);
   const missingValue = useMemo(() => ({ missing, setMissing }), [missing]);

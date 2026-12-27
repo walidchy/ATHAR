@@ -9,6 +9,7 @@ import { envVars } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
 import { apart, cx, formatDate } from "@/lib/format";
+import { useServed } from "@/lib/fresh";
 import type { Talk } from "@/lib/space";
 import type { Environment } from "@/lib/types";
 
@@ -41,7 +42,7 @@ export function MentorDesk({
 }) {
   const { t, locale } = useT();
   const toast = useToast();
-  const [talks, setTalks] = useState<Talk[] | null>(initial);
+  const [talks, setTalks] = useServed(initial);
   const [inHand, setInHand] = useState<string | null>(null);
   const [craft, setCraft] = useState(first);
   const { asking, ask, close } = useAsking<string>();
@@ -56,7 +57,7 @@ export function MentorDesk({
     } catch {
       // the list stays as it was: the conversation itself still works
     }
-  }, []);
+  }, [setTalks]);
   const onConversation = useCallback(
     (id: string | null) => {
       setInHand(id);

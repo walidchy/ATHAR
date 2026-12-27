@@ -60,3 +60,63 @@ test("someone new learns: a lesson, a question, a cloth, and the wall that keeps
   for (const star of ["One square, turned once", "One over, one under"])
     await expect(main.getByRole("link", { name: new RegExp(`^${star}.*(Laid on|Passed with)`) })).toBeAttached();
 });
+
+test("the page one goes back to knows what was learned in between", async ({ page }) => {
+  await page.goto("/about");
+  const joined = await page.request.post("/api/v1/auth/register", {
+    data: { full_name: "Sami", email: `sami-${Date.now()}@tests.example`, password: "a-long-passphrase-42" },
+    headers: { origin: new URL(page.url()).origin },
+  });
+  expect(joined.ok()).toBe(true);
+
+  // from page to page by their links, as the router keeps them
+  await open(page, "/dashboard");
+  const main = page.getByRole("main");
+  await expect(main).toContainText("Nothing is laid yet");
+  await page.getByRole("banner").getByRole("link", { name: "Studios", exact: true }).click();
+  await page.waitForURL("**/workshops");
+  const loom = main.getByRole("listitem").filter({ hasText: "One over, one under" });
+  await expect(loom.last()).not.toContainText("Passed");
+  await main.locator('a[href^="/workshops/loom"]').first().click();
+  await page.getByRole("button", { name: /^Treadle 1/ }).focus();
+  for (const key of "12121212") await page.keyboard.press(key);
+  await page.keyboard.press("Control+Enter");
+  await expect(page.getByRole("complementary", { name: "Coach" })).toContainText("This piece passes");
+
+  await page.getByRole("banner").getByRole("link", { name: "Films", exact: true }).click();
+  await page.waitForURL("**/films");
+  await page.goBack();
+  const exercises = page.getByRole("navigation", { name: "Exercises" });
+  await expect(exercises.getByRole("button", { name: /One over, one under/ })).toContainText("Already passed");
+  await expect(page.getByText("8 picks woven")).toBeVisible();
+  await page.goBack();
+  await page.waitForURL("**/workshops");
+  await expect(loom.last()).toContainText("Passed");
+  await page.goBack();
+  await page.waitForURL("**/dashboard");
+  await expect(main).toContainText("Stars laid so far: 1 of");
+
+  // a lesson finished, then left for the next one
+  await open(page, "/courses/geometry-of-a-wall");
+  await main.getByRole("button", { name: "Start the course" }).click();
+  await page.waitForURL("**/two-squares");
+  await page.locator('#quiz input[inputmode="decimal"]').fill("45");
+  await page.locator("#quiz").getByLabel("90°", { exact: true }).check();
+  await page.locator("#quiz").getByLabel("True", { exact: true }).check();
+  await page.locator("#quiz").getByRole("button", { name: "Have it marked" }).click();
+  await expect(page.locator("#quiz").getByRole("status")).toContainText("Passed: 100%");
+  await main.getByRole("navigation", { name: "The lessons of this course" }).getByRole("link").nth(1).click();
+  await page.waitForURL((url) => url.pathname.startsWith("/learn/") && !url.pathname.endsWith("/two-squares"));
+  await page.goBack();
+  await expect(main.getByText("Lesson finished", { exact: true }).first()).toBeVisible();
+
+  // a name changed, then left for the atlas
+  await open(page, "/profile");
+  await page.locator("#name").fill("Sami of Fez");
+  await main.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("banner").getByRole("button", { name: "Account" })).toContainText("Sami");
+  await page.getByRole("banner").getByRole("link", { name: "Atlas", exact: true }).click();
+  await page.waitForURL("**/crafts");
+  await page.goBack();
+  await expect(page.locator("#name")).toHaveValue("Sami of Fez");
+});

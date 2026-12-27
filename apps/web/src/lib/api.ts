@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { noteChange, pageNow, useServed } from "@/lib/fresh";
 
 export class ApiError extends Error {
   constructor(
@@ -21,6 +22,7 @@ const lang = () => (typeof document === "undefined" ? "en" : document.documentEl
 const PARTING_BYTES = 60_000;
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const from = pageNow();
   const raw = typeof Blob !== "undefined" && body instanceof Blob;
   const sent = body === undefined ? undefined : raw ? (body as Blob) : JSON.stringify(body);
   const response = await fetch(`/api/v1${path}`, {
@@ -31,6 +33,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     // work is put down at the last moment too, when the page is being closed: the browser finishes sending it
     keepalive: method === "PUT" && typeof sent === "string" && sent.length < PARTING_BYTES,
   });
+  if (response.ok && method !== "GET") noteChange(from);
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
   if (!response.ok) throw new ApiError(response.status, data?.detail ?? data);
@@ -47,7 +50,7 @@ export const api = {
 
 /** Load a resource, reload it on demand, and keep the last value while reloading. */
 export function useApi<T>(path: string | null, initial?: T) {
-  const [data, setData] = useState<T | undefined>(initial);
+  const [data, setData] = useServed<T | undefined>(initial);
   const [error, setError] = useState<ApiError | null>(null);
   const [loading, setLoading] = useState(path !== null && initial === undefined);
   const latest = useRef(0);
@@ -67,7 +70,7 @@ export function useApi<T>(path: string | null, initial?: T) {
     } finally {
       if (ticket === latest.current) setLoading(false);
     }
-  }, [path]);
+  }, [path, setData]);
   const first = useRef(true);
   useEffect(() => {
     // data rendered by the server is kept; everything else is fetched here

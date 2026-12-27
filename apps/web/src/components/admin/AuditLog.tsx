@@ -16,6 +16,7 @@ import {
 } from "@/lib/admin";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { useServed } from "@/lib/fresh";
 
 /**
  * What was done on this install, the latest first. The list is narrowed to one kind of action by
@@ -24,7 +25,7 @@ import { formatDate } from "@/lib/format";
 export function AuditLog({ initial }: { initial: AuditEntry[] }) {
   const { t, tx, locale } = useT();
   const trouble = useTrouble();
-  const [entries, setEntries] = useState(initial);
+  const [entries, setEntries] = useServed(initial);
   const [area, setArea] = useState<AuditArea | "">("");
   const [limit, setLimit] = useState<number>(AUDIT_STEP);
   const [busy, setBusy] = useState(false);
