@@ -219,9 +219,13 @@ q:lang(ar) {
   color: var(--color-ivory);
 }
 
-:focus-visible {
-  outline: 3px solid var(--env-accent2);
-  outline-offset: 3px;
+/* In the base layer, so that `outline-none` is obeyed where the focus is shown another way: an outline on the piece of
+   a panel would be three units of the panel wide, not three pixels. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--env-accent2);
+    outline-offset: 3px;
+  }
 }
 /* a radio button drawn by its label: the ring goes round what can be seen */
 label:has(> input.sr-only:focus-visible) {

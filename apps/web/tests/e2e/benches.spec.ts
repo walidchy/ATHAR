@@ -54,6 +54,8 @@ test.describe("with the keyboard alone", () => {
     };
     for (const { x, y, r } of tiles) {
       await page.keyboard.press("Enter");
+      // the piece has its own ring: an outline would be measured in units of the panel, and be a hand wide
+      await expect(page.locator("[data-tile]:focus")).toHaveCSS("outline-style", "none");
       // half a turn gives the same almond
       while (((await heard()).turn - r) % 4) await page.keyboard.press("r");
       for (let i = 0; i < 40; i++) {
