@@ -323,6 +323,9 @@ def test_search_quality_is_measured_and_stored(admin, db):
         assert outcomes["answered_wrong_passage"] == 0
     stored = admin.get(f"{API}/admin/knowledge").json()
     assert stored["evaluation"]["ran_at"] == report["ran_at"] and stored["index"]["chunks"] > 200
+    # the log keeps the figures a reader compares from one measure to the next, not the whole report
+    entry = admin.get(f"{API}/admin/audit", params={"action": "knowledge.evaluated"}).json()[0]
+    assert entry["details"] == {"questions": 49, **report["overall"]["retrieval"]} and entry["subject"] is None
 
 
 def test_reindexing_gives_the_same_index(admin):

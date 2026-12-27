@@ -488,7 +488,17 @@ def reindex(db: Db, admin: Admin, request: Request):
 @router.post("/knowledge/evaluate")
 def evaluate(db: Db, admin: Admin, request: Request):
     report = run_evaluation(db)
-    audit(db, "knowledge.evaluated", "index", None, admin, request, overall=report["overall"])
+    overall = report["overall"]
+    audit(
+        db,
+        "knowledge.evaluated",
+        "index",
+        None,
+        admin,
+        request,
+        questions=overall["answerable"] + overall["unanswerable"],
+        **overall["retrieval"],
+    )
     db.commit()
     return report
 
