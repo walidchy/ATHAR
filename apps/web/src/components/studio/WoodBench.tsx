@@ -455,8 +455,8 @@ function StoolBench({ shop, state, set, ask }: Props) {
   const { theme } = useTheme();
   const stool = (shop.definition as unknown as { stool: StoolDef }).stool;
   const ops = useMemo(() => (Array.isArray(state.ops) ? (state.ops as Move[]) : []), [state.ops]);
-  const [read, setRead] = useState<{ n: number; reading: Reading } | null>(null);
-  const [part, setPart] = useState<PartId | null>("leg");
+  const [read, setRead] = useState<{ ops: Move[]; reading: Reading } | null>(null);
+  const [picked, setPicked] = useState<PartId>("leg");
   const [turn, setTurn] = useState(0);
   const [bench, setBench] = useState<"A" | "B">("A");
   const [exploded, setExploded] = useState(false);
@@ -467,10 +467,10 @@ function StoolBench({ shop, state, set, ask }: Props) {
 
   // every move is replayed by the engine: what is drawn is what it reports, nothing else
   useEffect(() => {
-    if (!ops.length) return setRead(null);
+    if (!ops.length) return;
     let alive = true;
     void ask({ ...state, ops }, { quiet: true }).then((reading) => {
-      if (alive && reading) setRead({ n: ops.length, reading });
+      if (alive && reading) setRead({ ops, reading });
     });
     return () => {
       alive = false;
@@ -479,9 +479,11 @@ function StoolBench({ shop, state, set, ask }: Props) {
   }, [ops]);
 
   const report = ops.length && read ? (read.reading.verdict.report as unknown as StoolReport) : EMPTY;
-  const waiting = ops.length > 0 && read?.n !== ops.length;
+  const waiting = ops.length > 0 && read?.ops !== ops;
   const filled = [...report.placed, ...report.aside];
   const left = partsLeft(stool, filled);
+  // a part that is used up gives way to the next one there is
+  const part = left[picked] > 0 ? picked : ((Object.keys(left) as PartId[]).find((p) => left[p] > 0) ?? null);
   const free = stool.slots.filter((s) => !filled.includes(s.id));
   const last = ops.length - 1;
   const fault = !waiting ? report.faults.find((f) => f.move === last) : undefined;
@@ -494,10 +496,6 @@ function StoolBench({ shop, state, set, ask }: Props) {
   const total = stool.joints.length;
   const list = useMemo(() => cutList(stool), [stool]);
   const slotName = (id: string) => tx(`studio.wood.slotName.${id}`, id);
-
-  useEffect(() => {
-    if (part && left[part] <= 0) setPart((Object.keys(left) as PartId[]).find((p) => left[p] > 0) ?? null);
-  }, [left, part]);
 
   /** Where the keyboard was when a part was placed: that place is taken now, so the next free one gets the focus. */
   const from = useRef<{ box: Element; at: number } | null>(null);
@@ -619,7 +617,7 @@ function StoolBench({ shop, state, set, ask }: Props) {
                       className="sr-only"
                       checked={part === id}
                       disabled={left[id] <= 0}
-                      onChange={() => setPart(id)}
+                      onChange={() => setPicked(id)}
                     />
                     <span>
                       <span className="font-semibold">{stool.parts[id].names}</span>{" "}
