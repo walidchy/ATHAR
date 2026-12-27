@@ -7,14 +7,13 @@ import { Words } from "@/i18n/Words";
 import type { FormInfo } from "@/lib/contribute";
 import { signInHref } from "@/lib/door";
 import { getI18n, serverApi, serverUser } from "@/lib/server";
-import type { Level } from "@/lib/types";
+import { LEVELS } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
   return { title: t("nav.contribute"), description: t("record.door.lead") };
 }
 
-const LEVELS: Level[] = ["named", "sourced", "recorded", "taught"];
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
 export default async function ContributePage({

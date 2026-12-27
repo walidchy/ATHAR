@@ -6,9 +6,7 @@ import { number } from "@/lib/format";
 import type { CourseItem } from "@/lib/learn";
 import { PROJECT } from "@/lib/project";
 import { getI18n, serverApi } from "@/lib/server";
-import type { Atlas, Level, WorkshopCard } from "@/lib/types";
-
-const LEVELS: Level[] = ["named", "sourced", "recorded", "taught"];
+import { LEVELS, type Atlas, type WorkshopCard } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();

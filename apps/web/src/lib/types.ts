@@ -1,6 +1,8 @@
 /** Shapes of what the API returns. Kept by hand, next to the pages that read them. */
 
 export type Level = "named" | "sourced" | "recorded" | "taught";
+/** From a craft the wall only names to one it teaches. */
+export const LEVELS: readonly Level[] = ["named", "sourced", "recorded", "taught"];
 export type PatternId =
   | "rings"
   | "grain"
