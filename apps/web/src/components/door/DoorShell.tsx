@@ -13,7 +13,7 @@ export async function DoorShell({ title, lead, children }: { title: string; lead
       <div className="panel mx-auto grid max-w-5xl overflow-hidden lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <EnvPanel env={HOUSE} strength={0.3} className="hidden flex-col p-9 lg:flex">
           <Star size={34} className="text-gold" />
-          <p className="display mt-6 max-w-[15ch] text-[2rem]">{t("brand.tagline")}</p>
+          <p className="display mt-6 max-w-[15ch] text-3xl">{t("brand.tagline")}</p>
           <h2 className="mt-auto pt-16 text-xl">{t("auth.keeps.title")}</h2>
           <ul className="mt-5 space-y-3 text-ui">
             {(["attempts", "lessons", "pieces", "mentor"] as const).map((key) => (

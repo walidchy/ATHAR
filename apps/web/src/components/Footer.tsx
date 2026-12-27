@@ -25,7 +25,7 @@ export async function Footer() {
       <div className="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div className="max-w-sm">
           <Logo />
-          <p className="display mt-5 text-xl leading-snug">{t("brand.tagline")}</p>
+          <p className="display mt-5 text-xl">{t("brand.tagline")}</p>
           <p className="mt-3 text-sm text-muted">{t("footer.promise")}</p>
         </div>
         {groups.map((g) => (

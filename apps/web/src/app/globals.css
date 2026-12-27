@@ -709,9 +709,16 @@ button.chip:disabled {
   max-width: 62ch;
 }
 
-/* The title of a page: one size everywhere, growing with the window. */
+/* The three sizes of a title, each growing with the window: the door of a craft or a course, any other page,
+   and a part of a long page. */
+.title-door {
+  font-size: clamp(2.3rem, 4.6vw, 3.75rem);
+}
 .title-page {
   font-size: clamp(2rem, 4vw, 3.2rem);
+}
+.title-part {
+  font-size: clamp(1.9rem, 3.6vw, 3rem);
 }
 
 /* ------------------------------------------------------------ a page of text */

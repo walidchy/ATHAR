@@ -48,7 +48,7 @@ export function FilmStage({ films, first = false }: { films: Film[]; first?: boo
       />
       {films.length > 1 && (
         <div className="mt-6">
-          <h2 className="font-sans text-ui font-semibold tracking-normal">{t("films.others")}</h2>
+          <h2 className="text-lg">{t("films.others")}</h2>
           <ul className="mt-3 grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-3">
             {films.map((each, index) =>
               index === at ? null : <Beside key={each.id} film={each} onPlay={() => play(index)} />,

@@ -59,7 +59,7 @@ async function NextStep({ world }: { world: World }) {
       {question ? (
         <>
           <p className="text-sm font-semibold">{t("world.question")}</p>
-          <p className="display mt-1 text-xl leading-snug">{question}</p>
+          <p className="display mt-1 text-xl">{question}</p>
         </>
       ) : (
         <>
@@ -143,7 +143,7 @@ export async function Door({ world }: { world: World }) {
                 </span>
               </p>
             )}
-            <h1 className={cx("text-[clamp(2.3rem,4.4vw,3.7rem)]", locale === "ar" ? "mt-4" : "mt-1")}>{world.name}</h1>
+            <h1 className={cx("title-door", locale === "ar" ? "mt-4" : "mt-1")}>{world.name}</h1>
             <p className="mt-4 text-lg text-ivory/90">{world.summary}</p>
             <dl className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-1.5 text-sm">
               {facts.map(([label, value]) => (

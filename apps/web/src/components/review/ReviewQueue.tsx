@@ -56,7 +56,7 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
                 return (
                   <li key={lesson.id} className="py-5">
                     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-                      <h3 className="min-w-0 text-xl leading-snug">
+                      <h3 className="min-w-0 text-xl">
                         <Link href={`/review/${lesson.id}`} className="link-name">
                           <bdi>{lesson.title}</bdi>
                         </Link>
@@ -134,7 +134,7 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
             {queue.decided.map((lesson) => (
               <li key={lesson.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 py-4">
                 <div className="min-w-0">
-                  <h3 className="text-lg leading-snug">
+                  <h3 className="text-lg">
                     <Link href={`/review/${lesson.id}`} className="link-name">
                       <bdi>{lesson.title}</bdi>
                     </Link>

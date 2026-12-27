@@ -17,8 +17,6 @@ const LEVELS: Level[] = ["taught", "recorded", "sourced", "named"];
 /** The film that says why this place exists: the last of the brocade masters of Fez, filmed by AFP. */
 const LAST_MASTER = { craft: "brocade-fes", video: "CbNi5xs3GCE" };
 
-const heading = "text-[clamp(1.9rem,3.6vw,3rem)]";
-
 /** The figures of the national programme, in one sentence with its sources. */
 async function OnRecord({ programme }: { programme: Programme }) {
   const { t, locale } = await getI18n();
@@ -88,7 +86,7 @@ export default async function Home() {
                 )}
                 {t("brand.meaning")}
               </p>
-              <h1 className="rise mt-4 text-[clamp(2.3rem,4.5vw,3.9rem)]" style={{ animationDelay: "80ms" }}>
+              <h1 className="title-door rise mt-4" style={{ animationDelay: "80ms" }}>
                 {t("landing.hero.title")}
               </h1>
               <p className="rise mt-6 max-w-[27rem] text-lg" style={{ animationDelay: "160ms" }}>
@@ -146,7 +144,7 @@ export default async function Home() {
         <EnvPanel env={dark} strength={0.26}>
           <div className="wrap grid gap-x-16 gap-y-12 py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:py-24">
             <div>
-              <h2 className={`${heading} whitespace-pre-line`}>{t("landing.problem.title")}</h2>
+              <h2 className="title-part whitespace-pre-line">{t("landing.problem.title")}</h2>
               <p className="mt-6 max-w-[58ch] text-lg text-ivory/90">{t("landing.problem.body")}</p>
               {atlas?.programme && <OnRecord programme={atlas.programme} />}
               {counts && counts.on_film > 0 && (
@@ -166,7 +164,7 @@ export default async function Home() {
           <div className="wrap">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div className="max-w-2xl">
-                <h2 className={heading}>{t("landing.worlds.title")}</h2>
+                <h2 className="title-part">{t("landing.worlds.title")}</h2>
                 <p className="mt-5 text-lg text-muted">{t("landing.worlds.body")}</p>
               </div>
               <Link href="/crafts" className="btn btn-ghost">
@@ -201,7 +199,7 @@ export default async function Home() {
 
       {/* ---------------------------------------------------------------- how */}
       <section className="wrap py-20 lg:py-28">
-        <h2 className={`${heading} max-w-3xl`}>{t("landing.how.title")}</h2>
+        <h2 className="title-part max-w-3xl">{t("landing.how.title")}</h2>
         {counts && (
           <p className="mt-5 max-w-[62ch] text-lg text-muted">
             {t("landing.how.raw", { raw: counts.by_level.named, total: counts.total })}
@@ -223,7 +221,7 @@ export default async function Home() {
 
       {/* -------------------------------------------------------------- human */}
       <section className="wrap grid gap-x-16 gap-y-10 py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:py-28">
-        <h2 className={heading}>{t("landing.human.title")}</h2>
+        <h2 className="title-part">{t("landing.human.title")}</h2>
         <dl className="divide-y divide-line border-y border-line">
           {(
             [

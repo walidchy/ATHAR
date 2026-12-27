@@ -73,7 +73,7 @@ export function LevelMark({
   onDark?: boolean;
 }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-[0.8rem] font-semibold">
+    <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
       <LevelStar level={level} size={size} onDark={onDark} />
       {label}
     </span>

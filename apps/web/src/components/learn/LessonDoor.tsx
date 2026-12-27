@@ -102,7 +102,7 @@ export function LessonDoor({
                 </span>
               )}
             </p>
-            <h1 className="mt-2.5 text-[clamp(2rem,4vw,3.1rem)]">
+            <h1 className="title-page mt-2.5">
               <Said>{lesson.title}</Said>
             </h1>
             <p className="mt-3 max-w-[56ch] text-lg text-ivory/90">

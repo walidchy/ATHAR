@@ -323,7 +323,7 @@ export function OwnWall({ pieces, crafts }: { pieces: WallPiece[]; crafts: Recor
               className="wall-tip cut cut-sm pointer-events-auto block w-max max-w-[min(17rem,78vw)] bg-fg px-3 py-2 text-sm text-bg"
               style={{ "--tip-origin": `${lean}% ${below ? "0%" : "100%"}` } as CSSProperties}
             >
-              <span className="flex items-center gap-1.5 text-xs opacity-80">
+              <span className="flex items-center gap-1.5 text-xs text-bg/80">
                 {shown.kind === "lesson" ? (
                   <BookOpen size={12} aria-hidden="true" />
                 ) : (
@@ -335,7 +335,7 @@ export function OwnWall({ pieces, crafts }: { pieces: WallPiece[]; crafts: Recor
               <span className="mt-0.5 block font-semibold">
                 <bdi {...said(shown.language)}>{shown.title}</bdi>
               </span>
-              <span className="mt-0.5 flex items-center gap-1.5 text-xs opacity-80">
+              <span className="mt-0.5 flex items-center gap-1.5 text-xs text-bg/80">
                 {shown.done ? <Check size={12} aria-hidden="true" /> : <Pencil size={12} aria-hidden="true" />}
                 {state(shown)}
               </span>
@@ -371,7 +371,7 @@ export function OwnWall({ pieces, crafts }: { pieces: WallPiece[]; crafts: Recor
             const colours = (run.craft && crafts[run.craft]) || HOUSE;
             return (
               <section key={run.craft ?? "other"}>
-                <h2 className="flex flex-wrap items-baseline gap-x-2 text-base font-semibold">
+                <h2 className="flex flex-wrap items-baseline gap-x-2 text-base">
                   {colours.name || t("space.wall.otherCraft")}
                   <span className="text-sm font-normal tabular-nums text-muted">
                     {t("space.wall.of", { done: run.done, total: run.pieces.length })}

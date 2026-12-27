@@ -60,7 +60,7 @@ function Words({ message }: { message: MentorMessage }) {
           key={i}
           href={`#${message.id}-s${part}`}
           aria-label={t("learn.mentor.mark", { n: part })}
-          className="mx-0.5 inline-grid h-[1.35em] min-w-[1.35em] place-items-center border border-line px-1 align-[0.1em] text-[0.72em] font-semibold no-underline hover:border-fg"
+          className="mx-0.5 inline-grid h-5 min-w-5 place-items-center border border-line px-1 align-[0.1em] text-xs font-semibold no-underline hover:border-fg"
         >
           {part}
         </a>
@@ -126,7 +126,7 @@ function Passages({
               className="flex scroll-mt-24 gap-2.5 py-3 text-sm target:bg-[color-mix(in_srgb,var(--env-accent2)_14%,transparent)]"
             >
               <span
-                className="grid h-5 min-w-5 shrink-0 place-items-center border border-line text-[0.72rem] font-semibold"
+                className="grid h-5 min-w-5 shrink-0 place-items-center border border-line text-xs font-semibold"
                 aria-hidden="true"
               >
                 {source.n}

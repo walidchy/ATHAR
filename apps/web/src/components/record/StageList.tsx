@@ -66,7 +66,7 @@ export function StageList({ job, children }: { job: Job; children?: ReactNode })
 
   return (
     <section aria-labelledby="prep-title">
-      <h2 id="prep-title" className="text-base font-semibold">
+      <h2 id="prep-title" className="text-base">
         {title}
       </h2>
       {working && (

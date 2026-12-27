@@ -81,7 +81,7 @@ export default async function CoursePage({ params }: Props) {
                       </Link>
                     </p>
                   )}
-                  <h1 className="mt-1 text-[clamp(2.3rem,4.8vw,3.75rem)]">
+                  <h1 className="title-door mt-1">
                     <Said>{course.title}</Said>
                   </h1>
                   <p className="mt-4 max-w-[54ch] text-lg text-ivory/90">

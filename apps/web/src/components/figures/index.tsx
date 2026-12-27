@@ -34,7 +34,7 @@ export function Figure({ name, caption }: { name: string; caption?: string }) {
   if (!Drawing) return null;
   return (
     <figure className="panel p-4 sm:p-5">
-      {caption && <figcaption className="mb-4 text-[1.02rem] font-semibold">{caption}</figcaption>}
+      {caption && <figcaption className="mb-4 font-semibold">{caption}</figcaption>}
       <Drawing />
     </figure>
   );

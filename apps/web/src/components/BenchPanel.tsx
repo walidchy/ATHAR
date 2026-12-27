@@ -62,7 +62,7 @@ export async function BenchPanel({
                   {!small && <span className="text-ivory/80">{env.bench}</span>}
                 </p>
               )}
-              <Title className={cx(craft && "mt-3", small ? "text-2xl" : "text-[clamp(2rem,3.6vw,3rem)]")}>
+              <Title className={cx(craft && "mt-3", small ? "text-2xl" : "title-part")}>
                 <Said>{shop.title}</Said>
               </Title>
               <p className={cx("mt-3 max-w-[50ch] text-ivory/90", !small && "text-lg")}>

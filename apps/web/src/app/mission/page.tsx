@@ -68,7 +68,7 @@ export default async function MissionPage() {
         <li>{t("pages.mission.rules.screen")}</li>
       </ul>
 
-      <p style={{ marginTop: "2.6rem" }} className="display text-xl leading-snug">
+      <p style={{ marginTop: "2.6rem" }} className="display text-xl">
         {t("pages.mission.closing")}
       </p>
 

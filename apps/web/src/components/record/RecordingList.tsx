@@ -63,7 +63,7 @@ export function RecordingList({ initial }: { initial: RecordingSummary[] }) {
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-                <h2 className="min-w-0 text-xl leading-snug">
+                <h2 className="min-w-0 text-xl">
                   <Link href={`/studio/${recording.id}`} className="link-name">
                     <bdi>{recording.title}</bdi>
                   </Link>
