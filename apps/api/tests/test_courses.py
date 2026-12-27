@@ -150,7 +150,9 @@ def test_a_course_page_says_what_each_lesson_holds(visitor):
         "accent"
     ].startswith("#")
     assert page["course"]["craft"]["environment"] == course["craft"]["environment"]
-    assert page["bookmarked"] is False and [each["done"] for each in page["course"]["lessons"]] == [False] * 6
+    # a lesson knows the others as the course page shows them: it can draw the one that follows
+    assert page["course"]["lessons"] == [{**each, "done": False} for each in lessons]
+    assert page["bookmarked"] is False
 
 
 def test_a_lesson_page_marks_what_the_learner_finished_and_saved():

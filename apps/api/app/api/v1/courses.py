@@ -151,7 +151,7 @@ def lesson(slug: str, lesson_slug: str, db: Db, lang: Lang, user: MaybeUser):
             "playback_seconds": done.playback_seconds if done else 0,
             "quiz_passed": learning.quiz_passed(db, user.id, item["id"]),
         }
-    craft = library.course_detail(db, row, snap, lang)["craft"]
+    detail = library.course_detail(db, row, snap, lang)
 
     def link(i: int) -> dict[str, str] | None:
         return {"slug": flat[i]["slug"], "title": pick(flat[i]["title"], lang)} if 0 <= i < len(flat) else None
@@ -189,17 +189,9 @@ def lesson(slug: str, lesson_slug: str, db: Db, lang: Lang, user: MaybeUser):
         "course": {
             "slug": row.slug,
             "id": row.id,
-            "title": pick(snap["title"], lang),
-            "craft": craft,
-            "lessons": [
-                {
-                    "id": each["id"],
-                    "slug": each["slug"],
-                    "title": pick(each["title"], lang),
-                    "minutes": each["minutes"],
-                    "done": each["id"] in finished,
-                }
-                for each in flat
-            ],
+            "title": detail["title"],
+            "craft": detail["craft"],
+            # as the course page shows them, so the lesson can draw the one that follows
+            "lessons": [{**each, "done": each["id"] in finished} for m in detail["modules"] for each in m["lessons"]],
         },
     }
