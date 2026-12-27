@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useImperativeHandle, useRef, useState, type RefObject } from "react";
 import type { PlayerControl } from "@/components/learn/VideoPlayer";
 import { Notice } from "@/components/ui";
 import { useT } from "@/i18n/client";
@@ -30,22 +30,17 @@ export function BenchPlayer({
   const [broken, setBroken] = useState<string | null>(null);
   const src = recording.playback?.src ?? null;
 
-  useEffect(() => {
-    control.current = {
-      seek: (seconds) => {
-        const element = media.current;
-        if (!element) return;
-        // before the file has said how long it is, the moment is kept for when it does
-        if (element.readyState < 1) wish.current = seconds;
-        else element.currentTime = seconds;
-        void element.play().catch(() => undefined);
-      },
-      now: () => media.current?.currentTime ?? 0,
-    };
-    return () => {
-      control.current = null;
-    };
-  });
+  useImperativeHandle(control, () => ({
+    seek: (seconds) => {
+      const element = media.current;
+      if (!element) return;
+      // before the file has said how long it is, the moment is kept for when it does
+      if (element.readyState < 1) wish.current = seconds;
+      else element.currentTime = seconds;
+      void element.play().catch(() => undefined);
+    },
+    now: () => media.current?.currentTime ?? 0,
+  }));
 
   if (!src)
     return working ? (

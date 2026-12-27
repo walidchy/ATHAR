@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useId, useImperativeHandle, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Play, Search } from "lucide-react";
 import { YouTubeFrame, YouTubeLink } from "@/components/film/YouTube";
 import { Keys } from "@/components/Keys";
@@ -80,12 +80,7 @@ export function VideoPlayer({
     if (play) void element.play().catch(() => undefined);
     element.scrollIntoView({ block: "nearest" });
   };
-  useEffect(() => {
-    control.current = { seek: (seconds) => seek(seconds), now: () => media.current?.currentTime ?? 0 };
-    return () => {
-      control.current = null;
-    };
-  });
+  useImperativeHandle(control, () => ({ seek, now: () => media.current?.currentTime ?? 0 }));
 
   // leaving the page is the last moment to say where the learner stopped
   useEffect(

@@ -39,7 +39,8 @@ export function ReviewDesk({ initial }: { initial: ReviewLesson }) {
   const { recording } = lesson;
   // a written account has nothing to play: the lesson takes the page
   const film = recording !== null && recording.kind !== "transcript";
-  const seek = recording?.playback ? (seconds: number) => player.current?.seek(seconds) : undefined;
+  const plays = Boolean(recording?.playback);
+  const seek = plays ? (seconds: number) => player.current?.seek(seconds) : undefined;
   const waiting = lesson.status === "review_required";
   const language = recording
     ? tx(`record.create.file.languages.${recording.language}`, recording.language.toUpperCase())
@@ -153,7 +154,7 @@ export function ReviewDesk({ initial }: { initial: ReviewLesson }) {
               {t("review.desk.lesson.title")}
             </h2>
             <p className="mt-2 max-w-[62ch] text-muted">
-              {t(seek ? "review.desk.lesson.lead" : "review.desk.lesson.leadWritten")}
+              {t(plays ? "review.desk.lesson.lead" : "review.desk.lesson.leadWritten")}
             </p>
             <TongueScope language={recording?.language ?? lesson.languages[0] ?? locale}>
               {lesson.lessons.map((part, at) => (
