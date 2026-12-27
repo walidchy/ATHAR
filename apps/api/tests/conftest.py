@@ -148,36 +148,25 @@ SHOTS = ("0xA65C39", "0x27594D", "0xE8CBA1")
 
 
 def make_video(
-    path: Path, seconds_per_shot: int = 7, shots: tuple[str, ...] = SHOTS, audio: Path | None = None
+    path: Path,
+    seconds_per_shot: int = 7,
+    shots: tuple[str, ...] = SHOTS,
+    audio: Path | None = None,
+    sound_track: bool = True,
 ) -> Path:
-    """Three flat-coloured shots with hard cuts. Silent unless a sound file is given."""
+    """Three flat-coloured shots with hard cuts. Its sound track is silent unless a sound file is given."""
     args = [FFMPEG, "-hide_banner", "-loglevel", "error", "-y"]
     for colour in shots:
         args += ["-f", "lavfi", "-i", f"color=c={colour}:s=320x240:d={seconds_per_shot}:r=10"]
-    args += (
-        ["-i", str(audio)]
-        if audio
-        else ["-f", "lavfi", "-i", f"anullsrc=r=16000:cl=mono:d={seconds_per_shot * len(shots)}"]
-    )
+    if audio:
+        args += ["-i", str(audio)]
+    elif sound_track:
+        args += ["-f", "lavfi", "-i", f"anullsrc=r=16000:cl=mono:d={seconds_per_shot * len(shots)}"]
     joined = "".join(f"[{i}:v]" for i in range(len(shots))) + f"concat=n={len(shots)}:v=1:a=0[v]"
-    args += [
-        "-filter_complex",
-        joined,
-        "-map",
-        "[v]",
-        "-map",
-        f"{len(shots)}:a",
-        "-c:v",
-        "libx264",
-        "-preset",
-        "ultrafast",
-        "-pix_fmt",
-        "yuv420p",
-        "-c:a",
-        "aac",
-        "-shortest",
-        str(path),
-    ]
+    args += ["-filter_complex", joined, "-map", "[v]"]
+    if audio or sound_track:
+        args += ["-map", f"{len(shots)}:a", "-c:a", "aac", "-shortest"]
+    args += ["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(path)]
     subprocess.run(args, check=True, capture_output=True)
     return path
 

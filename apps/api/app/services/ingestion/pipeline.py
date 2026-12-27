@@ -198,6 +198,10 @@ def transcribe(ctx: Ctx) -> Result:
     media = ctx.asset("playback") or (ctx.asset("original") if ctx.data("check_rights").get("media") else None)
     if media is None:
         raise StageError("no_words", "There is no recording to listen to and no transcript was typed.")
+    info = _info(ctx)
+    if info is not None and not info.has_audio:
+        # a timelapse or a screen capture: there is no sound to hand to the model, installed or not
+        raise StageError("no_speech", "This film has no sound. You can type what is shown instead.")
     if not speech.is_ready():
         raise StageError(
             "speech_model_missing",

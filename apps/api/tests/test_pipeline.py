@@ -13,7 +13,7 @@ from app.models.entities import IngestionJob, MediaAsset, Source
 from app.services import contributions
 from app.services.ingestion import pipeline
 from app.services.media import speech
-from tests.conftest import API, contribution, make_video, new_account, run_jobs, upload
+from tests.conftest import API, ROOT, contribution, make_video, new_account, run_jobs, upload
 
 
 def send(client, video: Path, **changes) -> dict:
@@ -452,6 +452,23 @@ def test_words_alone_make_a_lesson_too(reviewer, visitor):
     assert (
         next(c for c in visitor.get(f"{API}/atlas").json()["crafts"] if c["slug"] == "rif-pottery")["level"] == "taught"
     )
+
+
+def test_a_film_with_no_sound_asks_for_the_words_instead_of_listening(monkeypatch):
+    # a timelapse or a screen capture has no sound track at all, which is not a failure of the speech model
+    def listen(*_args, **_kwargs):
+        raise AssertionError("there is nothing to listen to")
+
+    monkeypatch.setattr(speech, "is_ready", lambda: False)
+    monkeypatch.setattr(speech, "transcribe", listen)
+    film = make_video(ROOT / "mute.mp4", seconds_per_shot=2, sound_track=False)
+    artisan, _ = new_account(artisan=True)
+    studio = send(artisan, film, transcript_text="")
+    run_jobs()
+    after = artisan.get(f"{API}/contributions/{studio['id']}").json()
+    assert after["kind"] == "video" and after["playback"] is not None
+    job = after["job"]
+    assert job["status"] == "failed" and job["error_code"] == "no_speech" and "no sound" in job["error"]
 
 
 def test_a_failed_job_says_why_and_starts_again_where_it_stopped(video_file):
