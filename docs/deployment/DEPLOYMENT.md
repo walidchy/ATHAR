@@ -1,40 +1,78 @@
-# Deployment Guide — ATHAR
+# Running ATHAR
 
-## 1. Local Windows Development (Recommended)
+## On your own machine
 
-1. Ensure Python 3.11+ and Node.js 20.9+ are installed.
-2. Double-click or run `Start-ATHAR.bat`.
-3. Services:
-   - Frontend: `http://localhost:3000`
-   - Backend API: `http://localhost:8000`
-   - OpenAPI Docs: `http://localhost:8000/docs`
-4. Stop cleanly with `Stop-ATHAR.bat` (only stops ATHAR PIDs recorded at launch).
+The [README](../../README.md#run-it) has the commands. `Start-ATHAR.bat` checks that everything is there, starts the API on port 8010 and the web app on port 3010, and waits until both answer. It installs nothing: when something is missing it prints the command to run. `Stop-ATHAR.bat` stops the two programs it recorded and no other.
 
-## 2. Docker Compose (PostgreSQL 16 + pgvector + Redis)
+`python -m app.cli doctor`, from `apps/api`, says what is installed and what is missing.
+
+## With Docker
 
 ```powershell
-Copy-Item .env.example .env
-# Edit .env with a secure SESSION_SECRET and POSTGRES_PASSWORD
 docker compose up --build
 ```
 
-## 3. Production Architecture Checklist
+This runs PostgreSQL 17, the API and the web app in development mode, with the demonstration accounts, reachable from this machine only. It is for looking around, not for visitors.
 
-- **Frontend (`apps/web`)**: Deploy on Vercel / Netlify / containerized Node.js host with `NEXT_PUBLIC_API_URL` pointing to HTTPS API domain.
-- **Backend (`apps/api`)**: Deploy on Railway / Render / Fly.io / VPS with Gunicorn+Uvicorn workers.
-- **Database**: Managed PostgreSQL 16 with `pgvector` extension enabled. Run `alembic upgrade head`.
-- **Security**:
-  - `APP_ENV=production`
-  - `DEBUG=false`
-  - `COOKIE_SECURE=true`
-  - `SEED_DEMO_ACCOUNTS=false`
-  - Cryptographically random 64-char `SESSION_SECRET`
-  - Configure HTTPS termination & strict `CORS_ORIGINS`.
+## On a server
 
-## 4. Installable PWA and Offline Behavior
+ATHAR has not been put online yet. The containers are built and tried on every push; what follows is what the code asks for, not the story of a deployment.
 
-- Serve production over HTTPS (localhost is also treated as a secure origin by browsers).
-- The production frontend registers `/sw.js`; the development server intentionally does not register a service worker.
-- ATHAR caches only the public landing page when its response permits storage, immutable Next.js assets, public brand icons, and the static offline page.
-- API requests, authentication routes, account pages, and course or other learning content are not cached. A failed navigation to a non-homepage route shows the offline page instead of replaying a cached private screen.
-- The app shows a localized offline notice when connectivity is lost while it is open. Install availability and prompts are controlled by each browser and operating system.
+### The API
+
+One process, with a disk that is kept:
+
+```bash
+docker build -f apps/api/Dockerfile --build-arg WITH_SPEECH=true -t athar-api .
+```
+
+| Variable | Value |
+|---|---|
+| `APP_ENV` | `production` |
+| `SESSION_SECRET` | a private random value of 32 characters or more |
+| `COOKIE_SECURE` | `true`. The site has to be served over HTTPS |
+| `SEED_DEMO_ACCOUNTS` | `false` |
+| `DATABASE_URL` | `postgresql+psycopg://...` |
+| `STORAGE_ROOT` | a folder on the disk that is kept: the recordings are there |
+| `FRONTEND_URL`, `CORS_ORIGINS` | the public address of the web app |
+| `TRUST_PROXY_HEADERS`, `TRUSTED_PROXY_COUNT` | `true`, and how many proxies stand in front of the web app: most often 1, the one that ends HTTPS. Without them every visitor has the same address and shares the same limits. Only when nothing reaches the API around them |
+| `SMTP_*` | without them messages wait in the outbox and nobody receives them |
+
+The API refuses to start in production with the built-in secret, an insecure cookie or the demonstration accounts. It brings the database up to date when it starts. The first administrator is made by hand:
+
+```bash
+python -m app.cli create-admin someone@example.org
+```
+
+To have recordings written down, the speech model is fetched once, onto the disk that is kept:
+
+```bash
+python -m app.cli fetch-speech-model
+```
+
+Run one copy only. The rate limits, the search index and the worker are inside the process.
+
+### The web app
+
+Any host that runs Node.js 20.9 or later:
+
+```bash
+docker build -f apps/web/Dockerfile --build-arg ATHAR_API_URL=https://api.example.org -t athar-web .
+```
+
+| Variable | Value |
+|---|---|
+| `ATHAR_API_URL` | where the API is. Next.js writes it into the build and the server reads it too: set it both times, to the same value |
+| `ATHAR_SITE_URL` | the public address, for `robots.txt`, the site map and the picture shown when a link is shared |
+
+The API does not have to be reachable by visitors. The web app passes their requests on.
+
+### Before it is opened to people
+
+- Have it reviewed against Moroccan law 09-08 and whatever else applies. The pages about privacy and terms say what the software does; nobody has checked them as legal texts.
+- Back up the database and the storage folder together: one is useless without the other.
+- Decide who answers when a practitioner asks for a recording to be taken down.
+
+## Offline
+
+The site can be installed as an application. Its service worker does one thing: when a page cannot be fetched, it shows one that says so. It keeps nothing else, no lesson, no answer and nothing of an account. It is not registered in development.
