@@ -23,7 +23,7 @@ The films go to `out/`, which is not in git:
 | `ATHAR-LinkedIn-Trailer.mp4` | 1080 x 1350, which fills more of a phone in a feed. It is laid out for that shape, not cropped |
 | `ATHAR-Trailer-720p.mp4` | the small copy shown in the repository, as `docs/media/ATHAR-Trailer.mp4` |
 | `ATHAR-Thumbnail.png` | the picture shown before the film plays |
-| `ATHAR-Subtitles.en_US.srt` | the narration. The captions are already part of the picture: this file is for translating it, or for a player that draws its own |
+| `ATHAR-Subtitles.en_US.srt` | the narration, also in `docs/media/`. The captions are already part of the picture: this file is for translating it, or for a player that draws its own |
 
 The recordings of the application are the one thing that is missing after a clone: 130 MB, too heavy for git. `npm run film` makes them again.
 

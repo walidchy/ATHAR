@@ -1,143 +1,141 @@
-# ATHAR — أثر
+# ATHAR أثر
 
-> **Human knowledge should never be lost.**  
-> *Preserve knowledge. Empower generations.*  
-> Born in Morocco. Built for humanity.
+**ATHAR keeps the crafts of Morocco from disappearing. It writes down what a craft knows, says where every sentence comes from, and lets anyone practise it on a bench that measures the work.**
 
-**ATHAR (أثر)** is an AI-powered Human Knowledge Transfer and Interactive Vocational Learning Platform built to preserve, structure, and transmit practical craftsmanship and technical knowledge across generations.
+[![A wall of zellige that comes apart, and the name ATHAR. A mark says that it is a film](docs/media/trailer.jpg)](https://cdn.jsdelivr.net/gh/walidchy/ATHAR@main/docs/media/ATHAR-Trailer.mp4)
 
-Maintained by [Walid Chyboub](https://walidchyboub.com/) (`chyboubwalid@gmail.com`).
+[Watch the trailer](https://cdn.jsdelivr.net/gh/walidchy/ATHAR@main/docs/media/ATHAR-Trailer.mp4), 1 min 16 with captions, or take [the file](docs/media/ATHAR-Trailer.mp4) and [its words](docs/media/ATHAR-Trailer.en.srt). All you see of the application in it was filmed in the application, running.
 
----
+When the last person who knows a gesture stops, the gesture is gone. There are 46 Moroccan crafts on the wall of ATHAR. For most of them the honest answer today is "only a name", and the application says so.
 
-## Core Capabilities Implemented
+## What you can do in it
 
-- **Brand & Multilingual Editorial Experience (EN / FR / AR with RTL)**: Original geometric SVG brand identity, warm Moroccan-inspired light & dark themes, responsive layouts, and accessible controls.
-- **Installable PWA & Offline Safety**: Web app manifest with platform-sized icons, a public landing-page/offline shell, and cached immutable frontend assets. API responses, account pages, and private learning resources are never cached.
-- **Role-Based Authentication & Security**: Argon2id/scrypt password hashing, secure HttpOnly cookie sessions, session revocation, CSRF-aware SameSite configuration, RBAC (`visitor`, `learner`, `reviewer`, `artisan`, `admin`), rate limiting, security headers, SSRF URL validation, and prompt-injection guards.
-- **Source Registry & Rights Enforcement**: Explicit rights states (`EMBED_ONLY`, `AUTHORIZED_TRANSCRIPT`, `AUTHORIZED_PROCESSING`, `AUTHORIZED_TRAINING`, `PUBLIC_DOMAIN`, `REVIEW_REQUIRED`, `RESTRICTED`) enforced by backend processing policies. Official YouTube Data API integration hook (no unauthorized scraping or downloading).
-- **ATHAR Intelligence Engine**:
-  - Provider abstraction (`LanguageModelProvider`, `EmbeddingProvider`, `SpeechRecognitionProvider`, `ContentExtractionProvider`, `RerankingProvider`).
-  - Zero-cost transparent `local` mode (hybrid BM25/keyword + normalized vector cosine retrieval + grounded extractive synthesis) and configurable `openai_compatible` mode for cloud/local LLMs (OpenAI, Ollama, Groq, Gemini OpenAI endpoint).
-  - Asynchronous background ingestion pipeline with stage tracking, retries, idempotency, and cost logging.
-  - Draft course generation, structured skill/tool/material extraction, quiz generation, and human content review workflow with versioning.
-  - Grounded **AI Tutor** with 6 learning modes (`explain`, `example`, `guide`, `quiz`, `review_mistake`, `find_source`) and verifiable source citations.
-  - **ATHAR Knowledge Engine**: Real database-backed Knowledge Graph & Digital Skill Twin foundation with interactive visualization.
-- **Interactive Learning Experience**: Craft catalog (configurable beyond Moroccan Zellige and Woodworking), learning paths, professional Course Player (reference/video viewer, chapter timeline, synchronized transcript search, notes, bookmarks, AI Tutor panel, keyboard shortcuts), multi-type assessments, skill mastery tracking, rule-based recommendations, and learner portfolio.
-- **ATHAR Virtual Workshop**:
-  - **Zellige Studio (2D SVG/Canvas)**: Mathematically accurate geometric pieces (square, triangle, rhombus, hexagon, octagon, 8-point star *khatam*), grid snapping, rotation, 4-fold/8-fold symmetry, overlap/gap/rotation/objective deterministic validation, undo/redo, zoom/pan, guided challenges + free creative mode, SVG/PNG export, and server-side save/resume.
-  - **Woodworking Studio (3D React Three Fiber + 2D Fallback)**: Interactive procedural 3D wooden stool/table assembly (tabletop, legs, stretchers/rails), orbit controls, snap points, assembly sequence validation, exploded view, dimension overlays, interactive measurement & material estimation exercises, deterministic rule validation, and automatic 2D fallback when WebGL is unavailable.
-- **Content Review Studio & Admin Dashboard**: Side-by-side source/transcript/lesson review, approve/reject/publish workflows, real database metrics (never fake charts), job monitoring, AI usage logs, and security audit trail.
+<table>
+<tr>
+<td width="50%"><img src="docs/media/atlas.webp" alt="The atlas of crafts: a map of Morocco with one star for each craft"></td>
+<td width="50%"><img src="docs/media/zellige.webp" alt="The zellige bench: a finished wheel of glazed pieces, and what the engine measured"></td>
+</tr>
+<tr>
+<td><b>Walk through the crafts.</b> Each star shows what is really there: a name, public sources, an approved recording, or lessons and a bench.</td>
+<td><b>Practise.</b> Zellige whose pieces must close without a gap, a loom, a cedar stool in three dimensions. Each bench has its own engine, and says what it measured.</td>
+</tr>
+<tr>
+<td><img src="docs/media/stool.webp" alt="The joinery bench: a stool drawn apart, with its tenons and mortises"></td>
+<td><img src="docs/media/mentor.webp" alt="The mentor answers a question and shows the two passages it used"></td>
+</tr>
+<tr>
+<td><b>Learn.</b> Three courses, fourteen lessons with figures to move and questions marked by the server.</td>
+<td><b>Ask.</b> The mentor answers from approved lessons and recordings, and shows the passage. When they do not say, it says that.</td>
+</tr>
+<tr>
+<td><img src="docs/media/recording.webp" alt="A recording beside what is said in it, line by line, and the first of its steps"></td>
+<td><img src="docs/media/wall.webp" alt="A learner's wall: one star for each lesson passed and each exercise solved"></td>
+</tr>
+<tr>
+<td><b>Hand something down.</b> Send a film, a sound recording or a written account. ATHAR writes down the words, finds the steps and drafts a lesson with questions. Its author corrects it, a reviewer decides, and the author can take it back at any time.</td>
+<td><b>See what you know.</b> A wall of your own: one star for every lesson passed and every exercise solved, and a next step worked out from what you have done.</td>
+</tr>
+</table>
 
----
+In English, French and Arabic, with the whole page turned round for Arabic. By day and by night, on a phone or a wide screen, with a mouse, a finger or the keyboard alone.
 
-## Architecture Overview
+## Run it
 
-See [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) for system diagrams, ER diagram, ADRs, and risk register.
+You need Python 3.11 or later and Node.js 20.9 or later. No key, no paid service and no database server.
+
+```powershell
+git clone https://github.com/walidchy/ATHAR.git
+cd ATHAR
+python -m venv .venv
+.venv\Scripts\python -m pip install -r apps\api\requirements.txt
+cd apps\web
+npm ci
+cd ..\..
+.\Start-ATHAR.bat
+```
+
+Open http://localhost:3010. `Stop-ATHAR.bat` stops the two programs that were started, and nothing else.
+
+On macOS and Linux the environment is in `.venv/bin`, and the two programs are started by hand:
+
+```bash
+cd apps/api && ../../.venv/bin/python -m uvicorn app.main:app --port 8010
+cd apps/web && npm run dev          # in a second terminal
+```
+
+With Docker, `docker compose up --build` does all of it, with PostgreSQL.
+
+The first start creates the database, loads the content and opens four accounts to look around with. They exist on a development machine only: in production the API refuses to start with them.
+
+| Account | Password | Look at |
+|---|---|---|
+| `learner@athar.example` | `AtharLearn!2026` | the lessons, the benches, "My wall" |
+| `artisan@athar.example` | `AtharCraft!2026` | "Contribute": sending a recording and turning it into a lesson |
+| `reviewer@athar.example` | `AtharReview!2026` | "Review": publishing a lesson or sending it back |
+| `admin@athar.example` | `AtharAdmin!2026` | sources and their rights, films, search quality, the log |
+
+To have recordings written down, fetch the speech model once. It runs on the processor of your machine, and nothing is sent anywhere:
+
+```powershell
+.venv\Scripts\python -m pip install -r apps\api\requirements-speech.txt
+cd apps\api
+..\..\.venv\Scripts\python -m app.cli fetch-speech-model     # about 150 MB
+```
+
+Every other setting has a default. They are listed, with what they do, in [.env.example](.env.example).
+
+## Find your way
 
 ```text
-ATHAR/
-  apps/
-    web/          # Next.js (App Router), React, TypeScript, Tailwind CSS, R3F
-    api/          # FastAPI modular monolith, SQLAlchemy 2.0, Alembic, pgvector/SQLite
-  content/
-    fixtures/     # Clearly-labeled original educational fixtures (Zellige & Woodworking)
-    schemas/      # JSON schemas for extensible craft definitions
-  docs/
-    architecture/ # System architecture, ER diagram, ADRs, risk register
-    ai/           # AI pipeline, RAG vs training, evaluation methodology
-    security/     # Threat model, source rights, Moroccan Law 09-08 privacy notes
-    deployment/   # Windows local dev & production deployment guide
-  .github/
-    workflows/    # CI workflow (tests, type checks, build)
-  docker-compose.yml
-  Start-ATHAR.bat
-  Stop-ATHAR.bat
+apps/api    FastAPI and SQLAlchemy: accounts, rights, the road of a recording, search, the mentor, the engines
+apps/web    Next.js and React: every page, the benches, the words in three languages
+content     what ATHAR teaches, as files: crafts, lessons, exercises, films, the words of each trade
+video       the trailer, made in code from the running application
+tools       the Windows launcher, and what draws the brand, the map and the exercises
+docs        how it works, what was measured, rights and privacy, deployment, progress
 ```
 
----
+## Five decisions that shape it
 
-## Quick Start (Windows)
+**A verdict never comes from a language model.** Each bench has an engine in Python that computes what fits and what does not. The browser runs a TypeScript port of it, so that the hand is answered at once, and the server has the last word. The same 65 recorded cases are run against both, so the two cannot drift apart.
 
-### Prerequisites
-- Python 3.11+ (tested on 3.13)
-- Node.js 20.9+ (tested on 26)
-- Optional: Docker Desktop (for PostgreSQL + pgvector + Redis)
+**Nothing is processed without the right to do so.** Every recording and every source carries a statement of rights. The first stage of the pipeline reads it on the server and stops there when it does not allow the rest. Films published on YouTube are played by YouTube's own player and never copied.
 
-### One-Click Local Start
-```bat
-Start-ATHAR.bat
-```
-And stop only ATHAR-owned processes with:
-```bat
-Stop-ATHAR.bat
-```
+**The mentor reads only what a person has approved, and shows it.** Search joins words and vectors, then a gate decides whether the best passage is really about the question. Without a language model the mentor quotes. With one, an answer that points at no passage is thrown away in favour of the quote.
 
-### Manual Setup
+**Publishing freezes a version.** Learners read a numbered snapshot, never the working copy. A correction reaches them after the next review.
 
-1. **Copy environment template**
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-2. **Backend (FastAPI)**
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\python.exe -m pip install -r apps\api\requirements.txt
-   Set-Location apps\api
-   ..\..\.venv\Scripts\python.exe -m app.seed
-   ..\..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
-   ```
-   API docs available at `http://localhost:8000/docs`.
-3. **Frontend (Next.js)**
-   ```powershell
-   Set-Location apps\web
-   npm install
-   npm run dev
-   ```
-   Web app available at `http://localhost:3000`.
+**It runs on an ordinary laptop.** SQLite, a search that is built in and a speech model on the processor. PostgreSQL, a better embedding model or a language model are a setting away, and nothing breaks when they are missing.
 
-### Docker Compose (PostgreSQL + pgvector + Redis)
+On 49 questions written by hand, with the built-in search: the right passage came first for 82 % of the questions the lessons can answer, and among the first three for all of them. Of the 16 questions they cannot answer, none was given an answer. The price is caution: one question in five that the lessons do answer was turned away. The method, the other figures and how to run it again are in [docs/ai/AI_PIPELINE.md](docs/ai/AI_PIPELINE.md).
+
+## Check it
+
 ```powershell
-docker compose up --build
+cd apps\web
+npm run check                # lint, types, format, unit tests
+npm run build
+$env:E2E_CHANNEL="msedge"    # or once: npx playwright install chromium
+npm run e2e                  # a real browser over the whole application, on a database of its own
+
+cd ..\api
+..\..\.venv\Scripts\python -m pip install -r requirements-dev.txt
+..\..\.venv\Scripts\python -m pytest
 ```
 
----
+[CI](.github/workflows/ci.yml) runs all of this on every push, on SQLite and on PostgreSQL, then builds the containers and signs in to them.
 
-## Development Fixtures & Credentials Transparency
+## What it does not do yet
 
-When `SEED_DEMO_ACCOUNTS=true` (development only), the idempotent seeder creates local demo accounts and clearly-labeled **original ATHAR educational fixtures** for Moroccan Zellige and Woodworking so the entire end-to-end platform can be explored and verified without requiring copyrighted transcripts or paid API keys.
+- No practitioner has been recorded. The recording in the trailer is a demonstration, drawn and spoken by a computer, and it says so on every frame.
+- An exercise on a screen shows that a rule was understood. It does not prove that a hand can do it, and ATHAR never says it does.
+- The speech model writes standard Arabic. Darija and Tamazight have to be corrected by hand.
+- The API is one process: the rate limits, the search index and the worker live inside it.
+- Nobody has reviewed it against Moroccan law 09-08 on personal data. That has to happen before it is opened to the public.
+- A camera that sees the hands, and meeting a practitioner, are planned and not started: see the [roadmap](ROADMAP.md).
 
-| Role | Email | Password |
-|---|---|---|
-| Administrator | `admin@athar.example` | `AtharAdmin!2026` |
-| Content Reviewer | `reviewer@athar.example` | `AtharReview!2026` |
-| Learner | `learner@athar.example` | `AtharLearn!2026` |
+## Read more
 
-> Disable `SEED_DEMO_ACCOUNTS=false` and change `SESSION_SECRET` before any staging or production deployment.
+[Architecture](docs/architecture/ARCHITECTURE.md), [the pipeline, the mentor and their measurements](docs/ai/AI_PIPELINE.md), [rights and privacy](docs/security/SOURCE_RIGHTS_AND_PRIVACY.md), [deployment](docs/deployment/DEPLOYMENT.md), [progress notes](docs/product/PROGRESS.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md).
 
----
-
-## AI Mode & Honest Limitations
-
-- **Default `AI_LLM_PROVIDER=local`**: Uses deterministic hybrid retrieval (token + cosine vector similarity over normalized segments) and grounded extractive synthesis. Responses are transparently tagged with `mode: "local_extractive"` so users never mistake extractive synthesis for a generative cloud LLM.
-- **Optional `AI_LLM_PROVIDER=openai_compatible`**: Connect any OpenAI-compatible API (`LLM_API_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`) for generative explanations while preserving strict grounding and source citations.
-- **YouTube Integration**: Official YouTube Data API v3 metadata discovery hook only. ATHAR never downloads copyrighted videos or scrapes transcripts without authorization.
-- **Digital Practice vs. Real-World Competence**: Virtual workshops teach geometric reasoning, spatial planning, and measurement fundamentals. They **do not** certify physical craftsmanship or hazardous machinery safety.
-
----
-
-## Documentation
-
-- [Architecture & ER Diagram](docs/architecture/ARCHITECTURE.md)
-- [AI Pipeline, RAG & Evaluation](docs/ai/AI_PIPELINE.md)
-- [Source Rights, Security & Privacy](docs/security/SOURCE_RIGHTS_AND_PRIVACY.md)
-- [Deployment Guide](docs/deployment/DEPLOYMENT.md)
-- [Roadmap](ROADMAP.md)
-- [Security Policy](SECURITY.md)
-- [Contributing](CONTRIBUTING.md)
-
----
-
-## License
-
-MIT License — see [LICENSE](LICENSE).
+Made by [Walid Chyboub](https://walidchyboub.com). MIT licence, see [LICENSE](LICENSE).
