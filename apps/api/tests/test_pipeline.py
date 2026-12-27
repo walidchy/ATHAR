@@ -483,6 +483,29 @@ def test_a_failed_job_says_why_and_starts_again_where_it_stopped(video_file):
     assert done["playback"]["src"] == artisan.get(f"{API}/contributions/{studio['id']}").json()["playback"]["src"]
 
 
+def test_the_doubt_of_the_machine_stays_on_a_line_until_someone_changes_it(video_file, monkeypatch):
+    heard = [
+        {"start": 0.0, "end": 2.0, "text": "On trace deux carrés.", "confidence": 0.31},
+        {"start": 2.0, "end": 4.0, "text": "On tourne le deuxième carré.", "confidence": 0.92},
+        {"start": 4.0, "end": 6.0, "text": "On obtient une étoile.", "confidence": 0.4},
+    ]
+    monkeypatch.setattr(speech, "is_ready", lambda: True)
+    monkeypatch.setattr(speech, "transcribe", lambda *args, **kwargs: ("fr", "an ear for this test", heard))
+    artisan, _ = new_account(artisan=True)
+    studio = send(artisan, video_file, transcript_text="")
+    run_jobs()
+    lines = artisan.get(f"{API}/contributions/{studio['id']}").json()["transcript"]["segments"]
+    assert [s["confidence"] for s in lines] == [0.31, 0.92, 0.4]
+    fixed = [{"start": s["start"], "end": s["end"], "text": s["text"]} for s in lines]
+    fixed[0]["text"] = "On trace deux carrés égaux."
+    saved = artisan.put(f"{API}/contributions/{studio['id']}/transcript", json={"segments": fixed})
+    assert saved.status_code == 200, saved.text
+    after = saved.json()["transcript"]["segments"]
+    # the corrected line is a person's now; the two left as heard are still the machine's guess
+    assert [s["confidence"] for s in after] == [1.0, 0.92, 0.4]
+    assert after[0]["heard"] == "On trace deux carrés." and after[0]["text"] == "On trace deux carrés égaux."
+
+
 def test_a_queued_job_can_be_cancelled_and_one_recording_has_one_job(video_file, db):
     artisan, _ = new_account(artisan=True)
     studio = send(artisan, video_file)

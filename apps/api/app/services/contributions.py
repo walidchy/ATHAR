@@ -197,32 +197,35 @@ def save_transcript(
     verifier: User | None = None,
 ) -> SourceTranscript:
     transcript = db.scalar(select(SourceTranscript).where(SourceTranscript.source_id == source.id))
-    heard: dict[tuple[float, float], str] = {}
+    heard: dict[tuple[float, float], tuple[str, float]] = {}
     if transcript is None:
         transcript = SourceTranscript(source_id=source.id, language=source.language, origin=origin or "manual")
         db.add(transcript)
         db.flush()
     else:
-        # what the machine first heard is kept beside every correction
-        heard = {(s.start_seconds, s.end_seconds): s.original_text for s in transcript.segments}
+        # what the machine first heard is kept beside every correction,
+        # and its doubt stays on a line for as long as nobody has changed that line
+        heard = {(s.start_seconds, s.end_seconds): (s.original_text, s.confidence) for s in transcript.segments}
         db.execute(delete(TranscriptSegment).where(TranscriptSegment.transcript_id == transcript.id))
         if origin:
             transcript.origin = origin
     if engine is not None:
         transcript.engine = engine
     transcript.is_verified, transcript.verified_by_id = verified, (verifier.id if verifier and verified else None)
-    db.add_all(
-        TranscriptSegment(
-            transcript_id=transcript.id,
-            source_id=source.id,
-            segment_index=i,
-            start_seconds=s.start,
-            end_seconds=s.end,
-            text=s.text,
-            original_text=heard.get((s.start, s.end), ""),
+    for i, s in enumerate(segments):
+        first, doubt = heard.get((s.start, s.end), ("", 1.0))
+        db.add(
+            TranscriptSegment(
+                transcript_id=transcript.id,
+                source_id=source.id,
+                segment_index=i,
+                start_seconds=s.start,
+                end_seconds=s.end,
+                text=s.text,
+                original_text=first,
+                confidence=doubt if s.text == first else 1.0,
+            )
         )
-        for i, s in enumerate(segments)
-    )
     db.flush()
     db.refresh(transcript)
     return transcript
