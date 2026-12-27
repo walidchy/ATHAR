@@ -145,7 +145,6 @@ export const learn = {
     sources: m("Sources", "Sources", "المصادر"),
   },
   block: {
-    check: m("Quick check", "Vérification rapide", "تحقق سريع"),
     checkHelp: m(
       "Not marked. It is here so you can test yourself.",
       "Sans note. C'est pour vous tester.",
@@ -171,12 +170,11 @@ export const learn = {
   quiz: {
     title: m("What did you keep?", "Qu'avez-vous retenu ?", "ماذا بقي معك؟"),
     intro: m(
-      "Marked by the server. {pass}% right finishes the lesson.",
-      "Corrigé par le serveur. {pass} % de bonnes réponses terminent la leçon.",
-      "يصحّحه الخادم. {pass}% من الإجابات الصحيحة تُتمّ الدرس.",
+      "{pass}% right finishes the lesson.",
+      "{pass} % de bonnes réponses terminent la leçon.",
+      "{pass}% من الإجابات الصحيحة تُتمّ الدرس.",
     ),
     best: m("Your best so far: {n}%", "Votre meilleur score : {n} %", "أفضل نتيجة لك: {n}%"),
-    question: m("Question {a} of {b}", "Question {a} sur {b}", "السؤال {a} من {b}"),
     number: m("Your answer", "Votre réponse", "إجابتك"),
     single: m("Choose one", "Choisissez une réponse", "اختر إجابة واحدة"),
     multiple: m("Choose every right answer", "Choisissez toutes les bonnes réponses", "اختر كل الإجابات الصحيحة"),
@@ -190,6 +188,7 @@ export const learn = {
     match: m("Give each one its partner", "Associez chaque élément", "صِل كل عنصر بما يناسبه"),
     choose: m("Choose…", "Choisir…", "اختر…"),
     figure: m("Open the figure of this lesson", "Ouvrir la figure de cette leçon", "افتح شكل هذا الدرس"),
+    figureHide: m("Put the figure away", "Ranger la figure", "أخفِ الشكل"),
     submit: m("Have it marked", "Faire corriger", "صحّح إجاباتي"),
     marking: m("Marking…", "Correction…", "جارٍ التصحيح…"),
     incomplete: m(

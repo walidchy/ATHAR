@@ -1,80 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
-import { ArrowRight, Check, Hammer, Mic, Play, ShieldAlert, X } from "lucide-react";
+import { ArrowRight, Hammer, Mic, Play, ShieldAlert } from "lucide-react";
 import { Figure } from "@/components/figures";
 import { useT } from "@/i18n/client";
 import { clock, cx } from "@/lib/format";
-import { paragraphs, type Block, type Option } from "@/lib/learn";
+import { paragraphs, type Block } from "@/lib/learn";
+import { QuickCheck } from "./QuickCheck";
 import { Said, useTongue } from "./tongue";
-
-/**
- * A question inside the lesson itself. Its answer travels with the page, so it tests the
- * reader and nothing else: no mark is kept and no skill moves.
- */
-export function QuickCheck({
-  check,
-}: {
-  check: { prompt: string; options: Option[]; answer: string; explain: string };
-}) {
-  const { t } = useT();
-  const written = useTongue();
-  const [picked, setPicked] = useState<string | null>(null);
-  const right = picked === check.answer;
-  const id = useId();
-  return (
-    <section className="panel p-5" aria-labelledby={`${id}-q`}>
-      <p className="eyebrow">{t("learn.block.check")}</p>
-      <p id={`${id}-q`} className="display mt-2 text-xl" {...written}>
-        {check.prompt}
-      </p>
-      <div className="mt-4 grid gap-2" role="group" aria-labelledby={`${id}-q`}>
-        {check.options.map((option) => {
-          const on = picked === option.key;
-          return (
-            <button
-              key={option.key}
-              type="button"
-              aria-pressed={on}
-              onClick={() => setPicked(option.key)}
-              className={cx(
-                "flex items-start gap-3 border p-3 text-start transition-colors",
-                on ? "border-fg" : "border-line hover:border-fg",
-              )}
-              style={
-                on
-                  ? { borderInlineStartWidth: 4, borderInlineStartColor: right ? "var(--ok)" : "var(--warn)" }
-                  : undefined
-              }
-            >
-              <span
-                className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center border border-line text-xs font-semibold uppercase"
-                aria-hidden="true"
-              >
-                {on ? right ? <Check size={15} /> : <X size={15} /> : option.key}
-              </span>
-              <span>
-                <Said>{option.label}</Said>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      <p className="mt-3 min-h-[1.6em] text-[0.95rem]" aria-live="polite">
-        {picked &&
-          (right ? (
-            <>
-              <strong>{t("learn.block.right")}</strong> <Said>{check.explain}</Said>
-            </>
-          ) : (
-            t("learn.block.wrong")
-          ))}
-      </p>
-      <p className="mt-1 text-xs text-muted">{t("learn.block.checkHelp")}</p>
-    </section>
-  );
-}
 
 /**
  * The way out of the page and onto the bench, to the one exercise this lesson prepares.

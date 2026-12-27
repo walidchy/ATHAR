@@ -14,8 +14,8 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { AskSources } from "@/components/AskSources";
-import { QuickCheck } from "@/components/learn/Blocks";
 import { Marking, QuestionField } from "@/components/learn/QuestionField";
+import { QuickCheck } from "@/components/learn/QuickCheck";
 import { useToast } from "@/components/Providers";
 import { Spinner } from "@/components/ui";
 import { useT } from "@/i18n/client";
@@ -79,7 +79,7 @@ function Words({ message }: { message: MentorMessage }) {
       ),
     );
   return (
-    <div className="space-y-2.5" dir="auto">
+    <div id={`${message.id}-words`} className="space-y-2.5" dir="auto">
       {message.content.split(/\n{2,}/).map((chunk, c) => {
         const lines = chunk
           .split("\n")
@@ -184,7 +184,7 @@ function Passages({
 }
 
 /** A question the mentor asks back. The server says whether the answer is right; nothing is kept. */
-function Practice({ question }: { question: Question }) {
+function Practice({ question, labelledBy }: { question: Question; labelledBy: string }) {
   const { t } = useT();
   const toast = useToast();
   const [answer, setAnswer] = useState<Answer>(() => blank(question));
@@ -207,6 +207,7 @@ function Practice({ question }: { question: Question }) {
       </p>
       <QuestionField
         question={question}
+        labelledBy={labelledBy}
         answer={answer}
         onChange={(value) => {
           setAnswer(value);
@@ -462,7 +463,7 @@ export function Mentor({
           </p>
         )}
         <Words message={turn} />
-        {question && typeof question === "object" && <Practice question={question} />}
+        {question && typeof question === "object" && <Practice question={question} labelledBy={`${turn.id}-words`} />}
         {turn.payload.check && (
           <div className="mt-3">
             <QuickCheck check={turn.payload.check} />

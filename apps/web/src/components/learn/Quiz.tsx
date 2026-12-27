@@ -2,16 +2,19 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { CircleCheck, CircleX, RotateCcw, Shapes } from "lucide-react";
+import { flushSync } from "react-dom";
+import { RotateCcw } from "lucide-react";
 import { Figure } from "@/components/figures";
 import { Marking, QuestionField } from "@/components/learn/QuestionField";
 import { useTongue } from "@/components/learn/tongue";
 import { useToast } from "@/components/Providers";
+import { StarMark } from "@/components/space/StarMark";
 import { Notice, Spinner } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api, ApiError, useApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { signInHref } from "@/lib/door";
+import { cx } from "@/lib/format";
 import { blank, ready, restored, type Answer, type Question, type Quiz, type QuizResult } from "@/lib/learn";
 
 const stashKey = (quiz: string) => `athar.quiz.${quiz}`;
@@ -61,9 +64,12 @@ export function LessonQuiz({
   const [result, setResult] = useState<QuizResult | null>(null);
   const [best, setBest] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  /** asked for the marks before every question had its answer */
+  const [pressed, setPressed] = useState(false);
   const [shown, setShown] = useState<Record<string, boolean>>({});
   const begun = useRef<string | null>(null);
   const verdict = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLOListElement>(null);
 
   // the first time the quiz arrives: an empty sheet, or the answers put aside before signing in
   useEffect(() => {
@@ -98,14 +104,25 @@ export function LessonQuiz({
     setAnswers(next);
     stash(quiz.id, next);
   };
-  const missing = quiz.questions.filter((q) => !ready(q, answers[q.id])).length;
+  const open = quiz.questions.filter((question) => !ready(question, answers[question.id]));
   const marks = new Map(result?.results.map((mark) => [mark.question_id, mark]));
 
+  const goTo = (question: number) =>
+    list.current?.children[question]?.querySelector<HTMLElement>("input, select, :scope li button:enabled")?.focus();
+
   const submit = async () => {
+    if (busy) return;
+    if (open.length > 0) {
+      // the button says what is missing and leads to it, instead of only refusing
+      setPressed(true);
+      goTo(quiz.questions.indexOf(open[0]));
+      return;
+    }
     setBusy(true);
     try {
       const marked = await api.post<QuizResult>(`/quizzes/${quiz.id}/submit`, { answers });
       setResult(marked);
+      setPressed(false);
       setBest((before) => Math.max(before ?? 0, marked.score));
       stash(quiz.id, null);
       marked.earned.forEach((code) => toast(t("achievement.earned", { name: tx(`achievement.${code}`, code) })));
@@ -118,16 +135,25 @@ export function LessonQuiz({
     }
   };
   const again = () => {
-    setResult(null);
-    setAnswers(Object.fromEntries(quiz.questions.map((q) => [q.id, blank(q)])));
+    // drawn at once, so that the first question can take the focus from the button that goes away
+    flushSync(() => {
+      setResult(null);
+      setAnswers(Object.fromEntries(quiz.questions.map((q) => [q.id, blank(q)])));
+    });
+    goTo(0);
   };
 
   return (
     <div>
-      <p className="text-muted">{t("learn.quiz.intro", { pass: quiz.passing_score })}</p>
-      {best != null && <p className="mt-1 text-sm font-semibold">{t("learn.quiz.best", { n: Math.round(best) })}</p>}
+      <p className="mt-2 flex flex-wrap gap-x-5 text-muted">
+        {t("learn.quiz.intro", { pass: quiz.passing_score })}
+        {best != null && <span className="font-semibold text-fg">{t("learn.quiz.best", { n: Math.round(best) })}</span>}
+      </p>
       {passedBefore && !result && (
-        <p className="mt-3 border-s-2 border-ok ps-3 text-sm">{t("learn.quiz.alreadyPassed")}</p>
+        <p className="notice notice-ok mt-5 items-center text-ui">
+          <StarMark state="laid" size={30} />
+          {t("learn.quiz.alreadyPassed")}
+        </p>
       )}
 
       {result && (
@@ -135,21 +161,19 @@ export function LessonQuiz({
           ref={verdict}
           tabIndex={-1}
           role="status"
-          className="panel mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 p-4 outline-none"
-          style={{ borderInlineStartWidth: 4, borderInlineStartColor: result.passed ? "var(--ok)" : "var(--warn)" }}
-        >
-          {result.passed ? (
-            <CircleCheck size={26} aria-hidden="true" className="shrink-0" />
-          ) : (
-            <CircleX size={26} aria-hidden="true" className="shrink-0" />
+          className={cx(
+            "notice mt-6 flex-wrap items-center gap-x-4 gap-y-3",
+            result.passed ? "notice-ok" : "notice-warn",
           )}
-          <div className="min-w-0 flex-1">
+        >
+          <StarMark state={result.passed ? "laid" : "begun"} size={52} className={cx(result.passed && "glazed")} />
+          <div className="min-w-0 flex-1 basis-52">
             <p className="display text-xl">
               {result.passed
                 ? t("learn.quiz.passed", { score: Math.round(result.score) })
                 : t("learn.quiz.failed", { score: Math.round(result.score), pass: quiz.passing_score })}
             </p>
-            <p className="text-sm text-muted">{t("learn.quiz.count", { a: result.correct, b: result.total })}</p>
+            <p className="mt-0.5 text-sm">{t("learn.quiz.count", { a: result.correct, b: result.total })}</p>
           </div>
           <button type="button" className="btn btn-ghost btn-sm" onClick={again}>
             <RotateCcw size={15} aria-hidden="true" />
@@ -158,72 +182,77 @@ export function LessonQuiz({
         </div>
       )}
 
-      <ol className="mt-6 space-y-6">
+      {/* a question is a star of its own: its heart is set once it has an answer, and it is glazed when that is right */}
+      <ol ref={list} className="starline starline-open mt-5">
         {quiz.questions.map((question, i) => {
           const mark = marks.get(question.id);
+          const answered = ready(question, answers[question.id]);
+          const title = `${quiz.id}-${i}`;
           return (
-            <li key={question.id} className="panel p-5">
-              <p className="eyebrow">{t("learn.quiz.question", { a: i + 1, b: quiz.questions.length })}</p>
-              <p className="display mt-2 text-xl" {...written}>
-                {question.prompt}
-              </p>
-              {question.figure && (
+            <li key={question.id} className="starline-step">
+              <StarMark
+                state={mark ? (mark.correct ? "laid" : "pencil") : answered ? "begun" : "pencil"}
+                className={cx(mark?.correct && "glazed")}
+              />
+              <div className="min-w-0">
+                <h3 id={title} className="text-xl" {...written}>
+                  {question.prompt}
+                </h3>
+                {question.figure && (
+                  <div className="mt-2">
+                    <button
+                      type="button"
+                      className="link text-sm text-envtext"
+                      aria-expanded={Boolean(shown[question.id])}
+                      onClick={() => setShown({ ...shown, [question.id]: !shown[question.id] })}
+                    >
+                      {t(shown[question.id] ? "learn.quiz.figureHide" : "learn.quiz.figure")}
+                    </button>
+                    {shown[question.id] && (
+                      <div className="mt-3">
+                        <Figure name={question.figure} />
+                      </div>
+                    )}
+                  </div>
+                )}
                 <div className="mt-3">
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-envtext underline-offset-4 hover:underline"
-                    aria-expanded={Boolean(shown[question.id])}
-                    onClick={() => setShown({ ...shown, [question.id]: !shown[question.id] })}
-                  >
-                    <Shapes size={15} aria-hidden="true" />
-                    {t("learn.quiz.figure")}
-                  </button>
-                  {shown[question.id] && (
-                    <div className="mt-3">
-                      <Figure name={question.figure} />
-                    </div>
-                  )}
+                  <QuestionField
+                    question={question}
+                    labelledBy={title}
+                    answer={answers[question.id] ?? blank(question)}
+                    onChange={(value) => answer(question, value)}
+                    disabled={Boolean(result) || busy}
+                  />
                 </div>
-              )}
-              <div className="mt-4">
-                <QuestionField
-                  question={question}
-                  answer={answers[question.id] ?? blank(question)}
-                  onChange={(value) => answer(question, value)}
-                  disabled={Boolean(result) || busy}
-                />
+                {mark && (
+                  <div className="mt-4">
+                    <Marking mark={mark} ordered={question.type === "order"} onSeek={onSeek} />
+                  </div>
+                )}
               </div>
-              {mark && (
-                <div className="mt-4 border-t border-line pt-4">
-                  <Marking mark={mark} ordered={question.type === "order"} onSeek={onSeek} />
-                </div>
-              )}
             </li>
           );
         })}
       </ol>
 
-      {!result && (
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-          {user ? (
-            <>
-              <button type="button" className="btn btn-env" disabled={busy || missing > 0} onClick={submit}>
-                {busy ? t("learn.quiz.marking") : t("learn.quiz.submit")}
-              </button>
-              <p className="text-sm text-muted" aria-live="polite">
-                {missing > 0 ? t("learn.quiz.incomplete", { n: missing }) : ""}
-              </p>
-            </>
-          ) : (
-            <div className="max-w-[60ch]">
-              <Link href={signInHref(`${back}#quiz`)} className="btn btn-env">
-                {t("learn.quiz.signIn")}
-              </Link>
-              <p className="mt-3 text-sm text-muted">{t("learn.quiz.signInBody")}</p>
-            </div>
-          )}
-        </div>
-      )}
+      {!result &&
+        (user ? (
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <button type="button" className="btn btn-env" aria-disabled={busy} onClick={() => void submit()}>
+              {busy ? t("learn.quiz.marking") : t("learn.quiz.submit")}
+            </button>
+            <p className={cx("text-sm", pressed ? "font-semibold text-warn" : "text-muted")} aria-live="polite">
+              {open.length > 0 ? t("learn.quiz.incomplete", { n: open.length }) : ""}
+            </p>
+          </div>
+        ) : (
+          <div className="mt-6 max-w-[60ch]">
+            <Link href={signInHref(`${back}#quiz`)} className="btn btn-env">
+              {t("learn.quiz.signIn")}
+            </Link>
+            <p className="mt-3 text-sm text-muted">{t("learn.quiz.signInBody")}</p>
+          </div>
+        ))}
     </div>
   );
 }

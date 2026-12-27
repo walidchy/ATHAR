@@ -479,6 +479,53 @@ textarea.field-line {
   margin-top: 0.2rem;
   color: var(--tone);
 }
+
+/* One answer to choose from several, alone on its row. */
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  text-align: start;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-edge);
+  transition:
+    background-color var(--motion-press) ease,
+    border-color var(--motion-press) ease;
+}
+.choice > svg {
+  flex: none;
+  margin-top: 0.15em;
+}
+.choice:has(:checked) {
+  background: color-mix(in srgb, var(--env-accent) 9%, var(--card));
+  border-color: var(--env-text);
+}
+.choice-right {
+  background: color-mix(in srgb, var(--ok) 11%, var(--card));
+  border-color: var(--ok);
+}
+.choice-wrong {
+  background: color-mix(in srgb, var(--warn) 9%, var(--card));
+  border-color: var(--warn);
+}
+:is(button, label).choice:not(:has(:disabled)) {
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(button, label).choice:not(:has(:disabled), .choice-right, .choice-wrong):hover {
+    border-color: var(--fg);
+  }
+}
+.choice:has(:focus-visible) {
+  outline: 3px solid var(--env-accent2);
+  outline-offset: 2px;
+}
+.choice > :focus-visible {
+  outline: none;
+}
 .rule {
   border-top: 1px solid var(--line);
 }
@@ -908,6 +955,21 @@ button.chip:disabled {
     height: 1.5px;
   }
 }
+
+/* steps that are read or answered on the spot, not opened */
+.starline-open {
+  --star: 1.75rem;
+  --pad: 1.1rem;
+}
+@media (min-width: 40rem) {
+  .starline-open {
+    --star: 2.25rem;
+    --pad: 1.25rem;
+  }
+  .starline-open > .starline-step {
+    column-gap: 1.25rem;
+  }
+}
 /* the lessons of a course: the drawing of each one stands at the far end of its row */
 .starline-lessons {
   --star: 2rem;
@@ -1078,6 +1140,17 @@ button.chip:disabled {
   100% {
     opacity: 0;
   }
+}
+
+/* A star is glazed at the moment it is earned. */
+@keyframes glazed {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+.glazed {
+  animation: glazed var(--motion-panel) var(--ease-out) both;
 }
 .star-new {
   opacity: 0;
