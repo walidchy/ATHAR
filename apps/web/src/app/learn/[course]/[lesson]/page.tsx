@@ -18,7 +18,10 @@ const read = (course: string, lesson: string, asUser: boolean) =>
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { course, lesson } = await params;
   const { data } = await read(course, lesson, false);
-  return data ? { title: `${data.title} · ${data.course.title}`, description: data.summary } : {};
+  if (!data) return {};
+  // a lesson made from one recording carries its course's name: once is enough
+  const title = data.title === data.course.title ? data.title : `${data.title} · ${data.course.title}`;
+  return { title, description: data.summary };
 }
 
 export default async function LessonRoute({ params, searchParams }: Props) {
