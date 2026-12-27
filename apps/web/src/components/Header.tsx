@@ -178,8 +178,6 @@ export function Header() {
   // a lesson is read under /learn, but it belongs to the lessons
   const active = (href: string) =>
     path === href || path.startsWith(`${href}/`) || (href === "/courses" && path.startsWith("/learn/"));
-  /** A lesson is a workspace wider than a page: the header lines up with it. */
-  const wide = path.startsWith("/learn/");
 
   const chooseLocale = async (next: Locale) => {
     document.cookie = `athar_locale=${next}; path=/; max-age=31536000; samesite=lax`;
@@ -197,7 +195,7 @@ export function Header() {
       <a href="#content" className="skip btn btn-sm">
         {t("nav.skip")}
       </a>
-      <div className={cx("flex h-16 items-center gap-4", wide ? "mx-auto w-[min(100%-2.5rem,90rem)]" : "wrap")}>
+      <div className="wrap flex h-16 items-center gap-4">
         <Link href="/" aria-label={t("nav.home")} className="shrink-0">
           <Logo />
         </Link>

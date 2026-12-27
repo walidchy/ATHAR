@@ -3,12 +3,14 @@ import {
   blank,
   cited,
   exchanges,
+  following,
   found,
   lessonHref,
   moved,
   originOf,
   paragraphs,
   ready,
+  repeats,
   restored,
   resume,
   segmentAt,
@@ -63,6 +65,22 @@ describe("picking a course up again", () => {
 
   it("has nowhere to send anyone in an empty course", () => {
     expect(resume([], null)).toBeNull();
+  });
+
+  it("offers the next lesson after this one, finished or not", () => {
+    expect(following(LESSONS, "l1", null)).toEqual({ lesson: LESSONS[1], left: false });
+    expect(following(LESSONS, "l2", new Set(["l1", "l3"]))).toEqual({ lesson: LESSONS[2], left: false });
+  });
+
+  it("goes back from the last lesson to the first one left unfinished", () => {
+    expect(following(LESSONS, "l3", new Set(["l1"]))).toEqual({ lesson: LESSONS[1], left: true });
+    // the lesson the reader is in is not one to go back to
+    expect(following(LESSONS, "l3", new Set(["l1", "l2"]))).toBeNull();
+    expect(following(LESSONS, "l3", new Set(["l1", "l2", "l3"]))).toBeNull();
+  });
+
+  it("calls nothing unfinished for a visitor, of whom nothing is kept", () => {
+    expect(following(LESSONS, "l3", null)).toBeNull();
   });
 
   it("writes the address of a lesson", () => {
@@ -265,6 +283,12 @@ describe("the mentor's words", () => {
   it("splits a lesson text into its paragraphs", () => {
     expect(paragraphs("One.\n\nTwo.\n \nThree.\n")).toEqual(["One.", "Two.", "Three."]);
     expect(paragraphs("  ")).toEqual([]);
+  });
+
+  it("knows a title that only repeats the words under it", () => {
+    expect(repeats("I soak the reed for one…", "First, I soak the reed for one night in cold water.")).toBe(true);
+    expect(repeats("Tremper le jonc", "D'abord,  tremper\nle JONC une nuit.")).toBe(true);
+    expect(repeats("Soaking", "I leave the reed in water for one night.")).toBe(false);
   });
 });
 

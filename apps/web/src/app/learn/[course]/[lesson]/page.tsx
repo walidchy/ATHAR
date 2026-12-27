@@ -5,7 +5,8 @@ import { Offline } from "@/components/Offline";
 import { EnvScope } from "@/components/ui";
 import { Words } from "@/i18n/Words";
 import { HOUSE, startTime, type LessonPage } from "@/lib/learn";
-import { serverRead } from "@/lib/server";
+import { serverApi, serverRead } from "@/lib/server";
+import type { OpenWorkshop } from "@/lib/types";
 
 type Props = {
   params: Promise<{ course: string; lesson: string }>;
@@ -26,14 +27,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function LessonRoute({ params, searchParams }: Props) {
   const [{ course, lesson }, query] = await Promise.all([params, searchParams]);
-  const { data, status } = await read(course, lesson, true);
+  const [{ data, status }, shops] = await Promise.all([
+    read(course, lesson, true),
+    serverApi<OpenWorkshop[]>("/workshops", { asUser: true }),
+  ]);
   if (status === 404) notFound();
   if (!data) return <Offline />;
+  const env = data.course.craft?.environment ?? HOUSE;
+  const shop = shops?.find((item) => item.slug === data.workshop?.slug);
   return (
     <Words of={["learn", "figure"]}>
-      <EnvScope env={data.course.craft?.environment ?? HOUSE}>
+      <EnvScope env={env}>
         {/* a new lesson is a new player: nothing of the last one's answers or notes may stay */}
-        <LessonPlayer key={data.id} lesson={data} startAt={startTime(query.t)} />
+        <LessonPlayer key={data.id} lesson={data} bench={shop ? { env, shop } : null} startAt={startTime(query.t)} />
       </EnvScope>
     </Words>
   );

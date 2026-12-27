@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
-import { Film, Play, Search, TriangleAlert } from "lucide-react";
+import { Play, Search } from "lucide-react";
+import { YouTubeFrame, YouTubeLink } from "@/components/film/YouTube";
+import { Notice } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { clock, cx } from "@/lib/format";
-import { found, segmentAt, youtubeEmbed, type LessonVideo } from "@/lib/learn";
+import { found, segmentAt, webLink, youtubeEmbed, type LessonVideo } from "@/lib/learn";
 
 /** What the rest of the lesson may ask of the recording: go to a moment, say where it is. */
 export interface PlayerControl {
@@ -177,13 +179,14 @@ export function VideoPlayer({
   const shown = query.trim() ? hits : video.transcript.map((_, i) => i);
   const chapter = chapters.reduce((last, item, i) => (item.start_seconds <= time + 0.25 ? i : last), -1);
   const language = tx(`tongue.${video.language}`, video.language.toUpperCase());
-  const KEYS: [string, string][] = [
-    ["Space · K", t("learn.video.keyPlay")],
-    ["← →", t("learn.video.keySeek")],
-    ["J · L", t("learn.video.keyJump")],
-    ["M", t("learn.video.keyMute")],
-    ["C", t("learn.video.keyCaptions")],
-    ["F", t("learn.video.keyFull")],
+  const page = embed && webLink(video.source.url);
+  const KEYS: [string[], string][] = [
+    [["Space", "K"], t("learn.video.keyPlay")],
+    [["←", "→"], t("learn.video.keySeek")],
+    [["J", "L"], t("learn.video.keyJump")],
+    [["M"], t("learn.video.keyMute")],
+    [["C"], t("learn.video.keyCaptions")],
+    [["F"], t("learn.video.keyFull")],
   ];
 
   return (
@@ -227,52 +230,33 @@ export function VideoPlayer({
         </div>
       ) : embed && !failed ? (
         outside ? (
-          <iframe
-            src={`${embed}&autoplay=1`}
-            title={title}
-            className="aspect-video w-full bg-black"
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-            sandbox="allow-scripts allow-same-origin allow-presentation"
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-          />
+          <YouTubeFrame address={`${embed}&autoplay=1`} title={title} />
         ) : (
           <div
-            className="grid aspect-video w-full place-items-center px-6 text-center"
-            style={{ background: "var(--env-deep)", color: "#F5EFE4" }}
+            className="grid min-h-[200px] w-full place-items-center px-6 py-8 text-center text-ivory sm:aspect-video"
+            style={{ background: "var(--env-deep)" }}
           >
             <div className="max-w-[46ch]">
-              <Film size={30} aria-hidden="true" className="mx-auto opacity-70" />
-              <p className="display mt-3 text-xl">{video.source.title}</p>
-              <button
-                type="button"
-                className="btn mt-5"
-                style={{ background: "#F5EFE4", borderColor: "#F5EFE4", color: "var(--env-deep)" }}
-                onClick={() => setOutside(true)}
-              >
+              <p className="display text-xl">
+                <bdi>{video.source.title}</bdi>
+              </p>
+              <button type="button" className="btn btn-gold mt-5" onClick={() => setOutside(true)}>
                 <Play size={16} aria-hidden="true" />
                 {t("learn.video.youtube")}
               </button>
-              <p className="mt-4 text-sm opacity-80">{t("learn.video.youtubeNote")}</p>
+              <p className="mt-4 text-sm text-ivory/85">{t("learn.video.youtubeNote")}</p>
             </div>
           </div>
         )
       ) : (
-        <div
-          className="panel flex items-center gap-3 p-5"
-          role="alert"
-          style={{ borderInlineStartWidth: 4, borderInlineStartColor: "var(--warn)" }}
-        >
-          <TriangleAlert size={20} aria-hidden="true" className="shrink-0" />
-          {t("learn.video.unavailable")}
-        </div>
+        <Notice tone="warn" title={t("learn.video.unavailable")} />
       )}
 
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
         {video.source.creator && <span>{t("learn.video.by", { name: video.source.creator })}</span>}
         <span>{t("learn.video.language", { language })}</span>
         {video.source.license && <bdi>{video.source.license}</bdi>}
+        {page && <YouTubeLink href={page} />}
         {video.src && !failed && (
           <label className="ms-auto flex items-center gap-2">
             {t("learn.video.speed")}
@@ -295,17 +279,16 @@ export function VideoPlayer({
         )}
       </div>
       {video.source.is_fixture && (
-        <p className="mt-3 flex gap-2 border-s-2 border-warn ps-2.5 text-sm">
-          <TriangleAlert size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
-          {t("learn.source.fixture")}
-        </p>
+        <div className="mt-4">
+          <Notice>{t("learn.source.fixture")}</Notice>
+        </div>
       )}
       {picked != null && (
         <p className="mt-3 text-sm" role="status">
           {t("learn.video.resumed", { time: clock(picked) })}{" "}
           <button
             type="button"
-            className="font-semibold underline underline-offset-4"
+            className="link"
             onClick={() => {
               seek(0, false);
               setPicked(null);
@@ -319,13 +302,13 @@ export function VideoPlayer({
       {video.src && !failed && (
         <div
           className={cx(
-            "mt-5 grid gap-5",
+            "mt-9 grid gap-x-6 gap-y-8",
             chapters.length > 0 && video.transcript.length > 0 && "md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
           )}
         >
           {chapters.length > 0 && (
             <div>
-              <h2 className="eyebrow">{t("learn.video.chapters")}</h2>
+              <h2 className="text-lg">{t("learn.video.chapters")}</h2>
               <ol className="mt-2 border-b border-line" dir="auto" lang={voice}>
                 {chapters.map((item, i) => (
                   <li key={`${item.start_seconds}-${i}`} className="border-t border-line">
@@ -334,8 +317,8 @@ export function VideoPlayer({
                       aria-current={i === chapter ? "true" : undefined}
                       onClick={() => seek(item.start_seconds)}
                       className={cx(
-                        "flex w-full items-baseline gap-3 border-s-[3px] px-2 py-2 text-start hover:bg-raise",
-                        i === chapter ? "border-s-env bg-raise font-semibold" : "border-s-transparent",
+                        "flex w-full items-baseline gap-3 px-3 py-2 text-start hover:bg-raise",
+                        i === chapter && "bg-raise font-semibold",
                       )}
                     >
                       <span className="w-12 shrink-0 text-sm tabular-nums text-muted" dir="ltr">
@@ -349,7 +332,7 @@ export function VideoPlayer({
             </div>
           )}
           <div>
-            <h2 className="eyebrow">{t("learn.video.transcript")}</h2>
+            <h2 className="text-lg">{t("learn.video.transcript")}</h2>
             {video.transcript.length === 0 ? (
               <p className="mt-2 text-sm text-muted">{t("learn.video.noTranscript")}</p>
             ) : (
@@ -408,14 +391,14 @@ export function VideoPlayer({
                           aria-current={on ? "true" : undefined}
                           onClick={() => seek(segment.start)}
                           className={cx(
-                            "flex w-full gap-3 border-s-[3px] px-3 py-2 text-start hover:bg-raise",
-                            on ? "border-s-env bg-raise" : "border-s-transparent",
+                            "flex w-full gap-3 px-3 py-2 text-start hover:bg-raise",
+                            on && "bg-raise font-semibold",
                           )}
                         >
                           <span className="w-12 shrink-0 pt-0.5 text-sm tabular-nums text-muted" dir="ltr">
                             {clock(segment.start)}
                           </span>
-                          <span className={cx(on && "font-semibold")}>{segment.text}</span>
+                          <span>{segment.text}</span>
                         </button>
                       </li>
                     );
@@ -428,15 +411,17 @@ export function VideoPlayer({
       )}
 
       {video.src && !failed && (
-        <details className="mt-4 text-sm">
-          <summary className="cursor-pointer font-semibold text-muted hover:text-fg">{t("learn.video.keys")}</summary>
+        <details className="fold mt-4 text-sm">
+          <summary>{t("learn.video.keys")}</summary>
           <dl className="mt-2 grid max-w-xl grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
-            {KEYS.map(([key, what]) => (
-              <div key={key} className="contents">
-                <dt>
-                  <kbd className="border border-line px-1.5 py-0.5 text-xs" dir="ltr">
-                    {key}
-                  </kbd>
+            {KEYS.map(([keys, what]) => (
+              <div key={what} className="contents">
+                <dt className="flex gap-1.5" dir="ltr">
+                  {keys.map((key) => (
+                    <kbd key={key} className="border border-line px-1.5 py-0.5 text-xs">
+                      {key}
+                    </kbd>
+                  ))}
                 </dt>
                 <dd className="text-muted">{what}</dd>
               </div>

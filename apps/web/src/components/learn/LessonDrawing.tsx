@@ -301,10 +301,13 @@ export const LESSON_DRAWINGS: Record<string, (paint: Paint) => ReactNode> = {
 export function LessonDrawing({
   lesson,
   env,
+  onPanel = false,
   className,
 }: {
   lesson: { figure: string | null; has_video: boolean };
   env: Environment;
+  /** on the craft's own dark panel the ground fades out: a hard edge would cut the pattern of the panel */
+  onPanel?: boolean;
   className?: string;
 }) {
   const Drawing = LESSON_DRAWINGS[lesson.figure ?? ""] ?? (lesson.has_video ? Recording : Blank);
@@ -313,7 +316,9 @@ export function LessonDrawing({
       viewBox={`0 0 ${SIDE} ${SIDE}`}
       aria-hidden="true"
       className={cx("block", className)}
-      style={{ background: env.deep }}
+      style={{
+        background: onPanel ? `radial-gradient(closest-side, ${env.deep} 78%, transparent)` : env.deep,
+      }}
       strokeLinejoin="round"
     >
       <Drawing {...paintOf(env)} />

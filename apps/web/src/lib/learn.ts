@@ -194,8 +194,23 @@ export interface LessonPage {
     id: string;
     title: string;
     craft: CraftRef | null;
-    lessons: { id: string; slug: string; title: string; minutes: number; done: boolean }[];
+    lessons: (CourseLesson & { done: boolean })[];
   };
+}
+
+/**
+ * The lesson to open after this one: the next in order or, at the end of the course, the first one left unfinished.
+ * `finished` is null for a visitor: nothing is kept of what they read, so nothing is called unfinished.
+ */
+export function following<L extends { id: string }>(
+  lessons: readonly L[],
+  here: string,
+  finished: ReadonlySet<string> | null,
+): { lesson: L; left: boolean } | null {
+  const next = lessons[lessons.findIndex((lesson) => lesson.id === here) + 1];
+  if (next) return { lesson: next, left: false };
+  const left = finished && lessons.find((lesson) => lesson.id !== here && !finished.has(lesson.id));
+  return left ? { lesson: left, left: true } : null;
 }
 
 /** A lesson text as its paragraphs: a blank line separates two. */
@@ -204,6 +219,12 @@ export const paragraphs = (body: string): string[] =>
     .split(/\n\s*\n/)
     .map((part) => part.trim())
     .filter(Boolean);
+
+/** Whether a title is only the beginning, or a piece, of the words it stands over. */
+export function repeats(title: string, body: string): boolean {
+  const plainly = (text: string) => fold(text).replace(/\s+/g, " ").trim();
+  return plainly(body).includes(plainly(title.replace(/…\s*$/, "")));
+}
 
 // ---------------------------------------------------------------------- quiz
 
