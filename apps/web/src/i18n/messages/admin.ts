@@ -210,7 +210,17 @@ export const admin = {
       "one:{n} source|other:{n} sources",
       "one:مصدر واحد|two:مصدران|few:{n} مصادر|many:{n} مصدراً|other:{n} مصدر",
     ),
-    none: m("No source of this kind.", "Aucune source de ce type.", "لا مصدر من هذا النوع."),
+    none: m("No source matches.", "Aucune source ne correspond.", "لا مصدر يطابق."),
+    findOne: m(
+      "Find by words, author or craft",
+      "Chercher par mots, auteur ou métier",
+      "ابحث بالكلمات أو صاحب المصدر أو الحرفة",
+    ),
+    more: m(
+      "one:Show {n} more source|other:Show {n} more sources",
+      "one:Montrer {n} autre source|other:Montrer {n} autres sources",
+      "one:أظهر مصدراً آخر|two:أظهر مصدرين آخرين|few:أظهر {n} مصادر أخرى|many:أظهر {n} مصدراً آخر|other:أظهر {n} مصدر آخر",
+    ),
     by: m("By {name}", "Par {name}", "من {name}"),
     beside: m("Craft: {craft}", "Métier : {craft}", "الحرفة: {craft}"),
     craftless: m("Not attached to a craft", "Rattachée à aucun métier", "غير مرتبط بحرفة"),

@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import { ArrowUpRight, Ban, Hourglass } from "lucide-react";
 import { AddReference } from "@/components/admin/AddReference";
 import { Confirm, Field, Problem, useAsking, useTrouble } from "@/components/form";
 import { useToast } from "@/components/Providers";
 import { useT } from "@/i18n/client";
 import {
+  findSources,
   fromFiles,
   isRecording,
   lostFirst,
@@ -29,6 +31,9 @@ const PERMISSIONS = [
   ["allow_training", "training"],
 ] as const;
 
+/** Films made the list long: it opens on what is new, and a search finds the rest. */
+const FIRST = 20;
+
 /**
  * Every source with what may be done with it. A status is changed in place, with what the
  * change does at once said before it is made; a deletion is asked twice.
@@ -40,8 +45,12 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
   const { data, reload } = useApi<SourceRow[]>("/admin/sources", initial);
   const all = data ?? initial;
   const [kind, setKind] = useState<SourceKind | "">("");
+  const [query, setQuery] = useState("");
+  const [whole, setWhole] = useState(false);
   const craftName = useMemo(() => new Map(crafts.map((craft) => [craft.slug, craft.name])), [crafts]);
-  const shown = kind ? all.filter((source) => source.kind === kind) : lostFirst(all);
+  const shown = findSources(kind ? all.filter((source) => source.kind === kind) : lostFirst(all), query, (slug) =>
+    craftName.get(slug),
+  );
 
   const { asking, ask, close } = useAsking<string>();
   const [next, setNext] = useState<Rights>("EMBED_ONLY");
@@ -110,17 +119,28 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
         </button>
       )}
 
-      <div className="mt-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <p id="sources-count" tabIndex={-1} role="status" className="text-muted">
-          {shown.length === 0 ? t("admin.sources.none") : t("admin.sources.count", { n: shown.length })}
-        </p>
+      <div className="mt-10 flex flex-wrap items-end gap-x-6 gap-y-3">
+        <div className="w-full max-w-[22rem]">
+          <label className="label" htmlFor="sources-find">
+            {t("admin.sources.findOne")}
+          </label>
+          <input
+            id="sources-find"
+            type="search"
+            className="field"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            autoComplete="off"
+            dir="auto"
+          />
+        </div>
         <div>
           <label className="label" htmlFor="sources-kind">
             {t("admin.sources.filter")}
           </label>
           <select
             id="sources-kind"
-            className="field field-sm"
+            className="field"
             value={kind}
             onChange={(event) => setKind(event.target.value as SourceKind | "")}
           >
@@ -133,9 +153,12 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
           </select>
         </div>
       </div>
+      <p id="sources-count" tabIndex={-1} role="status" className="mt-5 text-muted">
+        {shown.length === 0 ? t("admin.sources.none") : t("admin.sources.count", { n: shown.length })}
+      </p>
 
       <ul className="mt-3 divide-y divide-line border-y border-line empty:hidden">
-        {shown.map((source) => {
+        {(whole ? shown : shown.slice(0, FIRST)).map((source) => {
           const held = fromFiles(source);
           const title = nameOfSource(source);
           const allowed = PERMISSIONS.filter(([flag]) => source[flag]).map(([, name]) =>
@@ -145,7 +168,7 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
           const Sign =
             source.rights_status === "RESTRICTED" ? Ban : source.rights_status === "REVIEW_REQUIRED" ? Hourglass : null;
           return (
-            <li key={source.id} className="py-5">
+            <li key={source.id} id={`source-${source.id}`} tabIndex={-1} className="py-5 outline-none">
               <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
                 <p className="min-w-0 flex-1 basis-60 text-lg font-semibold leading-snug">
                   <bdi>{title}</bdi>
@@ -299,6 +322,19 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
           );
         })}
       </ul>
+      {!whole && shown.length > FIRST && (
+        <button
+          type="button"
+          className="btn btn-ghost mt-6"
+          onClick={() => {
+            // the button goes with the click: the keyboard goes on to the first row it brought
+            flushSync(() => setWhole(true));
+            document.getElementById(`source-${shown[FIRST].id}`)?.focus();
+          }}
+        >
+          {t("admin.sources.more", { n: shown.length - FIRST })}
+        </button>
+      )}
     </div>
   );
 }

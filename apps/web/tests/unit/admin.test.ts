@@ -9,6 +9,7 @@ import {
   draftOf,
   emptyReference,
   findCrafts,
+  findSources,
   fromFiles,
   indexBehind,
   isYouTube,
@@ -263,6 +264,17 @@ describe("the list of sources", () => {
       craft: "stirrups",
     },
   ] as const;
+  const names: Record<string, string> = { "zellige-fes": "Zellige of Fez", stirrups: "Stirrups" };
+  const found = (query: string) => findSources([...rows], query, (slug) => names[slug]).map((row) => row.id);
+
+  it("is searched by our words, the title, the author and the craft", () => {
+    expect(found("")).toEqual(["a", "b", "c"]);
+    expect(found("zellige")).toEqual(["a", "b"]);
+    expect(found("etriers")).toEqual(["c"]);
+    expect(found("السرج")).toEqual(["c"]);
+    expect(found("panel")).toEqual(["b"]);
+    expect(found("nothing like it")).toEqual([]);
+  });
 
   it("opens on the films that have left YouTube, and keeps the order of the others", () => {
     expect(lostFirst([...rows]).map((row) => row.id)).toEqual(["c", "a", "b"]);

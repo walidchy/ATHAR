@@ -1,5 +1,6 @@
 import type { Job } from "@/lib/contribute";
 import type { LessonStatus } from "@/lib/review";
+import { fold } from "@/lib/format";
 import { LEVELS, type CraftCard, type Level } from "@/lib/types";
 
 /** The pages of the administration, in the order of the column that stands beside them. */
@@ -198,6 +199,21 @@ export const fromFiles = (source: Pick<SourceRow, "external_id">): boolean => so
 export const isRecording = (source: Pick<SourceRow, "kind">): boolean =>
   source.kind === "video" || source.kind === "audio" || source.kind === "transcript";
 
+/** A source found by our words, its title, its author or its craft. */
+export function findSources<T extends Pick<SourceRow, "about" | "title" | "creator" | "craft">>(
+  sources: T[],
+  query: string,
+  craftName: (slug: string) => string | undefined,
+): T[] {
+  const wanted = fold(query.trim());
+  if (!wanted) return sources;
+  return sources.filter((source) =>
+    [source.about, source.title, source.creator, source.craft && craftName(source.craft)].some((text) =>
+      fold(text ?? "").includes(wanted),
+    ),
+  );
+}
+
 /** What someone has to settle comes first: a film that has left YouTube has left its craft's page with it. */
 export const lostFirst = <T extends Pick<SourceRow, "kind" | "available">>(sources: T[]): T[] => {
   const lost = (source: T) => source.kind === "youtube" && !source.available;
@@ -387,15 +403,10 @@ export function findCrafts<T extends Pick<CraftCard, "name" | "native_name" | "p
   crafts: T[],
   query: string,
 ): T[] {
-  const plain = (text: string) =>
-    text
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase();
-  const wanted = plain(query.trim());
+  const wanted = fold(query.trim());
   if (!wanted) return crafts;
   return crafts.filter((craft) =>
-    [craft.name, craft.native_name, craft.place, craft.slug].some((text) => plain(text ?? "").includes(wanted)),
+    [craft.name, craft.native_name, craft.place, craft.slug].some((text) => fold(text ?? "").includes(wanted)),
   );
 }
 
