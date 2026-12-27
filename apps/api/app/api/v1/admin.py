@@ -5,13 +5,14 @@ import shutil
 from datetime import timedelta
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, HTTPException, Query, Request, status
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, StringConstraints
 from sqlalchemy import func, select, text
 
 from app.core.clock import aware, utcnow
 from app.core.config import get_settings
-from app.core.deps import Admin, Db, Lang, audit
+from app.core.deps import Admin, Db, Lang, audit, limit
 from app.core.i18n import pick
 from app.core.security import clean_text, validate_external_url
 from app.models.entities import (
@@ -304,6 +305,49 @@ def sources(db: Db, _: Admin, lang: Lang, kind: str = ""):
         }
         for s in db.scalars(query)
     ]
+
+
+@router.get("/films/search")
+def find_films(
+    q: Annotated[str, Query(min_length=2, max_length=160)], db: Db, admin: Admin, lang: Lang, request: Request
+):
+    """Films on YouTube that may be embedded, with the crafts each one is already beside."""
+    # a project has a hundred searches a day: one person cannot spend them all in an hour
+    limit(request, "film-search", 30, 3600, admin.id)
+    try:
+        found = youtube.search(q, lang)
+    except youtube.YouTubeError as error:
+        raise HTTPException(503, {"code": f"youtube_{error.reason}", "message": "YouTube gave no answer."}) from error
+    beside: dict[str, list[str]] = {}
+    for video_id, name in db.execute(
+        select(Source.external_id, Craft.name)
+        .join(Craft, Craft.id == Source.craft_id)
+        .where(Source.kind == "youtube", Source.external_id.in_([v.id for v in found]))
+    ):
+        beside.setdefault(video_id, []).append(pick(name, lang))
+    return [
+        {
+            "id": v.id,
+            "url": youtube.address(v.id),
+            "title": v.title,
+            "channel": v.channel,
+            "seconds": v.seconds,
+            "spoken": v.spoken,
+            "published": v.published,
+            "open_licence": v.open_licence,
+            "beside": beside.get(v.id, []),
+        }
+        for v in found
+    ]
+
+
+@router.get("/films/still/{video_id}")
+def still(video_id: str, _: Admin):
+    """The picture of a film that is not registered yet, so that it can be told from its neighbours."""
+    path = films.picture(video_id, "small") if youtube.VIDEO_ID.fullmatch(video_id) else None
+    if path is None:
+        raise HTTPException(404, "Not found.")
+    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
 
 
 @router.post("/sources", status_code=status.HTTP_201_CREATED)

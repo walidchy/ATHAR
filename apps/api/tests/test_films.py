@@ -271,6 +271,40 @@ def test_a_poster_is_served_from_here_and_only_for_a_film_that_is_shown(db, tube
 # ------------------------------------------------------------- administration
 
 
+def test_an_administrator_finds_a_film_and_puts_it_beside_a_craft(tube, admin, visitor):
+    already = SHELF[0]["id"]
+    tube.found = ["horseBits01", already, "notForEmbed"]
+    tube.known = {
+        "horseBits01": item("horseBits01", title="صناعة اللجام", channel="A museum", license="creativeCommon"),
+        already: item(already),
+        "notForEmbed": item("notForEmbed", embeddable=False),
+    }
+    found = admin.get(f"{API}/admin/films/search", params={"q": "اللجام"}).json()
+    assert [v["id"] for v in found] == ["horseBits01", already], "one that may not be embedded is not offered"
+    assert found[0]["open_licence"] and found[0]["beside"] == []
+    assert found[1]["beside"] == ["Zellige of Fez"]
+
+    made = admin.post(
+        f"{API}/admin/sources",
+        json={
+            "craft_slug": "horse-bits",
+            "title": "typed by hand",
+            "creator": "typed by hand",
+            "url": found[0]["url"],
+            "language": "ar",
+            "about": "A bit maker at his forge.",
+        },
+    )
+    assert made.status_code == 201 and made.json()["embeddable_verified"] is True
+    film = visitor.get(f"{API}/crafts/horse-bits").json()["films"][0]
+    assert (film["title"], film["by"], film["seconds"]) == ("صناعة اللجام", "A museum", 149), "YouTube's own words"
+    assert film["about"] == "A bit maker at his forge." and film["about_language"] == "en"
+    # the sentence exists in English only: a page in French shows it and says which language it is in
+    french = visitor.get(f"{API}/crafts/horse-bits", params={"lang": "fr"}).json()["films"][0]
+    assert french["about"] == film["about"] and french["about_language"] == "en"
+    assert admin.delete(f"{API}/admin/sources/{made.json()['id']}").status_code == 204
+
+
 def test_a_film_that_cannot_be_shown_is_refused_with_its_reason(tube, admin):
     tube.known = {
         "notForEmbed": item("notForEmbed", embeddable=False),
@@ -286,3 +320,26 @@ def test_a_film_that_cannot_be_shown_is_refused_with_its_reason(tube, admin):
     assert add("notForEmbed").json()["detail"]["code"] == "not_embeddable"
     assert add("privateFilm").json()["detail"]["code"] == "not_embeddable"
     assert add("nobodyKnows").json()["detail"]["code"] == "not_found"
+
+
+@pytest.mark.parametrize(
+    ("failure", "code"),
+    [
+        (httpx.Response(403, json={"error": {"errors": [{"reason": "quotaExceeded"}]}}), "youtube_quota"),
+        (httpx.Response(429, json={}), "youtube_quota"),
+        (httpx.Response(400, json={"error": {"errors": [{"reason": "badRequest"}]}}), "youtube_refused"),
+        (httpx.Response(503, text="down"), "youtube_unreachable"),
+        (httpx.ReadTimeout("slow"), "youtube_unreachable"),
+    ],
+)
+def test_a_search_that_fails_says_why(tube, admin, failure, code):
+    tube.failure = failure
+    answer = admin.get(f"{API}/admin/films/search", params={"q": "zellige"})
+    assert answer.status_code == 503 and answer.json()["detail"]["code"] == code
+
+
+def test_searching_needs_a_key_and_an_administrator(admin, reviewer, visitor):
+    assert admin.get(f"{API}/admin/films/search", params={"q": "zellige"}).json()["detail"]["code"] == "youtube_no_key"
+    assert reviewer.get(f"{API}/admin/films/search", params={"q": "zellige"}).status_code == 403
+    assert visitor.get(f"{API}/admin/films/still/rWCMDGdGcFI").status_code == 401
+    assert admin.get(f"{API}/admin/films/still/..%2F..%2Fathar.db").status_code == 404
