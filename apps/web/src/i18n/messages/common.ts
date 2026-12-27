@@ -132,24 +132,17 @@ export const common = {
   },
   action: {
     save: m("Save", "Enregistrer", "حفظ"),
-    saved: m("Saved", "Enregistré", "تم الحفظ"),
     cancel: m("Cancel", "Annuler", "إلغاء"),
     delete: m("Delete", "Supprimer", "حذف"),
     edit: m("Edit", "Modifier", "تعديل"),
-    back: m("Back", "Retour", "رجوع"),
     next: m("Next", "Suivant", "التالي"),
     previous: m("Previous", "Précédent", "السابق"),
     retry: m("Try again", "Réessayer", "أعد المحاولة"),
-    open: m("Open", "Ouvrir", "افتح"),
-    close: m("Close", "Fermer", "إغلاق"),
-    send: m("Send", "Envoyer", "إرسال"),
     more: m("Show more", "Voir plus", "عرض المزيد"),
     less: m("Show less", "Voir moins", "عرض أقل"),
-    confirm: m("Confirm", "Confirmer", "تأكيد"),
     start: m("Start", "Commencer", "ابدأ"),
     resume: m("Continue", "Continuer", "تابع"),
     all: m("All", "Tout", "الكل"),
-    download: m("Download", "Télécharger", "تنزيل"),
     copy: m("Copy", "Copier", "نسخ"),
     copied: m("Copied", "Copié", "تم النسخ"),
     yes: m("Yes", "Oui", "نعم"),
@@ -158,7 +151,6 @@ export const common = {
   state: {
     newTab: m("opens in a new tab", "s'ouvre dans un nouvel onglet", "يُفتح في تبويب جديد"),
     loading: m("Loading…", "Chargement…", "جارٍ التحميل…"),
-    empty: m("Nothing here yet.", "Rien ici pour l'instant.", "لا شيء هنا بعد."),
     offline: m(
       "The ATHAR server cannot be reached. Check that it is running, then try again.",
       "Le serveur ATHAR est injoignable. Vérifiez qu'il est lancé, puis réessayez.",
@@ -178,11 +170,6 @@ export const common = {
     ),
     goHome: m("Back to the wall", "Retour au mur", "العودة إلى الجدار"),
     signInNeeded: m("Sign in to continue", "Connectez-vous pour continuer", "سجّل الدخول للمتابعة"),
-    signInBody: m(
-      "This part keeps your work, so it needs to know who you are.",
-      "Cette partie garde votre travail : elle doit savoir qui vous êtes.",
-      "هذا الجزء يحفظ عملك، لذلك يحتاج أن يعرف من أنت.",
-    ),
     forbidden: m(
       "Your account cannot open this page.",
       "Votre compte ne peut pas ouvrir cette page.",
@@ -242,28 +229,6 @@ export const common = {
       "one:{n} lesson|other:{n} lessons",
       "one:{n} leçon|other:{n} leçons",
       "one:درس واحد|two:درسان|few:{n} دروس|many:{n} درساً|other:{n} درس",
-    ),
-    challenges: m(
-      "one:{n} challenge|other:{n} challenges",
-      "one:{n} défi|other:{n} défis",
-      "one:تحدٍّ واحد|two:تحديان|few:{n} تحديات|many:{n} تحدياً|other:{n} تحدٍّ",
-    ),
-    of: m("{a} of {b}", "{a} sur {b}", "{a} من {b}"),
-    points: m("{n} / 100", "{n} / 100", "{n} / 100"),
-    crafts: m(
-      "one:{n} craft|other:{n} crafts",
-      "one:{n} métier|other:{n} métiers",
-      "one:حرفة واحدة|two:حرفتان|few:{n} حرف|many:{n} حرفة|other:{n} حرفة",
-    ),
-    steps: m(
-      "one:{n} step|other:{n} steps",
-      "one:{n} étape|other:{n} étapes",
-      "one:خطوة واحدة|two:خطوتان|few:{n} خطوات|many:{n} خطوة|other:{n} خطوة",
-    ),
-    exercises: m(
-      "one:{n} exercise|other:{n} exercises",
-      "one:{n} exercice|other:{n} exercices",
-      "one:تمرين واحد|two:تمرينان|few:{n} تمارين|many:{n} تمريناً|other:{n} تمرين",
     ),
     figures: m(
       "one:{n} figure to move|other:{n} figures to move",

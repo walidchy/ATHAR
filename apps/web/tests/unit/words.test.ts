@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { bound } from "@/i18n";
 import { MESSAGES } from "@/i18n/messages";
@@ -14,7 +16,28 @@ const all = sentences(MESSAGES as unknown as Node);
 const blanks = (text: string) => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((found) => found[1]))].sort().join();
 const PLURAL = /^(zero|one|two|few|many|other):/;
 
+/** Everything written in the app, except the dictionary itself. */
+const SRC = join(__dirname, "../../src");
+const source = readdirSync(SRC, { recursive: true, encoding: "utf8" })
+  .filter((file) => /\.tsx?$/.test(file) && !/[\\/]messages[\\/]/.test(file))
+  .map((file) => readFileSync(join(SRC, file), "utf8"))
+  .join("\n");
+
+const found = (pattern: RegExp) => [...new Set([...source.matchAll(pattern)].map((match) => match[1]))];
+/** Keys written whole: t("nav.atlas"). */
+const whole = new Set(found(/["'`]([a-z]\w*(?:\.\w+)+)["'`]/gi));
+/** Keys built on the spot, up to where they change: t(`difficulty.${level}`), and branches read in one go: messages.tongue. */
+const starts = [
+  ...found(/`([a-z]\w*\.[\w.]*)\$\{/gi),
+  ...found(/\bmessages\.(\w+(?:\.\w+)*)/g).map((key) => `${key}.`),
+];
+const used = (key: string) => whole.has(key) || starts.some((start) => key.startsWith(start));
+
 describe("the dictionary", () => {
+  it("keeps no sentence that no page says", () => {
+    expect(all.map(([key]) => key).filter((key) => !used(key))).toEqual([]);
+  });
+
   it("says every sentence in English, French and Arabic", () => {
     const missing = all.filter(([, forms]) => forms.length !== 3 || forms.some((form) => !form.trim()));
     expect(missing.map(([key]) => key)).toEqual([]);

@@ -55,8 +55,16 @@ export const world = {
       "one:{n} passage|other:{n} passages",
       "one:مقطع واحد|two:مقطعان|few:{n} مقاطع|many:{n} مقطعاً|other:{n} مقطع",
     ),
-    exercises: common.unit.exercises,
-    challenges: common.unit.challenges,
+    exercises: m(
+      "one:{n} exercise|other:{n} exercises",
+      "one:{n} exercice|other:{n} exercices",
+      "one:تمرين واحد|two:تمرينان|few:{n} تمارين|many:{n} تمريناً|other:{n} تمرين",
+    ),
+    challenges: m(
+      "one:{n} challenge|other:{n} challenges",
+      "one:{n} défi|other:{n} défis",
+      "one:تحدٍّ واحد|two:تحديان|few:{n} تحديات|many:{n} تحدياً|other:{n} تحدٍّ",
+    ),
     projects: m(
       "one:{n} project|other:{n} projects",
       "one:{n} projet|other:{n} projets",

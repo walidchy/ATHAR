@@ -38,11 +38,6 @@ export const atlas = {
     "Trait de côte : Natural Earth, domaine public. Aucune frontière n'est tracée.",
     "خط الساحل: Natural Earth، ملك عام. لا تُرسم أي حدود.",
   ),
-  since: m(
-    "In the national programme since {year}",
-    "Au programme national depuis {year}",
-    "ضمن البرنامج الوطني منذ {year}",
-  ),
   none: m("No craft matches these filters.", "Aucun métier ne correspond à ces filtres.", "لا حرفة تطابق هذه التصفية."),
   missing: m("Is a craft missing?", "Un métier manque ?", "هل تنقص حرفة؟"),
   missingBody: m(

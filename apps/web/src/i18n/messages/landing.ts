@@ -93,11 +93,9 @@ export const landing = {
       "Un métier n'est pas une liste de vidéos. Le zellige est une géométrie, un tabouret un ordre de montage, une étoffe un rythme. Chaque monde est construit autour de ce que le métier vous demande vraiment.",
       "الحرفة ليست قائمة مقاطع. الزليج هندسة، والكرسي ترتيب تركيب، والقماش إيقاع. كل عالَم مبني حول ما تطلبه الحرفة منك حقاً.",
     ),
-    open: m("{n} of 10 steps open", "{n} étapes ouvertes sur 10", "{n} من 10 خطوات مفتوحة"),
     all: m("See all {n} crafts in the atlas", "Voir les {n} métiers de l'atlas", "شاهد الحرف الـ{n} في الأطلس"),
   },
   bench: {
-    title: m("Eight almonds around a star", "Huit amandes autour d'une étoile", "ثماني لوزات حول نجمة"),
     body: m(
       "Three almonds are missing. Put them in their places.",
       "Il manque trois amandes. Posez-les à leur place.",
