@@ -479,6 +479,11 @@ a:hover .link-title {
   border-radius: var(--radius-edge);
   font: inherit;
 }
+/* Of one height, side by side, in every script: the tall lines of Arabic otherwise make a text field taller than a list. */
+input.field,
+select.field {
+  padding-block: 0;
+}
 .field:disabled {
   opacity: 0.55;
   cursor: not-allowed;
