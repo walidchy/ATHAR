@@ -337,14 +337,14 @@ export function Studio({
         {shop.craft && (
           <Link
             href={`/crafts/${shop.craft.slug}`}
-            className="link-name inline-flex min-h-6 items-center gap-1.5 text-sm"
+            className="link-name inline-flex min-h-6 items-center gap-1.5 text-sm [text-box:trim-both_cap_alphabetic]"
             aria-label={t("studio.back", { name: shop.craft.name })}
           >
             <ArrowLeft size={16} aria-hidden="true" className="rtl:rotate-180" />
             <span className="hidden sm:inline">{shop.craft.name}</span>
           </Link>
         )}
-        <h1 className="display text-lg">{shop.title}</h1>
+        <h1 className="text-lg [text-box:trim-both_cap_alphabetic]">{shop.title}</h1>
         <select
           className="min-w-0 max-w-full flex-1 border border-ivory/30 bg-transparent px-2 py-1.5 text-sm lg:hidden [&>option]:bg-ivory [&>option]:text-char"
           aria-label={t("studio.exercises")}

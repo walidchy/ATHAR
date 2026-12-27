@@ -36,12 +36,13 @@ export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5">
       <Mark size={30} />
-      <span className="flex items-baseline gap-2 leading-none">
-        <span className="display text-[1.22rem] font-semibold tracking-[0.2em]" lang="en" dir="ltr">
+      {/* Kufam sits high in its line: trimmed to its capitals, the name is centred on the star and the menu */}
+      <span className="flex items-baseline gap-2 [&>span]:[text-box:trim-both_cap_alphabetic]">
+        <span className="display text-xl" lang="en" dir="ltr">
           ATHAR
         </span>
         {!compact && (
-          <span className="display text-[1.3rem] text-muted" lang="ar" dir="rtl">
+          <span className="display text-xl text-muted" lang="ar" dir="rtl">
             أثر
           </span>
         )}

@@ -196,7 +196,7 @@ export function Header() {
         {t("nav.skip")}
       </a>
       <div className="wrap flex h-16 items-center gap-4">
-        <Link href="/" aria-label={t("nav.home")} className="shrink-0">
+        <Link href="/" aria-label={t("nav.home")} className="flex shrink-0 items-center">
           <Logo />
         </Link>
         <nav aria-label={t("nav.menu")} className="ms-4 hidden items-center gap-1 lg:flex">
