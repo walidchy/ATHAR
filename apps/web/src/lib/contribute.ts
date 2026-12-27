@@ -82,7 +82,8 @@ export interface DraftQuestion {
   id: string;
   type: string;
   prompt: Words;
-  options: { key: string; label: Words }[];
+  /** `match` is the other half of a pair, in a question that asks to match two lists */
+  options: { key: string; label: Words; match?: Words }[];
   answer: unknown;
   unit: string | null;
   origin: string;
@@ -356,7 +357,13 @@ export function swapSteps(drafts: StepDraft[], i: number, j: number): StepDraft[
 
 /** The answer a drafted question expects, in words its author can check: never an identifier. */
 export type Expected =
-  { kind: "order"; items: string[] } | { kind: "truth"; value: boolean } | { kind: "text"; text: string };
+  | { kind: "order"; items: string[] }
+  /** several right answers, in no order */
+  | { kind: "set"; items: string[] }
+  /** each thing with the one it goes with */
+  | { kind: "pairs"; items: [string, string][] }
+  | { kind: "truth"; value: boolean }
+  | { kind: "text"; text: string };
 
 export function expectedAnswer(question: DraftQuestion, locale: string): Expected {
   const named = (key: unknown) => {
@@ -364,9 +371,21 @@ export function expectedAnswer(question: DraftQuestion, locale: string): Expecte
     return option ? said(option.label, locale) : String(key ?? "");
   };
   const { answer } = question;
-  if (Array.isArray(answer)) return { kind: "order", items: answer.map(named) };
+  if (question.type === "match" && answer && typeof answer === "object" && !Array.isArray(answer)) {
+    const wanted = answer as Record<string, unknown>;
+    return {
+      kind: "pairs",
+      items: question.options.map((option) => [
+        said(option.label, locale),
+        option.match ? said(option.match, locale) : String(wanted[option.key] ?? ""),
+      ]),
+    };
+  }
+  if (Array.isArray(answer)) return { kind: question.type === "multiple" ? "set" : "order", items: answer.map(named) };
   if (typeof answer === "boolean") return { kind: "truth", value: answer };
-  if (typeof answer === "number") return { kind: "text", text: `${answer}${question.unit ? ` ${question.unit}` : ""}` };
+  // a degree sign touches its figure, a unit written in letters does not
+  if (typeof answer === "number")
+    return { kind: "text", text: `${answer}${question.unit === "°" ? "°" : question.unit ? ` ${question.unit}` : ""}` };
   return { kind: "text", text: named(answer) };
 }
 

@@ -414,9 +414,45 @@ describe("the answer a drafted question expects", () => {
   it("is a figure with its unit", () => {
     expect(expectedAnswer(question({ type: "number", answer: 45, unit: "°" }), "en")).toEqual({
       kind: "text",
-      text: "45 °",
+      text: "45°",
+    });
+    expect(expectedAnswer(question({ type: "number", answer: 2.8, unit: "mm" }), "en")).toEqual({
+      kind: "text",
+      text: "2.8 mm",
     });
     expect(expectedAnswer(question({ type: "number", answer: 8 }), "en")).toEqual({ kind: "text", text: "8" });
+  });
+
+  it("is every right choice by name when several are right, with no order claimed", () => {
+    const options = [
+      { key: "a", label: "90 + 90 + 90 + 90" },
+      { key: "b", label: "135 + 135 + 45" },
+      { key: "c", label: "135 + 135 + 90" },
+    ];
+    expect(expectedAnswer(question({ type: "multiple", options, answer: ["a", "c"] }), "en")).toEqual({
+      kind: "set",
+      items: ["90 + 90 + 90 + 90", "135 + 135 + 90"],
+    });
+  });
+
+  it("is each thing beside the one it goes with, never the identifier that joins them", () => {
+    const options = [
+      { key: "shed", label: { fr: "Foule" }, match: { fr: "le passage qui s'ouvre" } },
+      { key: "comb", label: { fr: "Peigne" }, match: { fr: "tasse le fil" } },
+    ];
+    expect(expectedAnswer(question({ type: "match", options, answer: { shed: "gap", comb: "beat" } }), "fr")).toEqual({
+      kind: "pairs",
+      items: [
+        ["Foule", "le passage qui s'ouvre"],
+        ["Peigne", "tasse le fil"],
+      ],
+    });
+    // a server that does not send the other half still gives something to read, not "[object Object]"
+    const bare = [{ key: "shed", label: "Shed" }];
+    expect(expectedAnswer(question({ type: "match", options: bare, answer: { shed: "gap" } }), "en")).toEqual({
+      kind: "pairs",
+      items: [["Shed", "gap"]],
+    });
   });
 
   it("is true or false, left for the page to say in words", () => {

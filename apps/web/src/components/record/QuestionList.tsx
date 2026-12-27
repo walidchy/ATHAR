@@ -71,20 +71,44 @@ export function QuestionList({
                     <span className="tabular-nums text-muted">{i + 1}. </span>
                     <span dir="auto">{said(question.prompt, locale)}</span>
                   </p>
-                  {question.type === "single" && question.options.length > 0 && (
+                  {(question.type === "single" || question.type === "multiple") && question.options.length > 0 && (
                     <p className="mt-2 text-sm text-muted">
                       {t("record.bench.questions.choices")}{" "}
                       {question.options.map((option) => said(option.label, locale)).join(", ")}
                     </p>
                   )}
-                  {expected.kind === "order" ? (
+                  {expected.kind === "order" || expected.kind === "set" ? (
                     <div className="mt-2 text-sm">
                       <p>{t("record.bench.questions.answer")}</p>
-                      <ol className="mt-1 list-decimal ps-6" dir="auto">
-                        {expected.items.map((item, at) => (
-                          <li key={at}>{item}</li>
+                      {expected.kind === "order" ? (
+                        <ol className="mt-1 list-decimal ps-6" dir="auto">
+                          {expected.items.map((item, at) => (
+                            <li key={at}>{item}</li>
+                          ))}
+                        </ol>
+                      ) : (
+                        <ul className="mt-1 list-disc ps-6 font-semibold" dir="auto">
+                          {expected.items.map((item, at) => (
+                            <li key={at}>{item}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  ) : expected.kind === "pairs" ? (
+                    <div className="mt-2 text-sm">
+                      <p>{t("record.bench.questions.answer")}</p>
+                      <dl className="mt-1 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-0.5">
+                        {expected.items.map(([thing, goesWith], at) => (
+                          <div key={at} className="col-span-2 grid grid-cols-subgrid">
+                            <dt className="text-muted" dir="auto">
+                              {thing}
+                            </dt>
+                            <dd className="font-semibold" dir="auto">
+                              {goesWith}
+                            </dd>
+                          </div>
                         ))}
-                      </ol>
+                      </dl>
                     </div>
                   ) : (
                     <p className="mt-2 text-sm">
