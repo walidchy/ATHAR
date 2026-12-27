@@ -38,6 +38,10 @@ class DecisionIn(BaseModel):
     notes: Notes = ""
 
 
+class ReopenIn(BaseModel):
+    notes: Notes = ""
+
+
 class NominationDecision(BaseModel):
     decision: Literal["accepted", "declined"]
     note: Notes = ""
@@ -241,7 +245,7 @@ def decide(course_id: str, body: DecisionIn, db: Db, reviewer: Reviewer, request
 
 
 @router.post("/courses/{course_id}/reopen")
-def reopen(course_id: str, db: Db, reviewer: Reviewer, request: Request):
+def reopen(course_id: str, db: Db, reviewer: Reviewer, request: Request, body: ReopenIn | None = None):
     """Send a published recording back to its author. It goes offline until it is reviewed again."""
     row = _course(db, course_id)
     if row.status != "published" or not row.source_id:
@@ -260,7 +264,8 @@ def reopen(course_id: str, db: Db, reviewer: Reviewer, request: Request):
             subject_id=row.id,
             reviewer_id=reviewer.id,
             decision="changes_requested",
-            notes="Reopened after publication.",
+            # what its author reads on the workbench: the reviewer's own words when there are any
+            notes=clean_text(body.notes if body else "", 3000) or "Reopened after publication.",
         )
     )
     audit(db, "course.reopened", "course", row.id, reviewer, request)

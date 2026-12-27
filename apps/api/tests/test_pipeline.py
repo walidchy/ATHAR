@@ -616,8 +616,11 @@ def test_a_reviewer_can_send_a_lesson_back_and_a_new_version_is_numbered(video_f
     assert all(c["id"] != waiting["id"] for c in listed["courses"])
     decided = next(c for c in listed["decided"] if c["id"] == waiting["id"])
     assert (decided["status"], decided["decision"], decided["version"]) == ("published", "approved", 1)
-    assert reviewer.post(f"{API}/review/courses/{waiting['id']}/reopen").json() == {"status": "changes_requested"}
+    reopened = reviewer.post(f"{API}/review/courses/{waiting['id']}/reopen", json={"notes": "The clay is not named."})
+    assert reopened.json() == {"status": "changes_requested"}
     assert visitor.get(f"{API}/courses/{slug}").status_code == 404
+    # its author reads why, in the reviewer's own words
+    assert artisan.get(f"{API}/contributions/{studio['id']}").json()["review"]["notes"] == "The clay is not named."
     steps = [
         {k: s[k] for k in ("title", "detail", "start_seconds", "end_seconds")}
         for s in artisan.get(f"{API}/contributions/{studio['id']}").json()["steps"]
