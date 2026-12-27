@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Offline } from "@/components/Offline";
-import { PathSteps } from "@/components/PathSteps";
-import { StarMark } from "@/components/space/StarMark";
-import { Empty, EnvScope, Eyebrow, Notice } from "@/components/ui";
+import { StarLine } from "@/components/StarLine";
+import { Empty, EnvScope } from "@/components/ui";
 import { signInHref } from "@/lib/door";
 import { HOUSE } from "@/lib/learn";
 import { getI18n, serverApi, serverUser } from "@/lib/server";
@@ -27,25 +26,17 @@ export default async function PathsPage() {
 
   return (
     <div className="wrap py-10 lg:py-14">
-      <header className="max-w-[46rem]">
-        <Eyebrow>{t("space.paths.eyebrow")}</Eyebrow>
-        <h1 className="mt-4 text-[clamp(2rem,4vw,3.2rem)]">{t("space.paths.title")}</h1>
+      <header className="max-w-3xl">
+        <h1 className="title-page">{t("space.paths.title")}</h1>
         <p className="mt-4 text-lg text-muted">{t("space.paths.body")}</p>
+        {!user && paths.length > 0 && (
+          <p className="mt-3">
+            <Link href={signInHref("/paths")} className="link text-envtext">
+              {t("space.paths.signIn")}
+            </Link>
+          </p>
+        )}
       </header>
-
-      {!user && paths.length > 0 && (
-        <div className="mt-8 max-w-[46rem]">
-          <Notice
-            action={
-              <Link href={signInHref("/paths")} className="btn btn-ghost btn-sm">
-                {t("nav.signIn")}
-              </Link>
-            }
-          >
-            {t("space.paths.signIn")}
-          </Notice>
-        </div>
-      )}
 
       {paths.length === 0 ? (
         <div className="mt-10">
@@ -59,70 +50,43 @@ export default async function PathsPage() {
           />
         </div>
       ) : (
-        <div className="mt-10">
+        <div className="mt-10 border-b border-line">
           {paths.map((path) => {
             const craft = crafts.get(path.craft_slug);
             const env = craft?.environment ?? HOUSE;
             const at = standing(path.items);
-            const first = path.items[0];
-            const door = at.state === "going" && at.next ? at.next.href : first?.href;
+            const door = at.state === "going" && at.next ? at.next.href : path.items[0]?.href;
             return (
-              <EnvScope
-                key={path.slug}
-                env={env}
-                as="article"
-                className="grid gap-x-14 gap-y-7 border-t border-line py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]"
-              >
-                <div>
-                  <p className="flex flex-wrap gap-x-4 text-sm text-muted">
-                    {craft && (
-                      <Link
-                        href={`/crafts/${craft.slug}`}
-                        className="font-medium text-envtext underline-offset-4 hover:underline"
-                      >
-                        {craft.name}
-                      </Link>
-                    )}
-                    <span>{t(`difficulty.${path.difficulty}` as "difficulty.beginner")}</span>
-                  </p>
-                  <h2 className="mt-2 text-[1.75rem]">{path.title}</h2>
-                  <p className="mt-2 max-w-[52ch] text-muted">{path.description}</p>
-
-                  {/* the path at a glance: one star a step, laid when the step is taken */}
-                  <div
-                    className="mt-6 flex flex-wrap gap-1"
-                    role="img"
-                    aria-label={t("space.paths.trail", { done: at.done, total: at.total })}
-                  >
-                    {path.items.map((item) => (
-                      <StarMark
-                        key={item.href}
-                        state={item.done ? "laid" : "pencil"}
-                        accent={env.accent}
-                        accent2={env.accent2}
-                        size={28}
-                        className="text-muted"
-                      />
-                    ))}
+              <EnvScope key={path.slug} env={env} as="article" className="border-t border-line py-9">
+                <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+                  <div className="min-w-0">
+                    <h2 className="text-3xl">{path.title}</h2>
+                    <p className="mt-2 text-muted">{path.description}</p>
+                    <p className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-muted">
+                      {craft && (
+                        <Link href={`/crafts/${craft.slug}`} className="link link-quiet font-semibold text-envtext">
+                          {craft.name}
+                        </Link>
+                      )}
+                      <span>{t(`difficulty.${path.difficulty}` as "difficulty.beginner")}</span>
+                      {at.state !== "new" && (
+                        <span className="font-semibold text-fg">
+                          {at.state === "walked"
+                            ? t("space.paths.walked")
+                            : t("space.paths.standing", { done: at.done, total: at.total })}
+                        </span>
+                      )}
+                      {at.state !== "walked" && (
+                        <span>
+                          {at.state === "going"
+                            ? t("space.paths.left", { n: at.left })
+                            : t("space.paths.whole", { n: at.minutes })}
+                        </span>
+                      )}
+                    </p>
                   </div>
-                  <p className="mt-3 flex flex-wrap gap-x-4 text-[0.95rem]">
-                    {user && (
-                      <span className="font-medium tabular-nums">
-                        {at.state === "walked"
-                          ? t("space.paths.walked")
-                          : t("space.paths.standing", { done: at.done, total: at.total })}
-                      </span>
-                    )}
-                    {at.state !== "walked" && (
-                      <span className="tabular-nums text-muted">
-                        {at.state === "going"
-                          ? t("space.paths.left", { n: at.left })
-                          : t("space.paths.whole", { n: at.minutes })}
-                      </span>
-                    )}
-                  </p>
                   {door && (
-                    <Link href={door} className="btn btn-env mt-6">
+                    <Link href={door} className="btn btn-env">
                       {at.state === "going"
                         ? t("space.paths.continue", { position: at.position })
                         : at.state === "walked"
@@ -131,9 +95,21 @@ export default async function PathsPage() {
                     </Link>
                   )}
                 </div>
-                <div className="self-start">
-                  <PathSteps items={path.items} t={t} next={at.state === "going" ? at.next?.href : null} />
-                </div>
+                <StarLine
+                  className="mt-7"
+                  steps={path.items.map((item) => ({
+                    href: item.href,
+                    title: item.title,
+                    notes: [
+                      item.type === "lesson" ? t("world.next.lesson") : t("world.next.challenge"),
+                      t("unit.min", { n: item.minutes }),
+                    ],
+                    done: item.done,
+                  }))}
+                  doneLabel={t("world.done")}
+                  next={at.state === "going" ? at.next?.href : null}
+                  nextLabel={t("space.paths.nextStep")}
+                />
               </EnvScope>
             );
           })}

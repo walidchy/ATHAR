@@ -243,7 +243,6 @@ export const space = {
     ),
   },
   paths: {
-    eyebrow: m("Paths", "Parcours", "المسارات"),
     title: m("An order to learn in", "Un ordre pour apprendre", "ترتيبٌ للتعلّم"),
     body: m(
       "A path strings the lessons and the exercises of one craft in the order a beginner needs them. Nothing is locked: any step can be taken first.",
@@ -267,11 +266,6 @@ export const space = {
       "سجّل الدخول لترى الخطوات التي أنجزتها.",
     ),
     empty: m("No path is published yet.", "Aucun parcours n'est encore publié.", "لم يُنشر أي مسار بعد."),
-    trail: m(
-      "The path at a glance: {done} of {total} steps taken",
-      "Le parcours d'un coup d'œil : {done} étapes faites sur {total}",
-      "المسار في لمحة: أُنجز {done} من {total} من الخطوات",
-    ),
     nextStep: m("Next step", "Prochaine étape", "الخطوة التالية"),
   },
   profile: {
