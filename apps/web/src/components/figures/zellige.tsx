@@ -3,7 +3,7 @@
 import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useT } from "@/i18n/client";
-import { number } from "@/lib/format";
+import { listOf, number } from "@/lib/format";
 import {
   BLADE,
   PIECES,
@@ -193,7 +193,7 @@ const EDGE = 28;
 
 /** Five shapes, one edge: what changes from one to the next is the angle. */
 export function Family() {
-  const { t } = useT();
+  const { t, locale } = useT();
   const [chosen, setChosen] = useState<PieceId>("louza");
   const counts = angleCounts(PIECES[chosen]);
   const shapes = FAMILY.map((id) => {
@@ -253,7 +253,10 @@ export function Family() {
     >
       <Facts>
         <Fact label={t("figure.family.angles")}>
-          {counts.map(([angle, times]) => t("figure.family.times", { n: times, a: angle })).join(" · ")}
+          {listOf(
+            counts.map(([angle, times]) => t("figure.family.times", { n: times, a: angle })),
+            locale,
+          )}
         </Fact>
       </Facts>
       <p>{t("figure.family.edges", { n: PIECES[chosen].length })}</p>

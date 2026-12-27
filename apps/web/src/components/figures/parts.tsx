@@ -191,14 +191,18 @@ export function Fact({ label, wide, children }: { label: string; wide?: boolean;
   );
 }
 
-/** What the figure concludes. The mark at its edge says whether the rule holds; the words say why. */
+/** What the figure concludes. The sign before the words says whether the rule holds; the words say why. */
 export function Verdict({ tone, children }: { tone?: "ok" | "warn"; children: ReactNode }) {
-  const ink = tone === "ok" ? INK.ok : tone === "warn" ? INK.warn : INK.line;
-  const Mark = tone === "ok" ? Check : tone === "warn" ? TriangleAlert : null;
+  const Sign = tone === "ok" ? Check : tone === "warn" ? TriangleAlert : null;
   return (
-    <p className="flex gap-2 border-s-4 ps-3" style={{ borderColor: ink }}>
-      {Mark && (
-        <Mark size={16} strokeWidth={2.4} aria-hidden="true" className="mt-[0.3em] shrink-0" style={{ color: ink }} />
+    <p className="flex gap-2.5 border-t border-line pt-3">
+      {Sign && (
+        <Sign
+          size={17}
+          strokeWidth={2.4}
+          aria-hidden="true"
+          className={cx("mt-[0.25em] shrink-0", tone === "ok" ? "text-ok" : "text-warn")}
+        />
       )}
       <span className="min-w-0">{children}</span>
     </p>
