@@ -138,6 +138,21 @@ def test_taking_rights_away_takes_the_lesson_down(admin, reviewer, visitor, vide
     assert log["details"] == {"before": "AUTHORIZED_PROCESSING", "after": "RESTRICTED"}
 
 
+def test_a_reviewer_reads_both_halves_of_a_matching_question(reviewer, db):
+    course = db.scalar(select(Course).where(Course.slug == "reading-a-cloth"))
+    read = reviewer.get(f"{API}/review/courses/{course.id}", headers={"Accept-Language": "fr"}).json()
+    pairing = next(q for q in read["questions"] if q["type"] == "match")
+    assert set(pairing["answer"]) == {o["key"] for o in pairing["options"]}
+    assert all(o["label"] and o["match"] for o in pairing["options"]), "an identifier is not an answer to check"
+    english = reviewer.get(f"{API}/review/courses/{course.id}", headers={"Accept-Language": "en"}).json()
+    there = next(q for q in english["questions"] if q["id"] == pairing["id"])
+    assert [o["match"] for o in there["options"]] != [o["match"] for o in pairing["options"]], (
+        "in the reader's language"
+    )
+    choice = next(q for q in read["questions"] if q["type"] == "single")
+    assert all("match" not in o for o in choice["options"])
+
+
 def test_jobs_are_listed_and_can_be_retried(admin, video_file):
     artisan, _ = new_account(artisan=True)
     studio = send(artisan, video_file)

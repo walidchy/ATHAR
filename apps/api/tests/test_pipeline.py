@@ -611,6 +611,11 @@ def test_a_reviewer_can_send_a_lesson_back_and_a_new_version_is_numbered(video_f
         ).status_code
         == 409
     )
+    # once decided it has left the queue, and the reviewer still finds it to send it back
+    listed = reviewer.get(f"{API}/review/queue").json()
+    assert all(c["id"] != waiting["id"] for c in listed["courses"])
+    decided = next(c for c in listed["decided"] if c["id"] == waiting["id"])
+    assert (decided["status"], decided["decision"], decided["version"]) == ("published", "approved", 1)
     assert reviewer.post(f"{API}/review/courses/{waiting['id']}/reopen").json() == {"status": "changes_requested"}
     assert visitor.get(f"{API}/courses/{slug}").status_code == 404
     steps = [
@@ -620,11 +625,31 @@ def test_a_reviewer_can_send_a_lesson_back_and_a_new_version_is_numbered(video_f
     steps[0]["title"] = "Préparer la terre"
     assert artisan.put(f"{API}/contributions/{studio['id']}/steps", json={"steps": steps}).status_code == 200
     verify_and_submit(artisan, artisan.get(f"{API}/contributions/{studio['id']}").json())
+    # sent again, it waits in the queue and is no longer among the decided ones
+    listed = reviewer.get(f"{API}/review/queue").json()
+    assert any(c["id"] == waiting["id"] for c in listed["courses"])
+    assert all(c["id"] != waiting["id"] for c in listed["decided"])
     assert approve(reviewer, studio["id"])["version"] == 2
     again = visitor.get(f"{API}/courses/{slug}/lessons/recording").json()
     assert again["chapters"][0]["title"] == "Préparer la terre" != title
     history = reviewer.get(f"{API}/review/courses/{waiting['id']}").json()["history"]
     assert [h["decision"] for h in history][::-1] == ["changes_requested", "approved", "changes_requested", "approved"]
+
+
+def test_nobody_reviews_their_own_recording(video_file, reviewer, admin):
+    studio = send(reviewer, video_file, craft_slug="meknes-ceramics")
+    run_jobs()
+    verify_and_submit(reviewer, reviewer.get(f"{API}/contributions/{studio['id']}").json())
+    waiting = next(c for c in reviewer.get(f"{API}/review/queue").json()["courses"] if c["source_id"] == studio["id"])
+    ticked = {"decision": "approved", "checklist": {"accuracy": True, "safety": True, "sources": True, "respect": True}}
+    # the page knows before it offers a decision
+    assert reviewer.get(f"{API}/review/courses/{waiting['id']}").json()["is_yours"] is True
+    refused = reviewer.post(f"{API}/review/courses/{waiting['id']}/decision", json=ticked)
+    assert refused.status_code == 403 and "own recording" in refused.json()["detail"]
+    assert reviewer.get(f"{API}/review/courses/{waiting['id']}").json()["status"] == "review_required"
+    # someone else can
+    assert admin.get(f"{API}/review/courses/{waiting['id']}").json()["is_yours"] is False
+    assert admin.post(f"{API}/review/courses/{waiting['id']}/decision", json=ticked).json()["status"] == "published"
 
 
 def test_a_recording_of_a_craft_the_atlas_does_not_know(video_file, reviewer, visitor):

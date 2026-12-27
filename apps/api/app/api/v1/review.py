@@ -64,10 +64,49 @@ def _card(db: Db, course: Course, lang: str) -> dict:
         "version": course.published_version,
         "updated_at": aware(course.updated_at),
         "craft": pick(craft.name, lang) if craft else "",
+        "craft_slug": craft.slug if craft else None,
+        # a lesson cannot be published under a craft the atlas does not show yet
+        "craft_published": bool(craft and craft.is_published),
         "source_id": course.source_id,
+        "kind": source.kind if source else None,
         "contributor": author.full_name if author else None,
         "checks": readiness(db, course),
     }
+
+
+def _own(source: Source | None, reviewer: User) -> bool:
+    """Nobody reviews their own recording. An administrator may, so that a small team is never stuck."""
+    return source is not None and source.created_by_id == reviewer.id and not reviewer.has_role("admin")
+
+
+def _option(option: dict, lang: str) -> dict:
+    """One choice of a question, in the reader's language. A matching question carries its other half."""
+    shown = {"key": option["key"], "label": pick(option["label"], lang)}
+    if option.get("match"):
+        shown["match"] = pick(option["match"], lang)
+    return shown
+
+
+def _decided(db: Db, lang: str, limit: int = 10) -> list[dict]:
+    """The lessons a decision was last taken on, newest first: the way back to one that is published."""
+    last: dict[str, ContentReview] = {}
+    for review in db.scalars(
+        select(ContentReview)
+        .where(ContentReview.subject_type == "course")
+        .order_by(ContentReview.created_at.desc())
+        .limit(limit * 6)
+    ):
+        last.setdefault(review.subject_id, review)
+        if len(last) == limit:
+            break
+    out = []
+    for course_id, review in last.items():
+        course = db.get(Course, course_id)
+        # a lesson sent again after changes is waiting: it is in the queue, not here
+        if course is None or course.status == "review_required":
+            continue
+        out.append(_card(db, course, lang) | {"decision": review.decision, "decided_at": aware(review.created_at)})
+    return out
 
 
 @router.get("/queue")
@@ -92,13 +131,14 @@ def queue(db: Db, lang: Lang, _: Reviewer):
             }
             for n in nominations
         ],
+        "decided": _decided(db, lang),
         "checklist": list(REVIEWER_CHECKLIST),
         "families": list(CRAFT_FAMILIES),
     }
 
 
 @router.get("/courses/{course_id}")
-def course(course_id: str, db: Db, lang: Lang, _: Reviewer):
+def course(course_id: str, db: Db, lang: Lang, reviewer: Reviewer):
     row = _course(db, course_id)
     source = db.get(Source, row.source_id) if row.source_id else None
     history = db.scalars(
@@ -116,6 +156,8 @@ def course(course_id: str, db: Db, lang: Lang, _: Reviewer):
         "description": pick(row.description, lang),
         "languages": row.languages,
         "unpublished_changes": has_unpublished_changes(db, row),
+        "is_yours": _own(source, reviewer),
+        "checklist": list(REVIEWER_CHECKLIST),
         "lessons": [
             {
                 "id": each.id,
@@ -132,8 +174,10 @@ def course(course_id: str, db: Db, lang: Lang, _: Reviewer):
                 "type": q.question_type,
                 "prompt": pick(q.prompt, lang),
                 "answer": q.answer,
+                "unit": q.unit,
                 "origin": q.origin,
-                "options": [{"key": o["key"], "label": pick(o["label"], lang)} for o in q.options],
+                "evidence_seconds": q.evidence_seconds,
+                "options": [_option(o, lang) for o in q.options],
             }
             for q in questions
         ],
@@ -153,7 +197,7 @@ def decide(course_id: str, body: DecisionIn, db: Db, reviewer: Reviewer, request
     if row.status != "review_required":
         raise HTTPException(409, "This lesson is not waiting for a review.")
     source = db.get(Source, row.source_id) if row.source_id else None
-    if source is not None and source.created_by_id == reviewer.id and not reviewer.has_role("admin"):
+    if _own(source, reviewer):
         raise HTTPException(403, "Someone else has to review your own recording.")
     if body.decision == "approved":
         failed = [c["id"] for c in readiness(db, row) if not c["ok"]]
