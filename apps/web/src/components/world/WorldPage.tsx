@@ -1,17 +1,5 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  Check,
-  Clock,
-  ExternalLink,
-  FileText,
-  Film,
-  Hammer,
-  MapPin,
-  Mic,
-  Package,
-  ShieldAlert,
-} from "lucide-react";
+import { Check, Clock, ExternalLink, FileText, Film, Hammer, MapPin, Mic, Package, ShieldAlert } from "lucide-react";
 import { AskSources } from "@/components/AskSources";
 import { PathSteps } from "@/components/PathSteps";
 import { Star } from "@/components/Logo";
@@ -19,7 +7,7 @@ import { WorldCard } from "@/components/WorldCard";
 import { WorldMap } from "@/components/world/WorldMap";
 import { Crumbs, EnvPanel, EnvScope, LevelMark, Meter } from "@/components/ui";
 import { signInHref } from "@/lib/door";
-import { clock, cx } from "@/lib/format";
+import { clock, cx, listOf } from "@/lib/format";
 import { webLink } from "@/lib/learn";
 import { getI18n } from "@/lib/server";
 import type { World } from "@/lib/types";
@@ -50,6 +38,9 @@ export async function WorldPage({ world }: { world: World }) {
   // the language a film or a page is in, by the name lessons give it; its code when they have none
   const tongues: Record<string, string> = messages.learn.language;
   const tongue = (code: string) => tongues[code] ?? code.toUpperCase();
+  // a lesson written in one language other than the reader's is marked, so that it is read out in its own voice
+  const foreign = (languages: string[]) =>
+    languages.length === 1 && languages[0] !== locale ? languages[0] : undefined;
   const taught = world.level === "taught";
   const next = world.next;
   const closed = !taught ? (world.level as "named" | "sourced" | "recorded") : null;
@@ -62,7 +53,7 @@ export async function WorldPage({ world }: { world: World }) {
       <EnvPanel env={env} strength={0.26} className="border-b border-line">
         <div className="wrap grid gap-10 py-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end lg:py-14">
           <div>
-            <div className="[&_a]:text-[#F5EFE4]/80 [&_nav]:text-[#F5EFE4]/60 [&_span[aria-current]]:text-[#F5EFE4]">
+            <div className="[&_a]:text-ivory/80 [&_nav]:text-ivory/60 [&_span[aria-current]]:text-ivory">
               <Crumbs
                 label={t("nav.crumbs")}
                 items={[
@@ -92,9 +83,7 @@ export async function WorldPage({ world }: { world: World }) {
             <h1 className={cx("text-[clamp(2.3rem,5vw,4rem)]", locale === "ar" ? "mt-5" : "mt-1")}>{world.name}</h1>
             <p className="mt-4 max-w-[52ch] text-lg opacity-85">{world.summary}</p>
             <p className="mt-6 max-w-[52ch] border-s-2 ps-3 text-sm" style={{ borderColor: env.accent2 }}>
-              <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.16em] opacity-65">
-                {t("world.workshop")}
-              </span>
+              <span className="block text-xs font-semibold opacity-70">{t("world.workshop")}</span>
               <span className="font-semibold">{env.label}</span>
               <span className="opacity-75">: {env.bench}</span>
             </p>
@@ -110,28 +99,29 @@ export async function WorldPage({ world }: { world: World }) {
                 <p className="eyebrow" style={{ color: env.ink, opacity: 0.7 }}>
                   {t("world.next.title")}
                 </p>
-                <p className="mt-3 text-sm font-semibold" style={{ color: env.accent }}>
-                  {next.reason === "continue_path"
-                    ? t("world.next.continue_path", { position: next.position ?? 1, of: next.of ?? 1 })
-                    : t(`world.next.${next.reason}` as "world.next.start_path")}
-                  {next.path ? ` · ${next.path}` : ""}
+                <p className="mt-3 flex flex-wrap gap-x-3 text-sm" style={{ color: env.accent }}>
+                  <span className="font-semibold">
+                    {next.reason === "continue_path"
+                      ? t("world.next.continue_path", { position: next.position ?? 1, of: next.of ?? 1 })
+                      : t(`world.next.${next.reason}` as "world.next.start_path")}
+                  </span>
+                  {next.path && <span>{next.path}</span>}
                 </p>
                 <p className="display mt-1 text-2xl">{next.title}</p>
                 <Link
                   href={next.href}
                   className="btn mt-5 w-full justify-center"
-                  style={{ background: env.accent, borderColor: env.accent, color: "#fff" }}
+                  style={{ background: env.accent, borderColor: env.accent, color: "var(--color-ivory)" }}
                 >
                   {next.type === "project"
                     ? t("world.startProject")
                     : next.reason === "start_path"
                       ? t("action.start")
                       : t("action.resume")}
-                  <ArrowRight size={17} aria-hidden="true" className="rtl:rotate-180" />
                 </Link>
                 {!world.signed_in && (
-                  <p className="mt-3 text-center text-xs opacity-70">
-                    <Link href={signInHref(`/crafts/${world.slug}`)} className="underline underline-offset-4">
+                  <p className="mt-3 text-center">
+                    <Link href={signInHref(`/crafts/${world.slug}`)} className="link link-quiet text-xs">
                       {t("world.signInTrack")}
                     </Link>
                   </p>
@@ -144,7 +134,7 @@ export async function WorldPage({ world }: { world: World }) {
                 <Link
                   href={`/contribute?craft=${world.slug}`}
                   className="btn mt-5 w-full justify-center"
-                  style={{ background: env.accent, borderColor: env.accent, color: "#fff" }}
+                  style={{ background: env.accent, borderColor: env.accent, color: "var(--color-ivory)" }}
                 >
                   {t("world.closed.record")}
                 </Link>
@@ -156,13 +146,13 @@ export async function WorldPage({ world }: { world: World }) {
                 <Link
                   href={`/contribute?craft=${world.slug}`}
                   className="btn mt-5 w-full justify-center"
-                  style={{ background: env.accent, borderColor: env.accent, color: "#fff" }}
+                  style={{ background: env.accent, borderColor: env.accent, color: "var(--color-ivory)" }}
                 >
                   <Mic size={17} aria-hidden="true" />
                   {t("world.closed.record")}
                 </Link>
-                <p className="mt-3 text-center text-xs">
-                  <Link href={`/contact?about=${world.slug}`} className="underline underline-offset-4 opacity-75">
+                <p className="mt-3 text-center">
+                  <Link href={`/contact?about=${world.slug}`} className="link link-quiet text-xs">
                     {t("world.closed.correct")}
                   </Link>
                 </p>
@@ -196,12 +186,10 @@ export async function WorldPage({ world }: { world: World }) {
                         {c.step === "feedback" ? "" : c.count}
                       </span>
                     ) : (
-                      <span className="text-[0.65rem] font-bold uppercase tracking-wider text-muted">
-                        {t("world.missing")}
-                      </span>
+                      <span className="text-xs font-semibold text-muted">{t("world.missing")}</span>
                     )}
                   </span>
-                  <span className="mt-2 block text-[0.95rem] font-semibold leading-tight">
+                  <span className={cx("mt-2 block text-ui font-semibold leading-tight", !c.open && "text-muted")}>
                     {t(`world.step.${c.step}`)}
                   </span>
                   <span className="mt-1 block text-xs leading-snug text-muted">
@@ -216,7 +204,7 @@ export async function WorldPage({ world }: { world: World }) {
                       {body}
                     </Link>
                   ) : (
-                    <div className={cx("h-full p-3", !c.open && "opacity-70")}>{body}</div>
+                    <div className="h-full p-3">{body}</div>
                   )}
                 </li>
               );
@@ -234,9 +222,9 @@ export async function WorldPage({ world }: { world: World }) {
                   <article key={path.slug}>
                     <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                       <h3 className="text-xl">{path.title}</h3>
-                      <p className="text-sm text-muted">
-                        {t(`difficulty.${path.difficulty}` as "difficulty.beginner")} ·{" "}
-                        {t("unit.min", { n: path.minutes })}
+                      <p className="flex gap-x-3 text-sm text-muted">
+                        <span>{t(`difficulty.${path.difficulty}` as "difficulty.beginner")}</span>
+                        <span>{t("unit.min", { n: path.minutes })}</span>
                       </p>
                     </div>
                     <p className="mt-1 text-muted">{path.description}</p>
@@ -268,12 +256,14 @@ export async function WorldPage({ world }: { world: World }) {
                   <article key={course.slug} className="panel p-5">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div className="min-w-0 flex-1">
-                        <h3 className="text-xl">
+                        <h3 className="text-xl" lang={foreign(course.languages)}>
                           <Link href={`/courses/${course.slug}`} className="hover:underline">
                             {course.title}
                           </Link>
                         </h3>
-                        <p className="mt-1 text-muted">{course.description}</p>
+                        <p className="mt-1 text-muted" lang={foreign(course.languages)}>
+                          {course.description}
+                        </p>
                         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
                           <span>{t(`difficulty.${course.difficulty}` as "difficulty.beginner")}</span>
                           <span>{t("unit.lessons", { n: course.lesson_count })}</span>
@@ -282,12 +272,11 @@ export async function WorldPage({ world }: { world: World }) {
                             {t("unit.min", { n: course.minutes })}
                           </span>
                           {course.figures > 0 && <span>{t("unit.figures", { n: course.figures })}</span>}
-                          <span className="uppercase tracking-wider">{course.languages.join(" · ")}</span>
+                          <span>{listOf(course.languages.map(tongue), locale)}</span>
                         </p>
                       </div>
                       <Link href={course.resume ?? `/courses/${course.slug}`} className="btn btn-env">
                         {course.done > 0 ? t("world.resumeCourse") : t("world.startCourse")}
-                        <ArrowRight size={17} aria-hidden="true" className="rtl:rotate-180" />
                       </Link>
                     </div>
                     {world.signed_in && (
@@ -322,7 +311,7 @@ export async function WorldPage({ world }: { world: World }) {
                     <span
                       className={cx(
                         "grid h-8 w-8 shrink-0 place-items-center",
-                        ch.passed ? "bg-[var(--env-accent)] text-white" : "border border-line text-muted",
+                        ch.passed ? "bg-env text-ivory" : "border border-line text-muted",
                       )}
                     >
                       {ch.passed ? (
@@ -339,11 +328,8 @@ export async function WorldPage({ world }: { world: World }) {
                       </p>
                       <p className="text-sm text-muted">{ch.story}</p>
                       {ch.lesson && (
-                        <p className="mt-1 text-xs text-muted">
-                          <Link
-                            href={ch.lesson.href}
-                            className="underline underline-offset-4 hover:text-[var(--env-text)]"
-                          >
+                        <p className="text-muted">
+                          <Link href={ch.lesson.href} className="link link-quiet text-xs">
                             {t("world.taughtIn", { lesson: ch.lesson.title })}
                           </Link>
                         </p>
@@ -362,7 +348,6 @@ export async function WorldPage({ world }: { world: World }) {
               </ul>
               <Link href={`/workshops/${shop.slug}`} className="btn mt-5">
                 {t("world.openStudio")}
-                <ArrowRight size={17} aria-hidden="true" className="rtl:rotate-180" />
               </Link>
             </Section>
           ))}
@@ -374,10 +359,12 @@ export async function WorldPage({ world }: { world: World }) {
                   <article key={project.slug} className="panel">
                     <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line p-5">
                       <div className="min-w-0 flex-1 basis-72">
-                        <p className="flex items-center gap-2 text-sm text-muted">
-                          <Package size={15} aria-hidden="true" />
-                          {t(`difficulty.${project.difficulty}` as "difficulty.beginner")} ·{" "}
-                          {t("unit.min", { n: project.minutes })}
+                        <p className="flex items-center gap-x-3 text-sm text-muted">
+                          <span className="flex items-center gap-2">
+                            <Package size={15} aria-hidden="true" />
+                            {t(`difficulty.${project.difficulty}` as "difficulty.beginner")}
+                          </span>
+                          <span>{t("unit.min", { n: project.minutes })}</span>
                         </p>
                         <h3 className="mt-1 text-2xl">{project.title}</h3>
                         <p className="mt-2 text-muted">{project.brief}</p>
@@ -385,7 +372,6 @@ export async function WorldPage({ world }: { world: World }) {
                       <div className="flex flex-col items-stretch gap-2">
                         <Link href={project.href} className="btn btn-env">
                           {t("world.startProject")}
-                          <ArrowRight size={17} aria-hidden="true" className="rtl:rotate-180" />
                         </Link>
                         {project.passed && (
                           <p className="flex items-center justify-center gap-1 text-xs font-semibold text-[var(--env-text)]">
@@ -398,7 +384,7 @@ export async function WorldPage({ world }: { world: World }) {
                     <div className="grid gap-px bg-[var(--line)] md:grid-cols-2">
                       <div className="bg-card p-5">
                         <h4 className="eyebrow">{t("world.objectives")}</h4>
-                        <ul className="mt-3 space-y-2 text-[0.95rem]">
+                        <ul className="mt-3 space-y-2 text-ui">
                           {project.objectives.map((o) => (
                             <li key={o} className="flex gap-2">
                               <Star size={10} className="mt-1.5 shrink-0 text-[var(--env-accent)]" />
@@ -409,7 +395,7 @@ export async function WorldPage({ world }: { world: World }) {
                       </div>
                       <div className="bg-card p-5">
                         <h4 className="eyebrow">{t("world.materials")}</h4>
-                        <ul className="mt-3 space-y-2 text-[0.95rem]">
+                        <ul className="mt-3 space-y-2 text-ui">
                           {project.materials.map((o) => (
                             <li key={o} className="flex gap-2">
                               <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[var(--env-accent2)]" />
@@ -558,19 +544,16 @@ export async function WorldPage({ world }: { world: World }) {
                   {world.sources.map((source, i) => (
                     <li key={source.url} id={`source-${i + 1}`} className="flex gap-2 scroll-mt-24">
                       <span className="font-semibold tabular-nums">[{i + 1}]</span>
-                      <span>
-                        <a
-                          href={source.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline underline-offset-4 hover:text-[var(--env-text)]"
-                        >
-                          {source.title}
-                        </a>{" "}
-                        <span className="text-muted">
-                          · {source.publisher}
+                      <span className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+                        <a href={source.url} target="_blank" rel="noopener noreferrer" className="link link-quiet">
+                          <bdi>{source.title}</bdi>
+                          <ExternalLink size={13} aria-hidden="true" className="ms-1.5 shrink-0" />
+                          <span className="sr-only"> ({t("learn.source.newTab")})</span>
+                        </a>
+                        <bdi className="text-muted">
+                          {source.publisher}
                           {source.date ? `, ${source.date}` : ""}
-                        </span>
+                        </bdi>
                       </span>
                     </li>
                   ))}
@@ -596,12 +579,8 @@ export async function WorldPage({ world }: { world: World }) {
             {world.mentor.open && (
               <>
                 <AskSources compact craft={world.slug} placeholder={t("ask.scoped")} />
-                <Link
-                  href={`/tutor?craft=${world.slug}`}
-                  className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-[var(--env-text)] underline-offset-4 hover:underline"
-                >
+                <Link href={`/tutor?craft=${world.slug}`} className="link mt-2 text-sm text-envtext">
                   {t("world.mentorFull")}
-                  <ArrowRight size={14} aria-hidden="true" className="rtl:rotate-180" />
                 </Link>
               </>
             )}
@@ -666,10 +645,7 @@ export async function WorldPage({ world }: { world: World }) {
               </ul>
               {!world.signed_in && (
                 <p className="mt-4 text-sm">
-                  <Link
-                    href={signInHref(`/crafts/${world.slug}`)}
-                    className="font-semibold text-[var(--env-text)] underline underline-offset-4"
-                  >
+                  <Link href={signInHref(`/crafts/${world.slug}`)} className="link text-envtext">
                     {t("world.signInTrack")}
                   </Link>
                 </p>
@@ -712,7 +688,7 @@ export async function WorldPage({ world }: { world: World }) {
 
       <section className="wrap py-12">
         <div
-          className="cut cut-lg flex flex-col items-start gap-5 p-8 text-[#F5EFE4] md:flex-row md:items-center md:justify-between"
+          className="cut cut-lg flex flex-col items-start gap-5 p-8 text-ivory md:flex-row md:items-center md:justify-between"
           style={{ background: env.deep }}
         >
           <div className="max-w-xl">

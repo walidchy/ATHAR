@@ -24,7 +24,7 @@ export function PathSteps({ items, t, next }: { items: PathItem[]; t: T; next?: 
               className={cx(
                 "grid h-7 w-7 shrink-0 place-items-center text-xs font-bold",
                 item.done
-                  ? "bg-[var(--env-accent)] text-white"
+                  ? "bg-env text-ivory"
                   : item.href === next
                     ? "border-2 border-[var(--env-accent)]"
                     : "border border-line text-muted",
@@ -38,14 +38,16 @@ export function PathSteps({ items, t, next }: { items: PathItem[]; t: T; next?: 
                 <span className="block text-xs font-semibold text-[var(--env-text)]">{t("space.paths.nextStep")}</span>
               )}
             </span>
-            <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted">
-              {item.type === "lesson" ? (
-                <BookOpen size={13} aria-hidden="true" />
-              ) : (
-                <Hammer size={13} aria-hidden="true" />
-              )}
-              {item.type === "lesson" ? t("world.next.lesson") : t("world.next.challenge")} ·{" "}
-              {t("unit.min", { n: item.minutes })}
+            <span className="flex shrink-0 items-center gap-x-3 text-xs text-muted">
+              <span className="flex items-center gap-1.5">
+                {item.type === "lesson" ? (
+                  <BookOpen size={13} aria-hidden="true" />
+                ) : (
+                  <Hammer size={13} aria-hidden="true" />
+                )}
+                {item.type === "lesson" ? t("world.next.lesson") : t("world.next.challenge")}
+              </span>
+              <span>{t("unit.min", { n: item.minutes })}</span>
             </span>
           </Link>
         </li>

@@ -362,6 +362,11 @@ a.cut:focus-visible::after {
   cursor: pointer;
 }
 
+/* The same link where it only points at something related: it keeps the weight of the words around it. */
+.link-quiet {
+  font-weight: inherit;
+}
+
 /* A small label that names what follows. Set like a sentence: it is read, not decoded. */
 .eyebrow {
   font-size: var(--text-sm);
