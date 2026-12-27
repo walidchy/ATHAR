@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Offline } from "@/components/Offline";
 import { KeptPieces } from "@/components/space/KeptPieces";
 import { OwnWall, type CraftLook } from "@/components/space/OwnWall";
+import { NextStep } from "@/components/space/NextStep";
 import { Part } from "@/components/space/Part";
 import { SavedList } from "@/components/space/SavedList";
 import { StarMark } from "@/components/space/StarMark";
@@ -11,18 +12,16 @@ import { EnvScope, Meter, Notice } from "@/components/ui";
 import { Words } from "@/i18n/Words";
 import type { Key } from "@/i18n/messages";
 import { signInHref } from "@/lib/door";
-import { clock, formatDate } from "@/lib/format";
+import { apart, clock, formatDate } from "@/lib/format";
 import { loomRef, type LoomRef } from "@/lib/kept";
 import { HOUSE, originOf } from "@/lib/learn";
 import { getI18n, serverApi, serverRead } from "@/lib/server";
 import {
-  adviceKind,
   countWall,
   courseDoor,
   laidOrder,
   markHow,
   skillGroups,
-  type Advice,
   type Board,
   type KeptPiece,
   type NoteRow,
@@ -36,41 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("nav.dashboard"), robots: { index: false, follow: false } };
 }
 
-type T = (key: Key, vars?: Record<string, string | number>) => string;
-
-/** A name in another language keeps its own direction inside a sentence of the page. */
-const apart = (text: string | undefined) => `\u2068${text ?? ""}\u2069`;
 const NOTES_SHOWN = 4;
-
-const why = (t: T, advice: Advice): string => {
-  switch (adviceKind(advice.reason)) {
-    case "weak_skill":
-      return t("space.advice.weak_skill", { skill: apart(advice.skill) });
-    case "continue":
-      return t("space.advice.continue", { course: apart(advice.course) });
-    case "unfinished_challenge":
-      return t("space.advice.unfinished_challenge");
-    case "new_course":
-      return t("space.advice.new_course");
-    default:
-      return t("space.advice.other");
-  }
-};
-
-const whyBody = (t: T, advice: Advice): string | null => {
-  switch (adviceKind(advice.reason)) {
-    case "weak_skill":
-      return t("space.advice.weak_skillBody");
-    case "continue":
-      return t("space.advice.continueBody");
-    case "unfinished_challenge":
-      return t("space.advice.unfinished_challengeBody", { score: Math.round(advice.score ?? 0) });
-    case "new_course":
-      return t("space.advice.new_courseBody");
-    default:
-      return null;
-  }
-};
 
 export default async function DashboardPage() {
   const [{ t, locale }, board, atlas, kept, saved, notes, profile] = await Promise.all([
@@ -109,7 +74,6 @@ export default async function DashboardPage() {
     }),
   );
 
-  const [first, ...then] = recommendations;
   const groups = skillGroups(skills);
   const reached = achievements.filter((mark) => mark.earned_at).length;
   const lead =
@@ -153,46 +117,10 @@ export default async function DashboardPage() {
           </div>
 
           <aside aria-labelledby="next-title" className="min-w-0">
-            <h2 id="next-title" className="text-[1.5rem]">
+            <h2 id="next-title" className="text-2xl">
               {t("space.advice.title")}
             </h2>
-            {!first ? (
-              <div className="mt-4 border-t border-line pt-4">
-                <p className="font-medium">{t("space.advice.none")}</p>
-                <p className="mt-2 text-[0.95rem] text-muted">{t("space.advice.noneBody")}</p>
-                <Link href="/contribute" className="btn btn-ghost btn-sm mt-4">
-                  {t("nav.contribute")}
-                </Link>
-              </div>
-            ) : (
-              <>
-                <div className="mt-4 border-t border-line pt-4">
-                  <p className="text-sm text-muted">{why(t, first)}</p>
-                  <p className="display mt-1 text-[1.35rem] leading-snug">
-                    <bdi {...said(first.language)}>{first.title}</bdi>
-                  </p>
-                  {whyBody(t, first) && <p className="mt-2 text-[0.95rem] text-muted">{whyBody(t, first)}</p>}
-                  <Link href={first.href} className="btn btn-env mt-5">
-                    {t(`space.advice.go.${adviceKind(first.reason)}`)}
-                  </Link>
-                </div>
-                {then.length > 0 && (
-                  <div className="mt-8">
-                    <h3 className="eyebrow">{t("space.advice.then")}</h3>
-                    <ol className="mt-2 divide-y divide-line border-y border-line">
-                      {then.map((advice) => (
-                        <li key={advice.href} className="py-3">
-                          <p className="text-sm text-muted">{why(t, advice)}</p>
-                          <Link href={advice.href} className="font-medium underline-offset-4 hover:underline">
-                            <bdi {...said(advice.language)}>{advice.title}</bdi>
-                          </Link>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                )}
-              </>
-            )}
+            <NextStep advice={recommendations} crafts={byId} />
           </aside>
         </div>
 

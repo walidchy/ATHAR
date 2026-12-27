@@ -7,7 +7,7 @@ import { useToast } from "@/components/Providers";
 import { envVars } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
-import { cx, formatDate } from "@/lib/format";
+import { apart, cx, formatDate } from "@/lib/format";
 import type { Talk } from "@/lib/space";
 import type { Environment } from "@/lib/types";
 
@@ -181,7 +181,7 @@ export function MentorDesk({
                           className="mt-2.5 flex flex-wrap items-center gap-2.5"
                         >
                           <p className="w-full text-sm font-medium">
-                            {t("space.mentor.forgetAsk", { title: `\u2068${name(talk)}\u2069` })}
+                            {t("space.mentor.forgetAsk", { title: apart(name(talk)) })}
                           </p>
                           <button
                             type="button"

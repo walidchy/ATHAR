@@ -8,7 +8,7 @@ import { PieceThumb, hasThumb } from "@/components/space/PieceThumb";
 import { Notice } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
-import { formatDate } from "@/lib/format";
+import { apart, formatDate } from "@/lib/format";
 import type { LoomRef } from "@/lib/kept";
 import type { KeptPiece } from "@/lib/space";
 
@@ -142,7 +142,7 @@ export function KeptPieces({
                     className="mt-4 flex flex-wrap items-center gap-3"
                   >
                     <p className="text-sm font-medium">
-                      {t("space.kept.removeAsk", { title: `\u2068${piece.title}\u2069` })}
+                      {t("space.kept.removeAsk", { title: apart(piece.title) })}
                     </p>
                     <button
                       type="button"

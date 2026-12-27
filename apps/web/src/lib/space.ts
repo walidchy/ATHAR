@@ -3,7 +3,7 @@
  * and the small sums they make of it. Kept free of React so every rule can be tested.
  */
 import { lessonHref, resume, type CourseItem } from "@/lib/learn";
-import type { PathItem } from "@/lib/types";
+import type { PathItem, WorkshopCard } from "@/lib/types";
 
 // ----------------------------------------------------------------------- wall
 
@@ -85,6 +85,11 @@ export interface Advice {
   course?: string;
   score?: number;
   language?: string;
+  craft_id?: string;
+  /** what its drawing is made from: the figure of a lesson, or the kind of bench of an exercise */
+  figure?: string | null;
+  has_video?: boolean;
+  kind?: WorkshopCard["kind"];
 }
 
 export const ADVICE = ["weak_skill", "continue", "unfinished_challenge", "new_course"] as const;

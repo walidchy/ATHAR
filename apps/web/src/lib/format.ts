@@ -82,6 +82,9 @@ export function dollars(value: number, locale: Locale): string {
  */
 export const ltr = (text: string | number): string => `\u2066${text}\u2069`;
 
+/** A name put inside a sentence keeps its own direction, whatever language either is in. */
+export const apart = (text: string | undefined): string => `\u2068${text ?? ""}\u2069`;
+
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
 /** Letters only: no case, no accents, no Arabic vowel marks or hamzas, so a search finds what was meant. */
