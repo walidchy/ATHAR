@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { I18nProvider } from "@/i18n/client";
 import type { Locale } from "@/i18n";
+import { keepAnchors } from "@/lib/address";
 import { AuthProvider } from "@/lib/auth";
 import type { User } from "@/lib/types";
 
@@ -81,6 +82,8 @@ export function Providers({
       navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
   }, []);
+
+  useEffect(keepAnchors, []);
 
   const [missing, setMissing] = useState(false);
   const missingValue = useMemo(() => ({ missing, setMissing }), [missing]);
