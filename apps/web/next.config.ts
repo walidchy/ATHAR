@@ -5,11 +5,12 @@ const dev = process.env.NODE_ENV !== "production";
 
 // The browser only ever talks to this origin. Requests to /api/v1 are passed to the API,
 // so the session cookie is first-party and no cross-origin access has to be opened.
+// The one exception is YouTube's player, in its own frame, once somebody has pressed play.
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://i.ytimg.com",
+  "img-src 'self' data: blob:",
   "media-src 'self' blob:",
   "font-src 'self'",
   "connect-src 'self'",
