@@ -22,12 +22,19 @@ export function NominateForm() {
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
   const [received, setReceived] = useState<string | null>(null);
+  /** an address the server would not take: only it can tell a public page from a private one */
+  const [refused, setRefused] = useState<string | null>(null);
   const done = useRef<HTMLDivElement>(null);
   const set = <K extends keyof NominationDraft>(key: K, value: NominationDraft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
 
+  // what the last try to send found, less what has been put right since: a sentence leaves with its cause
+  const open = checkNomination(draft);
   const said = (problem: NominationProblem) =>
-    problems.includes(problem) ? t(`record.name.error.${problem}`, { n: NOMINATION.description }) : undefined;
+    (problems.includes(problem) && open.includes(problem)) ||
+    (problem === "evidence_url" && refused !== null && refused === draft.evidence_url.trim())
+      ? t(`record.name.error.${problem}`, { n: NOMINATION.description })
+      : undefined;
 
   const send = async (event: FormEvent) => {
     event.preventDefault();
@@ -54,9 +61,8 @@ export function NominateForm() {
       // the form is gone: the answer takes the focus, so it is read out and the keyboard stays where the eye is
       requestAnimationFrame(() => done.current?.focus());
     } catch (error) {
-      // the one thing the server checks that this form cannot: whether the address is a public one
       if (error instanceof ApiError && error.status === 422 && typeof error.detail === "string" && draft.evidence_url) {
-        setProblems(["evidence_url"]);
+        setRefused(draft.evidence_url.trim());
         document.getElementById(FIELD.evidence_url)?.focus();
       } else setFailure(trouble(error, { 422: t("record.name.error.refused") }));
     } finally {
