@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { PlayStar } from "@/components/film/PlayStar";
 import { YouTubeFrame, YouTubeLink } from "@/components/film/YouTube";
@@ -153,6 +154,9 @@ export function FilmScreen({
       <FilmCredits film={film} className="mt-3 text-sm" />
       <p className="mt-2 flex flex-wrap items-center gap-x-4 text-xs text-current/80">
         {t("films.note")}
+        <Link href="/privacy#films" className="link link-quiet">
+          {t("films.privacy")}
+        </Link>
         {playing && (
           <button type="button" className="link link-quiet" onClick={onStop}>
             {t("films.stop")}

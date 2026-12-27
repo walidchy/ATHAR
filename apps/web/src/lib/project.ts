@@ -9,6 +9,12 @@ export const PROJECT = {
   license: "MIT",
 } as const;
 
+/** What binds whoever plays a film here: YouTube asks every site that shows its player to lead to both. */
+export const YOUTUBE_RULES = {
+  terms: "https://www.youtube.com/t/terms",
+  privacy: "https://www.google.com/policies/privacy",
+} as const;
+
 /** The pages that explain the project and its rules: listed in the footer, and beside each other. */
 export const DOC_PAGES = {
   project: [

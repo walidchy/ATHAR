@@ -28,6 +28,7 @@ export default async function ContentPolicyPage() {
         <li>{t("pages.content.kinds.atlas")}</li>
         <li>{t("pages.content.kinds.editorial")}</li>
         <li>{t("pages.content.kinds.recordings")}</li>
+        <li>{t("pages.content.kinds.films")}</li>
       </ul>
 
       <h2>{t("pages.content.statement.title")}</h2>
@@ -57,7 +58,9 @@ export default async function ContentPolicyPage() {
       </ul>
 
       <h2>{t("pages.content.withdraw.title")}</h2>
-      <p>{t("pages.content.withdraw.body")}</p>
+      <p>{t("pages.content.withdraw.recording")}</p>
+      <p>{t("pages.content.withdraw.film")}</p>
+      <p>{t("pages.content.withdraw.report")}</p>
       <p>
         <Link href="/contact">{t("footer.contact")}</Link>
       </p>

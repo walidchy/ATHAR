@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { DocPage } from "@/components/DocPage";
-import { PROJECT } from "@/lib/project";
+import { PROJECT, YOUTUBE_RULES } from "@/lib/project";
 import { getI18n } from "@/lib/server";
 
-const PARTS = ["use", "safety", "account", "yours", "conduct", "code"] as const;
+const PARTS = ["use", "safety", "films", "account", "yours", "conduct", "code"] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -17,6 +17,14 @@ export default async function TermsPage() {
       {PARTS.flatMap((part) => [
         <h2 key={`${part}-title`}>{t(`pages.terms.${part}.title`)}</h2>,
         <p key={part}>{t(`pages.terms.${part}.body`, { license: PROJECT.license })}</p>,
+        part === "films" && (
+          <p key="youtube">
+            <a href={YOUTUBE_RULES.terms} target="_blank" rel="noopener noreferrer">
+              {t("pages.terms.films.youtube")}
+              <span className="sr-only"> ({t("state.newTab")})</span>
+            </a>
+          </p>
+        ),
       ])}
     </DocPage>
   );

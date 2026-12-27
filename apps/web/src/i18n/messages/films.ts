@@ -21,6 +21,7 @@ export const films = {
     "ATHAR n'en garde aucune copie. La lecture charge le lecteur de YouTube.",
     "لا يحتفظ أثر بأي نسخة. التشغيل يحمّل مشغّل يوتيوب.",
   ),
+  privacy: m("What YouTube then receives", "Ce que YouTube reçoit alors", "ما يتلقّاه يوتيوب حينها"),
   none: m(
     "We know of no film of this craft.",
     "Nous ne connaissons aucun film de ce métier.",

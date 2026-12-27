@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPage } from "@/components/DocPage";
 import type { DoorOptions } from "@/lib/door";
-import { PROJECT } from "@/lib/project";
+import { PROJECT, YOUTUBE_RULES } from "@/lib/project";
 import { getI18n, serverApi } from "@/lib/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,6 +27,16 @@ export default async function PrivacyPage() {
 
       <h2>{t("pages.privacy.not.title")}</h2>
       <p>{t("pages.privacy.not.body")}</p>
+
+      <h2 id="films">{t("pages.privacy.films.title")}</h2>
+      <p>{t("pages.privacy.films.service")}</p>
+      <p>{t("pages.privacy.films.play")}</p>
+      <p>
+        <a href={YOUTUBE_RULES.privacy} target="_blank" rel="noopener noreferrer">
+          {t("pages.privacy.films.google")}
+          <span className="sr-only"> ({t("state.newTab")})</span>
+        </a>
+      </p>
 
       <h2>{t("pages.privacy.cookies.title")}</h2>
       <p>{t("pages.privacy.cookies.body")}</p>

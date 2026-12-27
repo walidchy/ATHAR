@@ -388,10 +388,24 @@ export const pages = {
     not: {
       title: m("What is not done", "Ce qui n'est pas fait", "ما لا يُفعل"),
       body: m(
-        "No advertising, no audience measurement, no tracker from another company. Nothing about you is sold or handed to anyone. A lesson that shows a video from YouTube loads it from the address YouTube provides for use without cookies, and only on that lesson.",
-        "Ni publicité, ni mesure d'audience, ni traceur d'une autre société. Rien sur vous n'est vendu ni remis à quiconque. Une leçon qui montre une vidéo de YouTube la charge depuis l'adresse que YouTube prévoit pour un usage sans cookies, et seulement sur cette leçon.",
-        "لا إعلانات ولا قياس للجمهور ولا متتبّع من شركة أخرى. لا يُباع شيء عنك ولا يُسلَّم لأحد. الدرس الذي يعرض فيديو من يوتيوب يحمّله من العنوان الذي يخصّصه يوتيوب للاستعمال دون ملفات تعريف، وفي ذلك الدرس فقط.",
+        "ATHAR carries no advertising, no audience measurement and no tracker from another company. Nothing about you is sold or handed to anyone.",
+        "ATHAR ne porte ni publicité, ni mesure d'audience, ni traceur d'une autre société. Rien sur vous n'est vendu ni remis à quiconque.",
+        "ليس في أثر إعلانات ولا قياس للجمهور ولا متتبّع من شركة أخرى. لا يُباع شيء عنك ولا يُسلَّم لأحد.",
       ),
+    },
+    films: {
+      title: m("Films from YouTube", "Les films de YouTube", "أفلام يوتيوب"),
+      service: m(
+        "ATHAR uses YouTube API Services to know the title and the length of the films beside its crafts, and shows them in YouTube's own player. Opening a page asks YouTube for nothing: the pictures come from this server. ATHAR never asks for your YouTube account, and learns nothing about you from YouTube.",
+        "ATHAR utilise les services API de YouTube (YouTube API Services) pour connaître le titre et la durée des films placés près de ses métiers, et les montre dans le lecteur de YouTube. Ouvrir une page ne demande rien à YouTube : les images viennent de ce serveur. ATHAR ne demande jamais votre compte YouTube et n'apprend rien sur vous par YouTube.",
+        "يستعمل أثر خدمات واجهة يوتيوب البرمجية (YouTube API Services) لمعرفة عناوين الأفلام الموضوعة بجانب حرفه ومدتها، ويعرضها بمشغّل يوتيوب نفسه. فتح الصفحة لا يطلب من يوتيوب شيئاً: الصور تأتي من هذا الخادم. لا يطلب أثر حسابك على يوتيوب أبداً، ولا يعرف عنك شيئاً من يوتيوب.",
+      ),
+      play: m(
+        "When you press play, YouTube's player opens in what YouTube calls its privacy-enhanced mode. From then on Google receives what any site you visit receives, your network address among it, and may keep cookies in your browser. Its own policy says what it does with them.",
+        "Quand vous lancez la lecture, le lecteur de YouTube s'ouvre dans ce que YouTube appelle son mode de confidentialité avancé. À partir de là, Google reçoit ce que reçoit tout site que vous visitez, dont votre adresse réseau, et peut garder des cookies dans votre navigateur. Ses propres règles disent ce qu'il en fait.",
+        "حين تضغط زر التشغيل يُفتح مشغّل يوتيوب في ما يسمّيه يوتيوب وضع الخصوصية المحسَّن. منذ ذلك الحين تتلقّى غوغل ما يتلقّاه أي موقع تزوره، ومنه عنوان شبكتك، وقد تحتفظ بملفات تعريف في متصفحك. وسياستها تبيّن ما تفعله بذلك.",
+      ),
+      google: m("Google's privacy policy", "Les règles de confidentialité de Google", "سياسة خصوصية غوغل"),
     },
     cookies: {
       title: m("Cookies", "Cookies", "ملفات تعريف الارتباط"),
@@ -404,9 +418,9 @@ export const pages = {
     models: {
       title: m("The mentor and language models", "Le mentor et les modèles de langue", "المرشد والنماذج اللغوية"),
       off: m(
-        "No language model is connected to this installation. The mentor quotes the lessons word for word, and nothing you type leaves this server.",
-        "Aucun modèle de langue n'est relié à cette installation. Le mentor cite les leçons mot pour mot, et rien de ce que vous tapez ne quitte ce serveur.",
-        "لا نموذج لغوي مرتبط بهذه النسخة. المرشد يقتبس الدروس حرفياً، ولا يغادر هذا الخادم شيء ممّا تكتبه.",
+        "No language model is connected to this installation. The mentor quotes the lessons word for word, and nothing you ask it leaves this server.",
+        "Aucun modèle de langue n'est relié à cette installation. Le mentor cite les leçons mot pour mot, et rien de ce que vous lui demandez ne quitte ce serveur.",
+        "لا نموذج لغوي مرتبط بهذه النسخة. المرشد يقتبس الدروس حرفياً، ولا يغادر هذا الخادم شيء ممّا تسأله عنه.",
       ),
       on: m(
         "A language model is connected to this installation. Your question and the passages found for it are sent to it to word the answer, and only while you allow it in your profile. Turn it off there and the mentor quotes the passages instead.",
@@ -466,6 +480,15 @@ export const pages = {
         "الورشات تعلّم الهندسة والترتيب والقياس. لا تدرّب اليد، ولا تجعل أحداً آمناً أمام منشار أو إزميل أو فرن أو حوض صباغة. إتمام تمرين أو درس أو مسار هنا ليس مؤهّلاً مهنياً ولا يثبت أي مهارة بالأدوات الحقيقية. تعلّمها عند معلّم، مع الوقاية التي يتطلّبها العمل.",
       ),
     },
+    films: {
+      title: m("The films", "Les films", "الأفلام"),
+      body: m(
+        "The films beside the crafts belong to those who published them on YouTube, and play in YouTube's own player. By playing one here you also agree to YouTube's Terms of Service.",
+        "Les films placés près des métiers appartiennent à ceux qui les ont publiés sur YouTube, et se lisent dans le lecteur de YouTube. En lançant un film ici, vous acceptez aussi les conditions d'utilisation de YouTube.",
+        "الأفلام الموضوعة بجانب الحرف ملك لمن نشروها على يوتيوب، وتُعرض بمشغّل يوتيوب نفسه. بتشغيل فيلم هنا فإنك تقبل أيضاً شروط خدمة يوتيوب.",
+      ),
+      youtube: m("YouTube's Terms of Service", "Les conditions d'utilisation de YouTube", "شروط خدمة يوتيوب"),
+    },
     account: {
       title: m("Your account", "Votre compte", "حسابك"),
       body: m(
@@ -508,7 +531,7 @@ export const pages = {
       "من أين تأتي المعرفة في أثر، وما الذي يجب أن يصحّ قبل أن تظهر.",
     ),
     kinds: {
-      title: m("Three kinds of content", "Trois sortes de contenus", "ثلاثة أنواع من المحتوى"),
+      title: m("Four kinds of content", "Quatre sortes de contenus", "أربعة أنواع من المحتوى"),
       atlas: m(
         "Facts in the atlas, each with the public document it comes from.",
         "Les faits de l'atlas, chacun avec le document public d'où il vient.",
@@ -523,6 +546,11 @@ export const pages = {
         "Recordings of practitioners, and the lessons built from them.",
         "Des enregistrements de praticiens, et les leçons construites à partir d'eux.",
         "تسجيلات لحِرفيين، والدروس المبنية منها.",
+      ),
+      films: m(
+        "Films that others published on YouTube, chosen by a person and shown in YouTube's own player with the name of who published them.",
+        "Des films que d'autres ont publiés sur YouTube, choisis par une personne et montrés dans le lecteur de YouTube avec le nom de qui les a publiés.",
+        "أفلام نشرها آخرون على يوتيوب، اختارها شخص وتُعرض بمشغّل يوتيوب نفسه مع اسم من نشرها.",
       ),
     },
     statement: {
@@ -624,11 +652,21 @@ export const pages = {
       ),
     },
     withdraw: {
-      title: m("Taking a recording back", "Reprendre un enregistrement", "استرداد تسجيل"),
-      body: m(
-        "The person who sent a recording can withdraw it from “My recordings”. Its lesson and its bench leave the site, the mentor stops quoting it, and its files, its transcript and its steps are erased. Deleting it afterwards removes the record itself. To report content that should not be here, write to the address on the contact page.",
-        "La personne qui a envoyé un enregistrement peut le retirer depuis « Mes enregistrements ». Sa leçon et son établi quittent le site, le mentor cesse de le citer, et ses fichiers, sa transcription et ses étapes sont effacés. Le supprimer ensuite retire la fiche elle-même. Pour signaler un contenu qui ne devrait pas être ici, écrivez à l'adresse de la page de contact.",
-        "من أرسل تسجيلاً يستطيع سحبه من «تسجيلاتي». يغادر درسه وطاولته الموقع، ويكفّ المرشد عن الاقتباس منه، وتُمحى ملفاته ونصّه وخطواته. وحذفه بعد ذلك يزيل السجلّ نفسه. للإبلاغ عن محتوى لا ينبغي أن يكون هنا، اكتب إلى العنوان الوارد في صفحة الاتصال.",
+      title: m("Taking it back", "Le reprendre", "استرداده"),
+      recording: m(
+        "The person who sent a recording can withdraw it from “My recordings”. Its lesson and its bench leave the site, the mentor stops quoting it, and its files, its transcript and its steps are erased. Deleting it afterwards removes the record itself.",
+        "La personne qui a envoyé un enregistrement peut le retirer depuis « Mes enregistrements ». Sa leçon et son établi quittent le site, le mentor cesse de le citer, et ses fichiers, sa transcription et ses étapes sont effacés. Le supprimer ensuite retire la fiche elle-même.",
+        "من أرسل تسجيلاً يستطيع سحبه من «تسجيلاتي». يغادر درسه وطاولته الموقع، ويكفّ المرشد عن الاقتباس منه، وتُمحى ملفاته ونصّه وخطواته. وحذفه بعد ذلك يزيل السجلّ نفسه.",
+      ),
+      film: m(
+        "A film that its author takes off YouTube, or closes to other sites, no longer plays here, and leaves its craft's page the next time ATHAR asks YouTube about it. If a film is yours and you do not want it here, write to us.",
+        "Un film que son auteur retire de YouTube, ou ferme aux autres sites, ne se lit plus ici, et quitte la page de son métier la prochaine fois qu'ATHAR interroge YouTube à son sujet. Si un film est à vous et que vous ne le voulez pas ici, écrivez-nous.",
+        "الفيلم الذي يحذفه صاحبه من يوتيوب أو يمنع عرضه في مواقع أخرى لا يعود قابلاً للتشغيل هنا، ويغادر صفحة حرفته في المرة التالية التي يسأل فيها أثر يوتيوب عنه. إن كان الفيلم لك ولا تريده هنا فاكتب إلينا.",
+      ),
+      report: m(
+        "To report content that should not be here, write to the address on the contact page.",
+        "Pour signaler un contenu qui ne devrait pas être ici, écrivez à l'adresse de la page de contact.",
+        "للإبلاغ عن محتوى لا ينبغي أن يكون هنا، اكتب إلى العنوان الوارد في صفحة الاتصال.",
       ),
     },
   },
