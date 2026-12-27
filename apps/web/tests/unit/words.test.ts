@@ -1,8 +1,8 @@
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { bound, measured } from "@/i18n";
-import { MESSAGES } from "@/i18n/messages";
+import { BASE, MESSAGES } from "@/i18n/messages";
 
 type Node = readonly string[] | { readonly [key: string]: Node };
 
@@ -75,5 +75,53 @@ describe("the dictionary", () => {
     // A sentence made only of blanks ("{n}. {title}") is the same in every language.
     const same = all.filter(([, [en, , ar]]) => en === ar && /[a-z]{4,}/i.test(en.replace(/\{\w+\}/g, "")));
     expect(same.map(([key]) => key)).toEqual([]);
+  });
+});
+
+/** The files a file brings with it. What it only names as a type is not there when the page runs. */
+function parts(file: string): string[] {
+  const text = readFileSync(file, "utf8");
+  const names = [
+    ...text.matchAll(/^(?:import|export)\s+(type\s)?[^;]*?from\s+"([^"]+)"/gm),
+    ...text.matchAll(/import\(()"([^"]+)"\)/g),
+  ]
+    .filter(([, type]) => !type)
+    .map(([, , name]) => name);
+  return names
+    .filter((name) => /^(@\/|\.)/.test(name))
+    .map((name) => (name.startsWith("@/") ? join(SRC, name.slice(2)) : join(dirname(file), name)))
+    .flatMap((path) =>
+      [`${path}.tsx`, `${path}.ts`, join(path, "index.tsx"), join(path, "index.ts")].filter(existsSync).slice(0, 1),
+    );
+}
+
+function reached(file: string, seen = new Set<string>()): Set<string> {
+  if (!seen.has(file)) {
+    seen.add(file);
+    parts(file).forEach((part) => reached(part, seen));
+  }
+  return seen;
+}
+
+describe("the words a page sends to the browser", () => {
+  const pages = readdirSync(join(SRC, "app"), { recursive: true, encoding: "utf8" })
+    .filter((file) => /(^|[\\/])page\.tsx$/.test(file))
+    .map((file) => join(SRC, "app", file));
+
+  it("are all those its parts say there", () => {
+    const silent = pages.flatMap((page) => {
+      const sent = new Set<string>(BASE);
+      for (const [, names] of readFileSync(page, "utf8").matchAll(/<Words of=\{\[([^\]]*)\]\}/g))
+        for (const [, name] of names.matchAll(/"(\w+)"/g)) sent.add(name);
+      return [...reached(page)].flatMap((file) => {
+        const text = readFileSync(file, "utf8");
+        if (!/\buseT\(\)/.test(text)) return [];
+        const said = [...text.matchAll(/["'`]([a-z]\w*)\.[\w.]+(?=["'`]|\$\{)/gi)].map(([, name]) => name);
+        return [...new Set(said)]
+          .filter((name) => name in MESSAGES && !sent.has(name))
+          .map((name) => `${page.slice(SRC.length + 5)} lacks "${name}" for ${file.slice(SRC.length + 1)}`);
+      });
+    });
+    expect(silent).toEqual([]);
   });
 });
