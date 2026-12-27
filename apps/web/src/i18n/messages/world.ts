@@ -40,11 +40,7 @@ export const world = {
       "one:حقيقة واحدة|two:حقيقتان|few:{n} حقائق|many:{n} حقيقة|other:{n} حقيقة",
     ),
     lessons: common.unit.lessons,
-    films: m(
-      "one:{n} film|other:{n} films",
-      "one:{n} film|other:{n} films",
-      "one:فيلم واحد|two:فيلمان|few:{n} أفلام|many:{n} فيلماً|other:{n} فيلم",
-    ),
+    films: common.unit.films,
     figures: m(
       "one:{n} figure|other:{n} figures",
       "one:{n} figure|other:{n} figures",

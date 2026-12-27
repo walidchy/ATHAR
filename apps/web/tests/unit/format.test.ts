@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dollars, formatDate, formatMonth, listOf, ltr, share } from "@/lib/format";
+import { dollars, fold, formatDate, formatMonth, listOf, ltr, share } from "@/lib/format";
 
 describe("a day", () => {
   it("is written with its month in words, in the reader's language", () => {
@@ -66,6 +66,14 @@ describe("a share", () => {
     expect(share(1, "en")).toBe("100%");
     expect(share(0.0606, "fr").replace(/\s/g, " ")).toBe("6,1 %");
     expect(share(0, "ar")).toMatch(/^0/);
+  });
+});
+
+describe("the letters a search compares", () => {
+  it("have no case, no accents, no vowel marks and no hamzas", () => {
+    expect(fold("Émail ÇA")).toBe("email ca");
+    expect(fold("يُقطَع")).toBe("يقطع");
+    expect(fold("الأطلس")).toBe(fold("الاطلس"));
   });
 });
 

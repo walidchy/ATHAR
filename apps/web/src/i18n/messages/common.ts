@@ -230,6 +230,11 @@ export const common = {
       "one:{n} leçon|other:{n} leçons",
       "one:درس واحد|two:درسان|few:{n} دروس|many:{n} درساً|other:{n} درس",
     ),
+    films: m(
+      "one:{n} film|other:{n} films",
+      "one:{n} film|other:{n} films",
+      "one:فيلم واحد|two:فيلمان|few:{n} أفلام|many:{n} فيلماً|other:{n} فيلم",
+    ),
     figures: m(
       "one:{n} figure to move|other:{n} figures to move",
       "one:{n} figure à manipuler|other:{n} figures à manipuler",

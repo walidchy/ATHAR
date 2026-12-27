@@ -3,7 +3,6 @@ import {
   blank,
   cited,
   exchanges,
-  fold,
   found,
   lessonHref,
   moved,
@@ -228,7 +227,6 @@ describe("the words of a recording", () => {
   it("finds nothing for an empty search or a word nobody said", () => {
     expect(found(TALK, "  ")).toEqual([]);
     expect(found(TALK, "cedar")).toEqual([]);
-    expect(fold("Émail ÇA")).toBe("email ca");
   });
 
   it("reads the second to start from out of an address", () => {

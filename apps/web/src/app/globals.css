@@ -200,7 +200,7 @@ p {
 
 ::selection {
   background: var(--env-accent);
-  color: #fff;
+  color: var(--color-ivory);
 }
 
 :focus-visible {
@@ -211,6 +211,22 @@ p {
 label:has(> input.sr-only:focus-visible) {
   outline: 3px solid var(--env-accent2);
   outline-offset: 2px;
+}
+/* a row that is opened by the link on its name: the link covers it, and the ring goes round it whole */
+.opened {
+  position: relative;
+}
+.opens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.opens:focus-visible {
+  outline: none;
+}
+.opened:has(.opens:focus-visible) {
+  outline: 3px solid var(--env-accent2);
+  outline-offset: 3px;
 }
 /* where the skip link lands: a ring round the whole page would say nothing */
 main:focus-visible {

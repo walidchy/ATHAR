@@ -1,7 +1,6 @@
 import { m } from "@/i18n";
 
 export const atlas = {
-  eyebrow: m("Atlas", "Atlas", "الأطلس"),
   title: m(
     "Every craft we know of, and how much of it is safe",
     "Tous les métiers que nous connaissons, et ce qui en est sauvé",
@@ -27,12 +26,12 @@ export const atlas = {
     "ساحل المغرب، وكل حرفة حيث تضعها المصادر العلنية",
   ),
   mapHint: m("Choose a place to see its crafts.", "Choisissez un lieu pour voir ses métiers.", "اختر مكاناً لترى حرفه."),
-  unplaced: m("No place recorded yet", "Pas encore de lieu connu", "لا مكان مسجَّل بعد"),
-  unplacedBody: m(
-    "one:{n} craft is listed without a place. Tell us where it is practised.|other:{n} crafts are listed without a place. Tell us where they are practised.",
-    "one:{n} métier figure sans lieu. Dites-nous où il se pratique.|other:{n} métiers figurent sans lieu. Dites-nous où ils se pratiquent.",
-    "one:حرفة واحدة مدرجة بلا مكان. أخبرنا أين تُمارَس.|two:حرفتان مدرجتان بلا مكان. أخبرنا أين تُمارَسان.|few:{n} حرف مدرجة بلا مكان. أخبرنا أين تُمارَس.|many:{n} حرفة مدرجة بلا مكان. أخبرنا أين تُمارَس.|other:{n} حرفة مدرجة بلا مكان. أخبرنا أين تُمارَس.",
+  unplaced: m(
+    "one:{n} craft is listed without a place.|other:{n} crafts are listed without a place.",
+    "one:{n} métier figure sans lieu.|other:{n} métiers figurent sans lieu.",
+    "one:حرفة واحدة مدرجة بلا مكان.|two:حرفتان مدرجتان بلا مكان.|few:{n} حرف مدرجة بلا مكان.|many:{n} حرفة مدرجة بلا مكان.|other:{n} حرفة مدرجة بلا مكان.",
   ),
+  onFilm: m("Only crafts on film ({n})", "Seulement les métiers filmés ({n})", "الحرف المصوَّرة فقط ({n})"),
   coast: m(
     "Coastline: Natural Earth, public domain. No border is drawn.",
     "Trait de côte : Natural Earth, domaine public. Aucune frontière n'est tracée.",
@@ -46,7 +45,6 @@ export const atlas = {
     "سمِّها في دقيقتين. ستأخذ مكانها على الجدار طيناً خاماً.",
   ),
   name: m("Name a craft", "Nommer un métier", "سمِّ حرفة"),
-  open: m("Open the world of {name}", "Ouvrir le monde de {name}", "افتح عالم {name}"),
   nCrafts: m(
     "one:{n} craft here|other:{n} crafts here",
     "one:{n} métier ici|other:{n} métiers ici",

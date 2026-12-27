@@ -3,6 +3,7 @@
  * where a learner picks a course up again, when an answer may be sent, which words of a
  * recording are being spoken. Kept free of React so every rule can be tested.
  */
+import { fold } from "@/lib/format";
 import type { Citation, Environment, SourceCard } from "@/lib/types";
 
 // -------------------------------------------------------------------- courses
@@ -344,13 +345,6 @@ export function segmentAt(segments: readonly Segment[], time: number): number {
   }
   return -1;
 }
-
-/** Letters only: no case, no accents, no Arabic vowel marks, so a search finds what was meant. */
-export const fold = (text: string): string =>
-  text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f\u064b-\u0652\u0670\u0640]/g, "")
-    .toLowerCase();
 
 /** The sentences of a recording that contain every word of the search. */
 export function found(segments: readonly Segment[], query: string): number[] {

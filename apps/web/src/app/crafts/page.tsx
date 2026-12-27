@@ -4,11 +4,11 @@ import { Offline } from "@/components/Offline";
 import { Words } from "@/i18n/Words";
 import { oneOf } from "@/lib/address";
 import { getI18n, serverApi } from "@/lib/server";
-import type { Atlas, Level } from "@/lib/types";
+import type { Atlas, Level, OpenWorkshop } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
-  return { title: t("atlas.eyebrow"), description: t("atlas.body") };
+  return { title: t("nav.atlas"), description: t("atlas.body") };
 }
 
 export default async function CraftsPage({
@@ -16,7 +16,11 @@ export default async function CraftsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [atlas, params] = await Promise.all([serverApi<Atlas>("/atlas"), searchParams]);
+  const [atlas, shops, params] = await Promise.all([
+    serverApi<Atlas>("/atlas"),
+    serverApi<OpenWorkshop[]>("/workshops"),
+    searchParams,
+  ]);
   if (!atlas) return <Offline />;
   const level = oneOf(params.level);
   const initial: AtlasFilters = {
@@ -24,10 +28,13 @@ export default async function CraftsPage({
     level: level in atlas.counts.by_level ? (level as Level) : "",
     family: oneOf(params.family) in atlas.counts.by_family ? oneOf(params.family) : "",
     risk: oneOf(params.risk) in atlas.counts.by_risk ? oneOf(params.risk) : "",
+    film: oneOf(params.film) === "1",
   };
+  // the first bench of a craft is its own; one cut from a recording comes after it
+  const benches = Object.fromEntries([...(shops ?? [])].reverse().map((shop) => [shop.craft_id, shop.kind]));
   return (
     <Words of={["atlas"]}>
-      <AtlasView atlas={atlas} initial={initial} />
+      <AtlasView atlas={atlas} benches={benches} initial={initial} />
     </Words>
   );
 }

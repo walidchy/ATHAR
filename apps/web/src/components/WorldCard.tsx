@@ -19,7 +19,7 @@ export function WorldCard({
 }) {
   const env = craft.environment;
   return (
-    <Link href={`/crafts/${craft.slug}`} className="group cut cut-lg block h-full">
+    <Link href={`/crafts/${craft.slug}`} className="group cut cut-lg @container block h-full">
       <EnvPanel
         env={env}
         className={cx("flex h-full flex-col", compact ? "min-h-56 p-6" : "min-h-72 p-7")}
@@ -27,14 +27,17 @@ export function WorldCard({
       >
         <WorldLabels craft={craft} level={level} />
         <div
-          className={cx("mt-auto pt-6", bench && "grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,46%)] sm:items-end")}
+          className={cx(
+            "mt-auto pt-6",
+            bench && "grid gap-6 @lg:grid-cols-[minmax(0,1fr)_minmax(0,46%)] @lg:items-end",
+          )}
         >
           <div>
             <WorldName craft={craft} className={compact ? "text-2xl" : "text-3xl"} />
             <p className="mt-3 text-ui text-ivory/85">{craft.summary}</p>
           </div>
           {bench && (
-            <BenchDrawing kind={bench} env={env} className="-order-1 h-52 w-full sm:order-none sm:h-60 sm:w-auto" />
+            <BenchDrawing kind={bench} env={env} className="-order-1 h-52 w-full @lg:order-none @lg:h-60 @lg:w-auto" />
           )}
         </div>
       </EnvPanel>
