@@ -3,6 +3,7 @@ import { FilmStage } from "@/components/film/FilmStage";
 import { Crumbs, EnvCard, EnvPanel, LevelMark, LevelStar } from "@/components/ui";
 import { signInHref } from "@/lib/door";
 import { cx } from "@/lib/format";
+import { contactHref } from "@/lib/letter";
 import { getI18n } from "@/lib/server";
 import type { World } from "@/lib/types";
 
@@ -56,11 +57,11 @@ async function NextStep({ world }: { world: World }) {
         </>
       )}
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <Link href={question ? `/contact?about=${world.slug}` : `/contribute?craft=${world.slug}`} className="btn btn-env">
+        <Link href={question ? contactHref(world.slug) : `/contribute?craft=${world.slug}`} className="btn btn-env">
           {question ? t("world.answer") : t("world.closed.record")}
         </Link>
         <Link
-          href={question ? `/contribute?craft=${world.slug}` : `/contact?about=${world.slug}`}
+          href={question ? `/contribute?craft=${world.slug}` : contactHref(world.slug, "fact")}
           className="link link-quiet text-sm"
         >
           {question ? t("world.closed.record") : t("world.closed.correct")}
@@ -79,7 +80,7 @@ async function NoFilm({ world }: { world: World }) {
         <LevelStar level="named" size={56} onDark />
         <p className="display mt-4 text-2xl">{t("films.none")}</p>
         <p className="mt-2 text-ivory/80">{t("films.noneBody")}</p>
-        <Link href={`/contact?about=${world.slug}`} className="btn btn-ghost mt-5">
+        <Link href={contactHref(world.slug, "film")} className="btn btn-ghost mt-5">
           {t("films.noneAction")}
         </Link>
       </div>

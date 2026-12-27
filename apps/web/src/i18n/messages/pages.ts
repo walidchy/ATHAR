@@ -257,12 +257,50 @@ export const pages = {
       "Une seule personne maintient ATHAR. Écrivez pour un métier à ajouter, un fait à corriger, un enregistrement à proposer, ou un problème sur le site.",
       "شخص واحد يشرف على أثر. اكتب لإضافة حرفة أو تصحيح معلومة أو اقتراح تسجيل أو للإبلاغ عن مشكلة في الموقع.",
     ),
-    about: m("About: {craft}", "Au sujet de : {craft}", "بخصوص: {craft}"),
-    aboutBody: m(
-      "Say what should change and where you know it from. A fact is added to the atlas with its public source.",
-      "Dites ce qui doit changer et d'où vous le savez. Un fait entre dans l'atlas avec sa source publique.",
-      "اذكر ما ينبغي تغييره ومن أين تعرفه. تُضاف المعلومة إلى الأطلس مع مصدرها العلني.",
-    ),
+    matter: {
+      answerBody: m(
+        "Say what you know and how you know it: your own work, your family, a book. A person reads it, and a fact enters the atlas with its source.",
+        "Dites ce que vous savez et d'où vous le savez : votre travail, votre famille, un livre. Une personne le lit, et un fait entre dans l'atlas avec sa source.",
+        "قل ما تعرفه ومن أين تعرفه: عملك أو عائلتك أو كتاب. يقرؤه شخص، وتدخل المعلومة الأطلس مع مصدرها.",
+      ),
+      fact: m("Something to correct?", "Quelque chose à corriger ?", "هل من شيء يُصحَّح؟"),
+      factBody: m(
+        "Say what should change and where you know it from. A fact is added to the atlas with its public source.",
+        "Dites ce qui doit changer et d'où vous le savez. Un fait entre dans l'atlas avec sa source publique.",
+        "اذكر ما ينبغي تغييره ومن أين تعرفه. تُضاف المعلومة إلى الأطلس مع مصدرها العلني.",
+      ),
+      film: m("Do you know a film?", "Connaissez-vous un film ?", "هل تعرف فيلماً؟"),
+      filmBody: m(
+        "A film is shown here from where its author published it. Send its address, and say what is seen in it.",
+        "Un film se lit ici depuis l'endroit où son auteur l'a publié. Envoyez son adresse, et dites ce qu'on y voit.",
+        "يُعرض الفيلم هنا من حيث نشره صاحبه. أرسل عنوانه وقل ما يُرى فيه.",
+      ),
+      answer: m("Answer by e-mail", "Répondre par e-mail", "أجب بالبريد الإلكتروني"),
+      write: m("Write by e-mail", "Écrire par e-mail", "اكتب بالبريد الإلكتروني"),
+      copy: m("Copy the message", "Copier le message", "انسخ الرسالة"),
+      note: m(
+        "Your mail program opens with the message begun. If nothing opens, copy it and send it to {email}.",
+        "Votre messagerie s'ouvre avec le message commencé. Si rien ne s'ouvre, copiez-le et envoyez-le à {email}.",
+        "يُفتح برنامج بريدك والرسالة مبدوءة. إن لم يُفتح شيء فانسخها وأرسلها إلى {email}.",
+      ),
+      other: m(
+        "Correct something else about this craft",
+        "Corriger autre chose sur ce métier",
+        "صحّح شيئاً آخر عن هذه الحرفة",
+      ),
+    },
+    letter: {
+      about: m("ATHAR, about {craft}", "ATHAR, au sujet de {craft}", "أثر، بخصوص {craft}"),
+      filmOf: m("ATHAR, a film: {craft}", "ATHAR, un film : {craft}", "أثر، فيلم: {craft}"),
+      aFilm: m("ATHAR, a film", "ATHAR, un film", "أثر، فيلم"),
+      craft: m("Craft: {name}", "Métier : {name}", "الحرفة: {name}"),
+      question: m("Question: {question}", "Question : {question}", "السؤال: {question}"),
+      answer: m("My answer:", "Ma réponse :", "جوابي:"),
+      source: m("How I know it:", "D'où je le sais :", "من أين أعرفه:"),
+      change: m("What should change:", "Ce qui doit changer :", "ما ينبغي تغييره:"),
+      film: m("Address of the film:", "Adresse du film :", "عنوان الفيلم:"),
+      seen: m("What is seen in it:", "Ce qu'on y voit :", "ما يُرى فيه:"),
+    },
     mail: {
       title: m("By e-mail", "Par e-mail", "بالبريد الإلكتروني"),
       body: m(
@@ -271,8 +309,8 @@ export const pages = {
         "يُفتح العنوان في برنامج بريدك. لا توجد استمارة هنا، فلا شيء ممّا تكتبه يمرّ عبر أثر.",
       ),
       write: m("Write to {name}", "Écrire à {name}", "اكتب إلى {name}"),
+      copy: m("Copy the address", "Copier l'adresse", "انسخ العنوان"),
       subject: m("ATHAR", "ATHAR", "أثر"),
-      subjectAbout: m("ATHAR, about {craft}", "ATHAR, au sujet de {craft}", "أثر، بخصوص {craft}"),
     },
     code: {
       title: m("Code and problems", "Code et problèmes", "الشيفرة والمشاكل"),

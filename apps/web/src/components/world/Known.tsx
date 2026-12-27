@@ -4,6 +4,7 @@ import { Sign } from "@/components/Sign";
 import { OutsideLink, Section } from "@/components/world/parts";
 import { capital, listOf } from "@/lib/format";
 import { webLink } from "@/lib/learn";
+import { contactHref } from "@/lib/letter";
 import { getI18n } from "@/lib/server";
 import type { World } from "@/lib/types";
 
@@ -75,7 +76,7 @@ export async function Known({ world }: { world: World }) {
               <li key={question}>{question}</li>
             ))}
           </ul>
-          <Link href={`/contact?about=${world.slug}`} className="link mt-2 text-envtext">
+          <Link href={contactHref(world.slug)} className="link mt-2 text-envtext">
             {t("world.answer")}
           </Link>
         </div>

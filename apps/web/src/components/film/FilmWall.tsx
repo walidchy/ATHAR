@@ -9,6 +9,7 @@ import { useT } from "@/i18n/client";
 import { keepInAddress } from "@/lib/address";
 import { follows } from "@/lib/films";
 import { clock, cx } from "@/lib/format";
+import { contactHref } from "@/lib/letter";
 import type { CraftCard, Environment, Film, FilmedCraft } from "@/lib/types";
 
 interface Shown {
@@ -250,7 +251,7 @@ export function FilmWall({
               </li>
             ))}
           </ul>
-          <Link href="/contact" className="btn mt-7">
+          <Link href={contactHref(undefined, "film")} className="btn mt-7">
             {t("films.noneAction")}
           </Link>
         </section>
