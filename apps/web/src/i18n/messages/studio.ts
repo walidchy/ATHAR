@@ -1,14 +1,18 @@
 import { m } from "@/i18n";
 
 export const studio = {
-  eyebrow: m("Studios", "Ateliers", "الورشات"),
   listTitle: m("A bench for each craft", "Un établi par métier", "طاولة عمل لكل حرفة"),
   listBody: m(
     "No account is needed to try. Each bench checks your work with its own rules, and says what it cannot teach.",
     "Aucun compte n'est nécessaire pour essayer. Chaque établi vérifie votre travail avec ses propres règles, et dit ce qu'il ne peut pas enseigner.",
     "لا حاجة إلى حساب للتجربة. كل طاولة تتحقق من عملك بقواعدها، وتقول ما لا تستطيع تعليمه.",
   ),
-  fromRecording: m("Built from a recording", "Construit à partir d'un enregistrement", "مبنيّ من تسجيل"),
+  recordedTitle: m("Benches cut from a recording", "Des établis tirés d'un enregistrement", "طاولات مأخوذة من تسجيل"),
+  recordedBody: m(
+    "When a recording becomes a lesson, it brings its own bench: put the gestures back in order, then give each one its tool.",
+    "Quand un enregistrement devient une leçon, il apporte son établi : remettre les gestes dans l'ordre, puis donner à chacun son outil.",
+    "حين يصير التسجيل درساً يأتي معه بطاولته: أعد الحركات إلى ترتيبها، ثم أعطِ كل حركة أداتها.",
+  ),
   enter: m("Enter the studio", "Entrer dans l'atelier", "ادخل الورشة"),
   back: m("Back to {name}", "Retour à {name}", "العودة إلى {name}"),
   exercises: m("Exercises", "Exercices", "التمارين"),

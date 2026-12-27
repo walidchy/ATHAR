@@ -23,8 +23,31 @@ def test_three_studios_are_open(visitor):
     shops = visitor.get(f"{API}/workshops").json()
     # benches built from recordings by other tests are listed too; these three always are
     built_in = [s for s in shops if s["kind"] != "process"]
-    assert [(s["slug"], s["challenge_count"]) for s in built_in] == [("zellige", 7), ("loom", 6), ("woodworking", 4)]
+    assert [(s["slug"], len(s["challenges"])) for s in built_in] == [("zellige", 7), ("loom", 6), ("woodworking", 4)]
     assert all(s["limitation"] for s in shops), "each studio says what it cannot check"
+    assert [s["language"] for s in built_in] == ["en"] * 3
+    first = built_in[0]["challenges"][0]
+    assert first == {
+        "id": "almond-ring",
+        "title": "Set the eight almonds",
+        "level": "beginner",
+        "minutes": 3,
+        "passed": False,
+    }
+
+
+def test_the_list_of_studios_marks_what_a_learner_passed(visitor):
+    client, _ = new_account()
+    good = next(c for c in GOLDEN["loom"] if c["challenge"] == "plain-weave" and c["passed"])
+    bad = next(c for c in GOLDEN["loom"] if c["challenge"] == "twill" and not c["passed"])
+    for case in (good, bad):
+        client.post(f"{API}/workshops/loom/validate", json={"challenge_id": case["challenge"], "state": case["state"]})
+
+    def passed(who) -> list[str]:
+        return [c["id"] for s in who.get(f"{API}/workshops").json() for c in s["challenges"] if c["passed"]]
+
+    assert passed(client) == ["plain-weave"], "tried is not passed"
+    assert passed(visitor) == [] and passed(new_account()[0]) == [], "nobody sees somebody else's work"
 
 
 def test_the_loom_shows_the_cloth_to_weave_not_the_treadles(visitor):

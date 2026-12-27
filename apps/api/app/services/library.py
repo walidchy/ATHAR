@@ -192,6 +192,8 @@ def workshop_card(sim: SimulationDefinition, lang: str) -> dict[str, Any]:
         "slug": sim.slug,
         "kind": sim.kind,
         "title": pick(sim.title, lang),
+        # a bench cut from a recording keeps the recording's language
+        "language": served(list(sim.title or {}), lang),
         "description": pick(sim.description, lang),
         "limitation": pick(sim.limitation, lang),
         "craft_id": sim.craft_id,

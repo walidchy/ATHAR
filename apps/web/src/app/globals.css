@@ -33,6 +33,8 @@
   --color-saffron: #d48e27;
   --color-cobalt: #1c4f9c;
   --color-emerald: #1b6a54;
+  --color-bone: #ede4d0;
+  --color-joint: #2b2219;
 
   /* Type. Tailwind's steps are the scale (xs 12, sm 14, base 16, lg 18, xl 20, 2xl 24,
      3xl 30, 4xl 36, 5xl 48); `ui` is the step for controls and dense lists, between sm
@@ -807,6 +809,64 @@ button.chip:disabled {
 @media (min-width: 64rem) {
   .stages {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The steps of a path or the exercises of a bench, each one a link: down the page on a phone, across it elsewhere. */
+.starline {
+  --star: 2.25rem;
+  display: grid;
+}
+.starline > li {
+  position: relative;
+}
+.starline a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem 0.9rem;
+  height: 100%;
+  padding-block: 0.55rem;
+}
+.starline svg {
+  width: var(--star);
+  height: var(--star);
+}
+.starline-name {
+  display: block;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.starline > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(var(--star) / 2 - 0.75px);
+  inset-block: calc(var(--star) + 0.8rem) -0.3rem;
+  width: 1.5px;
+  background: color-mix(in srgb, currentColor 30%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .starline a:hover .starline-name {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+@media (min-width: 40rem) {
+  .starline {
+    /* one row as long as the names have room, else as many rows as it takes */
+    grid-template-columns: repeat(auto-fit, minmax(max(8.5rem, 100% / var(--steps) - 1px), 1fr));
+    row-gap: 1rem;
+  }
+  .starline a {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding-inline-end: 1.25rem;
+  }
+  .starline > li:not(:last-child)::after {
+    inset-inline: calc(var(--star) + 0.4rem) 0.4rem;
+    inset-block: calc(0.55rem + var(--star) / 2) auto;
+    width: auto;
+    height: 1.5px;
   }
 }
 

@@ -75,7 +75,18 @@ def judge(sim: SimulationDefinition, challenge_id: str, state: dict[str, Any], h
 
 
 @router.get("/workshops")
-def workshops(db: Db, lang: Lang):
+def workshops(db: Db, lang: Lang, user: MaybeUser):
+    """The benches with their exercises in order, and for a learner the ones already passed."""
+    passed = set()
+    if user:
+        passed = {
+            (row.simulation_id, row.challenge_id)
+            for row in db.execute(
+                select(SimulationSession.simulation_id, SimulationSession.challenge_id).where(
+                    SimulationSession.user_id == user.id, SimulationSession.passed.is_(True)
+                )
+            )
+        }
     out = []
     for sim in db.scalars(
         select(SimulationDefinition)
@@ -84,10 +95,20 @@ def workshops(db: Db, lang: Lang):
     ):
         if not shown(db, sim):
             continue
-        levels = [c.get("level", "beginner") for c in registry.definition(sim)["challenges"]]
         out.append(
             library.workshop_card(sim, lang)
-            | {"challenge_count": len(levels), "levels": sorted(set(levels), key=levels.index)}
+            | {
+                "challenges": [
+                    {
+                        "id": c["id"],
+                        "title": pick(c.get("title"), lang) or c["id"],
+                        "level": c.get("level", "beginner"),
+                        "minutes": c.get("minutes", 0),
+                        "passed": (sim.id, c["id"]) in passed,
+                    }
+                    for c in registry.definition(sim)["challenges"]
+                ]
+            }
         )
     return out
 

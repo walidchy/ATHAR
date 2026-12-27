@@ -125,11 +125,16 @@ export interface WorkshopCard {
   slug: string;
   kind: "zellige" | "loom" | "woodworking" | "process";
   title: string;
+  /** the language the words of this bench came in: one cut from a recording keeps the recording's */
+  language: string;
   description: string;
   limitation: string;
   craft_id: string;
-  challenge_count?: number;
-  levels?: string[];
+}
+
+/** A bench in the list of all of them, with its exercises in the order they get harder. */
+export interface OpenWorkshop extends WorkshopCard {
+  challenges: { id: string; title: string; level: string; minutes: number; passed: boolean }[];
 }
 
 export interface SourceCard {

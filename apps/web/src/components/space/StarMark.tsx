@@ -3,8 +3,6 @@ import { PITCH } from "@/lib/wall/pattern";
 
 const STAR = ownWall(1).stars[0];
 const HALF = PITCH / 2;
-const IVORY = "#EDE4D0";
-const JOINT = "#2B2219";
 
 /**
  * One star of the wall, small, beside a line of text. The same three states everywhere:
@@ -13,8 +11,8 @@ const JOINT = "#2B2219";
  */
 export function StarMark({
   state,
-  accent = "#27594D",
-  accent2 = "#B58B50",
+  accent = "var(--env-accent)",
+  accent2 = "var(--env-accent2)",
   size = 20,
   className,
 }: {
@@ -34,8 +32,8 @@ export function StarMark({
       style={{ flex: "none" }}
     >
       {state === "laid" && (
-        <g stroke={JOINT} strokeWidth="0.09" strokeLinejoin="round">
-          <path d={STAR.points} fill={IVORY} />
+        <g stroke="var(--color-joint)" strokeWidth="0.09" strokeLinejoin="round">
+          <path d={STAR.points} fill="var(--color-bone)" />
           <path d={STAR.almonds} fill={accent2} />
           <path d={STAR.heart} fill={accent} />
         </g>
@@ -51,7 +49,7 @@ export function StarMark({
             strokeDasharray="2.5 2"
             opacity="0.7"
           />
-          <path d={STAR.heart} fill={accent} stroke={JOINT} strokeWidth="0.09" strokeLinejoin="round" />
+          <path d={STAR.heart} fill={accent} stroke="var(--color-joint)" strokeWidth="0.09" strokeLinejoin="round" />
         </>
       )}
       {state === "pencil" && (
