@@ -184,8 +184,37 @@ def edit_user(user_id: str, body: RolesIn, db: Db, admin: Admin, request: Reques
     return {"id": user.id, "roles": sorted(r.name for r in user.roles), "is_active": user.is_active}
 
 
+# what an entry can be about, and the column that names it
+SUBJECTS = {
+    "user": (User.id, User.email),
+    "source": (Source.id, Source.title),
+    "course": (Course.id, Course.title),
+    "craft": (Craft.id, Craft.name),
+    "workshop": (SimulationDefinition.id, SimulationDefinition.title),
+    "nomination": (CraftNomination.id, CraftNomination.name),
+    "job": (IngestionJob.id, Source.title),
+}
+
+
+def _subjects(db: Db, entries: list[AuditLog], lang: str) -> dict[tuple[str, str], str]:
+    """The name each entry's subject has today. What was deleted since has none: the log keeps only its id."""
+    wanted: dict[str, set[str]] = {}
+    for entry in entries:
+        if entry.entity_id and entry.entity_type in SUBJECTS:
+            wanted.setdefault(entry.entity_type, set()).add(entry.entity_id)
+    names = {}
+    for kind, ids in wanted.items():
+        key, name = SUBJECTS[kind]
+        query = select(key, name).where(key.in_(ids))
+        if kind == "job":
+            query = query.join(Source, Source.id == IngestionJob.source_id)
+        for found, value in db.execute(query):
+            names[kind, found] = pick(value, lang)
+    return names
+
+
 @router.get("/audit")
-def audit_log(db: Db, _: Admin, limit: int = 100, action: str = ""):
+def audit_log(db: Db, _: Admin, lang: Lang, limit: int = 100, action: str = ""):
     query = (
         select(AuditLog, User.email)
         .outerjoin(User, User.id == AuditLog.actor_id)
@@ -194,17 +223,20 @@ def audit_log(db: Db, _: Admin, limit: int = 100, action: str = ""):
     )
     if action.strip():
         query = query.where(AuditLog.action.like(f"{action.strip()}%"))
+    rows = db.execute(query).all()
+    subjects = _subjects(db, [entry for entry, _ in rows], lang)
     return [
         {
             "id": a.id,
             "action": a.action,
             "entity_type": a.entity_type,
             "entity_id": a.entity_id,
+            "subject": subjects.get((a.entity_type, a.entity_id)),
             "actor": email,
             "details": a.details,
             "at": aware(a.created_at),
         }
-        for a, email in db.execute(query)
+        for a, email in rows
     ]
 
 

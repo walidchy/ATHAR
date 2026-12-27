@@ -37,6 +37,7 @@ def test_an_admin_gives_and_takes_roles_and_it_is_written_down(admin):
     entry = admin.get(f"{API}/admin/audit", params={"action": "user.updated"}).json()[0]
     assert (
         entry["entity_id"] == user["id"]
+        and entry["subject"] == user["email"]
         and entry["actor"] == "admin@athar.example"
         and entry["details"]["roles"] == ["reviewer"]
     )
@@ -255,9 +256,11 @@ def test_a_lesson_taken_offline_can_be_put_back_and_a_refused_one_cannot(admin, 
     back = admin.post(f"{API}/review/courses/{course.id}/restore").json()
     assert back == {"status": "published", "version": version}
     assert visitor.get(f"{API}/courses/reading-a-cloth").status_code == 200
-    assert [e["action"] for e in admin.get(f"{API}/admin/audit", params={"action": "course."}).json()[:2]] == [
-        "course.restored",
-        "course.archived",
+    # the log names what each entry is about, in the reader's language
+    log = admin.get(f"{API}/admin/audit", params={"action": "course.", "lang": "fr"}).json()[:2]
+    assert [(e["action"], e["subject"]) for e in log] == [
+        ("course.restored", course.title["fr"]),
+        ("course.archived", course.title["fr"]),
     ]
 
     # what a reviewer refused was never published: there is nothing to put back
