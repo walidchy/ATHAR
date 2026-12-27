@@ -5,47 +5,27 @@ import type { Key } from "@/i18n/messages";
 import { PROJECT } from "@/lib/project";
 import { getI18n } from "@/lib/server";
 
-type Stage = "built" | "next" | "later";
-
-const STAGES: [Stage, Key[]][] = [
-  [
-    "built",
-    [
-      "pages.roadmap.built.atlas",
-      "pages.roadmap.built.lessons",
-      "pages.roadmap.built.studios",
-      "pages.roadmap.built.mentor",
-      "pages.roadmap.built.pipeline",
-      "pages.roadmap.built.accounts",
+/** The five levels in the order they are built. What works is listed apart from what does not exist yet. */
+const LEVELS: { id: "keep" | "learn" | "see" | "meet" | "join"; works?: Key[]; comes: Key[] }[] = [
+  {
+    id: "keep",
+    works: ["pages.roadmap.keep.atlas", "pages.roadmap.keep.pipeline"],
+    comes: ["pages.roadmap.keep.first", "pages.roadmap.keep.interview", "pages.roadmap.keep.languages"],
+  },
+  {
+    id: "learn",
+    works: [
+      "pages.roadmap.learn.lessons",
+      "pages.roadmap.learn.studios",
+      "pages.roadmap.learn.mentor",
+      "pages.roadmap.learn.accounts",
     ],
-  ],
-  [
-    "next",
-    [
-      "pages.roadmap.next.first",
-      "pages.roadmap.next.interview",
-      "pages.roadmap.next.languages",
-      "pages.roadmap.next.benches",
-    ],
-  ],
-  ["later", ["pages.roadmap.later.hand", "pages.roadmap.later.people", "pages.roadmap.later.world"]],
+    comes: ["pages.roadmap.learn.benches"],
+  },
+  { id: "see", comes: ["pages.roadmap.see.piece", "pages.roadmap.see.films"] },
+  { id: "meet", comes: ["pages.roadmap.meet.people", "pages.roadmap.meet.pay"] },
+  { id: "join", comes: ["pages.roadmap.join.world", "pages.roadmap.join.words"] },
 ];
-
-/** Full when it is built, an outline when it is next, a broken outline when it is only intended. */
-function StageMark({ stage }: { stage: Stage }) {
-  return (
-    <svg width="20" height="20" viewBox="-6 -6 60 60" aria-hidden="true" className="shrink-0">
-      <polygon
-        points={STAR_POINTS}
-        fill={stage === "built" ? "var(--env-accent)" : "none"}
-        stroke="var(--env-accent)"
-        strokeWidth={stage === "built" ? 0 : 5}
-        strokeDasharray={stage === "later" ? "7 7" : undefined}
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -54,21 +34,35 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RoadmapPage() {
   const { t } = await getI18n();
+  const list = (title: string, items: Key[]) => (
+    <>
+      <h3 className="mt-5 font-semibold">{title}</h3>
+      <ul className="mt-2">
+        {items.map((key) => (
+          <li key={key}>{t(key)}</li>
+        ))}
+      </ul>
+    </>
+  );
   return (
     <DocPage group="project" path="/roadmap" title={t("pages.roadmap.title")} lead={t("pages.roadmap.lead")}>
-      {STAGES.map(([stage, items]) => (
-        <section key={stage} aria-labelledby={`stage-${stage}`} style={{ marginTop: "2.6rem" }}>
-          <h2 id={`stage-${stage}`} className="flex items-center gap-2.5 text-2xl">
-            <StageMark stage={stage} />
-            {t(`pages.roadmap.${stage}.title`)}
-          </h2>
-          <ul className="mt-4">
-            {items.map((key) => (
-              <li key={key}>{t(key)}</li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      <ol className="plain levels">
+        {LEVELS.map(({ id, works, comes }) => (
+          <li key={id} className="level" data-built={works ? "" : undefined}>
+            {/* glazed once the level is built, only drawn until then */}
+            <svg viewBox="-6 -6 60 60" aria-hidden="true" className="level-star">
+              <polygon points={STAR_POINTS} strokeLinejoin="round" />
+            </svg>
+            <div>
+              <h2 className="text-2xl">{t(`pages.roadmap.${id}.title`)}</h2>
+              <p className="mt-1 text-sm font-semibold">{t(`pages.roadmap.state.${works ? "built" : "later"}`)}</p>
+              <p className="mt-3 text-muted">{t(`pages.roadmap.${id}.lead`)}</p>
+              {works && list(t("pages.roadmap.works"), works)}
+              {list(t("pages.roadmap.comes"), comes)}
+            </div>
+          </li>
+        ))}
+      </ol>
       <p style={{ marginTop: "2.6rem" }} className="text-muted">
         {t("pages.roadmap.note")}{" "}
         <a href={`${PROJECT.repository}/blob/main/ROADMAP.md`} target="_blank" rel="noopener noreferrer">

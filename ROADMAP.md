@@ -1,70 +1,61 @@
-# ATHAR — أثر | Implementation Roadmap
+# Roadmap
 
-Status legend: `[x]` Completed & Verified | `[~]` In Progress | `[ ]` Planned | `[!]` External Dependency / Credential Required
+ATHAR grows by levels, each resting on the one before. The first two are built and working. Nothing of the last three exists yet, and the site says so on its [roadmap page](https://github.com/walidchy/ATHAR/blob/main/apps/web/src/app/roadmap/page.tsx).
 
-## Phase 0 — Discovery & Architecture
-- [x] Product specification & capability boundaries
-- [x] Modular monolith architecture & ADRs
-- [x] Normalized database schema & ER diagram
-- [x] Source permission policy & risk register
-- [x] Monorepo repository structure
+| Level | What it is | State |
+|---|---|---|
+| 1. Keep what is known | Collect what a craft knows, put it in order, say where every sentence comes from | Built. The tools work; the recordings of practitioners are still to be made |
+| 2. Learn by doing | Lessons, a mentor that shows its sources, benches where the hand is corrected at once | Built |
+| 3. See the hands | A camera that knows the tool, follows the hands and says what a master would correct | Not started |
+| 4. Bring masters and learners together | Finding a workshop, being taught by a practitioner, paying them for it | Not started |
+| 5. Join other countries | The same wall for the crafts of the world, in the languages of those who practise them | Not started |
 
-## Phase 1 — Foundation
-- [x] FastAPI modular monolith with SQLAlchemy 2.0 + Alembic migrations
-- [x] PostgreSQL + pgvector production config & zero-friction SQLite local dev support
-- [x] Secure HttpOnly cookie auth, Argon2id/scrypt hashing, RBAC, audit logging
-- [x] Next.js App Router frontend with design tokens (Light & Dark themes)
-- [x] Original SVG brand identity (primary, Arabic/English wordmarks, icon, favicon, manifest)
-- [x] Multilingual i18n (English, French, Arabic with RTL layout support)
-- [x] Landing page, public catalog, auth pages, learner dashboard, admin shell
+## 1. Keep what is known
 
-## Phase 2 — Knowledge Acquisition
-- [x] Source registry with strict rights states (`EMBED_ONLY` .. `RESTRICTED`)
-- [x] Backend SSRF-safe URL validation & processing policy enforcement
-- [x] Authorized transcript ingestion & manual transcript correction editor
-- [x] Background ingestion worker with stage tracking, retries, idempotency, logs
-- [!] Live YouTube Data API v3 search requires `YOUTUBE_API_KEY`
-- [!] Live speech-to-text requires optional `faster-whisper` + authorized audio media
+Works today:
 
-## Phase 3 — ATHAR Intelligence
-- [x] Provider abstraction (`LLM`, `Embedding`, `STT`, `Extraction`, `Reranking`)
-- [x] Local grounded hybrid retrieval (BM25 + vector cosine) & extractive synthesis
-- [x] Configurable OpenAI-compatible LLM & embedding provider
-- [x] Structured knowledge extraction & draft course/quiz generation
-- [x] Grounded AI Tutor with 6 learning modes, source citations, prompt-injection guards
-- [x] Knowledge Graph & Digital Skill Twin foundation (database-backed interactive UI)
-- [x] Content Review Studio with versioning & publication approval workflow
-- [x] Evaluation dataset & metric runner (`Recall@K`, `MRR`, citation validity)
+- An atlas of 46 Moroccan crafts. Each one is a star on the wall, and its level says what is really there: only a name, public sources, an approved recording, or a lesson and a bench.
+- Every fact of a craft's page carries its source. A visitor can propose a craft that is missing; a reviewer accepts or declines it.
+- The road of a recording: upload that survives a cut connection, a statement of rights, a transcript made on the server's own processor, steps, a draft lesson with questions and an exercise, a reviewer's decision, publication, withdrawal at any time.
+- Films about the crafts, played by YouTube's own player and never copied, chosen by an administrator through the official YouTube Data API.
 
-## Phase 4 — Learning Experience
-- [x] Configurable Craft catalog (Moroccan Zellige & Woodworking + extensible schema)
-- [x] Learning paths, enrollments, course player (chapters, transcript search, notes, bookmarks)
-- [x] Multi-type assessments (MCQ, multi-answer, true/false, ordering, numeric)
-- [x] Skill mastery tracking, rule-based recommendations, learner portfolio
+Still to come:
 
-## Phase 5 — Zellige Virtual Workshop
-- [x] Deterministic reusable simulation core
-- [x] Interactive 2D geometric canvas (squares, triangles, rhombuses, hexagons, octagons, 8-point star)
-- [x] Grid snapping, rotation, 4-fold/8-fold symmetry, undo/redo, zoom/pan
-- [x] Deterministic overlap, gap, rotation, symmetry & challenge validation
-- [x] Guided challenges + free creative mode + SVG/PNG export + server save/resume
+- **A first recording with a practitioner.** Until then no craft is shown as recorded. This is the one thing code cannot provide.
+- A guide for the person who records: what to ask a master so that a lesson can be built from the answers.
+- The interface in Tamazight, and Darija in transcripts. The speech model writes standard Arabic today.
+- A second language for a recorded lesson, translated by a person.
 
-## Phase 6 — Woodworking Virtual Workshop
-- [x] Lightweight procedural 3D viewport (React Three Fiber) + automatic 2D fallback
-- [x] Stool/table assembly with snap points, sequence checks, exploded view, dimensions
-- [x] Interactive measurement & material estimation exercises
-- [x] Deterministic server-side scoring & progress integration
+## 2. Learn by doing
 
-## Phase 7 — Hardening & Beta Preparation
-- [x] Automated backend unit/integration/security tests (pytest)
-- [x] Frontend lint, typecheck, dependency audit & production build
-- [x] Installable PWA manifest, platform-sized icons, production service worker & public-only offline shell
-- [x] CI workflow (`.github/workflows/ci.yml`)
-- [x] Windows `Start-ATHAR.bat` / `Stop-ATHAR.bat` and `docker-compose.yml`
-- [ ] External security audit & legal review of Moroccan Law 09-08 compliance
-- [ ] Production hosting provisioning & live TLS deployment
+Works today:
 
-## Phase 8 — Future Expansion (Documented, Not Prematurely Built)
-- [ ] Level 3: Computer Vision practical coaching (hand/object tracking)
-- [ ] Level 4: Artisan Studio, mentorship, apprenticeships, revenue sharing
-- [ ] Level 5: Global vocational knowledge network, Darija/Tamazight/Hassaniya datasets
+- Three courses in English, French and Arabic, with figures to move and questions marked by the server.
+- Three benches, one engine each: zellige (cut-tile geometry), the loom (drafts and cloth), joinery (a stool in three dimensions, with a flat view where WebGL is missing). A fourth kind of bench is cut from a recording: putting its gestures back in order.
+- A mentor that answers from approved passages only and shows them, with or without a language model.
+- A wall per learner: a star for every lesson passed and every exercise solved, a next step worked out from what has been done, a public page that is off until its owner turns it on.
+
+Still to come:
+
+- One more bench for each craft that reaches the level "taught". The atlas already knows which crafts are closest to it.
+
+## 3. See the hands
+
+A camera that recognises the tool, follows the hands and says what a master would correct. It starts with one gesture, on the learner's own device, with no picture leaving it. It needs films of real gestures made with the consent of the people in them, and masters who say which gesture is right.
+
+## 4. Bring masters and learners together
+
+A way for a learner to find a workshop that takes apprentices, and for a practitioner to be paid for what they pass on. It needs people who agree to it, contracts, and a legal review of Moroccan law 09-08 on personal data, which has not been done.
+
+## 5. Join other countries
+
+Crafts beyond Morocco, and collections of words and gestures in several languages, shared only as far as those who gave them allow.
+
+## Decided, and not open again
+
+- ATHAR stands beside practitioners. It never says that an exercise on a screen proves a real skill.
+- A verdict comes from rules that can be read, never from a language model.
+- Nothing is published without a person's approval, and nothing is processed without the right to do so.
+- No invented artisan, figure or testimony, even as an example.
+
+What is being worked on, what was checked and what is still open is kept in [docs/product/PROGRESS.md](docs/product/PROGRESS.md).

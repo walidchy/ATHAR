@@ -796,6 +796,44 @@ button.chip[data-off] {
   list-style: none;
 }
 
+/* The levels of the roadmap: five stars on one line, glazed as far as the work has gone. */
+.doc > .levels {
+  margin-top: 2.6rem;
+}
+.level {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  column-gap: 1.1rem;
+  padding-bottom: 2.6rem;
+}
+.doc .level + .level {
+  margin-top: 0;
+}
+.level:last-child {
+  padding-bottom: 0;
+}
+.level:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset-block: 2.6rem 0.4rem;
+  inset-inline-start: calc(1.125rem - 1px);
+  border-inline-start: 2px dashed var(--env-text);
+}
+.level[data-built]:has(+ .level[data-built])::before {
+  border-inline-start-style: solid;
+}
+.level-star {
+  width: 2.25rem;
+  fill: none;
+  stroke: var(--env-text);
+  stroke-width: 4;
+}
+.level[data-built] .level-star {
+  fill: var(--env-text);
+  stroke: none;
+}
+
 /* ------------------------------------------------------------ tabs */
 /* The same mark as the header: the current place is underlined in the craft's colour, as each theme can show it. */
 .tabs {

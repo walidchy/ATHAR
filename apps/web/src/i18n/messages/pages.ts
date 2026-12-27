@@ -169,16 +169,55 @@ export const pages = {
   roadmap: {
     title: m("Roadmap", "Feuille de route", "خارطة الطريق"),
     lead: m(
-      "What is built, what comes next, and what is still only an intention. Nothing below the first list exists yet.",
-      "Ce qui est construit, ce qui vient ensuite, et ce qui n'est encore qu'une intention. Rien sous la première liste n'existe déjà.",
-      "ما بُني، وما يأتي بعده، وما لا يزال مجرد نيّة. لا شيء تحت القائمة الأولى موجود بعد.",
+      "Five levels, each resting on the one before. The first two are built and working. Nothing of the last three exists yet.",
+      "Cinq niveaux, chacun posé sur le précédent. Les deux premiers sont construits et en service. Rien des trois derniers n'existe encore.",
+      "خمسة مستويات، يقوم كل منها على ما قبله. الأولان مبنيّان ويعملان، ولا شيء من الثلاثة الأخيرة موجود بعد.",
     ),
-    built: {
-      title: m("Built and working", "Construit et en service", "مبنيّ ويعمل"),
+    state: {
+      built: m("Built and working", "Construit et en service", "مبنيّ ويعمل"),
+      later: m("Not started", "Pas commencé", "لم يبدأ بعد"),
+    },
+    works: m("Works today", "En service aujourd'hui", "يعمل اليوم"),
+    comes: m("Still to come", "Encore à venir", "ما سيأتي"),
+    keep: {
+      title: m("Keep what is known", "Garder ce qui se sait", "حفظ ما يُعرف"),
+      lead: m(
+        "Collect what a craft knows, put it in order, and say where every sentence comes from.",
+        "Recueillir ce que sait un métier, le mettre en ordre, et dire d'où vient chaque phrase.",
+        "جمع ما تعرفه الحرفة وترتيبه وذكر مصدر كل جملة.",
+      ),
       atlas: m(
         "The atlas: every craft with its level, its place on the map and its public sources.",
         "L'atlas : chaque métier avec son niveau, sa place sur la carte et ses sources publiques.",
         "الأطلس: كل حرفة بمستواها ومكانها على الخريطة ومصادرها العلنية.",
+      ),
+      pipeline: m(
+        "The path of a recording: upload, rights statement, transcript, steps, draft lesson, review, publication, withdrawal.",
+        "Le chemin d'un enregistrement : envoi, déclaration de droits, transcription, étapes, brouillon de leçon, relecture, publication, retrait.",
+        "مسار التسجيل: الرفع، تصريح الحقوق، النص، الخطوات، مسودة الدرس، المراجعة، النشر، السحب.",
+      ),
+      first: m(
+        "A first recording with a practitioner. Until then the wall shows no craft as recorded.",
+        "Un premier enregistrement avec un praticien. D'ici là, le mur ne montre aucun métier comme enregistré.",
+        "أول تسجيل مع حِرفيّ. وإلى ذلك الحين لا يُظهر الجدار أي حرفة على أنها مسجَّلة.",
+      ),
+      interview: m(
+        "A guide for the person who records: the questions to ask a master so that a lesson can be built from the answers.",
+        "Un guide pour la personne qui enregistre : les questions à poser à un maître pour qu'une leçon puisse naître des réponses.",
+        "دليل لمن يسجّل: الأسئلة التي تُطرح على المعلّم ليُبنى الدرس من أجوبته.",
+      ),
+      languages: m(
+        "The interface in Tamazight, and Darija in transcripts.",
+        "L'interface en tamazight, et la darija dans les transcriptions.",
+        "الواجهة بالأمازيغية، والدارجة في نصوص التسجيلات.",
+      ),
+    },
+    learn: {
+      title: m("Learn by doing", "Apprendre en faisant", "التعلّم بالممارسة"),
+      lead: m(
+        "Short lessons, a mentor who shows its sources, and benches where the hand is corrected at once.",
+        "Des leçons courtes, un mentor qui montre ses sources, et des établis où la main est corrigée tout de suite.",
+        "دروس قصيرة، ومرشد يُظهر مصادره، وطاولات تُصحَّح فيها اليد فوراً.",
       ),
       lessons: m(
         "Lessons in English, French and Arabic, with figures to move and questions marked by the server.",
@@ -195,33 +234,10 @@ export const pages = {
         "Le mentor, qui répond à partir de passages validés et les montre.",
         "المرشد الذي يجيب من مقاطع معتمدة ويُظهرها.",
       ),
-      pipeline: m(
-        "The path of a recording: upload, rights statement, transcript, steps, draft lesson, review, publication, withdrawal.",
-        "Le chemin d'un enregistrement : envoi, déclaration de droits, transcription, étapes, brouillon de leçon, relecture, publication, retrait.",
-        "مسار التسجيل: الرفع، تصريح الحقوق، النص، الخطوات، مسودة الدرس، المراجعة، النشر، السحب.",
-      ),
       accounts: m(
         "Accounts with confirmation by e-mail, password reset, a list of devices, and export or deletion of everything kept.",
         "Des comptes avec confirmation par e-mail, réinitialisation du mot de passe, liste des appareils, et export ou suppression de tout ce qui est gardé.",
         "حسابات بتأكيد بالبريد واستعادة لكلمة المرور وقائمة بالأجهزة، مع تصدير أو حذف كل ما هو محفوظ.",
-      ),
-    },
-    next: {
-      title: m("Next", "Ensuite", "التالي"),
-      first: m(
-        "A first recording with a practitioner. Until then the wall shows no craft as recorded.",
-        "Un premier enregistrement avec un praticien. D'ici là, le mur ne montre aucun métier comme enregistré.",
-        "أول تسجيل مع حِرفيّ. وإلى ذلك الحين لا يُظهر الجدار أي حرفة على أنها مسجَّلة.",
-      ),
-      interview: m(
-        "A guide for the person who records: the questions to ask a master so that a lesson can be built from the answers.",
-        "Un guide pour la personne qui enregistre : les questions à poser à un maître pour qu'une leçon puisse naître des réponses.",
-        "دليل لمن يسجّل: الأسئلة التي تُطرح على المعلّم ليُبنى الدرس من أجوبته.",
-      ),
-      languages: m(
-        "The interface in Tamazight, and Darija in transcripts.",
-        "L'interface en tamazight, et la darija dans les transcriptions.",
-        "الواجهة بالأمازيغية، والدارجة في نصوص التسجيلات.",
       ),
       benches: m(
         "One more bench for each craft that reaches the level “taught”.",
@@ -229,19 +245,55 @@ export const pages = {
         "طاولة إضافية لكل حرفة تبلغ مستوى «يُدرَّس».",
       ),
     },
-    later: {
-      title: m("Later", "Plus tard", "لاحقاً"),
-      hand: m(
+    see: {
+      title: m("See the hands", "Voir les mains", "رؤية اليدين"),
+      lead: m(
+        "A camera that knows the tool, follows the hands, and says what a master would correct.",
+        "Une caméra qui reconnaît l'outil, suit les mains, et dit ce qu'un maître corrigerait.",
+        "كاميرا تتعرّف على الأداة وتتبع اليدين وتقول ما كان المعلّم سيصحّحه.",
+      ),
+      piece: m(
         "A master's eye on a learner's real piece, from a photograph or a short film.",
         "Le regard d'un maître sur la pièce réelle d'un apprenant, à partir d'une photo ou d'un court film.",
         "نظرة معلّم إلى قطعة حقيقية صنعها متعلّم، من صورة أو فيلم قصير.",
+      ),
+      films: m(
+        "Films of real gestures, made with the consent of the people in them, and masters who say which gesture is right.",
+        "Des films de vrais gestes, tournés avec l'accord des personnes filmées, et des maîtres pour dire quel geste est juste.",
+        "أفلام لحركات حقيقية صُوّرت بموافقة أصحابها، ومعلّمون يقولون أي حركة هي الصحيحة.",
+      ),
+    },
+    meet: {
+      title: m("Bring masters and learners together", "Réunir maîtres et apprentis", "جمع المعلّمين والمتعلّمين"),
+      lead: m(
+        "After the screen, the workshop: beside a person, for a fair pay.",
+        "Après l'écran, l'atelier : auprès de quelqu'un, pour une juste rémunération.",
+        "بعد الشاشة تأتي الورشة: إلى جانب إنسان، وبأجر منصف.",
       ),
       people: m(
         "A way for a learner to find a workshop that takes apprentices.",
         "Un moyen pour un apprenant de trouver un atelier qui prend des apprentis.",
         "وسيلة يجد بها المتعلّم ورشة تستقبل المتعلّمين.",
       ),
+      pay: m(
+        "Practitioners who agree to teach, and a way to pay them for what they pass on.",
+        "Des praticiens qui acceptent d'enseigner, et un moyen de les payer pour ce qu'ils transmettent.",
+        "حِرفيّون يقبلون التعليم، ووسيلة لدفع أجرهم عمّا ينقلونه.",
+      ),
+    },
+    join: {
+      title: m("Join other countries", "Rejoindre d'autres pays", "الالتقاء ببلدان أخرى"),
+      lead: m(
+        "The same wall for the crafts of the world, each in the languages of those who practise it.",
+        "Le même mur pour les métiers du monde, chacun dans les langues de ceux qui le pratiquent.",
+        "الجدار نفسه لحرف العالم، كل حرفة بلغات من يمارسونها.",
+      ),
       world: m("Crafts beyond Morocco.", "Des métiers au-delà du Maroc.", "حرف من خارج المغرب."),
+      words: m(
+        "Collections of words and gestures in several languages, shared only as far as those who gave them allow.",
+        "Des recueils de mots et de gestes en plusieurs langues, partagés seulement dans les limites fixées par ceux qui les ont donnés.",
+        "مجموعات من الكلمات والحركات بلغات عدة، لا تُشارك إلا بقدر ما يسمح به من قدّموها.",
+      ),
     },
     note: m(
       "The detailed list, with what is decided and what is not, is kept in the repository.",
