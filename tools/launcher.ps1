@@ -93,11 +93,16 @@ function Start-Athar {
         )
     }
     if ($null -eq (Get-Command node -ErrorAction SilentlyContinue)) {
-        Stop-With @("Node.js is not installed. Version 20 or later is needed: https://nodejs.org")
+        Stop-With @("Node.js is not installed. Version 20.9 or later is needed: https://nodejs.org")
     }
-    if (-not (Test-Path (Join-Path $webFolder "node_modules\next"))) {
+    # being there is not enough: after an update, the packages may be older than the code
+    Push-Location $webFolder
+    & npm.cmd ls --depth=0 --loglevel=silent | Out-Null
+    $fitting = $LASTEXITCODE -eq 0
+    Pop-Location
+    if (-not $fitting) {
         Stop-With @(
-            "The web app's packages are not installed. Run:",
+            "The web app's packages are missing, or older than the code. Run:",
             "    cd apps\web",
             "    npm ci"
         )
