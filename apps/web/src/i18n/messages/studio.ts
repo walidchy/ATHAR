@@ -390,6 +390,7 @@ export const studio = {
     up: m("Move earlier", "Avancer", "قدِّم"),
     down: m("Move later", "Reculer", "أخِّر"),
     take: m("Take out", "Retirer", "أخرج"),
+    at: m("{step}: {n} of {total}", "{step} : {n} sur {total}", "{step}: {n} من {total}"),
     choose: m("Choose a tool", "Choisir un outil", "اختر أداة"),
     emptyLine: m("Nothing placed yet.", "Rien de placé pour l'instant.", "لم يوضع شيء بعد."),
   },
