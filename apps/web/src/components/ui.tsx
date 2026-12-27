@@ -212,19 +212,28 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
 }
 
 /** The way back up. `label` names the trail for a screen reader, in the reader's language. */
-export function Crumbs({ label, items }: { label: string; items: { href?: string; label: string }[] }) {
+export function Crumbs({
+  label,
+  items,
+  onDark = false,
+}: {
+  label: string;
+  items: { href?: string; label: string }[];
+  onDark?: boolean;
+}) {
   return (
-    <nav aria-label={label} className="text-sm text-muted">
+    <nav aria-label={label} className={cx("text-sm", onDark ? "text-ivory/80" : "text-muted")}>
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
         {items.map((item, i) => (
-          <li key={i} className="flex items-center gap-2">
+          // on a phone the title stands right under the trail: the page's own name is then only read out
+          <li key={i} className={cx("flex items-center gap-2", !item.href && "max-sm:sr-only")}>
             {i > 0 && <span aria-hidden="true">/</span>}
             {item.href ? (
               <Link href={item.href} className="inline-flex min-h-6 items-center underline-offset-4 hover:underline">
                 {item.label}
               </Link>
             ) : (
-              <span aria-current="page" className="text-fg">
+              <span aria-current="page" className={onDark ? "text-ivory" : "text-fg"}>
                 {item.label}
               </span>
             )}

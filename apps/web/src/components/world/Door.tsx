@@ -121,19 +121,18 @@ export async function Door({ world }: { world: World }) {
   return (
     <EnvPanel env={env} strength={0.26} className="border-b border-line">
       <div className="wrap py-8 lg:py-12">
-        <div className="[&_a]:text-ivory/80 [&_nav]:text-ivory/60 [&_span[aria-current]]:text-ivory">
-          <Crumbs
-            label={t("nav.crumbs")}
-            items={[
-              { href: "/crafts", label: t("nav.atlas") },
-              {
-                href: `/crafts?family=${world.family}`,
-                label: t(`family.${world.family}` as "family.clay"),
-              },
-              { label: world.name },
-            ]}
-          />
-        </div>
+        <Crumbs
+          onDark
+          label={t("nav.crumbs")}
+          items={[
+            { href: "/crafts", label: t("nav.atlas") },
+            {
+              href: `/crafts?family=${world.family}`,
+              label: t(`family.${world.family}` as "family.clay"),
+            },
+            { label: world.name },
+          ]}
+        />
         <div className="mt-7 grid gap-x-14 gap-y-9 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr]">
           <div>
             <LevelMark level={world.level} label={t(`level.${world.level}`)} size={16} onDark />

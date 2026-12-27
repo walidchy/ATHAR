@@ -62,12 +62,11 @@ export default async function CoursePage({ params }: Props) {
           {/* ------------------------------------------------------------ the door */}
           <EnvPanel env={env} strength={0.28}>
             <div className="wrap pb-12 pt-8 lg:pb-16">
-              <div className="[&_a]:text-ivory/80 [&_nav]:text-ivory/60 [&_span[aria-current]]:text-ivory">
-                <Crumbs
-                  label={t("nav.crumbs")}
-                  items={[{ href: "/courses", label: t("nav.courses") }, { label: course.title }]}
-                />
-              </div>
+              <Crumbs
+                onDark
+                label={t("nav.crumbs")}
+                items={[{ href: "/courses", label: t("nav.courses") }, { label: course.title }]}
+              />
               <div
                 className={cx(
                   "mt-8 grid gap-x-14 gap-y-10",
