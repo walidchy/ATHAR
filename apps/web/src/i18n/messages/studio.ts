@@ -108,6 +108,11 @@ export const studio = {
     ),
     fixed: m("Fixed piece", "Pièce fixe", "قطعة ثابتة"),
     pieceAt: m("{shape}, {glaze}", "{shape}, {glaze}", "{shape}، {glaze}"),
+    where: m(
+      "{shape}: {x} across, {y} up, turned {r} degrees",
+      "{shape} : {x} en largeur, {y} en hauteur, tournée de {r} degrés",
+      "{shape}: {x} عرضاً، {y} ارتفاعاً، مُدارة {r} درجة",
+    ),
     list: m("Cutting list", "Liste de coupe", "قائمة القطع"),
     listBody: m(
       "What a cutter would need for this panel.",

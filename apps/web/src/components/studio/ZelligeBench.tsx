@@ -10,6 +10,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { flushSync } from "react-dom";
 import {
   Copy,
   Download,
@@ -23,6 +24,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { Button } from "@/components/Button";
 import { Swatches } from "@/components/studio/Swatches";
 import { useT } from "@/i18n/client";
 import { number } from "@/lib/format";
@@ -52,6 +54,9 @@ import {
   trayLeft,
   waitingSpot,
 } from "@/lib/zellige/panel";
+
+/** To one decimal, as a place on the bench is said aloud; never "-0". */
+const tenth = (value: number) => Math.round(value * 10) / 10 || 0;
 
 const GlazedView = dynamic(() => import("./GlazedView").then((m) => m.GlazedView), { ssr: false });
 
@@ -109,6 +114,8 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
 
   const [selected, setSelected] = useState<string | null>(null);
   const [glaze, setGlaze] = useState<GlazeId>("cobalt");
+  const [said, setSaid] = useState("");
+  const tray = useRef<HTMLUListElement>(null);
   const [ghost, showGhost] = useState<Ghost | null>(null);
   const held = useRef<Ghost | null>(null);
   const setGhost = (next: Ghost | null) => {
@@ -207,6 +214,16 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     glaze,
   });
   const canAdd = (shape: ShapeId) => !left || (left[shape] ?? 0) > 0;
+  /** Says where a piece lies, for whoever moves it by ear. */
+  const tell = (tile: Tile) =>
+    setSaid(
+      t("studio.zellige.where", {
+        shape: shapeName(tile.shape),
+        x: number(tenth(tile.x), locale, 1),
+        y: number(tenth(tile.y), locale, 1),
+        r: tile.r * 45,
+      }),
+    );
 
   const add = (shape: ShapeId) => {
     if (!canAdd(shape)) return;
@@ -215,8 +232,13 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     // with a frame the piece waits beside it; on an open bench it joins the work in progress
     const [x, y] = frame ? waitingSpot(tile, all, frame) : freeSpot(tile, all, centre);
     const next = frame ? { ...tile, x, y } : settle({ ...tile, x, y }, all, assist).tile;
-    commit([...placed, next]);
-    setSelected(next.id);
+    flushSync(() => {
+      commit([...placed, next]);
+      setSelected(next.id);
+      tell(next);
+    });
+    // the arrow keys take over from here, and Escape comes back to the tray
+    svg.current?.querySelector<SVGElement>(`[data-tile="${next.id}"]`)?.focus({ preventScroll: true });
   };
   const change = (id: string, patch: Partial<Tile>, group?: string) =>
     commit(
@@ -226,7 +248,17 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
   const turn = (step: number) => {
     if (!current) return;
     const others = all.filter((o) => o.id !== current.id);
-    change(current.id, settle({ ...current, r: (((current.r + step) % 8) + 8) % 8 }, others, false).tile, "turn");
+    const turned = settle({ ...current, r: (((current.r + step) % 8) + 8) % 8 }, others, false).tile;
+    change(current.id, turned, `turn:${current.id}`);
+    tell(turned);
+  };
+  /** What letting go of a piece does for the pointer: near a neighbour, it falls into place. */
+  const lay = () => {
+    if (!current) return;
+    const others = all.filter((o) => o.id !== current.id);
+    const laid = settle(current, others, assist).tile;
+    change(current.id, laid);
+    tell(laid);
   };
   const remove = () => {
     if (!current) return;
@@ -243,13 +275,15 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
   };
   const paint = (id: GlazeId) => {
     setGlaze(id);
-    if (current && current.glaze !== id) change(current.id, { glaze: id });
+    if (current && current.glaze !== id) change(current.id, { glaze: id }, `paint:${current.id}`);
   };
   const nudge = (dx: number, dy: number, fine: boolean) => {
     if (!current) return;
     const moved = { ...current, x: current.x + dx, y: current.y + dy };
     const others = all.filter((o) => o.id !== current.id);
-    change(current.id, fine ? moved : settle(moved, others, false).tile, "nudge");
+    const next = fine ? moved : settle(moved, others, false).tile;
+    change(current.id, next, `nudge:${current.id}`);
+    tell(next);
   };
 
   const onKey = (e: ReactKeyboardEvent) => {
@@ -257,9 +291,10 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     const key = e.key;
     const step = e.shiftKey ? 0.1 : 0.5;
     if (key === "Escape") {
+      if (panel) return setPanel(null);
       setSelected(null);
-      setPanel(null);
-      return;
+      const from = tray.current?.querySelector<HTMLElement>(`[data-shape="${current?.shape}"]`);
+      return (from ?? tray.current?.querySelector("button"))?.focus({ preventScroll: true });
     }
     if (!current) return;
     if (key === "ArrowLeft") nudge(-step, 0, e.shiftKey);
@@ -267,6 +302,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     else if (key === "ArrowUp") nudge(0, step, e.shiftKey);
     else if (key === "ArrowDown") nudge(0, -step, e.shiftKey);
     else if (key === "r" || key === "R") turn(e.shiftKey ? 1 : -1);
+    else if (key === "Enter" || key === " ") lay();
     else if (key === "Delete" || key === "Backspace") remove();
     else if (/^[1-7]$/.test(key)) paint(GLAZE_ORDER[Number(key) - 1]);
     else return;
@@ -429,6 +465,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
               "aria-pressed": on,
               "aria-label": t("studio.zellige.pieceAt", { shape: shapeName(tile.shape), glaze: glazeName(tile.glaze) }),
               onPointerDown: (e: ReactPointerEvent) => downOnTile(e, tile),
+              "data-tile": tile.id,
               onFocus: () => setSelected(tile.id),
               className: "cursor-grab outline-none active:cursor-grabbing",
             })}
@@ -505,14 +542,14 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
       <div className="order-2 flex gap-4 overflow-x-auto border-t border-line bg-card p-3 lg:order-1 lg:flex-col lg:gap-5 lg:overflow-y-auto lg:overflow-x-visible lg:border-e lg:border-t-0">
         <div className="shrink-0">
           <p className="eyebrow mb-2">{t("studio.zellige.tray")}</p>
-          <ul className="flex gap-1.5 lg:flex-col">
+          <ul ref={tray} className="flex gap-1.5 lg:flex-col">
             {trayShapes.map((shape) => {
               const n = left ? (left[shape] ?? 0) : null;
               return (
                 <li key={shape}>
-                  <button
-                    type="button"
-                    disabled={n === 0}
+                  <Button
+                    data-shape={shape}
+                    off={n === 0}
                     title={names.shapes[shape]?.note ?? shapeName(shape)}
                     aria-label={`${t("studio.zellige.add", { shape: shapeName(shape) })}${n === null ? "" : ` (${t("studio.zellige.left", { n })})`}`}
                     onPointerDown={(e) => carry(e, shape)}
@@ -523,7 +560,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
                       }
                       add(shape);
                     }}
-                    className="flex w-[4.6rem] flex-col items-center gap-1 border border-line bg-raise p-1.5 text-center transition-colors hover:border-fg disabled:opacity-40 lg:w-full lg:flex-row lg:gap-2.5 lg:text-start"
+                    className="flex w-[4.6rem] flex-col items-center gap-1 border border-line bg-raise p-1.5 text-center transition-colors hover:border-fg data-off:cursor-not-allowed data-off:*:opacity-40 lg:w-full lg:flex-row lg:gap-2.5 lg:text-start"
                   >
                     {icon(shape)}
                     <span className="min-w-0">
@@ -534,7 +571,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
                         </span>
                       )}
                     </span>
-                  </button>
+                  </Button>
                 </li>
               );
             })}
@@ -603,6 +640,9 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
             {inHand()}
           </svg>
 
+          <p className="sr-only" aria-live="polite">
+            {said}
+          </p>
           {/* what the engine measures while you work */}
           <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-3">
             <div
@@ -831,16 +871,15 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
               >
                 <RotateCw size={16} aria-hidden="true" />
               </button>
-              <button
-                type="button"
+              <Button
                 className="tool"
                 onClick={copy}
-                disabled={!canAdd(current.shape)}
+                off={!canAdd(current.shape)}
                 aria-label={t("studio.zellige.copy")}
                 title={t("studio.zellige.copy")}
               >
                 <Copy size={16} aria-hidden="true" />
-              </button>
+              </Button>
               <button
                 type="button"
                 className="tool"
