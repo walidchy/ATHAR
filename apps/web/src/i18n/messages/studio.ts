@@ -244,7 +244,7 @@ export const studio = {
       "بلغ القماش الطول الذي يسمح به هذا النول.",
     ),
     liftsNone: m("lifts nothing", "ne lève rien", "لا ترفع شيئاً"),
-    export: m("Download the draft (PNG)", "Télécharger le dessin (PNG)", "نزّل المخطط (PNG)"),
+    export: m("Download (PNG)", "Télécharger (PNG)", "نزّل صورة (PNG)"),
   },
   wood: {
     near: m("First pin, from the face (mm)", "Première pointe, depuis le parement (mm)", "الرأس الأول، من الوجه (مم)"),

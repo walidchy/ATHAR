@@ -338,6 +338,10 @@ a.cut:focus-visible::after {
 .btn:active {
   transform: scale(0.97);
 }
+/* An icon beside words keeps its size: it is the words that give way. */
+.btn > svg {
+  flex: none;
+}
 /* The cut clips anything drawn outside the button, the usual focus ring included. The ring
    is drawn inside instead, in the colour of the label, which always stands out from the fill. */
 .btn:focus-visible {
@@ -648,6 +652,9 @@ button.chip:disabled {
       transform var(--motion-press) var(--ease-out);
   }
   /* a sign in a bar or at the end of a row: its box shows when it is pointed at */
+  .tool > svg {
+    flex: none;
+  }
   .tool-bare {
     --side: 2.5rem;
     background: none;
