@@ -337,7 +337,7 @@ export function Studio({
         {shop.craft && (
           <Link
             href={`/crafts/${shop.craft.slug}`}
-            className="inline-flex items-center gap-1.5 text-sm opacity-80 hover:opacity-100"
+            className="link-name inline-flex min-h-6 items-center gap-1.5 text-sm"
             aria-label={t("studio.back", { name: shop.craft.name })}
           >
             <ArrowLeft size={16} aria-hidden="true" className="rtl:rotate-180" />
@@ -346,7 +346,7 @@ export function Studio({
         )}
         <h1 className="display text-lg">{shop.title}</h1>
         <select
-          className="min-w-0 max-w-full flex-1 border border-white/25 bg-transparent px-2 py-1.5 text-sm lg:hidden [&>option]:text-black"
+          className="min-w-0 max-w-full flex-1 border border-ivory/30 bg-transparent px-2 py-1.5 text-sm lg:hidden [&>option]:bg-ivory [&>option]:text-char"
           aria-label={t("studio.exercises")}
           value={projectSlug ? `p:${projectSlug}` : id}
           onChange={(e) => {
@@ -372,7 +372,7 @@ export function Studio({
         <button
           type="button"
           onClick={toggleFull}
-          className="ms-auto inline-flex items-center gap-1.5 border border-white/25 px-2.5 py-1.5 text-sm hover:bg-white/10"
+          className="tool tool-bare ms-auto border-ivory/30 hover:bg-ivory/10"
           aria-pressed={full}
         >
           {full ? <Minimize2 size={15} aria-hidden="true" /> : <Maximize2 size={15} aria-hidden="true" />}
@@ -570,7 +570,7 @@ export function Studio({
                         <span
                           className={cx(
                             "mt-0.5 grid h-6 w-6 shrink-0 place-items-center text-xs font-bold",
-                            proved ? "bg-env text-white" : "border border-line text-muted",
+                            proved ? "bg-env text-ivory" : "border border-line text-muted",
                           )}
                         >
                           {proved ? <Check size={13} aria-label={t("studio.stepProved")} /> : i + 1}

@@ -24,7 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { useT } from "@/i18n/client";
-import { cx, number } from "@/lib/format";
+import { number } from "@/lib/format";
 import type { BenchProps } from "@/lib/studio";
 import {
   analyse,
@@ -490,8 +490,6 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
       </svg>
     );
   };
-  const tool =
-    "grid h-9 w-9 place-items-center border border-line bg-card text-fg transition-colors hover:border-fg disabled:opacity-40";
 
   return (
     <div className="relative grid lg:absolute lg:inset-0 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:grid-rows-1">
@@ -546,11 +544,8 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
                   aria-label={glazeName(id)}
                   title={`${glazeName(id)} (${i + 1})`}
                   onClick={() => paint(id)}
-                  className={cx(
-                    "block h-9 w-9 border-2 transition-transform",
-                    glaze === id ? "scale-110 border-fg" : "border-transparent hover:scale-105",
-                  )}
-                  style={{ background: GLAZES[id].hex, boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.25)" }}
+                  className="swatch"
+                  style={{ background: GLAZES[id].hex }}
                 />
               </li>
             ))}
@@ -637,7 +632,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
             <div className="pointer-events-auto flex shrink-0 gap-1.5">
               <button
                 type="button"
-                className={tool}
+                className="tool"
                 onClick={() => zoom(1 / 1.25)}
                 aria-label={t("studio.zellige.zoomOut")}
                 title={t("studio.zellige.zoomOut")}
@@ -646,7 +641,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
               </button>
               <button
                 type="button"
-                className={tool}
+                className="tool"
                 onClick={() => zoom(1.25)}
                 aria-label={t("studio.zellige.zoomIn")}
                 title={t("studio.zellige.zoomIn")}
@@ -655,7 +650,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
               </button>
               <button
                 type="button"
-                className={tool}
+                className="tool"
                 onClick={fit}
                 aria-label={t("studio.zellige.fit")}
                 title={t("studio.zellige.fit")}
@@ -664,7 +659,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
               </button>
               <button
                 type="button"
-                className={cx(tool, panel === "list" && "border-fg")}
+                className="tool"
                 onClick={() => setPanel(panel === "list" ? null : "list")}
                 aria-pressed={panel === "list"}
                 aria-label={t("studio.zellige.list")}
@@ -674,7 +669,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
               </button>
               <button
                 type="button"
-                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap border border-line bg-card px-2.5 text-sm font-semibold transition-colors hover:border-fg disabled:opacity-40"
+                className="tool whitespace-nowrap"
                 onClick={() => setPanel("reveal")}
                 disabled={!all.length}
                 title={t("studio.zellige.revealBody")}
@@ -702,7 +697,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
                 </div>
                 <button
                   type="button"
-                  className={tool}
+                  className="tool"
                   onClick={() => setPanel(null)}
                   aria-label={t("studio.zellige.close")}
                 >
@@ -818,7 +813,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
               <span className="me-1 min-w-0 truncate text-sm font-semibold">{shapeName(current.shape)}</span>
               <button
                 type="button"
-                className={tool}
+                className="tool"
                 onClick={() => turn(1)}
                 aria-label={t("studio.zellige.turnLeft")}
                 title={`${t("studio.zellige.turnLeft")} (Shift+R)`}
@@ -827,7 +822,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
               </button>
               <button
                 type="button"
-                className={tool}
+                className="tool"
                 onClick={() => turn(-1)}
                 aria-label={t("studio.zellige.turnRight")}
                 title={`${t("studio.zellige.turnRight")} (R)`}
@@ -836,7 +831,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
               </button>
               <button
                 type="button"
-                className={tool}
+                className="tool"
                 onClick={copy}
                 disabled={!canAdd(current.shape)}
                 aria-label={t("studio.zellige.copy")}
@@ -846,7 +841,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
               </button>
               <button
                 type="button"
-                className={tool}
+                className="tool"
                 onClick={remove}
                 aria-label={t("studio.zellige.remove")}
                 title={`${t("studio.zellige.remove")} (Delete)`}

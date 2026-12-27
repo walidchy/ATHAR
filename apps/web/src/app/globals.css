@@ -617,6 +617,86 @@ button.chip:disabled {
   border-color: var(--fg);
 }
 
+/* ------------------------------------------------------------ the small buttons */
+/* In the layer of the components, so that `lg:hidden` or `ms-auto` beside them still count. */
+@layer components {
+  /* One gesture each: turn, undo, move up. A square for a sign alone, wider for words. */
+  .tool {
+    --side: 2.25rem;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-width: var(--side);
+    min-height: var(--side);
+    padding-inline: 0.55rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.2;
+    background: var(--card);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-press) ease,
+      border-color var(--motion-press) ease,
+      transform var(--motion-press) var(--ease-out);
+  }
+  /* a sign in a bar or at the end of a row: its box shows when it is pointed at */
+  .tool-bare {
+    --side: 2.5rem;
+    background: none;
+    border-color: transparent;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tool:hover {
+      border-color: currentColor;
+    }
+    .tool-bare:hover {
+      background: var(--line);
+      border-color: transparent;
+    }
+  }
+  .tool[aria-pressed="true"] {
+    background: var(--env-text);
+    border-color: var(--env-text);
+    color: var(--bg);
+  }
+  .tool:active,
+  .swatch:active {
+    transform: scale(0.94);
+  }
+  .tool:disabled {
+    background: none;
+    border-style: dashed;
+    border-color: var(--line);
+    color: var(--muted);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* A colour to pick up: a glaze, a yarn. The one in hand stands in a frame. */
+  .swatch {
+    display: block;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid rgb(0 0 0 / 0.25);
+    outline-offset: 2px;
+    cursor: pointer;
+    transition: transform var(--motion-press) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .swatch:hover {
+      transform: scale(1.06);
+    }
+  }
+  .swatch[aria-checked="true"] {
+    box-shadow:
+      0 0 0 2px var(--card),
+      0 0 0 4px var(--fg);
+  }
+}
+
 .prose-athar p + p {
   margin-top: 1em;
 }

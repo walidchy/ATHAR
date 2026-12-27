@@ -49,7 +49,7 @@ export function SavedList({ initial }: { initial: SavedItem[] }) {
             disabled={busy === item.id}
             onClick={() => remove(item)}
             aria-label={t("space.saved.remove", { title: item.title })}
-            className="grid h-10 w-10 shrink-0 place-items-center text-muted hover:bg-line hover:text-fg disabled:opacity-50"
+            className="tool tool-bare text-muted"
           >
             <X size={17} aria-hidden="true" />
           </button>

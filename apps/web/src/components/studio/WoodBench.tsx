@@ -510,8 +510,6 @@ function StoolBench({ shop, state, set, ask }: Props) {
   };
   const close = () => !waiting && set({ ...state, ops: [...ops, { op: "close" }] });
   const faces = mortiseFaces(turn);
-  const tool =
-    "inline-flex items-center gap-1.5 border border-line bg-card px-2.5 py-1.5 text-sm font-semibold transition-colors hover:border-fg disabled:opacity-40";
   const seen = inspect ? stool.slots.find((s) => s.id === inspect) : undefined;
   const row = seen ? list.rows.find((r) => r.part === seen.part) : undefined;
 
@@ -646,7 +644,7 @@ function StoolBench({ shop, state, set, ask }: Props) {
                     />
                   ))}
                 </svg>
-                <button type="button" className={tool} onClick={() => setTurn((turn + 1) % 4)}>
+                <button type="button" className="tool" onClick={() => setTurn((turn + 1) % 4)}>
                   <RotateCw size={15} aria-hidden="true" />
                   {t("studio.wood.turn")}
                 </button>
@@ -689,7 +687,7 @@ function StoolBench({ shop, state, set, ask }: Props) {
                   <li key={s.id}>
                     <button
                       type="button"
-                      className="chip hover:border-fg disabled:opacity-40"
+                      className="chip"
                       disabled={!part || waiting}
                       onClick={() => place(s.id)}
                       aria-label={t("studio.wood.placeAt", { slot: slotName(s.id) })}
@@ -758,29 +756,19 @@ function StoolBench({ shop, state, set, ask }: Props) {
 
           <div className="pointer-events-auto ms-auto flex flex-wrap justify-end gap-1.5">
             {!flat && (
-              <button
-                type="button"
-                className={cx(tool, exploded && "border-fg")}
-                aria-pressed={exploded}
-                onClick={() => setExploded(!exploded)}
-              >
+              <button type="button" className="tool" aria-pressed={exploded} onClick={() => setExploded(!exploded)}>
                 <Expand size={15} aria-hidden="true" />
                 <span className="hidden sm:inline">{t("studio.wood.explode")}</span>
                 <span className="sr-only sm:hidden">{t("studio.wood.explode")}</span>
               </button>
             )}
-            <button
-              type="button"
-              className={cx(tool, listOpen && "border-fg")}
-              aria-pressed={listOpen}
-              onClick={() => setListOpen(!listOpen)}
-            >
+            <button type="button" className="tool" aria-pressed={listOpen} onClick={() => setListOpen(!listOpen)}>
               <ListChecks size={15} aria-hidden="true" />
               <span className="hidden sm:inline">{t("studio.wood.list")}</span>
               <span className="sr-only sm:hidden">{t("studio.wood.list")}</span>
             </button>
             {webgl && (
-              <button type="button" className={tool} onClick={() => setFlat(!flat)}>
+              <button type="button" className="tool" onClick={() => setFlat(!flat)}>
                 <Box size={15} aria-hidden="true" />
                 {flat ? t("studio.wood.three") : t("studio.wood.flat")}
               </button>
@@ -832,7 +820,7 @@ function StoolBench({ shop, state, set, ask }: Props) {
               <h2 className="text-lg">{t("studio.wood.list")}</h2>
               <button
                 type="button"
-                className="grid h-9 w-9 place-items-center border border-line hover:border-fg"
+                className="tool"
                 onClick={() => setListOpen(false)}
                 aria-label={t("studio.wood.closeList")}
               >

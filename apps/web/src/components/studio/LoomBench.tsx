@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { Download, Undo2 } from "lucide-react";
 import { useT } from "@/i18n/client";
-import { cx } from "@/lib/format";
 import { drawCloth, drawdown, lifted, WARP, type Pick } from "@/lib/loom";
 import type { BenchProps } from "@/lib/studio";
 
@@ -343,11 +342,8 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
                   aria-label={yarns[id].names}
                   title={yarns[id].names}
                   onClick={() => setYarn(id)}
-                  className={cx(
-                    "block h-9 w-9 border-2 transition-transform",
-                    yarn === id ? "scale-110 border-fg" : "border-transparent hover:scale-105",
-                  )}
-                  style={{ background: yarns[id].hex, boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.25)" }}
+                  className="swatch"
+                  style={{ background: yarns[id].hex }}
                 />
               </li>
             ))}

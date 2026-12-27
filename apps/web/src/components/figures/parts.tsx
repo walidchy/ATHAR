@@ -140,16 +140,7 @@ export function Pill({
   children: ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-pressed={pressed}
-      className={cx(
-        "border px-3 py-1.5 text-sm font-semibold transition-colors disabled:opacity-40",
-        pressed ? "border-envtext bg-envtext text-bg" : "border-line bg-raise hover:border-fg",
-      )}
-    >
+    <button type="button" onClick={onClick} disabled={disabled} aria-pressed={pressed} className="tool">
       {children}
     </button>
   );

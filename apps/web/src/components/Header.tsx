@@ -247,7 +247,7 @@ export function Header() {
             type="button"
             aria-label={t("nav.theme")}
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="flex h-10 w-10 items-center justify-center hover:bg-line"
+            className="tool tool-bare"
           >
             {theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
           </button>
@@ -298,7 +298,7 @@ export function Header() {
           )}
           <button
             type="button"
-            className="flex h-10 w-10 items-center justify-center hover:bg-line lg:hidden"
+            className="tool tool-bare lg:hidden"
             aria-label={t("nav.menu")}
             aria-haspopup="dialog"
             aria-expanded={drawer}
@@ -315,7 +315,7 @@ export function Header() {
             <Logo compact />
             <button
               type="button"
-              className="flex h-10 w-10 items-center justify-center hover:bg-line"
+              className="tool tool-bare"
               aria-label={t("nav.close")}
               onClick={() => setDrawer(false)}
             >

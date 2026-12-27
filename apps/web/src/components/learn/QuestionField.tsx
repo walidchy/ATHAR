@@ -120,7 +120,7 @@ export function QuestionField({
                 <span className="flex shrink-0 gap-1">
                   <button
                     type="button"
-                    className="grid h-9 w-9 place-items-center border border-line hover:border-fg disabled:opacity-35"
+                    className="tool"
                     disabled={disabled || i === 0}
                     aria-label={t("learn.quiz.up", { label })}
                     onClick={() => onChange(moved(order, i, -1))}
@@ -129,7 +129,7 @@ export function QuestionField({
                   </button>
                   <button
                     type="button"
-                    className="grid h-9 w-9 place-items-center border border-line hover:border-fg disabled:opacity-35"
+                    className="tool"
                     disabled={disabled || i === order.length - 1}
                     aria-label={t("learn.quiz.down", { label })}
                     onClick={() => onChange(moved(order, i, 1))}
@@ -199,7 +199,7 @@ export function Marking({
     <div>
       <p className="flex items-center gap-2 font-semibold">
         <span
-          className="grid h-6 w-6 shrink-0 place-items-center text-white"
+          className="grid h-6 w-6 shrink-0 place-items-center text-bg"
           style={{ background: mark.correct ? "var(--ok)" : "var(--warn)" }}
           aria-hidden="true"
         >

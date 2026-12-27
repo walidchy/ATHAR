@@ -236,7 +236,7 @@ export function LessonNotes({
                         <span className="ms-auto flex gap-1">
                           <button
                             type="button"
-                            className="grid h-8 w-8 place-items-center hover:text-fg"
+                            className="tool tool-bare"
                             aria-label={`${t("action.edit")}: ${note.content.slice(0, 40)}`}
                             title={t("action.edit")}
                             onClick={() => {
@@ -248,7 +248,7 @@ export function LessonNotes({
                           </button>
                           <button
                             type="button"
-                            className="grid h-8 w-8 place-items-center hover:text-fg"
+                            className="tool tool-bare"
                             aria-label={`${t("action.delete")}: ${note.content.slice(0, 40)}`}
                             title={t("action.delete")}
                             onClick={() => setRemoving(note.id)}

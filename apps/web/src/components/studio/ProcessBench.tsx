@@ -36,8 +36,6 @@ export function ProcessBench({ shop, challenge, state, set }: BenchProps<PState>
   const def = shop.definition as unknown as { steps: Step[]; toolChoices: string[] };
   const steps = def.steps ?? [];
   const byId = new Map(steps.map((s) => [s.id, s]));
-  const tool =
-    "grid h-9 w-9 shrink-0 place-items-center border border-line bg-card transition-colors hover:border-fg disabled:opacity-35";
 
   if (challenge.id === "tools") {
     const chosen = state.tools ?? {};
@@ -132,7 +130,7 @@ export function ProcessBench({ shop, challenge, state, set }: BenchProps<PState>
                 <span className="flex shrink-0 gap-1">
                   <button
                     type="button"
-                    className={tool}
+                    className="tool"
                     disabled={i === 0}
                     onClick={() => swap(i, i - 1)}
                     aria-label={`${t("studio.process.up")}: ${step.title}`}
@@ -141,7 +139,7 @@ export function ProcessBench({ shop, challenge, state, set }: BenchProps<PState>
                   </button>
                   <button
                     type="button"
-                    className={tool}
+                    className="tool"
                     disabled={i === order.length - 1}
                     onClick={() => swap(i, i + 1)}
                     aria-label={`${t("studio.process.down")}: ${step.title}`}
@@ -150,7 +148,7 @@ export function ProcessBench({ shop, challenge, state, set }: BenchProps<PState>
                   </button>
                   <button
                     type="button"
-                    className={tool}
+                    className="tool"
                     onClick={() => put(order.filter((x) => x !== id))}
                     aria-label={`${t("studio.process.take")}: ${step.title}`}
                   >
