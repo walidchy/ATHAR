@@ -10,6 +10,7 @@ export async function Footer() {
       title: t("footer.explore"),
       links: [
         ["/crafts", t("nav.atlas")],
+        ["/films", t("nav.films")],
         ["/courses", t("nav.courses")],
         ["/workshops", t("nav.workshops")],
         ["/paths", t("nav.paths")],

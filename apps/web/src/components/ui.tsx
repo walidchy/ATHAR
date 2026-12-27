@@ -120,7 +120,8 @@ export function EnvPanel({
   scale?: number;
 }) {
   return (
-    <div className={cx("relative isolate overflow-hidden text-ivory", className)} style={{ background: env.deep }}>
+    // clipped, not hidden: what is sticky inside still follows the window
+    <div className={cx("relative isolate overflow-clip text-ivory", className)} style={{ background: env.deep }}>
       <div className="pointer-events-none absolute inset-0 -z-10" style={{ color: env.accent2, opacity: strength }}>
         <Pattern id={env.pattern} scale={scale} />
       </div>

@@ -666,7 +666,8 @@ button.chip:disabled {
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: var(--env-deep);
+  /* a shade above the wall it hangs on: the place of a picture that is still on its way */
+  background: color-mix(in srgb, var(--env-deep) 86%, var(--color-ivory));
   cursor: pointer;
 }
 .film > img {

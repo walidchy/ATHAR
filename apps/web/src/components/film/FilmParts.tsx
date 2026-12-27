@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type Ref } from "react";
+import { useEffect, useRef, useState } from "react";
 import { STAR_POINTS } from "@/components/Logo";
 import { useT } from "@/i18n/client";
 import { clock, cx } from "@/lib/format";
@@ -26,20 +26,20 @@ export function Poster({
   film,
   wide = false,
   first = false,
+  refocus = false,
   onPlay,
-  className,
-  ref,
 }: {
   film: Film;
   /** the large picture, for a stage; a small one is enough in a list */
   wide?: boolean;
   /** the picture the page opens on: fetched before the others */
   first?: boolean;
+  /** it takes the place of a player that was just closed, and the focus with it */
+  refocus?: boolean;
   onPlay: () => void;
-  className?: string;
-  ref?: Ref<HTMLButtonElement>;
 }) {
   const { t } = useT();
+  const button = useRef<HTMLButtonElement>(null);
   const picture = useRef<HTMLImageElement>(null);
   const [failed, setFailed] = useState(false);
   // the page arrives already drawn: a picture that failed before anything here listened says so itself
@@ -47,13 +47,18 @@ export function Poster({
     const image = picture.current;
     if (image?.complete && image.naturalWidth === 0) setFailed(true);
   }, []);
+  // only as it appears: it must not take the focus again when the page changes around it
+  const arrived = useRef(refocus);
+  useEffect(() => {
+    if (arrived.current) button.current?.focus({ preventScroll: true });
+  }, []);
   return (
     <button
-      ref={ref}
+      ref={button}
       type="button"
       onClick={onPlay}
       aria-label={t("films.play", { name: nameOf(film) })}
-      className={cx("film", failed && "film-bare", className)}
+      className={cx("film", failed && "film-bare")}
     >
       {!failed && (
         // The address changes with the size of the window, not with a build step: next/image has nothing to add here.
@@ -82,7 +87,7 @@ export function Poster({
 export function YouTubeFrame({ address, title }: { address: string; title: string }) {
   const frame = useRef<HTMLIFrameElement>(null);
   // it opens because someone pressed play: the keyboard goes on inside it, on the same film
-  useEffect(() => frame.current?.focus(), []);
+  useEffect(() => frame.current?.focus({ preventScroll: true }), []);
   return (
     <div className="aspect-video min-h-[200px] w-full bg-black">
       <iframe
@@ -99,14 +104,14 @@ export function YouTubeFrame({ address, title }: { address: string; title: strin
   );
 }
 
-export function FilmPlayer({ film }: { film: Film }) {
+function FilmPlayer({ film }: { film: Film }) {
   const { locale } = useT();
   const address = playerOf(film, locale);
   return address ? <YouTubeFrame address={address} title={film.title || nameOf(film)} /> : null;
 }
 
 /** The sign YouTube asks for beside its films, in one ink. */
-function YouTubeSign() {
+export function YouTubeSign() {
   return (
     <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" className="shrink-0">
       <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
@@ -115,7 +120,7 @@ function YouTubeSign() {
 }
 
 /** Who published a film, how long it is, what is heard and read in it, and the way to its own page. */
-export function FilmCredits({ film, className }: { film: Film; className?: string }) {
+function FilmCredits({ film, className }: { film: Film; className?: string }) {
   const { t, tx } = useT();
   const tongue = (code: string) => tx(`tongue.${code}`, code.toUpperCase());
   return (
@@ -139,5 +144,54 @@ export function FilmCredits({ film, className }: { film: Film; className?: strin
         </a>
       </li>
     </ul>
+  );
+}
+
+/**
+ * One film on the stage: its picture, or its player once it is started, and under it what it shows and
+ * whose it is. Nothing is asked of YouTube before that: the picture comes from our own address.
+ */
+export function FilmScreen({
+  film,
+  playing,
+  first,
+  refocus,
+  onPlay,
+  onStop,
+}: {
+  film: Film;
+  playing: boolean;
+  first?: boolean;
+  refocus?: boolean;
+  onPlay: () => void;
+  onStop: () => void;
+}) {
+  const { t } = useT();
+  const own = useOwnWords(film);
+  return (
+    <>
+      {playing ? (
+        <FilmPlayer key={film.id} film={film} />
+      ) : (
+        <Poster key={film.id} film={film} wide first={first} refocus={refocus} onPlay={onPlay} />
+      )}
+      <p className="mt-4 max-w-[62ch] text-lg leading-snug" {...own}>
+        {nameOf(film)}
+      </p>
+      {film.about && film.title && (
+        <p className="mt-1 text-sm text-current/80">
+          <bdi>{film.title}</bdi>
+        </p>
+      )}
+      <FilmCredits film={film} className="mt-3 text-sm" />
+      <p className="mt-2 flex flex-wrap items-center gap-x-4 text-xs text-current/80">
+        {t("films.note")}
+        {playing && (
+          <button type="button" className="link link-quiet" onClick={onStop}>
+            {t("films.stop")}
+          </button>
+        )}
+      </p>
+    </>
   );
 }

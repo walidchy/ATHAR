@@ -7,6 +7,7 @@ import { Pattern } from "@/components/Pattern";
 import { Empty, Eyebrow, LevelStar } from "@/components/ui";
 import coast from "@/content/coast.json";
 import { useT } from "@/i18n/client";
+import { keepInAddress } from "@/lib/address";
 import { cx } from "@/lib/format";
 import type { Atlas, CraftCard, Level } from "@/lib/types";
 
@@ -146,16 +147,7 @@ export function AtlasView({ atlas, initial }: { atlas: Atlas; initial: AtlasFilt
   }, [atlas.crafts, q, level, family, risk, chosen]);
   const visible = useMemo(() => new Set(shown.map((c) => c.slug)), [shown]);
 
-  // the address keeps the filters, so a filtered atlas can be shared
-  useEffect(() => {
-    const params = new URLSearchParams();
-    if (q.trim()) params.set("q", q.trim());
-    if (level) params.set("level", level);
-    if (family) params.set("family", family);
-    if (risk) params.set("risk", risk);
-    const query = params.toString();
-    window.history.replaceState(null, "", query ? `?${query}` : window.location.pathname);
-  }, [q, level, family, risk]);
+  useEffect(() => keepInAddress({ q: q.trim(), level, family, risk }), [q, level, family, risk]);
 
   const filtered = Boolean(q.trim() || level || family || risk || place);
   const clear = () => {

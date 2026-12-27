@@ -4,9 +4,9 @@ import { m } from "@/i18n";
 export const films = {
   title: m("Hands at work", "Des mains à l'ouvrage", "أيدٍ تعمل"),
   lead: m(
-    "one:{n} film of a craft on this wall, made by someone else and shown here where it is published.|other:{n} films of the crafts on this wall, made by others and shown here from where they are published. Each was watched and chosen one by one.",
-    "one:{n} film d'un métier de ce mur, réalisé par d'autres et montré là où il est publié.|other:{n} films des métiers de ce mur, réalisés par d'autres et montrés là où ils sont publiés. Chacun a été regardé et choisi.",
-    "one:فيلم واحد عن حرفة من هذا الجدار، أنجزه غيرنا ويُعرض من حيث نُشر.|two:فيلمان عن حرف هذا الجدار، أنجزهما غيرنا ويُعرضان من حيث نُشرا.|few:{n} أفلام عن حرف هذا الجدار، أنجزها غيرنا وتُعرض من حيث نُشرت. شوهد كل منها واختير على حدة.|many:{n} فيلماً عن حرف هذا الجدار، أنجزها غيرنا وتُعرض من حيث نُشرت. شوهد كل منها واختير على حدة.|other:{n} فيلم عن حرف هذا الجدار، أنجزها غيرنا وتُعرض من حيث نُشرت. شوهد كل منها واختير على حدة.",
+    "one:{n} film of a craft on this wall. Someone else made it, and it plays here from where they published it.|other:{n} films of the crafts on this wall. Others made them, and they play here from where they are published.",
+    "one:{n} film d'un métier de ce mur. D'autres l'ont réalisé, et il se lit ici depuis l'endroit où il est publié.|other:{n} films des métiers de ce mur. D'autres les ont réalisés, et ils se lisent ici depuis l'endroit où ils sont publiés.",
+    "one:فيلم واحد عن حرفة من هذا الجدار. أنجزه غيرنا، ويُعرض هنا من حيث نُشر.|two:فيلمان عن حرف هذا الجدار. أنجزهما غيرنا، ويُعرضان هنا من حيث نُشرا.|few:{n} أفلام عن حرف هذا الجدار. أنجزها غيرنا، وتُعرض هنا من حيث نُشرت.|many:{n} فيلماً عن حرف هذا الجدار. أنجزها غيرنا، وتُعرض هنا من حيث نُشرت.|other:{n} فيلم عن حرف هذا الجدار. أنجزها غيرنا، وتُعرض هنا من حيث نُشرت.",
   ),
   play: m("Play the film: {name}", "Lire le film : {name}", "شغّل الفيلم: {name}"),
   stop: m("Close the player", "Fermer le lecteur", "أغلق المشغّل"),
@@ -16,6 +16,7 @@ export const films = {
   spoken: m("Spoken in {language}", "Parlé en {language}", "بالصوت: {language}"),
   subtitles: m("Subtitles in {language}", "Sous-titres en {language}", "ترجمة مكتوبة: {language}"),
   youtube: m("Watch on YouTube", "Voir sur YouTube", "شاهده على يوتيوب"),
+  onYouTube: m("on YouTube, in a new tab", "sur YouTube, dans un nouvel onglet", "على يوتيوب، في لسان جديد"),
   note: m(
     "ATHAR keeps no copy. Pressing play loads YouTube's player.",
     "ATHAR n'en garde aucune copie. La lecture charge le lecteur de YouTube.",
@@ -44,13 +45,18 @@ export const films = {
     "one:{n} film|other:{n} films",
     "one:فيلم واحد|two:فيلمان|few:{n} أفلام|many:{n} فيلماً|other:{n} فيلم",
   ),
+  more: m(
+    "one:Show {n} more film|other:Show {n} more films",
+    "one:Montrer {n} autre film|other:Montrer {n} autres films",
+    "one:أظهر فيلماً آخر|two:أظهر فيلمين آخرين|few:أظهر {n} أفلام أخرى|many:أظهر {n} فيلماً آخر|other:أظهر {n} فيلم آخر",
+  ),
   empty: m("No film matches.", "Aucun film ne correspond.", "لا فيلم مطابق."),
   reset: m("Show every film", "Montrer tous les films", "أظهر كل الأفلام"),
   open: m("Open the craft: {name}", "Ouvrir le métier : {name}", "افتح الحرفة: {name}"),
   missing: m("Not filmed, as far as we know", "Pas filmés, à notre connaissance", "لم تُصوَّر، على حد علمنا"),
   missingBody: m(
-    "one:{n} craft of the wall has no film here. If you know of one, send us its address.|other:{n} crafts of the wall have no film here. If you know of one, send us its address.",
-    "one:{n} métier du mur n'a pas de film ici. Si vous en connaissez un, envoyez-nous son adresse.|other:{n} métiers du mur n'ont pas de film ici. Si vous en connaissez un, envoyez-nous son adresse.",
-    "one:حرفة واحدة من الجدار بلا فيلم هنا. إن كنت تعرف فيلماً فأرسل إلينا عنوانه.|two:حرفتان من الجدار بلا فيلم هنا. إن كنت تعرف فيلماً فأرسل إلينا عنوانه.|few:{n} حرف من الجدار بلا فيلم هنا. إن كنت تعرف فيلماً فأرسل إلينا عنوانه.|many:{n} حرفة من الجدار بلا فيلم هنا. إن كنت تعرف فيلماً فأرسل إلينا عنوانه.|other:{n} حرفة من الجدار بلا فيلم هنا. إن كنت تعرف فيلماً فأرسل إلينا عنوانه.",
+    "one:{n} craft of the wall has no film here. If you know of one, or if a film above is beside the wrong craft, write to us.|other:{n} crafts of the wall have no film here. If you know of one, or if a film above is beside the wrong craft, write to us.",
+    "one:{n} métier du mur n'a pas de film ici. Si vous en connaissez un, ou si un film ci-dessus accompagne le mauvais métier, écrivez-nous.|other:{n} métiers du mur n'ont pas de film ici. Si vous en connaissez un, ou si un film ci-dessus accompagne le mauvais métier, écrivez-nous.",
+    "one:حرفة واحدة من الجدار بلا فيلم هنا. إن كنت تعرف فيلماً عنها، أو رأيت أعلاه فيلماً في غير حرفته، فاكتب إلينا.|two:حرفتان من الجدار بلا فيلم هنا. إن كنت تعرف فيلماً عنهما، أو رأيت أعلاه فيلماً في غير حرفته، فاكتب إلينا.|few:{n} حرف من الجدار بلا فيلم هنا. إن كنت تعرف فيلماً عنها، أو رأيت أعلاه فيلماً في غير حرفته، فاكتب إلينا.|many:{n} حرفة من الجدار بلا فيلم هنا. إن كنت تعرف فيلماً عنها، أو رأيت أعلاه فيلماً في غير حرفته، فاكتب إلينا.|other:{n} حرفة من الجدار بلا فيلم هنا. إن كنت تعرف فيلماً عنها، أو رأيت أعلاه فيلماً في غير حرفته، فاكتب إلينا.",
   ),
 } as const;

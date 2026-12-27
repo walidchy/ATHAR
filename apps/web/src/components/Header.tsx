@@ -159,6 +159,7 @@ export function Header() {
 
   const links = [
     { href: "/crafts", label: t("nav.atlas") },
+    { href: "/films", label: t("nav.films") },
     { href: "/courses", label: t("nav.courses") },
     { href: "/workshops", label: t("nav.workshops") },
     { href: "/paths", label: t("nav.paths") },
@@ -207,7 +208,7 @@ export function Header() {
               href={l.href}
               aria-current={active(l.href) ? "page" : undefined}
               className={cx(
-                "relative px-3 py-2 text-[0.95rem] font-medium hover:text-envtext",
+                "relative whitespace-nowrap px-3 py-2 text-ui font-medium hover:text-envtext",
                 active(l.href) &&
                   "text-envtext after:absolute after:inset-x-3 after:-bottom-[13px] after:h-[3px] after:bg-envtext",
               )}
@@ -222,7 +223,8 @@ export function Header() {
             button={
               <>
                 <Languages size={18} aria-hidden="true" />
-                <span className="hidden sm:inline">{LOCALE_NAMES[locale]}</span>
+                {/* between a tablet and a wide screen, the pages need the room */}
+                <span className="hidden sm:inline lg:hidden xl:inline">{LOCALE_NAMES[locale]}</span>
               </>
             }
           >
@@ -288,7 +290,10 @@ export function Header() {
             </div>
           ) : (
             <div className="hidden items-center gap-2 lg:flex">
-              <Link href={signInHref(back)} className="px-3 py-2 text-[0.95rem] font-semibold hover:underline">
+              <Link
+                href={signInHref(back)}
+                className="whitespace-nowrap px-3 py-2 text-ui font-semibold hover:underline"
+              >
                 {t("nav.signIn")}
               </Link>
               <Link href={signInHref(back, "register")} className="btn btn-sm">
