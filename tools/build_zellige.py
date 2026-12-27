@@ -40,10 +40,22 @@ SHAPES = {
         },
         "order": 1,
         "vertices": [
-            v(1, 1, 0, 0), v(1, H, 0, H), v(1, H, 1, H), v(0, H, 1, H),
-            v(0, 0, 1, 1), v(0, -H, 1, H), v(-1, -H, 1, H), v(-1, -H, 0, H),
-            v(-1, -1, 0, 0), v(-1, -H, 0, -H), v(-1, -H, -1, -H), v(0, -H, -1, -H),
-            v(0, 0, -1, -1), v(0, H, -1, -H), v(1, H, -1, -H), v(1, H, 0, -H),
+            v(1, 1, 0, 0),
+            v(1, H, 0, H),
+            v(1, H, 1, H),
+            v(0, H, 1, H),
+            v(0, 0, 1, 1),
+            v(0, -H, 1, H),
+            v(-1, -H, 1, H),
+            v(-1, -H, 0, H),
+            v(-1, -1, 0, 0),
+            v(-1, -H, 0, -H),
+            v(-1, -H, -1, -H),
+            v(0, -H, -1, -H),
+            v(0, 0, -1, -1),
+            v(0, H, -1, -H),
+            v(1, H, -1, -H),
+            v(1, H, 0, -H),
         ],
     },
     "saft": {
@@ -65,12 +77,19 @@ SHAPES = {
         },
         "order": 4,
         "vertices": [
-            v(-H, -0.25, 0, -0.25), v(H, -0.25, 0, -0.25), v(H, 0.25, 0, 0.25), v(-H, 0.25, 0, 0.25),
+            v(-H, -0.25, 0, -0.25),
+            v(H, -0.25, 0, -0.25),
+            v(H, 0.25, 0, 0.25),
+            v(-H, 0.25, 0, 0.25),
         ],
     },
     "square": {
         "names": {"en": "Square", "fr": "Carré", "ar": "المربع"},
-        "note": {"en": "Four right angles, edge 1.", "fr": "Quatre angles droits, côté 1.", "ar": "أربع زوايا قائمة، الضلع 1."},
+        "note": {
+            "en": "Four right angles, edge 1.",
+            "fr": "Quatre angles droits, côté 1.",
+            "ar": "أربع زوايا قائمة، الضلع 1.",
+        },
         "order": 2,
         "vertices": [v(-H, 0, -H, 0), v(H, 0, -H, 0), v(H, 0, H, 0), v(-H, 0, H, 0)],
     },
@@ -93,8 +112,14 @@ SHAPES = {
         },
         "order": 1,
         "vertices": [
-            v(1, H, 0, H), v(0, H, 1, H), v(0, -H, 1, H), v(-1, -H, 0, H),
-            v(-1, -H, 0, -H), v(0, -H, -1, -H), v(0, H, -1, -H), v(1, H, 0, -H),
+            v(1, H, 0, H),
+            v(0, H, 1, H),
+            v(0, -H, 1, H),
+            v(-1, -H, 0, H),
+            v(-1, -H, 0, -H),
+            v(0, -H, -1, -H),
+            v(0, H, -1, -H),
+            v(1, H, 0, -H),
         ],
     },
     "cross": {
@@ -106,10 +131,22 @@ SHAPES = {
         },
         "order": 2,
         "vertices": [
-            v(1, 1, 0, 0), v(1, H, 0, H), v(0, H, 0, H), v(0, H, 1, H),
-            v(0, 0, 1, 1), v(0, -H, 1, H), v(0, -H, 0, H), v(-1, -H, 0, H),
-            v(-1, -1, 0, 0), v(-1, -H, 0, -H), v(0, -H, 0, -H), v(0, -H, -1, -H),
-            v(0, 0, -1, -1), v(0, H, -1, -H), v(0, H, 0, -H), v(1, H, 0, -H),
+            v(1, 1, 0, 0),
+            v(1, H, 0, H),
+            v(0, H, 0, H),
+            v(0, H, 1, H),
+            v(0, 0, 1, 1),
+            v(0, -H, 1, H),
+            v(0, -H, 0, H),
+            v(-1, -H, 0, H),
+            v(-1, -1, 0, 0),
+            v(-1, -H, 0, -H),
+            v(0, -H, 0, -H),
+            v(0, -H, -1, -H),
+            v(0, 0, -1, -1),
+            v(0, H, -1, -H),
+            v(0, H, 0, -H),
+            v(1, H, 0, -H),
         ],
     },
 }
@@ -180,7 +217,10 @@ def swirl():
         for i in range(6):
             a, b, c = probe[i - 1], probe[i], probe[(i + 1) % 6]
             dx, dy = notch[0] - b[0], notch[1] - b[1]
-            if math.hypot(a[0] + dx - tip1[0], a[1] + dy - tip1[1]) < 1e-6 and math.hypot(c[0] + dx - tip0[0], c[1] + dy - tip0[1]) < 1e-6:
+            if (
+                math.hypot(a[0] + dx - tip1[0], a[1] + dy - tip1[1]) < 1e-6
+                and math.hypot(c[0] + dx - tip0[0], c[1] + dy - tip0[1]) < 1e-6
+            ):
                 best = (dx, dy, r)
                 break
         if best:
@@ -251,13 +291,42 @@ def build() -> dict:
                 keep.append(p)
         return [[round(x, 10), round(y, 10)] for x, y in keep]
 
-    def challenge(cid, level, title, story, learn, hints, solution, fixed_ids, tray, rubric, goal, must, start=None, pass_score=80, minutes=5, assist=True):
+    def challenge(
+        cid,
+        level,
+        title,
+        story,
+        learn,
+        hints,
+        solution,
+        fixed_ids,
+        tray,
+        rubric,
+        goal,
+        must,
+        start=None,
+        pass_score=80,
+        minutes=5,
+        assist=True,
+    ):
         fixed = [p for p in solution if p["id"] in fixed_ids]
         return {
-            "id": cid, "level": level, "minutes": minutes, "assist": assist,
-            "title": title, "story": story, "learn": learn, "hints": hints,
-            "frame": outline(solution), "fixed": fixed, "start": start or [], "tray": tray,
-            "goal": goal, "rubric": rubric, "mustPass": must, "passScore": pass_score,
+            "id": cid,
+            "level": level,
+            "minutes": minutes,
+            "assist": assist,
+            "title": title,
+            "story": story,
+            "learn": learn,
+            "hints": hints,
+            "frame": outline(solution),
+            "fixed": fixed,
+            "start": start or [],
+            "tray": tray,
+            "goal": goal,
+            "rubric": rubric,
+            "mustPass": must,
+            "passScore": pass_score,
             "solution": [p for p in solution if p["id"] not in fixed_ids],
         }
 
@@ -270,7 +339,9 @@ def build() -> dict:
         x, y = rot(1 + S2 / 2, 0, k)
         heart.append(t(f"p{k}", "triangle", x, y, 3 + k, "green" if k % 2 == 0 else "honey"))
 
-    cross = [star(i * PITCH - PITCH / 2, j * PITCH - PITCH / 2, "cobalt", f"k{i}{j}") for i in range(2) for j in range(2)]
+    cross = [
+        star(i * PITCH - PITCH / 2, j * PITCH - PITCH / 2, "cobalt", f"k{i}{j}") for i in range(2) for j in range(2)
+    ]
     cross += cross_safts(0, 0, ("ivory", "ivory"), "x")
 
     panel = field(3, 3, ("cobalt", "green"), ("ivory", "ivory"))
@@ -290,7 +361,8 @@ def build() -> dict:
 
     definition["challenges"] = [
         challenge(
-            "almond-ring", "beginner",
+            "almond-ring",
+            "beginner",
             {"en": "Set the eight almonds", "fr": "Poser les huit amandes", "ar": "ركّب اللوزات الثماني"},
             {
                 "en": "The khatam is already on the bench. Slide a louza into each notch and watch the outline become a perfect octagon.",
@@ -303,14 +375,28 @@ def build() -> dict:
                 "ar": "عند كل رأس: 45° + 90° + 45° = 180°. ثلاث قطع تصنع خطاً مستقيماً.",
             },
             [
-                {"en": "The wide corner of the louza (135°) goes into the notch.", "fr": "Le grand angle de la louza (135°) entre dans le creux.", "ar": "الزاوية الواسعة للوزة (135°) تدخل في التجويف."},
-                {"en": "Turn the piece by one step (45°) each time you move to the next notch.", "fr": "Tournez la pièce d'un cran (45°) à chaque nouveau creux.", "ar": "أدر القطعة بخطوة واحدة (45°) كلما انتقلت إلى التجويف التالي."},
+                {
+                    "en": "The wide corner of the louza (135°) goes into the notch.",
+                    "fr": "Le grand angle de la louza (135°) entre dans le creux.",
+                    "ar": "الزاوية الواسعة للوزة (135°) تدخل في التجويف.",
+                },
+                {
+                    "en": "Turn the piece by one step (45°) each time you move to the next notch.",
+                    "fr": "Tournez la pièce d'un cran (45°) à chaque nouveau creux.",
+                    "ar": "أدر القطعة بخطوة واحدة (45°) كلما انتقلت إلى التجويف التالي.",
+                },
             ],
-            ring, {"c"}, {"louza": 8},
-            {"coverage": 50, "fit": 20, "inside": 10, "symmetry": 20}, {"rotation": 8}, ["coverage", "fit"], minutes=3,
+            ring,
+            {"c"},
+            {"louza": 8},
+            {"coverage": 50, "fit": 20, "inside": 10, "symmetry": 20},
+            {"rotation": 8},
+            ["coverage", "fit"],
+            minutes=3,
         ),
         challenge(
-            "open-khatam", "beginner",
+            "open-khatam",
+            "beginner",
             {"en": "Rebuild the seal", "fr": "Reconstruire le sceau", "ar": "أعد بناء الخاتم"},
             {
                 "en": "Cut away the eight points of a khatam and an octagon remains. Put the points back, alternating two glazes.",
@@ -323,14 +409,28 @@ def build() -> dict:
                 "ar": "ضلع المثمن يساوي √2 لأنه قطر المربع الصغير المقطوع نصفين.",
             },
             [
-                {"en": "Only the long edge of the half square matches the octagon.", "fr": "Seul le grand côté du demi-carré correspond à l'octogone.", "ar": "الضلع الطويل وحده يطابق ضلع المثمن."},
-                {"en": "Alternate the two glazes all the way round: the panel must repeat every quarter turn.", "fr": "Alternez les deux émaux sur tout le tour : le motif doit se répéter à chaque quart de tour.", "ar": "بدّل بين اللونين على امتداد الدورة: يجب أن يتكرر النمط كل ربع دورة."},
+                {
+                    "en": "Only the long edge of the half square matches the octagon.",
+                    "fr": "Seul le grand côté du demi-carré correspond à l'octogone.",
+                    "ar": "الضلع الطويل وحده يطابق ضلع المثمن.",
+                },
+                {
+                    "en": "Alternate the two glazes all the way round: the panel must repeat every quarter turn.",
+                    "fr": "Alternez les deux émaux sur tout le tour : le motif doit se répéter à chaque quart de tour.",
+                    "ar": "بدّل بين اللونين على امتداد الدورة: يجب أن يتكرر النمط كل ربع دورة.",
+                },
             ],
-            heart, {"o"}, {"triangle": 8},
-            {"coverage": 45, "fit": 20, "inside": 5, "symmetry": 15, "palette": 15}, {"rotation": 4, "minGlazes": 3, "maxGlazes": 3}, ["coverage", "fit"], minutes=4,
+            heart,
+            {"o"},
+            {"triangle": 8},
+            {"coverage": 45, "fit": 20, "inside": 5, "symmetry": 15, "palette": 15},
+            {"rotation": 4, "minGlazes": 3, "maxGlazes": 3},
+            ["coverage", "fit"],
+            minutes=4,
         ),
         challenge(
-            "four-safts", "intermediate",
+            "four-safts",
+            "intermediate",
             {"en": "The space between four stars", "fr": "L'espace entre quatre étoiles", "ar": "الفراغ بين أربع نجوم"},
             {
                 "en": "Four khatams touch by their tips and leave a cross-shaped gap. Fill it with a single kind of piece.",
@@ -343,14 +443,28 @@ def build() -> dict:
                 "ar": "أربعة رؤوس بـ90° تلتقي في الوسط: 4 × 90° = 360°، دورة كاملة بلا بقية.",
             },
             [
-                {"en": "Start from the point where two khatams touch.", "fr": "Partez du point où deux khatams se touchent.", "ar": "ابدأ من نقطة تلامس خاتمين."},
-                {"en": "Two safts stand upright, two lie flat.", "fr": "Deux safts sont debout, deux sont couchés.", "ar": "سفطان قائمان وسفطان مستلقيان."},
+                {
+                    "en": "Start from the point where two khatams touch.",
+                    "fr": "Partez du point où deux khatams se touchent.",
+                    "ar": "ابدأ من نقطة تلامس خاتمين.",
+                },
+                {
+                    "en": "Two safts stand upright, two lie flat.",
+                    "fr": "Deux safts sont debout, deux sont couchés.",
+                    "ar": "سفطان قائمان وسفطان مستلقيان.",
+                },
             ],
-            cross, {"k00", "k01", "k10", "k11"}, {"saft": 4, "square": 2, "louza": 2},
-            {"coverage": 50, "fit": 25, "inside": 5, "symmetry": 20}, {"rotation": 4}, ["coverage", "fit"], minutes=4,
+            cross,
+            {"k00", "k01", "k10", "k11"},
+            {"saft": 4, "square": 2, "louza": 2},
+            {"coverage": 50, "fit": 25, "inside": 5, "symmetry": 20},
+            {"rotation": 4},
+            ["coverage", "fit"],
+            minutes=4,
         ),
         challenge(
-            "repair-panel", "intermediate",
+            "repair-panel",
+            "intermediate",
             {"en": "Repair the panel", "fr": "Réparer le panneau", "ar": "رمّم اللوح"},
             {
                 "en": "A setter left three faults in this panel: a piece turned the wrong way, a glaze that breaks the order and a hole. Find them.",
@@ -363,14 +477,29 @@ def build() -> dict:
                 "ar": "التماثل أداة مراقبة: أدر اللوح ذهنياً نصف دورة، وما تغيّر فهو الخطأ.",
             },
             [
-                {"en": "Compare the four stars. One of them does not belong.", "fr": "Comparez les quatre étoiles. L'une d'elles détonne.", "ar": "قارن النجوم الأربع. إحداها دخيلة."},
-                {"en": "Where two pieces overlap, one of them is turned by one step.", "fr": "Là où deux pièces se chevauchent, l'une est tournée d'un cran.", "ar": "حيث تتراكب قطعتان، إحداهما مدارة بخطوة."},
+                {
+                    "en": "Compare the four stars. One of them does not belong.",
+                    "fr": "Comparez les quatre étoiles. L'une d'elles détonne.",
+                    "ar": "قارن النجوم الأربع. إحداها دخيلة.",
+                },
+                {
+                    "en": "Where two pieces overlap, one of them is turned by one step.",
+                    "fr": "Là où deux pièces se chevauchent, l'une est tournée d'un cran.",
+                    "ar": "حيث تتراكب قطعتان، إحداهما مدارة بخطوة.",
+                },
             ],
-            healthy, set(), {"saft": 2},
-            {"coverage": 40, "fit": 25, "inside": 5, "symmetry": 30}, {"rotation": 2}, ["coverage", "fit", "symmetry"], start=damaged, minutes=5,
+            healthy,
+            set(),
+            {"saft": 2},
+            {"coverage": 40, "fit": 25, "inside": 5, "symmetry": 30},
+            {"rotation": 2},
+            ["coverage", "fit", "symmetry"],
+            start=damaged,
+            minutes=5,
         ),
         challenge(
-            "swirl", "advanced",
+            "swirl",
+            "advanced",
             {"en": "The wheel without a mirror", "fr": "La roue sans miroir", "ar": "العجلة بلا مرآة"},
             {
                 "en": "Eight safts and eight almonds can turn around a khatam like a wheel. Every piece leans the same way.",
@@ -383,14 +512,29 @@ def build() -> dict:
                 "ar": "قد يتكرر النمط ثماني مرات في الدورة دون أي محور انعكاس. الدوران والانعكاس تماثلان مختلفان.",
             },
             [
-                {"en": "A 135° corner of the saft goes into the notch, one long side runs along the star.", "fr": "Un angle de 135° du saft entre dans le creux, un côté suit l'étoile.", "ar": "زاوية 135° من السفط تدخل التجويف، وضلع منه يساير النجمة."},
-                {"en": "Once the eight safts are set, a 45° wedge remains at each tip: that is a louza.", "fr": "Une fois les huit safts posés, il reste un coin de 45° à chaque pointe : c'est une louza.", "ar": "بعد وضع الأسفاط الثمانية تبقى زاوية 45° عند كل رأس: مكانها لوزة."},
+                {
+                    "en": "A 135° corner of the saft goes into the notch, one long side runs along the star.",
+                    "fr": "Un angle de 135° du saft entre dans le creux, un côté suit l'étoile.",
+                    "ar": "زاوية 135° من السفط تدخل التجويف، وضلع منه يساير النجمة.",
+                },
+                {
+                    "en": "Once the eight safts are set, a 45° wedge remains at each tip: that is a louza.",
+                    "fr": "Une fois les huit safts posés, il reste un coin de 45° à chaque pointe : c'est une louza.",
+                    "ar": "بعد وضع الأسفاط الثمانية تبقى زاوية 45° عند كل رأس: مكانها لوزة.",
+                },
             ],
-            wheel, {"c"}, {"saft": 8, "louza": 8},
-            {"coverage": 45, "fit": 25, "inside": 5, "symmetry": 25}, {"rotation": 8}, ["coverage", "fit"], minutes=8, assist=False,
+            wheel,
+            {"c"},
+            {"saft": 8, "louza": 8},
+            {"coverage": 45, "fit": 25, "inside": 5, "symmetry": 25},
+            {"rotation": 8},
+            ["coverage", "fit"],
+            minutes=8,
+            assist=False,
         ),
         challenge(
-            "star-field", "advanced",
+            "star-field",
+            "advanced",
             {"en": "Lay a full panel", "fr": "Poser un panneau complet", "ar": "ركّب لوحاً كاملاً"},
             {
                 "en": "Nine khatams, sixteen safts, one frame. Keep the panel unchanged after a quarter turn, colours included.",
@@ -403,14 +547,31 @@ def build() -> dict:
                 "ar": "لا يُرسم الجدار كاملاً أبداً. خلية واحدة صحيحة تُكرَّر بعناية فتغطي أي مساحة.",
             },
             [
-                {"en": "Place the centre star first and work outwards.", "fr": "Posez d'abord l'étoile centrale puis allez vers l'extérieur.", "ar": "ضع النجمة الوسطى أولاً ثم اتجه نحو الخارج."},
-                {"en": "Stars that swap places in a quarter turn need the same glaze.", "fr": "Les étoiles qui échangent leur place au quart de tour doivent avoir le même émail.", "ar": "النجوم التي تتبادل أماكنها في ربع دورة تحتاج اللون نفسه."},
+                {
+                    "en": "Place the centre star first and work outwards.",
+                    "fr": "Posez d'abord l'étoile centrale puis allez vers l'extérieur.",
+                    "ar": "ضع النجمة الوسطى أولاً ثم اتجه نحو الخارج.",
+                },
+                {
+                    "en": "Stars that swap places in a quarter turn need the same glaze.",
+                    "fr": "Les étoiles qui échangent leur place au quart de tour doivent avoir le même émail.",
+                    "ar": "النجوم التي تتبادل أماكنها في ربع دورة تحتاج اللون نفسه.",
+                },
             ],
-            panel, {"k11"}, {"khatam": 8, "saft": 16},
-            {"coverage": 45, "fit": 20, "inside": 5, "symmetry": 20, "palette": 10}, {"rotation": 4, "minGlazes": 3, "maxGlazes": 5}, ["coverage", "fit"], minutes=12, assist=False,
+            panel,
+            {"k11"},
+            {"khatam": 8, "saft": 16},
+            {"coverage": 45, "fit": 20, "inside": 5, "symmetry": 20, "palette": 10},
+            {"rotation": 4, "minGlazes": 3, "maxGlazes": 5},
+            ["coverage", "fit"],
+            minutes=12,
+            assist=False,
         ),
         {
-            "id": "free", "level": "creative", "minutes": 0, "assist": True,
+            "id": "free",
+            "level": "creative",
+            "minutes": 0,
+            "assist": True,
             "title": {"en": "Open bench", "fr": "Établi libre", "ar": "طاولة حرة"},
             "story": {
                 "en": "No frame, no model. Compose what you like: the engine still tells you whether your panel would hold on a wall.",
@@ -422,10 +583,16 @@ def build() -> dict:
                 "fr": "Jointif, sans trou, sans chevauchement : voilà tout le contrat entre un dessin et un mur.",
                 "ar": "متصل، بلا ثقوب، بلا تراكب: هذا كل العقد بين الرسم والجدار.",
             },
-            "hints": [], "frame": None, "fixed": [], "start": [], "tray": {},
+            "hints": [],
+            "frame": None,
+            "fixed": [],
+            "start": [],
+            "tray": {},
             "goal": {"connected": True, "minTiles": 12, "rotation": 2, "minGlazes": 2, "maxGlazes": 5},
             "rubric": {"joined": 35, "fit": 25, "ambition": 15, "symmetry": 15, "palette": 10},
-            "mustPass": ["joined", "fit"], "passScore": 70, "solution": [],
+            "mustPass": ["joined", "fit"],
+            "passScore": 70,
+            "solution": [],
         },
     ]
     path.write_text(json.dumps(definition, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -449,10 +616,20 @@ def golden(definition: dict) -> dict:
             ("shifted", [{**ch["solution"][0], "x": ch["solution"][0]["x"] + 0.2}, *ch["solution"][1:]]),
         ):
             res = z.validate(ch["id"], tiles)
-            cases.append({"challenge": ch["id"], "name": name, "tiles": tiles, "score": res["score"], "passed": res["passed"],
-                          "covered": res["report"]["covered"], "overlapArea": res["report"]["overlapArea"],
-                          "holes": res["report"]["holes"], "components": res["report"]["components"],
-                          "symmetry": res["report"]["symmetry"]})
+            cases.append(
+                {
+                    "challenge": ch["id"],
+                    "name": name,
+                    "tiles": tiles,
+                    "score": res["score"],
+                    "passed": res["passed"],
+                    "covered": res["report"]["covered"],
+                    "overlapArea": res["report"]["overlapArea"],
+                    "holes": res["report"]["holes"],
+                    "components": res["report"]["components"],
+                    "symmetry": res["report"]["symmetry"],
+                }
+            )
         assert z.validate(ch["id"], ch["solution"])["score"] == 100.0, ch["id"]
         assert full
     return {"engine": definition["version"], "cases": cases}
@@ -466,7 +643,11 @@ if __name__ == "__main__":
     # The browser gets the pieces and the tolerances only. Challenges come from the API,
     # which leaves their solutions out; they must never be shipped with the page.
     rules = {key: data[key] for key in ("version", "unit", "tolerances", "shapes", "glazes")}
-    (ROOT / "apps" / "web" / "src" / "content" / "zellige.json").write_text(json.dumps(rules, ensure_ascii=False, indent=1), encoding="utf-8")
+    (ROOT / "apps" / "web" / "src" / "content" / "zellige.json").write_text(
+        json.dumps(rules, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
     for case in gold["cases"]:
-        print(f"{case['challenge']:14} {case['name']:12} score={case['score']:5} passed={case['passed']!s:5} covered={case['covered']:.3f} "
-              f"overlap={case['overlapArea']:.3f} holes={case['holes']} rot={case['symmetry']['colour']['rotation']} mirrors={case['symmetry']['colour']['mirrors']}")
+        print(
+            f"{case['challenge']:14} {case['name']:12} score={case['score']:5} passed={case['passed']!s:5} covered={case['covered']:.3f} "
+            f"overlap={case['overlapArea']:.3f} holes={case['holes']} rot={case['symmetry']['colour']['rotation']} mirrors={case['symmetry']['colour']['mirrors']}"
+        )

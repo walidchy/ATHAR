@@ -42,7 +42,9 @@ def mark_svg(size: int = 48, plate: bool = False) -> str:
     gap = IVORY if not plate else CHARCOAL
     cut = size * 0.16
     back = (
-        f'<path d="M{cut:.1f} 0H{size}V{size - cut:.1f}L{size - cut:.1f} {size}H0V{cut:.1f}Z" fill="{CHARCOAL}"/>' if plate else ""
+        f'<path d="M{cut:.1f} 0H{size}V{size - cut:.1f}L{size - cut:.1f} {size}H0V{cut:.1f}Z" fill="{CHARCOAL}"/>'
+        if plate
+        else ""
     )
     a, b = c - radius * 0.86, c + radius * 0.86
     return (

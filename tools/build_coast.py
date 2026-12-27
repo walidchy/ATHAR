@@ -65,7 +65,7 @@ def simplify(points: list[tuple[float, float]], tolerance: float) -> list[tuple[
         if far > tolerance:
             keep[where] = True
             stack += [(a, where), (where, b)]
-    return [p for p, k in zip(points, keep) if k]
+    return [p for p, k in zip(points, keep, strict=True) if k]
 
 
 def main(source: str) -> None:
@@ -82,8 +82,14 @@ def main(source: str) -> None:
             if len(points) >= 3:
                 paths.append("M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in points) + "Z")
     out = {
-        "source": "Natural Earth 1:50m land, public domain", "width": WIDTH, "height": HEIGHT,
-        "west": WEST, "north": NORTH, "k": round(K, 6), "scale": round(SCALE, 4), "path": "".join(paths),
+        "source": "Natural Earth 1:50m land, public domain",
+        "width": WIDTH,
+        "height": HEIGHT,
+        "west": WEST,
+        "north": NORTH,
+        "k": round(K, 6),
+        "scale": round(SCALE, 4),
+        "path": "".join(paths),
     }
     target = Path(__file__).resolve().parents[1] / "apps" / "web" / "src" / "content" / "coast.json"
     target.write_text(json.dumps(out), encoding="utf-8")

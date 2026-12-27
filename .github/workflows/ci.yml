@@ -28,10 +28,11 @@ jobs:
           cache-dependency-path: apps/api/requirements*.txt
       - name: Install
         run: pip install -r requirements-dev.txt
+      # the generators under tools/ are held to the same rules as the API
       - name: Lint
-        run: ruff check .
+        run: ruff check --config pyproject.toml . ../../tools
       - name: Format
-        run: ruff format --check .
+        run: ruff format --check --config pyproject.toml . ../../tools
       - name: Tests on SQLite
         run: pytest
       - name: Audit dependencies
