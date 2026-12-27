@@ -233,3 +233,23 @@ export function Crumbs({ label, items }: { label: string; items: { href?: string
 export function Skeleton({ className }: { className?: string }) {
   return <div className={cx("skeleton", className)} aria-hidden="true" />;
 }
+
+/**
+ * A table too wide for a phone scrolls sideways inside its own box. The box carries the table's
+ * name and takes the keyboard, so that it can be scrolled without a pointer.
+ */
+export function WideTable({
+  labelledBy,
+  className,
+  children,
+}: {
+  labelledBy: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div role="region" aria-labelledby={labelledBy} tabIndex={0} className={cx("overflow-x-auto", className)}>
+      {children}
+    </div>
+  );
+}
