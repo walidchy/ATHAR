@@ -107,7 +107,7 @@ def _lessons(db: Session) -> dict[tuple[str, str], dict[str, Any]]:
 
 def _challenges(db: Session) -> dict[tuple[str, str], dict[str, Any]]:
     found = {}
-    for sim in db.scalars(select(SimulationDefinition).where(SimulationDefinition.is_published.is_(True))):
+    for sim in library.published_benches(db):
         for c in registry.definition(sim)["challenges"]:
             found[(sim.slug, c["id"])] = c
     return found
@@ -161,18 +161,13 @@ def world(db: Session, craft: Craft, lang: Lang, user: User | None) -> dict[str,
             }
         )
 
-    sims = db.scalars(
-        select(SimulationDefinition)
-        .where(SimulationDefinition.craft_id == craft.id, SimulationDefinition.is_published.is_(True))
-        .order_by(SimulationDefinition.display_order)
-    ).all()
     taught_by = {
         (each["workshop_slug"], each["challenge_id"]): (slug, each)
         for (slug, _), each in lessons.items()
         if each.get("workshop_slug")
     }
     workshops = []
-    for sim, card in zip(sims, base["workshops"], strict=False):
+    for sim, card in zip(library.published_benches(db, craft.id), base["workshops"], strict=True):
         rows = []
         for c in registry.definition(sim)["challenges"]:
             session = standing.sessions.get((sim.slug, c["id"]))

@@ -299,6 +299,8 @@ def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, review
     assert visitor.get(f"{API}/courses/{slug}").status_code == 404
     assert visitor.get(playback).status_code == 404 and artisan.get(playback).status_code == 404
     assert visitor.get(f"{API}/workshops/{bench['slug']}").status_code == 404
+    world = visitor.get(f"{API}/crafts/zellige-tetouan/world").json()
+    assert world["recordings"] == world["courses"] == world["workshops"] == []
     assert visitor.get(f"{API}/atlas").json()["counts"]["by_level"] == {
         k: sum(1 for v in before.values() if v == k) for k in ("named", "sourced", "recorded", "taught")
     }

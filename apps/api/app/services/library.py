@@ -194,6 +194,18 @@ def published_courses(db: Session, craft_id: str | None = None) -> list[tuple[Co
     return found
 
 
+def bench_open(db: Session, sim: SimulationDefinition | None) -> bool:
+    """May anyone sit at this bench? One cut from a recording lives only as long as that recording may be shown."""
+    return bool(sim and sim.is_published and (sim.source_id is None or usable(db.get(Source, sim.source_id))))
+
+
+def published_benches(db: Session, craft_id: str | None = None) -> list[SimulationDefinition]:
+    query = select(SimulationDefinition).where(SimulationDefinition.is_published.is_(True))
+    if craft_id:
+        query = query.where(SimulationDefinition.craft_id == craft_id)
+    return [sim for sim in db.scalars(query.order_by(SimulationDefinition.display_order)) if bench_open(db, sim)]
+
+
 def workshop_card(sim: SimulationDefinition, lang: str) -> dict[str, Any]:
     return {
         "id": sim.id,
@@ -211,11 +223,7 @@ def workshop_card(sim: SimulationDefinition, lang: str) -> dict[str, Any]:
 def craft_detail(db: Session, craft: Craft, lang: str) -> dict[str, Any]:
     level = craft_levels(db)[craft.id]
     courses = published_courses(db, craft.id)
-    sims = db.scalars(
-        select(SimulationDefinition)
-        .where(SimulationDefinition.craft_id == craft.id, SimulationDefinition.is_published.is_(True))
-        .order_by(SimulationDefinition.display_order)
-    ).all()
+    benches = published_benches(db, craft.id)
     # what is held here, and the pages an administrator registered beside the craft
     beside = [
         s
@@ -245,7 +253,7 @@ def craft_detail(db: Session, craft: Craft, lang: str) -> dict[str, Any]:
         "materials": term_names(craft.materials, lang),
         "safety_notice": pick(craft.safety_notice, lang),
         "courses": [course_card(c, s, lang) for c, s in courses],
-        "workshops": [workshop_card(s, lang) for s in sims],
+        "workshops": [workshop_card(b, lang) for b in benches],
         "recordings": [source_card(s) for s in beside if s.kind in ("video", "audio")],
         "links": [source_card(s) for s in beside if s.kind == "document"],
         "skills": [

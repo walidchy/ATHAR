@@ -17,11 +17,10 @@ from app.models.entities import (
     KnowledgeEntity,
     KnowledgeRelationship,
     ProcessStep,
-    SimulationDefinition,
     Skill,
     Source,
 )
-from app.services.library import lexicon_terms
+from app.services.library import lexicon_terms, published_benches
 from app.services.publishing import current_snapshot
 
 
@@ -94,11 +93,7 @@ def rebuild_graph(db: Session, craft: Craft) -> int:
                 edge(previous, "leads_to", n)
             previous = n
 
-    for sim in db.scalars(
-        select(SimulationDefinition).where(
-            SimulationDefinition.craft_id == craft.id, SimulationDefinition.is_published.is_(True)
-        )
-    ):
+    for sim in published_benches(db, craft.id):
         shop = node("workshop", sim.slug, sim.title, "workshop", sim.slug)
         for slugs in (sim.challenge_skills or {}).values():
             for slug in slugs:

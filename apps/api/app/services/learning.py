@@ -28,7 +28,8 @@ from app.models.entities import (
     User,
     WorkshopProject,
 )
-from app.services.publishing import current_snapshot, usable
+from app.services.library import published_benches
+from app.services.publishing import current_snapshot
 from app.services.simulations import registry
 
 PASS = 0.7
@@ -63,7 +64,7 @@ def _exercises(db: Session) -> dict[str, int]:
         if skill_id:
             counts[skill_id] += n
     by_slug = {(s.craft_id, s.slug): s.id for s in db.scalars(select(Skill))}
-    for sim in db.scalars(select(SimulationDefinition).where(SimulationDefinition.is_published.is_(True))):
+    for sim in published_benches(db):
         for slugs in (sim.challenge_skills or {}).values():
             for slug in slugs:
                 if sid := by_slug.get((sim.craft_id, slug)):
@@ -114,13 +115,7 @@ def skill_report(db: Session, user: User, lang: str) -> list[dict[str, Any]]:
 def exercises(db: Session, lang: str) -> list[dict[str, Any]]:
     """Every graded exercise of every bench a learner can open, bench after bench. An open bench has nothing to pass."""
     out = []
-    for sim in db.scalars(
-        select(SimulationDefinition)
-        .where(SimulationDefinition.is_published.is_(True))
-        .order_by(SimulationDefinition.display_order)
-    ):
-        if sim.source_id is not None and not usable(db.get(Source, sim.source_id)):
-            continue
+    for sim in published_benches(db):
         for ch in registry.definition(sim)["challenges"]:
             if ch.get("level") == "creative":
                 continue
