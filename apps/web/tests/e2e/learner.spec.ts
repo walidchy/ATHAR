@@ -32,6 +32,20 @@ test("someone new learns: a lesson, a question, a cloth, and the wall that keeps
   await expect(mentor.locator("[data-answer]").first()).toContainText("No language model wrote this answer");
   await expect(mentor.locator("[data-answer]").first().locator("ol li").first()).toBeVisible();
 
+  // a note taken, then deleted: the row goes, and the keyboard stays where the list was
+  await page.getByRole("tab", { name: "Notes" }).click();
+  const notes = page.locator("#lesson-pane-notes");
+  await notes.getByLabel("New note").fill("Half of a quarter turn.");
+  await notes.getByRole("button", { name: "Keep this note" }).click();
+  const remove = notes.getByRole("button", { name: /^Delete: Half of a quarter/ });
+  await remove.press("Enter");
+  await expect(notes.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(remove).toBeFocused();
+  await remove.press("Enter");
+  await notes.getByRole("button", { name: "Delete", exact: true }).press("Enter");
+  await expect(notes.getByText("No note on this lesson yet.")).toBeFocused();
+
   // a cloth at the loom
   await open(page, "/workshops/loom?challenge=plain-weave");
   await page.getByRole("button", { name: /^Treadle 1/ }).focus();

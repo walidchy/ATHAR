@@ -373,6 +373,11 @@ a.cut:focus-visible::after {
   background: var(--color-saffron);
   color: var(--color-char);
 }
+/* what cannot be brought back */
+.btn-warn {
+  background: var(--warn);
+  color: var(--bg);
+}
 .btn-ghost,
 [dir="rtl"] .btn-ghost {
   background: transparent;

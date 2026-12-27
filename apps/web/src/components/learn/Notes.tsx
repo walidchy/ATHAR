@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Clock, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/Button";
+import { AskInRow, handOver, useAsking } from "@/components/form";
 import { useToast } from "@/components/Providers";
 import { Spinner } from "@/components/ui";
 import { useT } from "@/i18n/client";
@@ -43,7 +44,7 @@ export function LessonNotes({
   const [text, setText] = useState("");
   const [stamp, setStamp] = useState<number | null>(null);
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
-  const [removing, setRemoving] = useState<string | null>(null);
+  const { asking: removing, ask, close } = useAsking<string>();
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
   const field = useId();
@@ -87,6 +88,10 @@ export function LessonNotes({
       setBusy(false);
     }
   };
+  const stopEditing = (id: string) => {
+    handOver(`${field}-edit-${id}`);
+    setEditing(null);
+  };
   const save = async () => {
     if (!editing) return;
     if (!editing.text.trim()) return document.getElementById(`${field}-${editing.id}`)?.focus();
@@ -98,7 +103,7 @@ export function LessonNotes({
           note.id === changed.id ? { ...note, content: changed.content, updated_at: changed.updated_at } : note,
         ),
       );
-      setEditing(null);
+      stopEditing(editing.id);
       toast(t("learn.notes.changed"));
     } catch {
       failed();
@@ -110,11 +115,13 @@ export function LessonNotes({
     setBusy(true);
     try {
       await api.del(`/notes/${id}`);
+      handOver(`${field}-rows`); // the row goes: the keyboard stays where it was, in the list or in what replaces it
       setData((notes ?? []).filter((note) => note.id !== id));
-      setRemoving(null);
+      close(true);
       toast(t("learn.notes.removed"));
     } catch {
       failed();
+      close();
     } finally {
       setBusy(false);
     }
@@ -169,9 +176,13 @@ export function LessonNotes({
             </button>
           </p>
         )}
-        {notes && notes.length === 0 && <p className="text-sm text-muted">{t("learn.notes.empty")}</p>}
+        {notes && notes.length === 0 && (
+          <p id={`${field}-rows`} tabIndex={-1} className="text-sm text-muted outline-none">
+            {t("learn.notes.empty")}
+          </p>
+        )}
         {notes && notes.length > 0 && (
-          <ul className="divide-y divide-line border-y border-line">
+          <ul id={`${field}-rows`} tabIndex={-1} className="divide-y divide-line border-y border-line outline-none">
             {notes.map((note) => (
               <li key={note.id} className="py-3.5">
                 {editing?.id === note.id ? (
@@ -191,7 +202,7 @@ export function LessonNotes({
                       <Button className="btn btn-env btn-sm" busy={busy} onClick={save}>
                         {t("action.save")}
                       </Button>
-                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(null)}>
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => stopEditing(note.id)}>
                         {t("action.cancel")}
                       </button>
                     </div>
@@ -220,35 +231,37 @@ export function LessonNotes({
                         ))}
                       <span>{formatDate(note.updated_at, locale)}</span>
                       {removing === note.id ? (
-                        <span className="ms-auto flex items-center gap-2 text-sm text-fg">
-                          {t("learn.notes.confirm")}
-                          <Button className="link" busy={busy} onClick={() => void remove(note.id)}>
-                            {t("action.yes")}
-                          </Button>
-                          <button type="button" className="link" onClick={() => setRemoving(null)}>
-                            {t("action.no")}
-                          </button>
-                        </span>
+                        <div className="w-full pt-1 text-fg">
+                          <AskInRow
+                            question={t("learn.notes.confirm")}
+                            yes={t("action.delete")}
+                            busy={busy}
+                            onYes={() => void remove(note.id)}
+                            onNo={() => close()}
+                          />
+                        </div>
                       ) : (
                         <span className="ms-auto flex gap-1">
                           <button
                             type="button"
+                            id={`${field}-edit-${note.id}`}
                             className="tool tool-bare"
                             aria-label={`${t("action.edit")}: ${note.content.slice(0, 40)}`}
                             title={t("action.edit")}
                             onClick={() => {
+                              close(true);
                               setEditing({ id: note.id, text: note.content });
-                              setRemoving(null);
                             }}
                           >
                             <Pencil size={15} aria-hidden="true" />
                           </button>
                           <button
                             type="button"
+                            id={`${field}-remove-${note.id}`}
                             className="tool tool-bare"
                             aria-label={`${t("action.delete")}: ${note.content.slice(0, 40)}`}
                             title={t("action.delete")}
-                            onClick={() => setRemoving(note.id)}
+                            onClick={() => ask(note.id, `${field}-remove-${note.id}`)}
                           >
                             <Trash2 size={15} aria-hidden="true" />
                           </button>

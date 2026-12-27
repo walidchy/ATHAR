@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
-import { Button } from "@/components/Button";
+import { AskInRow, handOver, useAsking } from "@/components/form";
 import { Mentor, type MentorControl } from "@/components/learn/Mentor";
 import { useToast } from "@/components/Providers";
 import { envVars } from "@/components/ui";
@@ -44,12 +44,10 @@ export function MentorDesk({
   const [talks, setTalks] = useState<Talk[] | null>(initial);
   const [inHand, setInHand] = useState<string | null>(null);
   const [craft, setCraft] = useState(first);
-  const [asking, setAsking] = useState<string | null>(null);
+  const { asking, ask, close } = useAsking<string>();
   const [busy, setBusy] = useState<string | null>(null);
   const [all, setAll] = useState(false);
   const mentor = useRef<MentorControl>(null);
-  const list = useRef<HTMLUListElement>(null);
-  const triggers = useRef<Record<string, HTMLButtonElement | null>>({});
   const chosen = crafts.find((c) => c.slug === craft);
 
   const reload = useCallback(async () => {
@@ -70,20 +68,17 @@ export function MentorDesk({
     setBusy(talk.id);
     try {
       await api.del(`/tutor/conversations/${talk.id}`);
+      handOver("talk-rows"); // the row goes: the keyboard stays where it was, in the list or in what replaces it
       setTalks((rows) => rows?.filter((row) => row.id !== talk.id) ?? rows);
+      close(true);
       if (inHand === talk.id) mentor.current?.putAway(); // the one in hand is gone: the desk is cleared
       toast(t("space.mentor.forgotten"));
-      list.current?.focus(); // the row is gone: the keyboard stays in the list it was in
     } catch {
       toast(t("state.failed"), "warn");
+      close();
     } finally {
       setBusy(null);
-      setAsking(null);
     }
-  };
-  const cancel = (id: string) => {
-    setAsking(null);
-    requestAnimationFrame(() => triggers.current[id]?.focus());
   };
   /** What a conversation is called: its first question, or how it began when nothing was typed. */
   const name = (talk: Talk) =>
@@ -143,11 +138,13 @@ export function MentorDesk({
           {talks === null ? (
             <p className="mt-3 text-ui text-muted">{t("space.mentor.unread")}</p>
           ) : rows.length === 0 ? (
-            <p className="mt-3 text-ui text-muted">{t("space.mentor.none")}</p>
+            <p id="talk-rows" tabIndex={-1} className="mt-3 text-ui text-muted outline-none">
+              {t("space.mentor.none")}
+            </p>
           ) : (
             <>
               <p className="mt-2 text-ui text-muted">{t("space.mentor.earlierNote")}</p>
-              <ul ref={list} tabIndex={-1} className="mt-4 divide-y divide-line border-y border-line outline-none">
+              <ul id="talk-rows" tabIndex={-1} className="mt-4 divide-y divide-line border-y border-line outline-none">
                 {shown.map((talk) => {
                   const here = inHand === talk.id;
                   return (
@@ -172,30 +169,14 @@ export function MentorDesk({
                         </p>
                       )}
                       {asking === talk.id ? (
-                        <div
-                          role="group"
-                          aria-label={t("space.mentor.forget")}
-                          className="mt-2.5 flex flex-wrap items-center gap-2.5"
-                        >
-                          <p className="w-full text-sm font-medium">
-                            {t("space.mentor.forgetAsk", { title: apart(name(talk)) })}
-                          </p>
-                          <Button
-                            className="btn btn-sm"
-                            style={{ background: "var(--warn)", color: "var(--bg)" }}
+                        <div className="mt-2.5">
+                          <AskInRow
+                            question={t("space.mentor.forgetAsk", { title: apart(name(talk)) })}
+                            yes={t("space.mentor.forget")}
                             busy={busy === talk.id}
-                            onClick={() => forget(talk)}
-                          >
-                            {t("space.mentor.forget")}
-                          </Button>
-                          <button
-                            type="button"
-                            className="btn btn-ghost btn-sm"
-                            autoFocus
-                            onClick={() => cancel(talk.id)}
-                          >
-                            {t("action.cancel")}
-                          </button>
+                            onYes={() => void forget(talk)}
+                            onNo={() => close()}
+                          />
                         </div>
                       ) : (
                         <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-muted">
@@ -203,11 +184,9 @@ export function MentorDesk({
                           {here && <span className="font-semibold text-fg">{t("space.mentor.inHand")}</span>}
                           <button
                             type="button"
-                            ref={(el) => {
-                              triggers.current[talk.id] = el;
-                            }}
+                            id={`forget-${talk.id}`}
                             className="link ms-auto text-warn"
-                            onClick={() => setAsking(talk.id)}
+                            onClick={() => ask(talk.id, `forget-${talk.id}`)}
                           >
                             {t("space.mentor.forget")}
                           </button>

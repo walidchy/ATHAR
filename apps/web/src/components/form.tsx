@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/Button";
 import { Sign } from "@/components/Sign";
 import { useT } from "@/i18n/client";
@@ -257,6 +257,51 @@ export function Confirm({
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * The same question for a row of a list, where that panel has no room: one line and two answers,
+ * in place of the button that raised it.
+ */
+export function AskInRow({
+  question,
+  yes,
+  busy,
+  onYes,
+  onNo,
+}: {
+  question: string;
+  yes: string;
+  busy: boolean;
+  onYes: () => void;
+  onNo: () => void;
+}) {
+  const { t } = useT();
+  const id = useId();
+  return (
+    <div
+      role="group"
+      aria-labelledby={id}
+      className="flex flex-wrap items-center gap-2.5"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        event.stopPropagation();
+        onNo();
+      }}
+    >
+      <p id={id} className="text-sm font-medium">
+        {question}
+      </p>
+      <span className="flex gap-2.5">
+        <Button className="btn btn-sm btn-warn" busy={busy} onClick={onYes}>
+          {yes}
+        </Button>
+        <button type="button" className="btn btn-ghost btn-sm" autoFocus onClick={onNo}>
+          {t("action.cancel")}
+        </button>
+      </span>
     </div>
   );
 }

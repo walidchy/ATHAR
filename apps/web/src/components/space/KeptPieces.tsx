@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Check, X } from "lucide-react";
-import { Button } from "@/components/Button";
+import { AskInRow, handOver, useAsking } from "@/components/form";
 import { useToast } from "@/components/Providers";
 import { isDrawn, PieceThumb } from "@/components/space/PieceThumb";
 import { Notice } from "@/components/ui";
@@ -21,10 +21,8 @@ export function KeptPieces({ initial, looks, pageOn }: { initial: KeptPiece[]; l
   const { t, locale } = useT();
   const toast = useToast();
   const [pieces, setPieces] = useState(initial);
-  const [asking, setAsking] = useState<string | null>(null);
+  const { asking, ask, close } = useAsking<string>();
   const [busy, setBusy] = useState<string | null>(null);
-  const list = useRef<HTMLUListElement>(null);
-  const triggers = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const share = async (piece: KeptPiece, shown: boolean) => {
     const put = (value: boolean) =>
@@ -45,25 +43,24 @@ export function KeptPieces({ initial, looks, pageOn }: { initial: KeptPiece[]; l
     setBusy(piece.id);
     try {
       await api.del(`/projects/${piece.id}`);
+      handOver("kept-rows"); // the row goes: the keyboard stays where it was, in the list or in what replaces it
       setPieces((all) => all.filter((p) => p.id !== piece.id));
+      close(true);
       toast(t("space.kept.removed"));
-      list.current?.focus(); // the row is gone: the keyboard stays in the list it was in
     } catch {
       toast(t("state.failed"), "warn");
+      close();
     } finally {
       setBusy(null);
-      setAsking(null);
     }
-  };
-  const cancel = (id: string) => {
-    setAsking(null);
-    requestAnimationFrame(() => triggers.current[id]?.focus());
   };
 
   if (pieces.length === 0) {
     return (
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <p className="max-w-[52ch] text-muted">{t("space.kept.empty")}</p>
+        <p id="kept-rows" tabIndex={-1} className="max-w-[52ch] text-muted outline-none">
+          {t("space.kept.empty")}
+        </p>
         <Link href="/workshops" className="btn btn-ghost btn-sm">
           {t("space.kept.studios")}
         </Link>
@@ -86,7 +83,7 @@ export function KeptPieces({ initial, looks, pageOn }: { initial: KeptPiece[]; l
           </Notice>
         </div>
       )}
-      <ul ref={list} tabIndex={-1} className="divide-y divide-line border-y border-line outline-none">
+      <ul id="kept-rows" tabIndex={-1} className="divide-y divide-line border-y border-line outline-none">
         {pieces.map((piece) => {
           return (
             <li
@@ -122,23 +119,14 @@ export function KeptPieces({ initial, looks, pageOn }: { initial: KeptPiece[]; l
                   </span>
                 </p>
                 {asking === piece.id ? (
-                  <div
-                    role="group"
-                    aria-label={t("space.kept.remove")}
-                    className="mt-4 flex flex-wrap items-center gap-3"
-                  >
-                    <p className="text-sm font-medium">{t("space.kept.removeAsk", { title: apart(piece.title) })}</p>
-                    <Button
-                      className="btn btn-sm"
-                      style={{ background: "var(--warn)", color: "var(--bg)" }}
+                  <div className="mt-4">
+                    <AskInRow
+                      question={t("space.kept.removeAsk", { title: apart(piece.title) })}
+                      yes={t("action.delete")}
                       busy={busy === piece.id}
-                      onClick={() => remove(piece)}
-                    >
-                      {t("action.delete")}
-                    </Button>
-                    <button type="button" className="btn btn-ghost btn-sm" autoFocus onClick={() => cancel(piece.id)}>
-                      {t("action.cancel")}
-                    </button>
+                      onYes={() => void remove(piece)}
+                      onNo={() => close()}
+                    />
                   </div>
                 ) : (
                   <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
@@ -160,11 +148,9 @@ export function KeptPieces({ initial, looks, pageOn }: { initial: KeptPiece[]; l
                     </Link>
                     <button
                       type="button"
-                      ref={(el) => {
-                        triggers.current[piece.id] = el;
-                      }}
+                      id={`remove-${piece.id}`}
                       className="link text-warn"
-                      onClick={() => setAsking(piece.id)}
+                      onClick={() => ask(piece.id, `remove-${piece.id}`)}
                     >
                       {t("space.kept.remove")}
                     </button>
