@@ -335,6 +335,13 @@ class Source(Base):
     processing_status: Mapped[str] = mapped_column(String(24), default="unprocessed")
     content_hash: Mapped[str] = mapped_column(String(64), default="", index=True)
     is_fixture: Mapped[bool] = mapped_column(Boolean, default=False)
+    # A film published elsewhere. `about` and `subtitles` are ours; the title, the length and the licence are
+    # what its publisher's site answered at `checked_at`, and are dropped when that answer gets old.
+    about: Mapped[dict[str, str]] = i18n()
+    subtitles: Mapped[str] = mapped_column(String(16), default="")
+    display_order: Mapped[int] = mapped_column(Integer, default=0)
+    available: Mapped[bool] = mapped_column(Boolean, default=True)
+    checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_by_id: Mapped[str | None] = fk("users.id", ondelete="SET NULL", nullable=True)
     created_at: Mapped[datetime] = created()
     updated_at: Mapped[datetime] = touched()

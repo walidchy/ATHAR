@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+from alembic.script import ScriptDirectory
 from sqlalchemy import func, select
 
+from app.core.config import API_ROOT
 from app.models.entities import Course, Enrollment, KnowledgeChunk, User
 from tests.conftest import API, DATABASE, new_account, run_jobs
 from tests.test_pipeline import approve, send, verify_and_submit
@@ -50,6 +52,7 @@ def test_an_admin_gives_and_takes_roles_and_it_is_written_down(admin):
 
 
 def test_a_video_link_is_embedded_never_copied(admin, visitor):
+    before = visitor.get(f"{API}/crafts/zellige-fes").json()
     made = admin.post(
         f"{API}/admin/sources",
         json={
@@ -69,8 +72,19 @@ def test_a_video_link_is_embedded_never_copied(admin, visitor):
     )
     assert source["embeddable_verified"] is None, "no API key here, so nothing was checked and nothing is claimed"
     page = visitor.get(f"{API}/crafts/zellige-fes").json()
-    assert [link["external_id"] for link in page["links"]] == ["rWCMDGdGcFI"]
+    assert [film["video_id"] for film in page["films"]] == [f["video_id"] for f in before["films"]] + ["rWCMDGdGcFI"]
     assert page["recordings"] == [], "it is published elsewhere: nothing of it is held here"
+    # a second time beside the same craft would only show it twice
+    twice = admin.post(
+        f"{API}/admin/sources",
+        json={
+            "craft_slug": "zellige-fes",
+            "title": "Again",
+            "creator": "NOW Maroc",
+            "url": "https://youtu.be/rWCMDGdGcFI",
+        },
+    )
+    assert twice.status_code == 409 and twice.json()["detail"]["code"] == "already_there"
     # it cannot be given processing rights, by any road
     assert (
         admin.patch(f"{API}/admin/sources/{source['id']}", json={"rights_status": "AUTHORIZED_PROCESSING"}).status_code
@@ -99,16 +113,19 @@ def test_a_video_link_is_embedded_never_copied(admin, visitor):
     )
     assert inside.status_code == 422 and inside.json()["detail"]["code"] == "address"
     assert admin.delete(f"{API}/admin/sources/{source['id']}").status_code == 204
-    assert visitor.get(f"{API}/crafts/zellige-fes").json()["links"] == []
+    after = visitor.get(f"{API}/crafts/zellige-fes").json()
+    assert after["films"] == before["films"] and after["links"] == []
 
 
 def test_a_link_follows_its_status_onto_the_craft_page_and_off_it(admin, visitor):
     """Nobody else reviews a link: the status an administrator gives it decides whether it is shown."""
 
-    def shown() -> list[str]:
-        return [link["url"] for link in visitor.get(f"{API}/crafts/zellige-fes").json()["links"]]
-
     film = "https://www.youtube.com/watch?v=rWCMDGdGcFI"
+
+    def shown() -> list[str]:
+        page = visitor.get(f"{API}/crafts/zellige-fes").json()
+        return [f["url"] for f in page["films"] if f["url"] == film] + [link["url"] for link in page["links"]]
+
     article = "https://example.org/zellige-of-fez"
     video = admin.post(
         f"{API}/admin/sources",
@@ -336,10 +353,13 @@ def test_reindexing_gives_the_same_index(admin):
 
 def test_system_page_tells_the_truth_about_what_is_installed(admin):
     system = admin.get(f"{API}/admin/system").json()
-    assert system["database"] == DATABASE.split(":")[0].split("+")[0] and system["schema_revision"] == "0001"
+    assert system["database"] == DATABASE.split(":")[0].split("+")[0]
+    assert system["schema_revision"] == ScriptDirectory(str(API_ROOT / "migrations")).get_current_head()
     assert system["engines"]["answers"] == "quotes" and system["engines"]["embeddings"] == "local-hash-512"
     assert system["worker"] == {"enabled": False, "alive": False, "concurrency": 1}
     assert system["mail"] == "outbox only"
+    assert system["settings"]["youtube_api"] is False and system["films"]["last_checked"] is None
+    assert system["films"]["shown"] == sum(c["film_count"] for c in admin.get(f"{API}/atlas").json()["crafts"])
     usage = admin.get(f"{API}/admin/ai-usage").json()
     assert usage["budget_usd_per_day"] == 2.0 and usage["spent_last_24h_usd"] == 0, "the built-in engines cost nothing"
 

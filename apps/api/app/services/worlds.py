@@ -267,7 +267,7 @@ def world(db: Session, craft: Craft, lang: Lang, user: User | None) -> dict[str,
     counts = {
         "discover": len(base["facts"]),
         "understand": sum(c["lesson_count"] for c in courses),
-        "watch": len(base["recordings"]),
+        "watch": len(base["films"]) + len(base["recordings"]),
         "explore": figures,
         "ask": passages,
         "practise": len(guided),

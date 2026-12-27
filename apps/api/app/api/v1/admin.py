@@ -1,12 +1,10 @@
 from __future__ import annotations
 
 import platform
-import re
 import shutil
 from datetime import timedelta
 from typing import Annotated, Literal
 
-import httpx
 from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, StringConstraints
 from sqlalchemy import func, select, text
@@ -37,7 +35,7 @@ from app.models.entities import (
     User,
     UserSession,
 )
-from app.services import contributions, library, tutor
+from app.services import contributions, films, library, tutor, youtube
 from app.services.ai.llm import spent_today
 from app.services.evaluation.runner import run_evaluation
 from app.services.graph import rebuild_graph
@@ -48,9 +46,6 @@ from app.services.publishing import usable
 from app.services.retrieval.index import forget_source, index_course, index_status, reindex_all
 
 router = APIRouter(prefix="/admin", tags=["Administration"])
-YOUTUBE = re.compile(
-    r"(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/))([A-Za-z0-9_-]{11})"
-)
 
 
 class RolesIn(BaseModel):
@@ -68,7 +63,10 @@ class ReferenceIn(BaseModel):
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=200)]
     creator: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=160)]
     url: str
-    language: Literal["en", "fr", "ar"] = "fr"
+    language: Literal["", "en", "fr", "ar", "zgh"] = "fr"
+    subtitles: Literal["", "en", "fr", "ar"] = ""
+    # what the film or the page shows, in the language the administrator is working in
+    about: Annotated[str, StringConstraints(strip_whitespace=True, max_length=240)] = ""
     license: Annotated[str, StringConstraints(strip_whitespace=True, max_length=160)] = ""
     rights_status: Literal[RIGHTS] = "EMBED_ONLY"  # type: ignore[valid-type]
 
@@ -285,7 +283,7 @@ def ai_usage(db: Db, _: Admin):
 
 
 @router.get("/sources")
-def sources(db: Db, _: Admin, kind: str = ""):
+def sources(db: Db, _: Admin, lang: Lang, kind: str = ""):
     query = select(Source).order_by(Source.created_at.desc()).limit(300)
     if kind:
         query = query.where(Source.kind == kind)
@@ -294,6 +292,9 @@ def sources(db: Db, _: Admin, kind: str = ""):
         library.source_card(s)
         | {
             "craft": crafts.get(s.craft_id),
+            "about": pick(s.about, lang),
+            "available": s.available,
+            "checked_at": aware(s.checked_at) if s.checked_at else None,
             "review_status": s.review_status,
             "processing_status": s.processing_status,
             "allow_processing": s.allow_processing,
@@ -305,26 +306,8 @@ def sources(db: Db, _: Admin, kind: str = ""):
     ]
 
 
-def _youtube_details(video_id: str) -> dict | None:
-    """Official Data API, only when a key is configured. Never the page, never the stream."""
-    key = get_settings().youtube_api_key
-    if not key:
-        return None
-    try:
-        response = httpx.get(
-            "https://www.googleapis.com/youtube/v3/videos",
-            timeout=10,
-            params={"part": "snippet,contentDetails,status", "id": video_id, "key": key},
-        )
-        response.raise_for_status()
-        items = response.json().get("items", [])
-    except (httpx.HTTPError, ValueError):
-        return None
-    return items[0] if items else None
-
-
 @router.post("/sources", status_code=status.HTTP_201_CREATED)
-def add_reference(body: ReferenceIn, db: Db, admin: Admin, request: Request):
+def add_reference(body: ReferenceIn, db: Db, admin: Admin, lang: Lang, request: Request):
     """Register a link or a YouTube video to show beside a craft. It is embedded or linked, never copied."""
     ok, reason = validate_external_url(body.url)
     if not ok:
@@ -332,10 +315,10 @@ def add_reference(body: ReferenceIn, db: Db, admin: Admin, request: Request):
     craft = db.scalar(select(Craft).where(Craft.slug == body.craft_slug))
     if craft is None:
         raise HTTPException(404, "Craft not found.")
-    match = YOUTUBE.search(body.url)
+    video_id = youtube.id_in(body.url)
     if (
         body.rights_status in ("AUTHORIZED_PROCESSING", "AUTHORIZED_TRAINING", "AUTHORIZED_TRANSCRIPT", "PUBLIC_DOMAIN")
-        and match
+        and video_id
     ):
         raise HTTPException(
             422,
@@ -345,14 +328,22 @@ def add_reference(body: ReferenceIn, db: Db, admin: Admin, request: Request):
                 "To process a recording, its owner uploads the file with their agreement.",
             },
         )
+    if video_id and db.scalar(
+        select(Source.id).where(Source.kind == "youtube", Source.craft_id == craft.id, Source.external_id == video_id)
+    ):
+        raise HTTPException(409, {"code": "already_there", "message": "This film is already beside this craft."})
     source = Source(
         craft_id=craft.id,
-        kind="youtube" if match else "document",
+        kind="youtube" if video_id else "document",
         title=clean_text(body.title, 200),
         creator=clean_text(body.creator, 160),
-        original_url=body.url.strip(),
-        external_id=match.group(1) if match else "",
+        original_url=youtube.address(video_id) if video_id else body.url.strip(),
+        external_id=video_id or "",
         language=body.language,
+        subtitles=body.subtitles if video_id else "",
+        about={lang: clean_text(body.about, 240)} if body.about else {},
+        # after the films chosen in the content files, in the order they were added
+        display_order=1000,
         license_info=body.license,
         rights_status=body.rights_status,
         review_status=link_review(body.rights_status),
@@ -360,13 +351,23 @@ def add_reference(body: ReferenceIn, db: Db, admin: Admin, request: Request):
         attribution_text=f"{body.creator}, “{body.title}”",
     )
     verified = None
-    if match and (details := _youtube_details(match.group(1))):
-        verified = bool(details.get("status", {}).get("embeddable"))
-        if not verified:
-            raise HTTPException(
-                422, {"code": "not_embeddable", "message": "The owner of this video does not allow it to be embedded."}
-            )
-        source.title, source.creator = details["snippet"]["title"][:200], details["snippet"]["channelTitle"][:160]
+    if video_id:
+        try:
+            video = youtube.videos([video_id]).get(video_id)
+        except youtube.YouTubeError:
+            pass  # no key, or no answer: what the administrator typed stands until the next check
+        else:
+            if video is None:
+                raise HTTPException(
+                    422, {"code": "not_found", "message": "YouTube has no public video at this address."}
+                )
+            if not video.embeddable:
+                raise HTTPException(
+                    422,
+                    {"code": "not_embeddable", "message": "The owner of this video does not allow it to be embedded."},
+                )
+            films.write(source, video, utcnow())
+            source.creator, verified = video.channel[:160], True
     db.add(source)
     db.flush()
     audit(db, "source.registered", "source", source.id, admin, request, rights=source.rights_status, kind=source.kind)
@@ -608,7 +609,12 @@ def system(db: Db, _: Admin):
             "session_hours": s.session_ttl_hours,
             "cookie_secure": s.cookie_secure,
             "demo_accounts": s.seed_demo_accounts,
-            "youtube_api": bool(s.youtube_api_key),
+            "youtube_api": youtube.configured(),
+        },
+        "films": {
+            "shown": sum(len(shelf) for shelf in films.by_craft(db).values()),
+            "unavailable": _count(db, Source, Source.kind == "youtube", Source.available.is_(False)),
+            "last_checked": aware(checked) if (checked := db.scalar(select(func.max(Source.checked_at)))) else None,
         },
     }
 

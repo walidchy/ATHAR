@@ -23,6 +23,7 @@ from app.models.entities import (
     Skill,
     Source,
 )
+from app.services import films
 from app.services.publishing import current_snapshot, usable
 
 # How much of a craft is on the wall. Always counted, never typed in.
@@ -81,7 +82,7 @@ def craft_levels(db: Session) -> dict[str, int]:
     return levels
 
 
-def craft_card(craft: Craft, level: int, lang: str) -> dict[str, Any]:
+def craft_card(craft: Craft, level: int, lang: str, film_count: int = 0) -> dict[str, Any]:
     return {
         "id": craft.id,
         "slug": craft.slug,
@@ -97,16 +98,17 @@ def craft_card(craft: Craft, level: int, lang: str) -> dict[str, Any]:
         "programme_year": craft.programme_year,
         "is_flagship": craft.is_flagship,
         "origin": craft.origin,
+        "film_count": film_count,
         "environment": environment(craft, lang),
     }
 
 
 def atlas(db: Session, lang: str) -> dict[str, Any]:
-    levels = craft_levels(db)
+    levels, shelf = craft_levels(db), films.by_craft(db)
     crafts = db.scalars(
         select(Craft).where(Craft.is_published.is_(True)).order_by(Craft.display_order, Craft.slug)
     ).all()
-    cards = [craft_card(c, levels[c.id], lang) for c in crafts]
+    cards = [craft_card(c, levels[c.id], lang, len(shelf[c.id])) for c in crafts]
     programme = db.get(PlatformSetting, "programme")
     return {
         "crafts": cards,
@@ -115,9 +117,23 @@ def atlas(db: Session, lang: str) -> dict[str, Any]:
             "by_level": {k: sum(1 for c in cards if c["level"] == k) for k in LEVELS},
             "by_family": dict(Counter(c["family"] for c in cards)),
             "by_risk": dict(Counter(c["risk"] for c in cards)),
+            "on_film": sum(1 for c in cards if c["film_count"]),
         },
         "programme": pick_all(programme.value, lang) if programme else None,
     }
+
+
+def on_film(db: Session, lang: str) -> list[dict[str, Any]]:
+    """Every craft that can be watched, with its films, in the order of the atlas."""
+    levels, shelf = craft_levels(db), films.by_craft(db)
+    crafts = db.scalars(
+        select(Craft).where(Craft.is_published.is_(True)).order_by(Craft.display_order, Craft.slug)
+    ).all()
+    return [
+        craft_card(c, levels[c.id], lang, len(shelf[c.id])) | {"films": [films.card(f, lang) for f in shelf[c.id]]}
+        for c in crafts
+        if shelf[c.id]
+    ]
 
 
 def source_card(source: Source) -> dict[str, Any]:
@@ -190,16 +206,17 @@ def craft_detail(db: Session, craft: Craft, lang: str) -> dict[str, Any]:
         .where(SimulationDefinition.craft_id == craft.id, SimulationDefinition.is_published.is_(True))
         .order_by(SimulationDefinition.display_order)
     ).all()
-    # what is held here, and what an administrator registered beside the craft and is published elsewhere
+    # what is held here, and the pages an administrator registered beside the craft
     beside = [
         s
         for s in db.scalars(
             select(Source)
-            .where(Source.craft_id == craft.id, Source.kind.in_(("video", "audio", "youtube", "document")))
+            .where(Source.craft_id == craft.id, Source.kind.in_(("video", "audio", "document")))
             .order_by(Source.created_at)
         )
         if usable(s)
     ]
+    shelf = films.by_craft(db)
     skills = db.scalars(select(Skill).where(Skill.craft_id == craft.id).order_by(Skill.order_index)).all()
     siblings = db.scalars(
         select(Craft)
@@ -209,7 +226,8 @@ def craft_detail(db: Session, craft: Craft, lang: str) -> dict[str, Any]:
     ).all()
     levels = craft_levels(db)
     return {
-        **craft_card(craft, level, lang),
+        **craft_card(craft, level, lang, len(shelf[craft.id])),
+        "films": [films.card(f, lang) for f in shelf[craft.id]],
         "facts": [{"text": pick(f["text"], lang), "source": f["source"]} for f in craft.facts],
         "open_questions": [pick(q, lang) for q in craft.open_questions],
         "sources": craft.sources,
@@ -219,11 +237,11 @@ def craft_detail(db: Session, craft: Craft, lang: str) -> dict[str, Any]:
         "courses": [course_card(c, s, lang) for c, s in courses],
         "workshops": [workshop_card(s, lang) for s in sims],
         "recordings": [source_card(s) for s in beside if s.kind in ("video", "audio")],
-        "links": [source_card(s) for s in beside if s.kind in ("youtube", "document")],
+        "links": [source_card(s) for s in beside if s.kind == "document"],
         "skills": [
             {"id": s.id, "slug": s.slug, "name": pick(s.name, lang), "difficulty": s.difficulty} for s in skills
         ],
-        "siblings": [craft_card(c, levels[c.id], lang) for c in siblings],
+        "siblings": [craft_card(c, levels[c.id], lang, len(shelf[c.id])) for c in siblings],
     }
 
 

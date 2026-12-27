@@ -33,6 +33,7 @@ from app.models.entities import (
     User,
     UserProfile,
 )
+from app.services import youtube
 from app.services.graph import rebuild_graph
 from app.services.publishing import publish
 from app.services.retrieval.index import index_craft
@@ -134,6 +135,38 @@ class Loader:
             found[key] = source
         self.db.flush()
         return found
+
+    def films(self, entries: list[dict[str, Any]]) -> None:
+        """Films of a craft published on YouTube. The file holds the choice, the credit and our words, nothing else."""
+        kept = set()
+        for order, e in enumerate(entries):
+            key = f"film:{e['craft']}:{e['id']}"
+            kept.add(key)
+            if not self.fresh(key, [order, e]):
+                continue
+            craft = self._craft(e["craft"])
+            film = self._film(craft, e["id"])
+            if film is None:
+                # its status is set once: what an administrator decides about it later is kept
+                film = Source(kind="youtube", craft_id=craft.id, external_id=e["id"], title="")
+                film.rights_status, film.review_status = "EMBED_ONLY", "approved"
+            film.original_url, film.creator, film.about = youtube.address(e["id"]), e["by"], e["about"]
+            film.language, film.subtitles = e.get("spoken", ""), e.get("subtitles", "")
+            film.attribution_text, film.display_order = f"{e['by']}, YouTube", order
+            self.db.add(film)
+        for key in [k for k in self.seen if k.startswith("film:") and k not in kept]:
+            _, slug, video = key.split(":")
+            film = self._film(self._craft(slug), video)
+            if film is not None and film.created_by_id is None:
+                self.db.delete(film)
+            del self.seen[key]
+            self.changed.append(key)
+        self.db.flush()
+
+    def _film(self, craft: Craft, video: str) -> Source | None:
+        return self.db.scalar(
+            select(Source).where(Source.kind == "youtube", Source.craft_id == craft.id, Source.external_id == video)
+        )
 
     def workshops(self, entries: list[dict[str, Any]]) -> None:
         for e in entries:
@@ -295,6 +328,7 @@ def load_content(db: Session) -> list[str]:
     loader = Loader(db)
     shared = _read("courses/_shared.json")
     loader.crafts()
+    loader.films(_read("atlas/films.json")["films"])
     loader.workshops(shared["workshops"])
     sources = loader.sources(shared["sources"])
     for path in sorted((content_root() / "courses").glob("*.json")):

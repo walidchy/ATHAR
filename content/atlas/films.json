@@ -1,0 +1,725 @@
+{
+ "note": "Films published on YouTube, chosen by hand and shown in YouTube's own player. This file holds the choice, the credit and our own words. The title, the length and the licence belong to YouTube and are asked for by the API (services/films.py). A language that could not be checked is left out.",
+ "films": [
+  {
+   "craft": "zellige-fes",
+   "id": "T9xPtbNv2ZQ",
+   "by": "Maison de l'Artisan",
+   "spoken": "ar",
+   "subtitles": "en",
+   "about": {
+    "en": "Zellige makers speak of their clay, of the tiles of Fez and of Tétouan, and of the young people learning beside them.",
+    "fr": "Des zelligeurs parlent de leur argile, du zellige de Fès et de celui de Tétouan, et des jeunes qui apprennent à leurs côtés.",
+    "ar": "صنّاع زليج يتحدثون عن طينهم، وعن زليج فاس وزليج تطوان، وعن الشباب الذين يتعلمون إلى جانبهم."
+   }
+  },
+  {
+   "craft": "zellige-fes",
+   "id": "1_k_IBSsg80",
+   "by": "Maison de l'Artisan",
+   "about": {
+    "en": "A master and his team lay a panel on the floor.",
+    "fr": "Un maâllem et son équipe posent un panneau au sol.",
+    "ar": "معلّم وفريقه يركّبون لوحة على الأرض."
+   }
+  },
+  {
+   "craft": "cedar-woodwork",
+   "id": "DnR2tsJJiK8",
+   "by": "Marocopedia",
+   "spoken": "fr",
+   "about": {
+    "en": "A cabinetmaker teaches at the School of Arts and Crafts of Tétouan, where he was trained himself.",
+    "fr": "Un ébéniste enseigne à l'École des arts et métiers de Tétouan, où il a lui-même été formé.",
+    "ar": "نجّار فنّي يدرّس في مدرسة الفنون والصنائع بتطوان، حيث تكوّن هو نفسه."
+   }
+  },
+  {
+   "craft": "cedar-woodwork",
+   "id": "aGD36iCojfQ",
+   "by": "Maison de l'Artisan",
+   "about": {
+    "en": "Carved wood where it stands: screens, arches and a canopy over a door.",
+    "fr": "Le bois sculpté à sa place : claustras, arcs et auvent d'une porte.",
+    "ar": "الخشب المنقوش في مكانه: حواجز وأقواس ومظلّة باب."
+   }
+  },
+  {
+   "craft": "cedar-woodwork",
+   "id": "CLvUWPbDWOE",
+   "by": "Maison de l'Artisan",
+   "about": {
+    "en": "Portrait of a master woodworker.",
+    "fr": "Portrait d'un maître du travail du bois.",
+    "ar": "بورتريه لمعلّم في فن الخشب."
+   }
+  },
+  {
+   "craft": "hand-weaving",
+   "id": "NuxNWODSL_0",
+   "by": "العمق المغربي",
+   "spoken": "ar",
+   "about": {
+    "en": "The last weaver of the weavers' lane in Azemmour tells his story with the loom.",
+    "fr": "Le dernier tisserand du derb des tisserands, à Azemmour, raconte son histoire avec le métier.",
+    "ar": "آخر درّاز في درب الدرازين بأزمور يحكي قصته مع الحرفة."
+   }
+  },
+  {
+   "craft": "hand-weaving",
+   "id": "aKTLs5p43-8",
+   "by": "Télé Maroc",
+   "spoken": "ar",
+   "about": {
+    "en": "Several masters present the trade of the derraz, the weaver at the treadle loom.",
+    "fr": "Plusieurs maîtres présentent le métier de derraz, le tisserand au métier à pédales.",
+    "ar": "عدد من المعلّمين يعرّفون بحرفة الدرّاز، النسّاج على النول ذي الدوّاسات."
+   }
+  },
+  {
+   "craft": "brocade-fes",
+   "id": "CbNi5xs3GCE",
+   "by": "AFP",
+   "subtitles": "fr",
+   "about": {
+    "en": "In 2019, AFP filmed the man it calls the last of the brocade masters. He had been repeating the same gestures for 63 years.",
+    "fr": "En 2019, l'AFP filme celui qu'elle appelle le dernier des maîtres du brocart. Il répète les mêmes gestes depuis 63 ans.",
+    "ar": "سنة 2019 صوّرت وكالة فرانس برس من تصفه بآخر معلّمي البروكار. يعيد الحركات نفسها منذ 63 سنة."
+   }
+  },
+  {
+   "craft": "brocade-fes",
+   "id": "ij30e3ZYonI",
+   "by": "Le360",
+   "spoken": "ar",
+   "about": {
+    "en": "Three years later, the same master takes his time to tell the story of the brocade.",
+    "fr": "Trois ans plus tard, le même maître prend le temps de raconter le brocart.",
+    "ar": "بعد ثلاث سنوات، المعلّم نفسه يحكي قصة البروكار على مهل."
+   }
+  },
+  {
+   "craft": "brocade-fes",
+   "id": "ionLuVNavF0",
+   "by": "Ambacht in Beeld Festival",
+   "about": {
+    "en": "Half an hour at the gold brocade loom in Fez, filmed for the Centraal Museum of Utrecht in 2024.",
+    "fr": "Une demi-heure devant le métier à brocart d'or, à Fès, filmée pour le Centraal Museum d'Utrecht en 2024.",
+    "ar": "نصف ساعة أمام نول البروكار المذهّب في فاس، صُوّرت لمتحف سنترال في أوتريخت سنة 2024."
+   }
+  },
+  {
+   "craft": "zellige-tetouan",
+   "id": "oYyns-YJ_L0",
+   "by": "Bureau de l'UNESCO pour le Maghreb",
+   "subtitles": "fr",
+   "about": {
+    "en": "A craftsman of Tétouan and one of the apprentices he is training.",
+    "fr": "Un artisan de Tétouan et l'une des apprenties qu'il forme.",
+    "ar": "صانع من تطوان وإحدى المتعلّمات اللواتي يكوّنهن."
+   }
+  },
+  {
+   "craft": "zellige-tetouan",
+   "id": "1UYLB9thP3M",
+   "by": "Le360 News",
+   "spoken": "ar",
+   "about": {
+    "en": "From the shaped clay to the kiln and the glaze, inside a workshop in Tétouan.",
+    "fr": "De l'argile façonnée au four et à l'émail, dans un atelier de Tétouan.",
+    "ar": "من الطين المشكَّل إلى الفرن والطلاء، داخل ورشة في تطوان."
+   }
+  },
+  {
+   "craft": "embroidered-saddles",
+   "id": "Cz21VFdiFxE",
+   "by": "Maison de l'Artisan",
+   "spoken": "ar",
+   "subtitles": "en",
+   "about": {
+    "en": "A saddler names the parts of the saddle and the order of the work, from the drawing to the embroidery.",
+    "fr": "Un sellier nomme les pièces de la selle et l'ordre du travail, du dessin à la broderie.",
+    "ar": "سرّاج يسمّي أجزاء السرج وترتيب العمل، من الرسم إلى التطريز."
+   }
+  },
+  {
+   "craft": "embroidered-saddles",
+   "id": "USxfyRi0_4Y",
+   "by": "Bureau de l'UNESCO pour le Maghreb",
+   "subtitles": "fr",
+   "about": {
+    "en": "In Fez, a master saddler hands his trade on to apprentices.",
+    "fr": "À Fès, un maître sellier transmet son métier à des apprentis.",
+    "ar": "في فاس، معلّم سرّاج ينقل حرفته إلى متعلّمين."
+   }
+  },
+  {
+   "craft": "blouza-oujdia",
+   "id": "yZOmhyOQRJ4",
+   "by": "Bureau de l'UNESCO pour le Maghreb",
+   "subtitles": "fr",
+   "about": {
+    "en": "In Oujda, a dressmaker teaches young women to draw the model and choose the cloth, the colours and the stones.",
+    "fr": "À Oujda, une couturière apprend à des jeunes femmes à dessiner le modèle, à choisir le tissu, les couleurs et les pierres.",
+    "ar": "في وجدة، خيّاطة تعلّم شابات رسم الموديل واختيار الثوب والألوان والأحجار."
+   }
+  },
+  {
+   "craft": "blouza-oujdia",
+   "id": "03v08BU7ApA",
+   "by": "Le360",
+   "spoken": "ar",
+   "about": {
+    "en": "A dressmaker brings the blouza back with designs of today.",
+    "fr": "Une couturière redonne vie à la blouza avec des modèles d'aujourd'hui.",
+    "ar": "خيّاطة تعيد الحياة إلى البلوزة بتصاميم اليوم."
+   }
+  },
+  {
+   "craft": "tent-weaving",
+   "id": "2f7IVRJpqxE",
+   "by": "Bureau de l'UNESCO pour le Maghreb",
+   "subtitles": "fr",
+   "about": {
+    "en": "A weaver from Assa and the women who are learning to make the goat-hair tent with her.",
+    "fr": "Une tisseuse d'Assa et les femmes qui apprennent avec elle à faire la tente en poil de chèvre.",
+    "ar": "نسّاجة من آسا والنساء اللواتي يتعلّمن معها صنع الخيمة من شعر الماعز."
+   }
+  },
+  {
+   "craft": "instrument-making",
+   "id": "jnTNFWF3o34",
+   "by": "Maison de l'Artisan",
+   "spoken": "ar",
+   "subtitles": "en",
+   "about": {
+    "en": "A maker of string instruments, and a man who travels from Switzerland to buy them.",
+    "fr": "Un luthier parmi ses instruments, et un homme qui vient de Suisse pour les acheter.",
+    "ar": "صانع آلات وترية بين آلاته، ورجل يأتي من سويسرا لاقتنائها."
+   }
+  },
+  {
+   "craft": "instrument-making",
+   "id": "UdKqB3YskPY",
+   "by": "Bureau de l'UNESCO pour le Maghreb",
+   "subtitles": "fr",
+   "about": {
+    "en": "In Marrakesh, an oud maker teaches the trade to apprentices.",
+    "fr": "À Marrakech, un luthier apprend à des apprentis à fabriquer l'oud.",
+    "ar": "في مراكش، صانع عود يعلّم الحرفة لمتعلّمين."
+   }
+  },
+  {
+   "craft": "embroidery-sale",
+   "id": "eBkny6y4isE",
+   "by": "Bureau de l'UNESCO pour le Maghreb",
+   "subtitles": "fr",
+   "about": {
+    "en": "In Salé, a master embroiderer and her apprentices, who are learning to choose cloth and colours.",
+    "fr": "À Salé, une maîtresse brodeuse et ses apprenties, qui apprennent à choisir le tissu et les couleurs.",
+    "ar": "في سلا، معلّمة طرز ومتعلّماتها اللواتي يتعلّمن اختيار الثوب والألوان."
+   }
+  },
+  {
+   "craft": "rammed-earth",
+   "id": "9rL4VEPVnjk",
+   "by": "Camera Elayyady 86",
+   "spoken": "ar",
+   "about": {
+    "en": "Near Tinghir: the boards are set, the earth is rammed, the wall climbs. Step by step.",
+    "fr": "Près de Tinghir : on pose les planches, on dame la terre, le mur monte. Étape par étape.",
+    "ar": "نواحي تنغير: تُنصب الألواح ويُدكّ التراب ويرتفع الجدار، خطوة بخطوة."
+   }
+  },
+  {
+   "craft": "rammed-earth",
+   "id": "sEW5zD0j40c",
+   "by": "Camera Elayyady 86",
+   "spoken": "ar",
+   "about": {
+    "en": "Another building site, at Ouzighimt in the province of Tinghir.",
+    "fr": "Un autre chantier, à Ouzighimt, dans la province de Tinghir.",
+    "ar": "ورش آخر في أوزيغيمت بإقليم تنغير."
+   }
+  },
+  {
+   "craft": "southern-basketry",
+   "id": "WtrL-lFBx4g",
+   "by": "Zagora News",
+   "spoken": "ar",
+   "about": {
+    "en": "In Zagora, a craftsman turns palm fronds and reed into things for the house, and says what the trade is facing.",
+    "fr": "À Zagora, un artisan fait des objets de la maison avec des palmes et du roseau, et dit ce que vit le métier.",
+    "ar": "في زاكورة، صانع يحوّل جريد النخيل والقصب إلى أدوات للبيت، ويحكي ما تعيشه الحرفة."
+   }
+  },
+  {
+   "craft": "southern-basketry",
+   "id": "esIkBN-L8QY",
+   "by": "Marocopedia",
+   "spoken": "fr",
+   "about": {
+    "en": "The same trade at the other end of the country: in the Rif, baskets are made of doum, the dwarf palm.",
+    "fr": "Le même métier à l'autre bout du pays : dans le Rif, on tresse le doum, le palmier nain.",
+    "ar": "الحرفة نفسها في الطرف الآخر من البلاد: في الريف تُضفر السلال من الدوم."
+   }
+  },
+  {
+   "craft": "caftan-rbati",
+   "id": "5lTQTnMt48c",
+   "by": "Maison de l'Artisan",
+   "spoken": "ar",
+   "subtitles": "en",
+   "about": {
+    "en": "How a caftan is cut and joined, by a man who makes them. The Moroccan caftan in general, not the one of Rabat alone.",
+    "fr": "Comment on coupe et assemble un caftan, par un homme qui en fait. Le caftan marocain en général, pas seulement celui de Rabat.",
+    "ar": "كيف يُفصَّل القفطان ويُجمع، على لسان من يصنعه. القفطان المغربي عموماً، لا الرباطي وحده."
+   }
+  },
+  {
+   "craft": "deg-souiri",
+   "id": "4UFeXZC2ymY",
+   "by": "essamog",
+   "about": {
+    "en": "Silversmiths at work in a cooperative of the medina of Essaouira. Published in 2011.",
+    "fr": "Des bijoutiers au travail dans une coopérative de la médina d'Essaouira. Publié en 2011.",
+    "ar": "صاغة يشتغلون في تعاونية بمدينة الصويرة العتيقة. نُشر سنة 2011."
+   }
+  },
+  {
+   "craft": "bellows",
+   "id": "3tAsvQU8lnw",
+   "by": "Maison de l'Artisan",
+   "about": {
+    "en": "Two bellows makers, in a workshop where the decorated ones hang on the wall.",
+    "fr": "Deux fabricants de soufflets, dans un atelier où les plus décorés pendent au mur.",
+    "ar": "صانعا رابوز في ورشة تُعلَّق على جدارها القطع المزخرفة."
+   }
+  },
+  {
+   "craft": "wool-felting",
+   "id": "dgK0GYDiK_U",
+   "by": "africanews",
+   "spoken": "en",
+   "about": {
+    "en": "A news report on a trade that once had its own market in Marrakesh and now counts a handful of makers.",
+    "fr": "Un reportage sur un métier qui avait son propre marché à Marrakech et ne compte plus qu'une poignée d'artisans.",
+    "ar": "تقرير إخباري عن حرفة كان لها سوقها في مراكش ولم يبق منها سوى حفنة من الصنّاع."
+   }
+  },
+  {
+   "craft": "wool-felting",
+   "id": "cjAoxkuJZlI",
+   "by": "1001 Artisans",
+   "about": {
+    "en": "A felt maker explains what his trade needs: sheep's wool, black soap and water.",
+    "fr": "Un feutrier explique ce qu'il faut à son métier : de la laine de mouton, du savon noir et de l'eau.",
+    "ar": "لبّاد يشرح ما تحتاجه حرفته: صوف الغنم والصابون البلدي والماء."
+   }
+  },
+  {
+   "craft": "embroidered-pouf",
+   "id": "iIhvD-WNkms",
+   "by": "Maison de l'Artisan",
+   "about": {
+    "en": "How the leather pouf of Fez is made, by hand.",
+    "fr": "Comment se fait, à la main, le pouf de cuir de Fès.",
+    "ar": "كيف يُصنع البوف الجلدي الفاسي باليد."
+   }
+  },
+  {
+   "craft": "ziouani-leather",
+   "id": "aOq7svMB1GU",
+   "by": "العمق المغربي",
+   "spoken": "ar",
+   "about": {
+    "en": "A master in Fez who inherited the trade of ziouani leather, and now teaches it.",
+    "fr": "À Fès, un maître qui a hérité du métier du cuir ziouani et qui l'enseigne aujourd'hui.",
+    "ar": "معلّم في فاس ورث حرفة الجلد الزيواني وصار يدرّسها."
+   }
+  },
+  {
+   "craft": "ziouani-leather",
+   "id": "90P9NorXMTk",
+   "by": "Maison de l'Artisan",
+   "about": {
+    "en": "The traditional tannery of Fez, from the hides to the colours.",
+    "fr": "La tannerie traditionnelle de Fès, des peaux aux couleurs.",
+    "ar": "الدباغة التقليدية في فاس، من الجلود إلى الألوان."
+   }
+  },
+  {
+   "craft": "meknes-ceramics",
+   "id": "5TrEaGt-KMM",
+   "by": "Maison de l'Artisan",
+   "about": {
+    "en": "Potters at work in Meknes.",
+    "fr": "Des potiers au travail à Meknès.",
+    "ar": "خزّافون يشتغلون في مكناس."
+   }
+  },
+  {
+   "craft": "mokahla",
+   "id": "izIcR1VkpEo",
+   "by": "Hespress",
+   "spoken": "ar",
+   "about": {
+    "en": "Rifle makers on a trade that passes from father to son.",
+    "fr": "Des artisans du fusil parlent d'un métier qui passe de père en fils.",
+    "ar": "صنّاع مكاحل يتحدثون عن حرفة تنتقل من الأب إلى الابن."
+   }
+  },
+  {
+   "craft": "mokahla",
+   "id": "UIsxTPqGohQ",
+   "by": "العمق المغربي",
+   "spoken": "ar",
+   "about": {
+    "en": "In Marrakesh, a maker goes through the stages of the rifle, and says why one can burst.",
+    "fr": "À Marrakech, un artisan détaille les étapes du fusil, et dit pourquoi il peut éclater.",
+    "ar": "في مراكش، صانع يشرح مراحل صنع المكحلة ولماذا قد تنفجر."
+   }
+  },
+  {
+   "craft": "riding-boots",
+   "id": "70KhPhD8r9s",
+   "by": "Hespress",
+   "spoken": "ar",
+   "about": {
+    "en": "A bootmaker shows the tmag of the tbourida riders, cut from Moroccan leather.",
+    "fr": "Un bottier montre le tmag des cavaliers de tbourida, taillé dans du cuir marocain.",
+    "ar": "صانع يعرض تماك فرسان التبوريدة المصنوع من جلد مغربي."
+   }
+  },
+  {
+   "craft": "stirrups",
+   "id": "x2FtPGjN_50",
+   "by": "Vu+ channel",
+   "about": {
+    "en": "A maker at work on a stirrup, at the Horse Fair of El Jadida.",
+    "fr": "Un artisan travaille un étrier, au Salon du cheval d'El Jadida.",
+    "ar": "صانع يشتغل على ركاب في معرض الفرس بالجديدة."
+   }
+  },
+  {
+   "craft": "saddle-tree",
+   "id": "ymfRud1tF6A",
+   "by": "SNRTnews",
+   "spoken": "ar",
+   "about": {
+    "en": "A saddler tells how he came to the trade through his grandfather. The whole saddle, not its wooden tree alone.",
+    "fr": "Un sellier raconte comment il est venu au métier par son grand-père. La selle entière, pas seulement son arçon.",
+    "ar": "سرّاج يحكي كيف جاء إلى الحرفة عن طريق جدّه. السرج كله، لا هيكله الخشبي وحده."
+   }
+  },
+  {
+   "craft": "saddle-tree",
+   "id": "bYIT-5ThzVw",
+   "by": "LeSiteinfo",
+   "spoken": "ar",
+   "about": {
+    "en": "A saddle has 34 pieces and calls on 17 trades, says this saddler.",
+    "fr": "Une selle compte 34 pièces et demande 17 métiers, dit ce sellier.",
+    "ar": "في السرج 34 قطعة وفيه 17 حرفة، كما يقول هذا السرّاج."
+   }
+  },
+  {
+   "craft": "southern-leather",
+   "id": "2xITRAkG_zU",
+   "by": "Maison de l'Artisan",
+   "about": {
+    "en": "Leather cut and pierced by hand, in a workshop of Taghazout.",
+    "fr": "Le cuir découpé et percé à la main, dans un atelier de Taghazout.",
+    "ar": "جلد يُقصّ ويُثقب باليد في ورشة بتغازوت."
+   }
+  },
+  {
+   "craft": "thuya-marquetry",
+   "id": "DPBWEwgpXXg",
+   "by": "Maison de l'Artisan",
+   "about": {
+    "en": "Thuya, from the root to the inlaid dish.",
+    "fr": "Le thuya, de la racine au plat marqueté.",
+    "ar": "العرعار، من الجذر إلى الطبق المرصّع."
+   }
+  },
+  {
+   "craft": "beni-ouarain",
+   "id": "yYLnx04cisU",
+   "by": "Marocopedia",
+   "spoken": "fr",
+   "about": {
+    "en": "In Tahla, one of the weavers who keep the carpet of the Aït Ouaraïne alive.",
+    "fr": "À Tahla, l'une des tisseuses qui gardent vivant le tapis des Aït Ouaraïne.",
+    "ar": "في تاهلة، واحدة من النسّاجات اللواتي يحفظن زربية بني وراين."
+   }
+  },
+  {
+   "craft": "burnous-figuig",
+   "id": "VBZL2F_gXgY",
+   "by": "Maison de l'Artisan",
+   "about": {
+    "en": "In Figuig, the wool is carded by hand before it is woven.",
+    "fr": "À Figuig, la laine est cardée à la main avant d'être tissée.",
+    "ar": "في فجيج تُمشط الصوف باليد قبل أن تُنسج."
+   }
+  },
+  {
+   "craft": "hssira",
+   "id": "FjF46vFcqhU",
+   "by": "سلا مدينتي salé ma ville",
+   "about": {
+    "en": "What is left of the mat makers' shops in Salé.",
+    "fr": "Ce qu'il reste des ateliers de nattiers à Salé.",
+    "ar": "ما تبقّى من محلات صناعة الحصير في سلا."
+   }
+  },
+  {
+   "craft": "hssira",
+   "id": "_L19blPZ0mE",
+   "by": "hassan bettah",
+   "about": {
+    "en": "Salé again, in 2019: a trade that has begun to disappear.",
+    "fr": "Salé encore, en 2019 : un métier qui commence à disparaître.",
+    "ar": "سلا مرة أخرى، سنة 2019: حرفة بدأت في الانقراض."
+   }
+  },
+  {
+   "craft": "rabat-carpet",
+   "id": "Ip7pSgDrLP8",
+   "by": "MEDI1 TV",
+   "spoken": "ar",
+   "about": {
+    "en": "A television report on the carpet of Rabat and the people who make it.",
+    "fr": "Un reportage télévisé sur le tapis de Rabat et celles et ceux qui le font.",
+    "ar": "تقرير تلفزيوني عن الزربية الرباطية ومن يصنعونها."
+   }
+  },
+  {
+   "craft": "zouaq",
+   "id": "j6u14QrgBiI",
+   "by": "Maison de l'Artisan",
+   "about": {
+    "en": "Pigments, brushes and a painted border: wood decorated by hand.",
+    "fr": "Des pigments, des pinceaux, une frise : le bois décoré à la main.",
+    "ar": "أصباغ وفُرَش وإطار مزخرف: خشب يُزيَّن باليد."
+   }
+  },
+  {
+   "craft": "zouaq",
+   "id": "e3fLCTCEtWM",
+   "by": "Marocopedia",
+   "spoken": "fr",
+   "about": {
+    "en": "In Tétouan, a painter with more than thirty years in the trade opens his workshop.",
+    "fr": "À Tétouan, un peintre qui exerce depuis plus de trente ans ouvre son atelier.",
+    "ar": "في تطوان، زوّاق يمارس الحرفة منذ أكثر من ثلاثين سنة يفتح ورشته."
+   }
+  },
+  {
+   "craft": "plant-dyeing",
+   "id": "I59QkXiLpu4",
+   "by": "House Beautiful",
+   "spoken": "en",
+   "about": {
+    "en": "How a rug house works with its weavers in Morocco, and dyes the wool with spices and plants.",
+    "fr": "Comment une maison de tapis travaille avec ses tisseuses au Maroc et teint la laine avec des épices et des plantes.",
+    "ar": "كيف تشتغل دار للزرابي مع نسّاجاتها في المغرب وتصبغ الصوف بالتوابل والنباتات."
+   }
+  },
+  {
+   "craft": "plant-dyeing",
+   "id": "Izw1AN17a4Q",
+   "by": "Medi1",
+   "spoken": "ar",
+   "about": {
+    "en": "A radio piece, sound only: a dyer speaks of the secrets of plant colours.",
+    "fr": "Un sujet de radio, sans image filmée : un teinturier parle des secrets des couleurs végétales.",
+    "ar": "فقرة إذاعية بالصوت فقط: صبّاغ يتحدث عن أسرار الألوان النباتية."
+   }
+  },
+  {
+   "craft": "damascening",
+   "id": "jxMEtaH4ILg",
+   "by": "Mokhtar El Alami",
+   "about": {
+    "en": "A craftsman of Meknes explains damascening at his bench.",
+    "fr": "Un artisan de Meknès explique la damasquinerie à son établi.",
+    "ar": "صانع من مكناس يشرح الدمشقي أمام طاولته."
+   }
+  },
+  {
+   "craft": "damascening",
+   "id": "J2l7xWaRH88",
+   "by": "Medina FM",
+   "spoken": "ar",
+   "about": {
+    "en": "A radio station visits a damascening workshop in Meknes.",
+    "fr": "Une radio en visite dans un atelier de damasquinerie, à Meknès.",
+    "ar": "إذاعة تزور ورشة للدمشقي في مكناس."
+   }
+  },
+  {
+   "craft": "ighrem-copper",
+   "id": "KYDbenFUtLQ",
+   "by": "Maison de l'Artisan",
+   "spoken": "ar",
+   "subtitles": "en",
+   "about": {
+    "en": "Three generations of coppersmiths, in Marrakesh. We have not found a film made in Ighrem.",
+    "fr": "Trois générations de dinandiers, à Marrakech. Nous n'avons pas trouvé de film tourné à Ighrem.",
+    "ar": "ثلاثة أجيال من النحّاسين في مراكش. لم نعثر على فيلم صُوّر في إيغرم."
+   }
+  },
+  {
+   "craft": "ighrem-copper",
+   "id": "15UiNGLHfrA",
+   "by": "Maison de l'Artisan",
+   "about": {
+    "en": "Another coppersmith at work, a younger man beside him.",
+    "fr": "Un autre dinandier au travail, un plus jeune à ses côtés.",
+    "ar": "نحّاس آخر يشتغل، وإلى جانبه شاب."
+   }
+  },
+  {
+   "craft": "znassni-cloth",
+   "id": "xsf29XZ7tfQ",
+   "by": "Maison de l'Artisan",
+   "about": {
+    "en": "The znassni djellaba, from the thread to the upright loom.",
+    "fr": "La djellaba znassnie, du fil au métier vertical.",
+    "ar": "الجلابة الزناسنية، من الخيط إلى النول العمودي."
+   }
+  },
+  {
+   "craft": "silk-buttons",
+   "id": "7k35fwRnjec",
+   "by": "Hespress",
+   "spoken": "ar",
+   "about": {
+    "en": "In Sefrou, silk buttons are how many of the town's women earn a living.",
+    "fr": "À Sefrou, le bouton de soie fait vivre beaucoup de femmes de la ville.",
+    "ar": "في صفرو، الأزرار الحريرية مورد رزق لكثير من نساء المدينة."
+   }
+  },
+  {
+   "craft": "silk-buttons",
+   "id": "EskAXSRxi18",
+   "by": "Le360",
+   "spoken": "ar",
+   "about": {
+    "en": "In Bhalil, close by, granddaughters carry on what their grandmothers made.",
+    "fr": "À Bhalil, tout près, les petites-filles continuent ce que faisaient les grands-mères.",
+    "ar": "في البهاليل القريبة، حفيدات يواصلن ما كانت تصنعه الجدّات."
+   }
+  },
+  {
+   "craft": "rif-pottery",
+   "id": "39AYNsDga_0",
+   "by": "DOUNIA PRODUCTIONS",
+   "about": {
+    "en": "The clay, the pot built by hand, the painted signs and the firing at night.",
+    "fr": "L'argile, le pot monté à la main, les signes peints et la cuisson de nuit.",
+    "ar": "الطين، والإناء المبني باليد، والرموز المرسومة، والحرق ليلاً."
+   }
+  },
+  {
+   "craft": "rif-pottery",
+   "id": "hltL0tZPuv0",
+   "by": "Marocopedia",
+   "spoken": "fr",
+   "about": {
+    "en": "One of the last potters of Taghza builds a pot step by step, and tells her life as she works.",
+    "fr": "L'une des dernières potières de Taghza monte un pot pas à pas, et raconte sa vie en travaillant.",
+    "ar": "واحدة من آخر خزّافات تاغزة تصنع إناءً خطوة بخطوة، وتحكي حياتها وهي تعمل."
+   }
+  },
+  {
+   "craft": "bookbinding",
+   "id": "ahSPvMANJIE",
+   "by": "Hespress",
+   "spoken": "ar",
+   "about": {
+    "en": "Binding books and mending manuscripts: a trade without heirs, says the report.",
+    "fr": "Relier des livres, réparer des manuscrits : un métier sans héritiers, dit le reportage.",
+    "ar": "تسفير الكتب وترميم المخطوطات: مهنة بلا ورثة، كما يقول التقرير."
+   }
+  },
+  {
+   "craft": "bookbinding",
+   "id": "p19rJq1yExc",
+   "by": "العمق المغربي",
+   "spoken": "ar",
+   "about": {
+    "en": "A bookbinder on a trade that is needed as much as ever, and at risk all the same.",
+    "fr": "Un relieur parle d'un métier dont on a toujours besoin, et qui est pourtant menacé.",
+    "ar": "مسفّر يتحدث عن حرفة ما زالت الحاجة إليها ماسّة، وهي مع ذلك مهددة."
+   }
+  },
+  {
+   "craft": "carved-plaster",
+   "id": "77zV3PYdthk",
+   "by": "Maison de l'Artisan",
+   "about": {
+    "en": "Plaster, marked out and then cut by hand.",
+    "fr": "Le plâtre, tracé puis taillé à la main.",
+    "ar": "الجبص، يُرسم عليه ثم يُنقش باليد."
+   }
+  },
+  {
+   "craft": "rahmania-carpet",
+   "id": "tDqAzVl74a4",
+   "by": "khbr24ma",
+   "spoken": "ar",
+   "about": {
+    "en": "The head of a women's cooperative near Ben Guerir, on bringing the Rahmania carpet back to the loom.",
+    "fr": "La présidente d'une coopérative de femmes, près de Ben Guerir, sur le retour du tapis rahmani au métier.",
+    "ar": "رئيسة تعاونية نسائية قرب ابن جرير تتحدث عن عودة الزربية الرحمانية إلى المنسج."
+   }
+  },
+  {
+   "craft": "zemmour-carpet",
+   "id": "UqyDWsW96JQ",
+   "by": "M24TV",
+   "spoken": "ar",
+   "about": {
+    "en": "The Zemmour carpet and the hanbel, presented among the looms.",
+    "fr": "Le tapis zemmour et le hanbel, présentés au milieu des métiers à tisser.",
+    "ar": "الزربية الزمورية والحنبل، يُعرَّف بهما بين المناسج."
+   }
+  },
+  {
+   "craft": "haik-souiri",
+   "id": "wzF7OgdkmZo",
+   "by": "Elhadat24",
+   "spoken": "ar",
+   "about": {
+    "en": "A gathering on women's heritage in Essaouira, given over to the haik.",
+    "fr": "Une rencontre du patrimoine féminin, à Essaouira, consacrée au haïk.",
+    "ar": "ملتقى للتراث النسائي بالصويرة، مخصّص للحايك."
+   }
+  },
+  {
+   "craft": "cherbil-ougnidif",
+   "id": "omLDPri4JzI",
+   "by": "Zrayfa divers",
+   "spoken": "ar",
+   "about": {
+    "en": "Embroidered idoukan on the stalls of Aït Baha, in the same province as Ougnidif.",
+    "fr": "Des idoukan brodés sur les étals d'Aït Baha, dans la même province qu'Ougnidif.",
+    "ar": "إيدوكان مطرزة في قيسارية آيت باها، في إقليم أوكنيديف نفسه."
+   }
+  },
+  {
+   "craft": "cherbil-ougnidif",
+   "id": "sd64Y7bDcGw",
+   "by": "العمق المغربي",
+   "spoken": "ar",
+   "about": {
+    "en": "The slipper of Tafraout, not far away, and what it means to the people there.",
+    "fr": "La babouche de Tafraout, non loin de là, et ce qu'elle représente pour ses habitants.",
+    "ar": "بلغة تافراوت غير البعيدة، وما تعنيه لأهلها."
+   }
+  }
+ ]
+}

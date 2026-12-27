@@ -8,17 +8,20 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 
 from sqlalchemy import select, update
 
 from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.models.entities import IngestionJob
+from app.services import films
 from app.services.ingestion.pipeline import run_job
 from app.services.retrieval.index import refresh_embeddings
 
 log = logging.getLogger("athar.worker")
 MAX_ATTEMPTS = 3
+FILMS_EVERY_SECONDS = 3600  # a look at which films are due, not a question to YouTube each time
 
 
 class Worker:
@@ -26,6 +29,7 @@ class Worker:
         self._stop = threading.Event()
         self._wake = threading.Event()
         self._threads: list[threading.Thread] = []
+        self._films_at = 0.0
 
     def start(self) -> None:
         if self._threads:
@@ -94,6 +98,9 @@ class Worker:
                         if refresh_embeddings(db):
                             db.commit()
                             continue
+                        if time.monotonic() >= self._films_at:
+                            self._films_at = time.monotonic() + FILMS_EVERY_SECONDS
+                            films.refresh(db)
             except Exception:
                 log.exception("worker loop error")
             self._wake.wait(timeout=2.0)

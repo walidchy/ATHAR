@@ -88,7 +88,10 @@ def test_a_world_says_what_is_open_and_what_is_still_missing(visitor):
 
     bare = visitor.get(f"{API}/crafts/damascening/world").json()
     closed = {c["step"] for c in bare["cycle"] if not c["open"]}
-    assert closed == {"understand", "watch", "explore", "ask", "practise", "feedback", "challenge", "project", "track"}
+    # it has public sources to discover it by and films to watch it in, and nothing else yet
+    assert closed == {"understand", "explore", "ask", "practise", "feedback", "challenge", "project", "track"}
+    unknown = visitor.get(f"{API}/crafts/taouka/world").json()
+    assert unknown["open_steps"] == 0 and unknown["films"] == [] and not any(c["open"] for c in unknown["cycle"])
     assert all(c["href"] is None for c in bare["cycle"] if not c["open"]), "a closed step leads nowhere"
     assert bare["paths"] == [] and bare["projects"] == [] and bare["workshops"] == [] and bare["next"] is None
     assert bare["mentor"] == {"passages": 0, "open": False}
