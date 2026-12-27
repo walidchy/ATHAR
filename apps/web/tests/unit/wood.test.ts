@@ -9,6 +9,7 @@ import {
   mortiseFaces,
   partsLeft,
   quarterTurns,
+  reach,
   solids,
   tapes,
   type PartId,
@@ -133,6 +134,21 @@ describe("the other parts", () => {
         3,
       ),
     ).toBe(3);
+  });
+
+  it("are all within reach of the middle of a stool drawn apart", () => {
+    const { middle, radius } = reach(
+      stool.slots.map((slot) => ({ slot, shift: 540 })),
+      stool,
+    )!;
+    expect(middle[0]).toBeCloseTo(540);
+    expect(middle[2]).toBeCloseTo(0);
+    for (const slot of stool.slots) {
+      const off = apart(slot, 1);
+      const [x, y, z] = slot.at.map((v, i) => v + off[i] - middle[i]);
+      expect(Math.hypot(x + 540, y, z)).toBeLessThan(radius);
+    }
+    expect(reach([], stool)).toBeNull();
   });
 
   it("stay where they are until the stool is drawn apart, then move outwards", () => {

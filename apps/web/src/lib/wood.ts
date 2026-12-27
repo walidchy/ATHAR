@@ -103,6 +103,33 @@ export function apart(slot: Slot, amount: number): Mm3 {
   return [slot.at[0] * 0.55 * amount, 0, slot.at[2] * 0.55 * amount];
 }
 
+/**
+ * The middle of a stool drawn apart and how far it reaches from there, so that a camera can hold all of it. A part on
+ * the side bench stands `shift` further to the right.
+ */
+export function reach(
+  placed: readonly { slot: Slot; shift: number }[],
+  stool: StoolDef,
+): { middle: Mm3; radius: number } | null {
+  if (!placed.length) return null;
+  const low = [Infinity, Infinity, Infinity];
+  const high = [-Infinity, -Infinity, -Infinity];
+  for (const { slot, shift } of placed) {
+    const [length, height, depth] = stool.parts[slot.part].size;
+    const size = slot.axis === "z" ? [depth, height, length] : [length, height, depth];
+    const off = apart(slot, 1);
+    off[0] += shift;
+    for (let i = 0; i < 3; i++) {
+      low[i] = Math.min(low[i], slot.at[i] + off[i] - size[i] / 2);
+      high[i] = Math.max(high[i], slot.at[i] + off[i] + size[i] / 2);
+    }
+  }
+  return {
+    middle: [(low[0] + high[0]) / 2, (low[1] + high[1]) / 2, (low[2] + high[2]) / 2],
+    radius: Math.hypot(high[0] - low[0], high[1] - low[1], high[2] - low[2]) / 2,
+  };
+}
+
 /** The two faces of a leg that carry mortises, as directions seen from above (x to the right, z towards you). */
 export function mortiseFaces(turn: number): [[number, number], [number, number]] {
   // turn 0: +x and -z; each quarter turn about the vertical sends +x to -z

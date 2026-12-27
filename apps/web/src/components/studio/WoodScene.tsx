@@ -4,7 +4,7 @@ import { Edges, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { apart, meantPlace, quarterTurns, solids, type PartId, type Slot, type StoolDef } from "@/lib/wood";
+import { apart, meantPlace, quarterTurns, reach, solids, type PartId, type Slot, type StoolDef } from "@/lib/wood";
 import { LIT, REFUSED, ROOM, TIMBER } from "./timber";
 
 /** Distance between the two benches, in millimetres like everything else here. */
@@ -348,23 +348,62 @@ function Refusal({
   );
 }
 
-/** Stands the camera far enough back for both benches to be in view, whatever the shape of the screen. */
-function Fit() {
+type Eye = { target: THREE.Vector3; distance: number };
+
+/**
+ * Stands the camera far enough back for both benches to be in view, whatever the shape of the screen. When the stool is
+ * drawn apart it comes to the middle of what there is to see, and goes back to where it was afterwards.
+ */
+function Fit({ subject }: { subject: { middle: THREE.Vector3Tuple; radius: number } | null }) {
   const camera = useThree((s) => s.camera as THREE.PerspectiveCamera);
   const width = useThree((s) => s.size.width);
   const height = useThree((s) => s.size.height);
-  const controls = useThree((s) => s.controls as unknown as { update?: () => void } | null);
+  const controls = useThree((s) => s.controls as unknown as { target: THREE.Vector3; update: () => void } | null);
   const invalidate = useThree((s) => s.invalidate);
+  const before = useRef<Eye | null>(null);
+  const going = useRef<Eye | null>(null);
+  const half = Math.tan((camera.fov * Math.PI) / 360);
+  const aspect = width / Math.max(1, height);
+
   useEffect(() => {
-    const half = Math.tan((camera.fov * Math.PI) / 360);
     const across = ((GAP + SLAB) * 0.93 + SLAB * 0.37) / 2;
-    const distance = Math.max(across / (half * (width / Math.max(1, height))), 430 / half) * 1.1;
+    const distance = Math.max(across / (half * aspect), 430 / half) * 1.1;
     camera.position.set(AIM[0] + FROM.x * distance, AIM[1] + FROM.y * distance, AIM[2] + FROM.z * distance);
+    controls?.target.set(...AIM);
     camera.lookAt(...AIM);
     camera.updateProjectionMatrix();
-    controls?.update?.();
+    controls?.update();
+    before.current = going.current = null;
     invalidate();
-  }, [camera, width, height, controls, invalidate]);
+  }, [camera, half, aspect, controls, invalidate]);
+
+  useEffect(() => {
+    if (!controls) return;
+    if (subject) {
+      before.current ??= { target: controls.target.clone(), distance: camera.position.distanceTo(controls.target) };
+      const narrow = Math.atan(half * Math.min(1, aspect));
+      going.current = { target: new THREE.Vector3(...subject.middle), distance: subject.radius / Math.sin(narrow) };
+    } else {
+      going.current = before.current;
+      before.current = null;
+    }
+    invalidate();
+  }, [subject, camera, half, aspect, controls, invalidate]);
+
+  useFrame((_, dt) => {
+    const to = going.current;
+    if (!to || !controls) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const k = still ? 1 : 1 - Math.exp(-Math.min(dt, 0.05) * 6);
+    // the direction it looks from stays in the hands of the learner
+    const from = camera.position.clone().sub(controls.target);
+    const far = from.length();
+    controls.target.lerp(to.target, k);
+    camera.position.copy(controls.target).addScaledVector(from.divideScalar(far), far + (to.distance - far) * k);
+    controls.update();
+    if (controls.target.distanceTo(to.target) + Math.abs(to.distance - far) < 1) going.current = null;
+    else invalidate();
+  });
   return null;
 }
 
@@ -400,6 +439,15 @@ function Stage({
   );
   const slots = useMemo(() => new Map(stool.slots.map((s) => [s.id, s])), [stool]);
   const filled = new Set([...onA, ...onB]);
+  const subject = useMemo(() => {
+    if (!exploded) return null;
+    const on = (bench: readonly string[], shift: number) =>
+      bench.flatMap((id) => {
+        const slot = slots.get(id);
+        return slot ? { slot, shift } : [];
+      });
+    return reach([...on(onA, 0), ...on(onB, GAP)], stool);
+  }, [exploded, slots, onA, onB, stool]);
   const room = night ? ROOM.night : ROOM.day;
   return (
     <>
@@ -482,7 +530,7 @@ function Stage({
         maxDistance={6000}
         maxPolarAngle={Math.PI / 2 - 0.04}
       />
-      <Fit />
+      <Fit subject={subject} />
     </>
   );
 }
