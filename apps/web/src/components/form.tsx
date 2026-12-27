@@ -158,6 +158,16 @@ export function Choice({
 }
 
 /**
+ * A control that was just used can be gone once the page is drawn again: its row left the list,
+ * or the action it offered is no longer possible. The keyboard would be dropped on the page as a
+ * whole; `heir` takes it instead, only if `gone` really left.
+ */
+export const handOver = (gone: string, heir: string) =>
+  requestAnimationFrame(() => {
+    if (!document.getElementById(gone)) document.getElementById(heir)?.focus();
+  });
+
+/**
  * A question asked in place of the button that raised it, before something is undone or sent.
  * `ask` takes the id of that button: when the question closes without an answer the keyboard
  * goes back to it. `close(true)` says the answer took the button away, so nothing is refocused.
