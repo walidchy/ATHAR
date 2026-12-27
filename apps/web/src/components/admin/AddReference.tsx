@@ -17,7 +17,7 @@ import {
 import { api, ApiError } from "@/lib/api";
 
 /** The reasons the server gives for refusing a link, each with a sentence of its own. */
-const REFUSALS = ["address", "shown_only", "not_embeddable"] as const;
+const REFUSALS = ["address", "shown_only", "not_embeddable", "not_found", "already_there"] as const;
 
 /** The fields in the order they stand, so the first one that is wrong takes the keyboard. */
 const ORDER: readonly ReferenceProblem[] = ["craft_slug", "title", "creator", "url", "rights_status"];

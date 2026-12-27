@@ -376,6 +376,16 @@ export const admin = {
           "Le propriétaire de cette vidéo n'autorise pas qu'elle soit montrée sur un autre site.",
           "صاحب هذا الفيديو لا يسمح بعرضه في موقع آخر.",
         ),
+        not_found: m(
+          "YouTube has no public video at this address.",
+          "YouTube n'a pas de vidéo publique à cette adresse.",
+          "لا فيديو علنياً على يوتيوب في هذا العنوان.",
+        ),
+        already_there: m(
+          "This film is already beside this craft.",
+          "Ce film est déjà près de ce métier.",
+          "هذا الفيلم موجود بجانب هذه الحرفة.",
+        ),
         craft: m(
           "This craft is no longer in the atlas.",
           "Ce métier n'est plus dans l'atlas.",
