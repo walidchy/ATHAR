@@ -372,7 +372,7 @@ export function OwnWall({ pieces, crafts }: { pieces: WallPiece[]; crafts: Recor
             const colours = (run.craft && crafts[run.craft]) || HOUSE;
             return (
               <section key={run.craft ?? "other"}>
-                <h3 className="flex flex-wrap items-baseline gap-x-2 text-base font-semibold">
+                <h2 className="flex flex-wrap items-baseline gap-x-2 text-base font-semibold">
                   <span
                     className="inline-block h-3 w-3 shrink-0 self-center"
                     style={{ background: colours.accent }}
@@ -382,7 +382,7 @@ export function OwnWall({ pieces, crafts }: { pieces: WallPiece[]; crafts: Recor
                   <span className="text-sm font-normal tabular-nums text-muted">
                     {t("space.wall.of", { done: run.done, total: run.pieces.length })}
                   </span>
-                </h3>
+                </h2>
                 <ul className="mt-2 divide-y divide-line border-y border-line">
                   {run.pieces.map((piece) => (
                     <li key={piece.href} className="flex items-start gap-3 py-2">

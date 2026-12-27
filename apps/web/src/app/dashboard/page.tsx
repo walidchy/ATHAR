@@ -178,12 +178,7 @@ export default async function DashboardPage() {
                 </div>
                 {then.length > 0 && (
                   <div className="mt-8">
-                    <h3
-                      className="text-sm font-semibold text-muted"
-                      style={{ fontFamily: "var(--font-sans)", letterSpacing: 0 }}
-                    >
-                      {t("space.advice.then")}
-                    </h3>
+                    <h3 className="eyebrow">{t("space.advice.then")}</h3>
                     <ol className="mt-2 divide-y divide-line border-y border-line">
                       {then.map((advice) => (
                         <li key={advice.href} className="py-3">
