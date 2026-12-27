@@ -28,7 +28,7 @@ from app.models.entities import (
     User,
     WorkshopProject,
 )
-from app.services.library import published_benches
+from app.services.library import lesson_card, published_benches
 from app.services.publishing import current_snapshot
 from app.services.simulations import registry
 
@@ -127,6 +127,7 @@ def exercises(db: Session, lang: str) -> list[dict[str, Any]]:
                     "language": served(list(ch["title"]) if isinstance(ch.get("title"), dict) else [], lang),
                     "bench": pick(sim.title, lang),
                     "bench_language": served(list(sim.title or {}), lang),
+                    "kind": sim.kind,
                     "level": ch.get("level", "beginner"),
                     "minutes": ch.get("minutes") or 0,
                     "craft_id": sim.craft_id,
@@ -358,7 +359,7 @@ def award(db: Session, user: User) -> list[str]:
 
 
 def recommend(db: Session, user: User, lang: str, limit: int = 3) -> list[dict[str, Any]]:
-    """Plain rules, each returned with its reason so the page can say why."""
+    """Plain rules, each returned with its reason so the page can say why, and with what its drawing is made from."""
     courses = {
         course.id: (course, snap)
         for course in db.scalars(select(Course).where(Course.status == "published").order_by(Course.display_order))
@@ -385,11 +386,15 @@ def recommend(db: Session, user: User, lang: str, limit: int = 3) -> list[dict[s
     def step(
         reason: str, course: Course, snap: dict[str, Any], lesson: dict[str, Any], /, **more: str
     ) -> dict[str, Any]:
+        card = lesson_card(lesson, lang)
         return {
             "reason": reason,
-            "title": pick(lesson["title"], lang),
+            "title": card["title"],
             "language": served(snap["languages"], lang),
             "href": f"/learn/{course.slug}/{lesson['slug']}",
+            "craft_id": course.craft_id,
+            "figure": card["figure"],
+            "has_video": card["has_video"],
             **more,
         }
 
@@ -421,7 +426,7 @@ def recommend(db: Session, user: User, lang: str, limit: int = 3) -> list[dict[s
     )
     left = [
         {"reason": "unfinished_challenge", "score": best}
-        | {key: graded[slug, challenge][key] for key in ("title", "language", "href")}
+        | {key: graded[slug, challenge][key] for key in ("title", "language", "href", "craft_id", "kind")}
         for slug, challenge, best in tried
         if (slug, challenge) in graded
     ][:1]

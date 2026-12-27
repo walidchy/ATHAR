@@ -312,6 +312,25 @@ def test_finishing_a_course_shows_on_the_dashboard_and_in_the_skills():
     assert mine["progress"]["percent"] == 100 and len(mine["progress"]["completed_lessons"]) == 4
 
 
+def test_each_next_step_says_why_and_what_it_is_drawn_from():
+    client, _ = new_account()
+    first = client.get(f"{API}/dashboard").json()["recommendations"][0]
+    assert first["reason"] == "new_course" and first["href"] == "/courses/geometry-of-a-wall"
+    assert first["figure"] == "khatam", "a course is shown by its first lesson"
+
+    page = client.get(f"{API}/courses/reading-a-cloth/lessons/over-under").json()
+    client.post(f"{API}/lessons/{page['id']}/progress", json={"playback_seconds": 1})
+    going = client.get(f"{API}/dashboard?lang=fr").json()["recommendations"][0]
+    assert (going["reason"], going["href"], going["figure"]) == (
+        "continue",
+        "/learn/reading-a-cloth/over-under",
+        "crossing",
+    )
+    crafts = {c["id"]: c["slug"] for c in client.get(f"{API}/atlas").json()["crafts"]}
+    assert crafts[going["craft_id"]] == "hand-weaving"
+    assert going["course"] and going["title"] != going["course"] and going["language"] == "fr"
+
+
 def test_the_course_opened_last_comes_first_and_an_exercise_is_not_lost_behind_the_others():
     client, _ = new_account()
 
@@ -343,7 +362,11 @@ def test_an_exercise_left_unfinished_is_offered_again_only_while_its_bench_is_op
         return [r for r in rows if r["reason"] == "unfinished_challenge"]
 
     [again] = offered()
-    assert (again["href"], again["title"]) == ("/workshops/loom?challenge=twill", "Make the cloth walk")
+    assert (again["href"], again["kind"], again["title"]) == (
+        "/workshops/loom?challenge=twill",
+        "loom",
+        "Make the cloth walk",
+    )
     bench = db.scalar(select(SimulationDefinition).where(SimulationDefinition.slug == "loom"))
     bench.is_published = False
     db.commit()
