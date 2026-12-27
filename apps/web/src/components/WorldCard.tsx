@@ -33,9 +33,12 @@ export function WorldCard({
           <span className="opacity-70">{craft.latitude == null ? env.label : craft.place}</span>
         </div>
         <div className="mt-auto pt-10">
-          <p className="display text-2xl opacity-80" lang="ar" dir="rtl">
-            {craft.native_name}
-          </p>
+          {/* in Arabic the two names are the same words */}
+          {craft.native_name !== craft.name && (
+            <p className="display text-2xl opacity-80" lang="ar" dir="rtl">
+              {craft.native_name}
+            </p>
+          )}
           <h3 className={compact ? "mt-1 text-2xl" : "mt-1 text-3xl"}>{craft.name}</h3>
           <p className="mt-3 text-[0.95rem] opacity-80">{craft.summary}</p>
           {facts.length > 0 && (
