@@ -274,6 +274,8 @@ def test_questions_without_an_answer_become_a_list_of_what_to_record(admin):
     waiting = admin.get(f"{API}/admin/knowledge").json()["unanswered"]
     entry = next(w for w in waiting if "kiln" in w["question"])
     assert entry["times"] >= 2
+    # a date leaves the server with its time zone, or a reader elsewhere sees another day
+    assert entry["last"].endswith(("+00:00", "Z"))
 
 
 def test_the_same_word_is_found_in_its_three_spellings():

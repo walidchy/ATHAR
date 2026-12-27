@@ -14,6 +14,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.clock import aware
 from app.core.config import get_settings
 from app.core.i18n import Lang, pick
 from app.core.security import looks_like_injection
@@ -483,6 +484,6 @@ def unanswered(db: Session, limit: int = 20) -> list[dict[str, Any]]:
         key = " ".join(sorted({stem(t) for t in tokens(text)}))
         if not key:
             continue
-        entry = grouped.setdefault(key, {"question": text, "times": 0, "last": when})
+        entry = grouped.setdefault(key, {"question": text, "times": 0, "last": aware(when)})
         entry["times"] += 1
     return sorted(grouped.values(), key=lambda g: (-g["times"], str(g["last"])))[:limit]
