@@ -775,11 +775,11 @@ button.chip[data-off] {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.doc dt {
+.doc > dl > dt {
   margin-top: 1rem;
   font-weight: 600;
 }
-.doc dd {
+.doc > dl > dd {
   color: var(--muted);
 }
 /* A list that draws its own marks. */

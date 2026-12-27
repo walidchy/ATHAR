@@ -670,4 +670,127 @@ export const pages = {
       ),
     },
   },
+  accessibility: {
+    title: m("Accessibility", "Accessibilité", "إمكانية الوصول"),
+    lead: m(
+      "What was built so that everyone can use ATHAR, how it was checked, and what is not right yet.",
+      "Ce qui a été construit pour que chacun puisse utiliser ATHAR, comment cela a été vérifié, et ce qui n'est pas encore au point.",
+      "ما بُني ليستطيع الجميع استعمال أثر، وكيف جرى التحقق منه، وما لم يستقم بعد.",
+    ),
+    built: {
+      title: m("What is in place", "Ce qui est en place", "ما هو قائم"),
+      keyboard: m(
+        "Every page can be used with the keyboard alone. The first press of Tab offers a link straight to the content, and the focus always shows.",
+        "Chaque page s'utilise au clavier seul. Le premier appui sur Tab propose un lien direct vers le contenu, et le focus se voit toujours.",
+        "كل صفحة تُستعمل بلوحة المفاتيح وحدها. أول ضغطة على Tab تعرض رابطاً مباشراً إلى المحتوى، والتركيز ظاهر دائماً.",
+      ),
+      benches: m(
+        "At the benches, every move made with a pointer can also be made with buttons or keys, and the 3D view of the joinery can be changed for a flat drawing.",
+        "Aux établis, chaque geste fait au pointeur peut aussi se faire avec des boutons ou des touches, et la vue 3D de la menuiserie peut être remplacée par un dessin à plat.",
+        "على الطاولات، كل حركة تُؤدّى بالمؤشّر يمكن أداؤها أيضاً بأزرار أو مفاتيح، ويمكن استبدال مشهد النجارة الثلاثي الأبعاد برسم مسطّح.",
+      ),
+      words: m(
+        "Three languages, with Arabic set from right to left. The text can be enlarged to twice its size: the page folds instead of scrolling sideways.",
+        "Trois langues, l'arabe étant composé de droite à gauche. Le texte peut être agrandi au double : la page se replie au lieu de défiler sur le côté.",
+        "ثلاث لغات، والعربية تُكتب من اليمين إلى اليسار. يمكن تكبير النص إلى ضعفه: تنطوي الصفحة بدل أن تنزلق جانبياً.",
+      ),
+      colour: m(
+        "Colour never carries a meaning alone: the level of a craft is also a shape, an error is also a sentence. The contrast of the light and dark themes was measured.",
+        "La couleur ne porte jamais seule un sens : le niveau d'un métier est aussi une forme, une erreur est aussi une phrase. Le contraste des thèmes clair et sombre a été mesuré.",
+        "اللون لا يحمل المعنى وحده أبداً: مستوى الحرفة شكل أيضاً، والخطأ جملة أيضاً. وقد قيس تباين النمطين الفاتح والداكن.",
+      ),
+      motion: m(
+        "Movement is short, and stops when your system asks for less of it.",
+        "Les mouvements sont brefs, et s'arrêtent quand votre système en demande moins.",
+        "الحركة قصيرة، وتتوقف حين يطلب نظامك تقليلها.",
+      ),
+      forms: m(
+        "Every field has a name. A form that cannot be sent says why in words, and takes you to the first thing to change.",
+        "Chaque champ a un nom. Un formulaire qui ne peut pas être envoyé dit pourquoi en mots, et vous mène à la première chose à changer.",
+        "لكل حقل اسم. والاستمارة التي يتعذّر إرسالها تقول السبب بالكلمات وتنقلك إلى أول ما ينبغي تغييره.",
+      ),
+      transcript: m(
+        "A recording made for ATHAR comes with its transcript, and each sentence leads to its moment.",
+        "Un enregistrement fait pour ATHAR est accompagné de sa transcription, et chaque phrase mène à son moment.",
+        "كل تسجيل أُنجز لأثر يرافقه نصّه، وكل جملة تنقل إلى لحظتها.",
+      ),
+    },
+    key: {
+      title: m("The keys", "Les touches", "المفاتيح"),
+      next: m("Next link, button or field", "Lien, bouton ou champ suivant", "الرابط أو الزر أو الحقل التالي"),
+      previous: m("The one before", "Le précédent", "السابق"),
+      open: m("Open the link, press the button", "Ouvrir le lien, appuyer sur le bouton", "فتح الرابط أو ضغط الزر"),
+      inside: m(
+        "Move inside a menu, a row of tabs, a row of colours, or your wall",
+        "Se déplacer dans un menu, des onglets, une rangée de couleurs, ou votre mur",
+        "التنقّل داخل قائمة أو تبويبات أو صف ألوان أو جدارك",
+      ),
+      close: m("Close the menu or the question", "Fermer le menu ou la question", "إغلاق القائمة أو السؤال"),
+      everywhere: m("On every page", "Sur chaque page", "في كل صفحة"),
+      studio: m("In every studio", "Dans chaque atelier", "في كل ورشة"),
+      zellige: m("At the zellige bench", "À l'établi du zellige", "على طاولة الزليج"),
+      loom: m("At the loom", "Au métier à tisser", "على المنسج"),
+      player: m("While a recording plays", "Pendant un enregistrement", "أثناء تشغيل تسجيل"),
+    },
+    checked: {
+      title: m("How it was checked", "Comment cela a été vérifié", "كيف جرى التحقق"),
+      sweep: m(
+        "Every page was loaded in the three languages and both themes, at the size of a phone, a desktop and a very wide screen. A script looked for missing names and labels, weak contrast, small targets and headings out of order.",
+        "Chaque page a été chargée dans les trois langues et les deux thèmes, à la taille d'un téléphone, d'un ordinateur et d'un très grand écran. Un script a cherché les noms et étiquettes manquants, les contrastes faibles, les cibles trop petites et les titres en désordre.",
+        "حُمّلت كل صفحة باللغات الثلاث وبالنمطين، بمقاس هاتف وحاسوب وشاشة عريضة جداً. وبحث سكربت عن الأسماء والتسميات الناقصة والتباين الضعيف والأهداف الصغيرة والعناوين غير المرتبة.",
+      ),
+      hands: m(
+        "Whenever the code changes, a test finishes an exercise at each kind of bench with the keyboard alone.",
+        "À chaque changement du code, un test termine un exercice à chaque sorte d'établi au clavier seul.",
+        "كلما تغيّرت الشيفرة، يُنهي اختبار تمريناً على كل نوع من الطاولات بلوحة المفاتيح وحدها.",
+      ),
+      target: m(
+        "The target is WCAG 2.2, level AA.",
+        "La cible est WCAG 2.2, niveau AA.",
+        "الهدف هو WCAG 2.2 بالمستوى AA.",
+      ),
+    },
+    gaps: {
+      title: m("What is not right yet", "Ce qui n'est pas encore au point", "ما لم يستقم بعد"),
+      audit: m(
+        "No independent audit has been done, so this page is not a statement of conformance.",
+        "Aucun audit indépendant n'a été mené : cette page n'est donc pas une déclaration de conformité.",
+        "لم يُجرَ تدقيق مستقل، فهذه الصفحة ليست إعلان مطابقة.",
+      ),
+      reader: m(
+        "It has not been tested by people who use a screen reader every day.",
+        "Le site n'a pas été testé par des personnes qui utilisent un lecteur d'écran au quotidien.",
+        "لم يختبره أشخاص يستعملون قارئ الشاشة يومياً.",
+      ),
+      bench: m(
+        "Whoever cannot see the zellige bench hears where each piece lies and what the engine measures, but not the pattern the pieces make together.",
+        "Qui ne voit pas l'établi du zellige entend où se trouve chaque pièce et ce que mesure le moteur, mais pas le motif que les pièces forment ensemble.",
+        "من لا يرى طاولة الزليج يسمع موضع كل قطعة وما يقيسه المحرّك، لا النقش الذي تصنعه القطع معاً.",
+      ),
+      films: m(
+        "The films come from YouTube. Some have no subtitles, and none describes what is seen.",
+        "Les films viennent de YouTube. Certains n'ont pas de sous-titres, et aucun ne décrit ce que l'on voit.",
+        "الأفلام من يوتيوب. بعضها بلا ترجمة نصية، ولا يصف أيٌّ منها ما يُرى.",
+      ),
+      captions: m(
+        "A recording gets its subtitles only once the person who sent it has checked the transcript.",
+        "Un enregistrement n'a de sous-titres qu'une fois sa transcription vérifiée par la personne qui l'a envoyé.",
+        "لا تظهر الترجمة النصية للتسجيل إلا بعد أن يتحقق مرسله من نصّه.",
+      ),
+      phone: m(
+        "Phone sizes were checked in a desktop browser, not on a range of real phones.",
+        "Les tailles téléphone ont été vérifiées dans un navigateur de bureau, pas sur une série de vrais téléphones.",
+        "مقاسات الهاتف فُحصت في متصفح حاسوب لا على مجموعة من الهواتف الحقيقية.",
+      ),
+    },
+    tell: {
+      title: m("If something stops you", "Si quelque chose vous arrête", "إن أوقفك شيء"),
+      body: m(
+        "Say which page and what you were trying to do. It is treated as a defect, not as a request.",
+        "Dites quelle page et ce que vous essayiez de faire. C'est traité comme un défaut, pas comme une demande.",
+        "اذكر الصفحة وما كنت تحاول فعله. يُعامَل ذلك كخلل لا كطلب.",
+      ),
+      open: m("Write to us", "Nous écrire", "اكتب إلينا"),
+    },
+  },
 } as const;
