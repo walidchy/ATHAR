@@ -3,8 +3,10 @@ from __future__ import annotations
 import json
 
 import pytest
+from sqlalchemy import select
 
 from app.core.config import content_root
+from app.models.entities import SimulationDefinition
 from tests.conftest import API, new_account
 
 FIGURES = {
@@ -308,6 +310,48 @@ def test_finishing_a_course_shows_on_the_dashboard_and_in_the_skills():
     # the public list shows the same course as done for this learner only
     mine = next(c for c in client.get(f"{API}/courses").json() if c["slug"] == "reading-a-cloth")
     assert mine["progress"]["percent"] == 100 and len(mine["progress"]["completed_lessons"]) == 4
+
+
+def test_the_course_opened_last_comes_first_and_an_exercise_is_not_lost_behind_the_others():
+    client, _ = new_account()
+
+    def begin(course: str, lesson: str) -> None:
+        page = client.get(f"{API}/courses/{course}/lessons/{lesson}").json()
+        client.post(f"{API}/lessons/{page['id']}/progress", json={"playback_seconds": 1})
+
+    begin("geometry-of-a-wall", "two-squares")
+    begin("a-joint-that-holds", "wood-keeps-moving")
+    begin("reading-a-cloth", "over-under")
+    client.post(f"{API}/workshops/loom/validate", json={"challenge_id": "twill", "state": {"picks": []}})
+
+    def steps() -> list[str]:
+        return [each["href"] for each in client.get(f"{API}/dashboard").json()["recommendations"]]
+
+    explains = "/learn/reading-a-cloth/the-walking-line"  # the lesson on the skill the exercise just showed to be weak
+    assert steps() == [explains, "/learn/reading-a-cloth/over-under", "/workshops/loom?challenge=twill"]
+    begin("geometry-of-a-wall", "two-squares")
+    assert steps() == [explains, "/learn/geometry-of-a-wall/two-squares", "/workshops/loom?challenge=twill"]
+
+
+def test_an_exercise_left_unfinished_is_offered_again_only_while_its_bench_is_open(db):
+    client, _ = new_account()
+    empty = {"challenge_id": "twill", "state": {"picks": [{"t": 0, "y": "indigo"}]}}
+    assert client.post(f"{API}/workshops/loom/validate", json=empty).json()["passed"] is False
+
+    def offered() -> list[dict]:
+        rows = client.get(f"{API}/dashboard").json()["recommendations"]
+        return [r for r in rows if r["reason"] == "unfinished_challenge"]
+
+    [again] = offered()
+    assert (again["href"], again["title"]) == ("/workshops/loom?challenge=twill", "Make the cloth walk")
+    bench = db.scalar(select(SimulationDefinition).where(SimulationDefinition.slug == "loom"))
+    bench.is_published = False
+    db.commit()
+    try:
+        assert offered() == [], "a learner is not sent to a door that is closed"
+    finally:
+        bench.is_published = True
+        db.commit()
 
 
 def test_notes_and_bookmarks_belong_to_their_owner():

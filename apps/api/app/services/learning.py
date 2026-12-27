@@ -359,17 +359,18 @@ def award(db: Session, user: User) -> list[str]:
 
 def recommend(db: Session, user: User, lang: str, limit: int = 3) -> list[dict[str, Any]]:
     """Plain rules, each returned with its reason so the page can say why."""
-    out: list[dict[str, Any]] = []
-    courses = [
-        (c, current_snapshot(db, c))
-        for c in db.scalars(select(Course).where(Course.status == "published").order_by(Course.display_order))
-    ]
-    enrolled = {
-        e.course_id: e
-        for e in db.scalars(
-            select(Enrollment).where(Enrollment.user_id == user.id).order_by(Enrollment.last_accessed_at.desc())
-        )
+    courses = {
+        course.id: (course, snap)
+        for course in db.scalars(select(Course).where(Course.status == "published").order_by(Course.display_order))
+        if (snap := current_snapshot(db, course))
     }
+    started = list(
+        db.scalars(
+            select(Enrollment.course_id)
+            .where(Enrollment.user_id == user.id)
+            .order_by(Enrollment.last_accessed_at.desc())
+        )
+    )
     done = set(
         db.scalars(
             select(LessonProgress.lesson_id).where(
@@ -378,75 +379,61 @@ def recommend(db: Session, user: User, lang: str, limit: int = 3) -> list[dict[s
         )
     )
 
-    # 1. a skill where answers were wrong
+    def lessons(snap: dict[str, Any]) -> list[dict[str, Any]]:
+        return [lesson for module in snap["modules"] for lesson in module["lessons"]]
+
+    def step(
+        reason: str, course: Course, snap: dict[str, Any], lesson: dict[str, Any], /, **more: str
+    ) -> dict[str, Any]:
+        return {
+            "reason": reason,
+            "title": pick(lesson["title"], lang),
+            "language": served(snap["languages"], lang),
+            "href": f"/learn/{course.slug}/{lesson['slug']}",
+            **more,
+        }
+
+    # a skill where answers were wrong, the weakest one
     weak = [s for s in skill_report(db, user, lang) if s["tried"] and s["mastery"] < 0.5 and s["proven"] < s["tried"]]
-    for skill in sorted(weak, key=lambda s: s["mastery"])[:1]:
-        for course, snap in courses:
-            lesson = next(
-                (
-                    each
-                    for m in (snap or {"modules": []})["modules"]
-                    for each in m["lessons"]
-                    if skill["slug"] in each["skill_slugs"]
-                ),
-                None,
-            )
-            if lesson:
-                out.append(
-                    {
-                        "reason": "weak_skill",
-                        "skill": skill["name"],
-                        "title": pick(lesson["title"], lang),
-                        "language": served(snap["languages"], lang),
-                        "href": f"/learn/{course.slug}/{lesson['slug']}",
-                    }
-                )
-                break
-    # 2. the next lesson of what was started
-    for course, snap in sorted(courses, key=lambda x: x[0].id not in enrolled):
-        if snap is None or course.id not in enrolled:
-            continue
-        lesson = next((each for m in snap["modules"] for each in m["lessons"] if each["id"] not in done), None)
-        if lesson:
-            out.append(
-                {
-                    "reason": "continue",
-                    "course": pick(snap["title"], lang),
-                    "title": pick(lesson["title"], lang),
-                    "language": served(snap["languages"], lang),
-                    "href": f"/learn/{course.slug}/{lesson['slug']}",
-                }
-            )
-    # 3. a challenge that was started and not passed
-    open_session = db.execute(
-        select(SimulationSession, SimulationDefinition.slug)
+    slips = [
+        step("weak_skill", course, snap, lesson, skill=skill["name"])
+        for skill in sorted(weak, key=lambda s: s["mastery"])[:1]
+        for course, snap in courses.values()
+        for lesson in lessons(snap)
+        if skill["slug"] in lesson["skill_slugs"]
+    ][:1]
+    # the next lesson of each course in hand, the course opened last first
+    going = [
+        step("continue", course, snap, lesson, course=pick(snap["title"], lang))
+        for course, snap in (courses[course_id] for course_id in started if course_id in courses)
+        for lesson in [next((each for each in lessons(snap) if each["id"] not in done), None)]
+        if lesson
+    ]
+    # an exercise tried and not passed, the latest one, at a bench that is still open
+    graded = {(ex["workshop"], ex["challenge"]): ex for ex in exercises(db, lang)}
+    tried = db.execute(
+        select(SimulationDefinition.slug, SimulationSession.challenge_id, SimulationSession.best_score)
         .join(SimulationDefinition, SimulationDefinition.id == SimulationSession.simulation_id)
         .where(
             SimulationSession.user_id == user.id, SimulationSession.passed.is_(False), SimulationSession.attempts > 0
         )
         .order_by(SimulationSession.updated_at.desc())
-    ).first()
-    if open_session:
-        session, slug = open_session
-        names = {(ex["workshop"], ex["challenge"]): ex["title"] for ex in exercises(db, lang)}
-        out.append(
-            {
-                "reason": "unfinished_challenge",
-                "title": names.get((slug, session.challenge_id), session.challenge_id),
-                "score": session.best_score,
-                "href": f"/workshops/{slug}?challenge={session.challenge_id}",
-            }
-        )
-    # 4. something new
-    for course, snap in courses:
-        if snap and course.id not in enrolled:
-            out.append(
-                {
-                    "reason": "new_course",
-                    "title": pick(snap["title"], lang),
-                    "language": served(snap["languages"], lang),
-                    "href": f"/courses/{course.slug}",
-                }
-            )
-    seen: set[str] = set()
-    return [r for r in out if not (r["href"] in seen or seen.add(r["href"]))][:limit]
+    )
+    left = [
+        {"reason": "unfinished_challenge", "score": best}
+        | {key: graded[slug, challenge][key] for key in ("title", "language", "href")}
+        for slug, challenge, best in tried
+        if (slug, challenge) in graded
+    ][:1]
+    # something new, opened at its own page: there is more to a course than its first lesson
+    fresh = [
+        step("new_course", course, snap, first, title=pick(snap["title"], lang), href=f"/courses/{course.slug}")
+        for course, snap in courses.values()
+        for first in lessons(snap)[:1]
+        if course.id not in started
+    ]
+    # the exercise comes before the other courses in hand: behind three of them it would never be seen
+    steps: dict[str, dict[str, Any]] = {}
+    for each in [*slips, *going[:1], *left, *going[1:], *fresh]:
+        steps.setdefault(each["href"], each)
+    return list(steps.values())[:limit]
