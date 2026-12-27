@@ -12,6 +12,32 @@ const golden = <T>(bench: string, challenge: string) =>
 
 const coach = (page: Page) => page.getByRole("complementary", { name: "Coach" });
 
+test("a ring of almonds is closed with the mouse, in full screen", async ({ page }) => {
+  const { tiles } = golden<{ tiles: { x: number; y: number }[] }>("zellige", "almond-ring");
+  await open(page, "/workshops/zellige?challenge=almond-ring");
+  await page.getByRole("button", { name: "Full screen" }).click();
+  const tray = page.getByRole("button", { name: /^Add/ });
+  const bench = page.getByRole("group", { name: /^The bench/ });
+  for (const { x, y } of tiles) {
+    // let go a little off its place: the bench finds the exact one
+    const [left, top] = await bench.evaluate(
+      (svg: SVGSVGElement, [x, y]) => {
+        const { x: left, y: top } = new DOMPoint(x, -y).matrixTransform(svg.getScreenCTM()!);
+        return [left, top];
+      },
+      [x * 1.04, y * 1.04],
+    );
+    await tray.hover();
+    await page.mouse.down();
+    await page.mouse.move(left, top, { steps: 6 });
+    await page.mouse.up();
+  }
+  // a page in full screen lets the words of a button be selected, unless it says otherwise
+  expect(await page.evaluate(() => getSelection()?.type), "the words on the way are left alone").toBe("None");
+  await page.getByRole("button", { name: "Check my work" }).click();
+  await expect(coach(page)).toContainText("This piece passes");
+});
+
 test.describe("with the keyboard alone", () => {
   test("a ring of almonds is closed, by ear", async ({ page }) => {
     const { tiles } = golden<{ tiles: { x: number; y: number; r: number }[] }>("zellige", "almond-ring");

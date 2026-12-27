@@ -551,7 +551,8 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
       <div className="order-2 flex gap-4 overflow-x-auto border-t border-line bg-card p-3 lg:order-1 lg:flex-col lg:gap-5 lg:overflow-y-auto lg:overflow-x-visible lg:border-e lg:border-t-0">
         <div className="shrink-0">
           <p className="eyebrow mb-2">{t("studio.zellige.tray")}</p>
-          <ul ref={tray} className="flex gap-1.5 lg:flex-col">
+          {/* a piece is carried from here with the mouse held: the words on the way must not be selected */}
+          <ul ref={tray} className="flex select-none gap-1.5 lg:flex-col">
             {trayShapes.map((shape) => {
               const n = left ? (left[shape] ?? 0) : null;
               return (
