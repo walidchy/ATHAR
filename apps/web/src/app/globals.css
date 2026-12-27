@@ -486,6 +486,7 @@ a:hover .link-title {
 }
 
 .field {
+  max-width: 100%;
   width: 100%;
   min-height: 2.9rem;
   padding: 0.6rem 0.85rem;
@@ -660,6 +661,7 @@ button.chip[data-off] {
     justify-content: center;
     gap: 0.4rem;
     min-width: var(--side);
+    max-width: 100%;
     min-height: var(--side);
     padding-inline: 0.55rem;
     font-size: var(--text-sm);
@@ -1426,6 +1428,23 @@ button.chip[data-off] {
   from {
     opacity: 0;
     transform: translate(var(--from-x), var(--from-y));
+  }
+}
+
+/* A phone whose reader asked for letters twice as large has room for a dozen of them on a line. Everything may
+   then be as narrow as the window, and a long word is cut before it pushes the page sideways. */
+@media (max-width: 18rem) {
+  body {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  :is(.grid, .flex, .inline-flex) > * {
+    min-width: 0;
+  }
+  .btn,
+  .chip,
+  .tab {
+    white-space: normal;
   }
 }
 

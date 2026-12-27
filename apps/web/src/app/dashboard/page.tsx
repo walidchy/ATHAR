@@ -147,7 +147,7 @@ export default async function DashboardPage() {
                       >
                         <div className="min-w-0">
                           <p>
-                            <Link href={`/courses/${course.slug}`} className="link-name font-semibold">
+                            <Link href={`/courses/${course.slug}`} className="link-name inline-block font-semibold">
                               <bdi {...said(course.served_language)}>{course.title}</bdi>
                             </Link>
                           </p>

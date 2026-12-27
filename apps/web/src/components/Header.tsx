@@ -191,11 +191,12 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg">
+    // with large letters on a phone it takes two rows, and leaves with the page to make room for the text
+    <header className="sticky top-0 z-40 border-b border-line bg-bg max-[18rem]:relative">
       <a href="#content" className="skip btn btn-sm">
         {t("nav.skip")}
       </a>
-      <div className="wrap flex h-16 items-center gap-4">
+      <div className="wrap flex h-16 items-center gap-4 max-[18rem]:h-auto max-[18rem]:flex-wrap max-[18rem]:gap-y-1 max-[18rem]:py-2">
         <Link href="/" aria-label={t("nav.home")} className="flex shrink-0 items-center">
           <Logo />
         </Link>

@@ -141,7 +141,7 @@ export default async function PortfolioPage({ params }: Props) {
               <li key={course.slug} className="flex items-center gap-3 py-3">
                 <StarMark state="laid" size={24} />
                 <p className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                  <Link href={`/courses/${course.slug}`} className="link-name font-semibold">
+                  <Link href={`/courses/${course.slug}`} className="link-name inline-block font-semibold">
                     <bdi>{course.title}</bdi>
                   </Link>
                   <span className="text-sm text-muted">

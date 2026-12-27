@@ -59,7 +59,7 @@ export default async function AdminOverviewPage() {
         <p className="mt-2 text-muted">{t("admin.overview.wall.lead", { n: overview.atlas.crafts })}</p>
         <ul className="mt-5 grid max-w-[44rem] gap-y-3">
           {levelRows(overview.atlas.by_level).map(({ level, count: crafts, share }) => (
-            <li key={level} className="grid grid-cols-[9.5rem_2.5rem_minmax(0,1fr)] items-center gap-x-4">
+            <li key={level} className="grid grid-cols-[minmax(0,9.5rem)_2.5rem_minmax(0,1fr)] items-center gap-x-4">
               <span className="inline-flex items-center gap-2 font-semibold">
                 <LevelStar level={level} size={16} />
                 {t(`level.${level}`)}

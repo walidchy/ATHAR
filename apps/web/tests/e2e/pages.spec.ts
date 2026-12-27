@@ -75,6 +75,26 @@ test("every page of the site map opens on a phone, in three languages", async ({
   expect(dead).toEqual([]);
 });
 
+test("a page folds when its letters are twice as large", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, isMobile: true });
+  const page = await context.newPage();
+  // set in the browser, as a person does it: the widths counted in letters follow
+  const settings = await context.newCDPSession(page);
+  await settings.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } });
+  const wrong: string[] = [];
+  for (const path of ["/", "/crafts", "/crafts/cedar-woodwork", "/courses", "/workshops/zellige", "/register"]) {
+    await page.goto(path);
+    await expect(page.locator("main .animate-spin"), path).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.locator("html"), path).toHaveCSS("font-size", "32px");
+    const wider = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    if (wider > 0) wrong.push(`${path} is ${wider} px wider than the phone`);
+  }
+  await context.close();
+  expect(wrong).toEqual([]);
+});
+
 test("a link to a page introduces that page", async ({ page, request }) => {
   for (const path of ["/", "/crafts/zellige-fes", "/films"]) {
     await page.goto(path);
