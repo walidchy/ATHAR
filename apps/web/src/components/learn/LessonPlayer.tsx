@@ -87,7 +87,7 @@ export function LessonPlayer({
   return (
     <TongueScope language={lesson.served_language}>
       <LessonDoor lesson={lesson} env={env} back={back} done={done} finished={finished} />
-      <div className="wrap grid gap-x-14 gap-y-12 py-9 lg:grid-cols-[minmax(0,1fr)_23rem] lg:py-12">
+      <div className="wrap grid grid-cols-1 gap-x-14 gap-y-12 py-9 lg:grid-cols-[minmax(0,1fr)_23rem] lg:py-12">
         <article className="min-w-0">
           {lesson.served_language !== locale && (
             <div className="mb-8">

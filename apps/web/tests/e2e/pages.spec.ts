@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { open, type Locale } from "./hand";
 
-const PHONE = { width: 360, height: 780 };
+/** The narrowest window a page has to fit in, by the rules on accessibility: a small phone, or a wide screen at 400 %. */
+const PHONE = { width: 320, height: 640 };
 
 test("every page of the site map opens on a phone, in three languages", async ({ browser, baseURL, request }) => {
   test.setTimeout(300_000);

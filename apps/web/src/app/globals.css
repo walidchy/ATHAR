@@ -852,7 +852,8 @@ button.chip[data-off] {
 .tab {
   position: relative;
   flex: none;
-  padding: 0.7rem 0.9rem;
+  /* closer together on a phone, where three of them have to fit in a panel */
+  padding: 0.7rem clamp(0.45rem, 2.4vw, 0.9rem);
   font-size: var(--text-ui);
   font-weight: 600;
   white-space: nowrap;
