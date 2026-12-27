@@ -155,6 +155,11 @@ export const common = {
       "تعذّر الوصول إلى خادم أثر. تأكد من تشغيله ثم أعد المحاولة.",
     ),
     failed: m("That did not work.", "Cela n'a pas fonctionné.", "لم ينجح ذلك."),
+    broke: m(
+      "Something on this page failed. Try again; if it happens again, write to us from the contact page.",
+      "Quelque chose a échoué sur cette page. Réessayez ; si cela recommence, écrivez-nous depuis la page de contact.",
+      "حدث خلل في هذه الصفحة. أعد المحاولة، وإن تكرّر فاكتب لنا من صفحة الاتصال.",
+    ),
     notFound: m("This page does not exist.", "Cette page n'existe pas.", "هذه الصفحة غير موجودة."),
     notFoundBody: m(
       "The address may be wrong, or the page was withdrawn.",

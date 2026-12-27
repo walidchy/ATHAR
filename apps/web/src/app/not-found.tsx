@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Star } from "@/components/Logo";
+import { PageState } from "@/components/PageState";
 import { MissingPage } from "@/components/Providers";
 import { getI18n } from "@/lib/server";
 
@@ -12,14 +13,17 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function NotFound() {
   const { t } = await getI18n();
   return (
-    <div className="wrap-narrow flex flex-col items-center py-28 text-center">
+    <>
       <MissingPage />
-      <Star size={56} className="text-[var(--level-named)]" />
-      <h1 className="mt-6 text-4xl">{t("state.notFound")}</h1>
-      <p className="mt-3 text-muted">{t("state.notFoundBody")}</p>
-      <Link href="/" className="btn mt-8">
-        {t("state.goHome")}
-      </Link>
-    </div>
+      <PageState
+        mark={<Star size={56} className="text-[var(--level-named)]" />}
+        title={t("state.notFound")}
+        body={t("state.notFoundBody")}
+      >
+        <Link href="/" className="btn">
+          {t("state.goHome")}
+        </Link>
+      </PageState>
+    </>
   );
 }
