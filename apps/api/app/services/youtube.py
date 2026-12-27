@@ -38,11 +38,12 @@ class YouTubeError(Exception):
 
 @dataclass(frozen=True)
 class Video:
+    """The facts of a video that hold. The language an uploader declares is not one of them: many never set it."""
+
     id: str
     title: str
     channel: str
     seconds: int
-    spoken: str
     published: str
     open_licence: bool
     embeddable: bool
@@ -102,12 +103,6 @@ def _ask(path: str, **params: Any) -> dict[str, Any]:
         raise YouTubeError("unreachable") from error
 
 
-def _spoken(code: str | None) -> str:
-    """`ar-MA` and `ary`, Moroccan Arabic, are both read as Arabic here."""
-    short = (code or "").split("-")[0].lower()
-    return "ar" if short == "ary" else short
-
-
 def _video(item: dict[str, Any]) -> Video:
     snippet, status = item.get("snippet", {}), item.get("status", {})
     return Video(
@@ -115,7 +110,6 @@ def _video(item: dict[str, Any]) -> Video:
         title=snippet.get("title", ""),
         channel=snippet.get("channelTitle", ""),
         seconds=seconds(item.get("contentDetails", {}).get("duration", "")),
-        spoken=_spoken(snippet.get("defaultAudioLanguage")),
         published=snippet.get("publishedAt", "")[:10],
         open_licence=status.get("license") == "creativeCommon",
         embeddable=bool(status.get("embeddable")) and status.get("privacyStatus") == "public",

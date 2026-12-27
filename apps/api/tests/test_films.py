@@ -31,7 +31,6 @@ def item(video_id: str, **over) -> dict:
             "title": over.get("title", f"Title of {video_id}"),
             "channelTitle": over.get("channel", "A channel"),
             "publishedAt": "2024-02-16T10:00:00Z",
-            "defaultAudioLanguage": over.get("audio", "ar-MA"),
         },
         "contentDetails": {"duration": over.get("duration", "PT2M29S")},
         "status": {
@@ -174,9 +173,9 @@ def test_lengths_are_read_as_seconds():
 
 
 def test_the_key_travels_in_a_header_and_never_in_an_address(tube):
-    tube.known = {"rWCMDGdGcFI": item("rWCMDGdGcFI", audio="ary")}
+    tube.known = {"rWCMDGdGcFI": item("rWCMDGdGcFI")}
     video = youtube.videos(["rWCMDGdGcFI"])["rWCMDGdGcFI"]
-    assert (video.seconds, video.spoken, video.licence) == (149, "ar", "YouTube")
+    assert (video.seconds, video.licence) == (149, "YouTube")
     url, options = tube.asked[0]
     assert options["headers"] == {"X-goog-api-key": KEY}
     assert KEY not in url and KEY not in json.dumps(options["params"])

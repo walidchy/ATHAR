@@ -332,7 +332,6 @@ def find_films(
             "title": v.title,
             "channel": v.channel,
             "seconds": v.seconds,
-            "spoken": v.spoken,
             "published": v.published,
             "open_licence": v.open_licence,
             "beside": beside.get(v.id, []),
