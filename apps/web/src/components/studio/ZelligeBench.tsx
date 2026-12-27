@@ -606,7 +606,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
       </div>
 
       {/* ------------------------------------------------------------ board */}
-      <div className="order-1 flex min-h-0 flex-col lg:order-2">
+      <div className="order-1 flex min-h-0 min-w-0 flex-col lg:order-2">
         <div
           className="relative h-[calc(100dvh-25rem)] min-h-[18rem] lg:h-auto lg:min-h-0 lg:flex-1"
           style={{ background: "color-mix(in srgb, var(--env-accent) 7%, var(--bg))" }}
@@ -887,7 +887,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
               </button>
             </>
           ) : (
-            <p className="min-w-0 truncate text-xs text-muted">{t("studio.zellige.board")}</p>
+            <p className="truncate text-xs text-muted">{t("studio.zellige.board")}</p>
           )}
         </div>
       </div>

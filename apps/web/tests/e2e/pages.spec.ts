@@ -22,6 +22,8 @@ test("every page of the site map opens on a phone, in three languages", async ({
     for (path of paths) {
       const answer = await page.goto(path);
       if (answer?.status() !== 200) note(`answers ${answer?.status()}`);
+      // a bench comes after its page, and may be what does not fit
+      await expect(page.locator("main .animate-spin"), path).toHaveCount(0, { timeout: 20_000 });
       const seen = await page.evaluate(() => ({
         lang: document.documentElement.lang,
         dir: document.documentElement.dir,
