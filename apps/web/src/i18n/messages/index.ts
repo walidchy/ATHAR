@@ -1,4 +1,5 @@
 import { LOCALES, pickLocale, type Locale, type Paths, type Picked } from "@/i18n";
+import { admin } from "./admin";
 import { atlas } from "./atlas";
 import { auth } from "./auth";
 import { common } from "./common";
@@ -25,6 +26,7 @@ export const MESSAGES = {
   pages,
   record,
   review,
+  admin,
 } as const;
 
 export type Messages = Picked<typeof MESSAGES>;
