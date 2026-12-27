@@ -4,7 +4,7 @@ import { Edges, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { apart, quarterTurns, solids, type PartId, type Slot, type StoolDef } from "@/lib/wood";
+import { apart, meantPlace, quarterTurns, solids, type PartId, type Slot, type StoolDef } from "@/lib/wood";
 import { LIT, REFUSED, ROOM, TIMBER } from "./timber";
 
 /** Distance between the two benches, in millimetres like everything else here. */
@@ -215,6 +215,8 @@ function Placed({
   return (
     <group
       ref={ref}
+      // what is behind a part cannot be pointed at
+      onPointerMove={(e: ThreeEvent<PointerEvent>) => e.stopPropagation()}
       onClick={(e: ThreeEvent<MouseEvent>) => {
         e.stopPropagation();
         onInspect(selected ? null : slot.id);
@@ -236,6 +238,16 @@ function Placed({
       )}
     </group>
   );
+}
+
+/** The empty places the pointer goes through, nearest first, up to the first part that is there and hides the rest. */
+function placesUnder({ intersections }: ThreeEvent<PointerEvent | MouseEvent>): Slot[] {
+  const places: Slot[] = [];
+  for (const { eventObject } of intersections) {
+    if (!eventObject.userData.place) break;
+    places.push(eventObject.userData.place as Slot);
+  }
+  return places;
 }
 
 /** A place that is still empty. Hovering it shows the part in hand as it would sit there. */
@@ -266,9 +278,9 @@ function Place({
     <group position={at}>
       <group
         rotation={[0, (quarterTurns(slot) * Math.PI) / 2, 0]}
-        onPointerOver={(e: ThreeEvent<PointerEvent>) => {
-          e.stopPropagation();
-          setOver(true);
+        userData={{ place: slot }}
+        onPointerMove={(e: ThreeEvent<PointerEvent>) => {
+          setOver(meantPlace(placesUnder(e), part) === slot);
           document.body.style.cursor = "pointer";
         }}
         onPointerOut={() => {
@@ -277,7 +289,7 @@ function Place({
         }}
         onClick={(e: ThreeEvent<MouseEvent>) => {
           e.stopPropagation();
-          onPlace(slot.id);
+          onPlace(meantPlace(placesUnder(e), part)!.id);
         }}
       >
         <mesh>

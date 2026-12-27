@@ -5,6 +5,7 @@ import { startState, type StudioChallenge } from "@/lib/studio";
 import {
   apart,
   cutList,
+  meantPlace,
   mortiseFaces,
   partsLeft,
   quarterTurns,
@@ -25,6 +26,20 @@ const golden = JSON.parse(readFileSync(resolve(repo, "content/simulations/golden
 };
 const stool = wood.stool;
 const frame = wood.challenges.find((c) => c.id === "square-frame")!.goal;
+
+describe("the place the pointer means", () => {
+  const [seat, back, leg] = ["seat", "rail-b", "leg-br"].map((id) => stool.slots.find((slot) => slot.id === id)!);
+
+  it("is the one made for the part in hand, even under the seat", () => {
+    expect(meantPlace([seat, back, leg], "rail")).toBe(back);
+    expect(meantPlace([seat, back, leg], "seat")).toBe(seat);
+  });
+
+  it("is the nearest when the part goes nowhere there, so that a mistake can be tried", () => {
+    expect(meantPlace([seat, back], "stretcher")).toBe(seat);
+    expect(meantPlace([], "leg")).toBeUndefined();
+  });
+});
 
 describe("two tapes across a frame", () => {
   it("read the same on a square frame", () => {

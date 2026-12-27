@@ -89,6 +89,14 @@ export function solids(kind: PartId, stool: StoolDef): Solid[] {
 export const quarterTurns = (slot: Slot, turn = slot.turn ?? 0): number =>
   slot.part === "leg" ? turn : slot.axis === "z" ? 1 : 0;
 
+/**
+ * The place the pointer means, of those it goes through (nearest first). Places lie one behind another: seen from the
+ * front, the back rail is under the seat. The nearest one made for the part in hand wins. Without one it is the nearest
+ * of all, and the engine says why the part does not go there.
+ */
+export const meantPlace = (under: readonly Slot[], part: PartId): Slot | undefined =>
+  under.find((slot) => slot.part === part) ?? under[0];
+
 /** Where a part goes when the stool is drawn apart, so that every tenon shows. */
 export function apart(slot: Slot, amount: number): Mm3 {
   if (slot.part === "seat") return [0, 170 * amount, 0];
