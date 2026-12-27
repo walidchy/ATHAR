@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { useTheme } from "@/components/Providers";
 import { useVisit } from "@/components/studio/Sheet";
@@ -25,7 +25,8 @@ export function GlazedView({ tiles, onClose }: { tiles: readonly Tile[]; onClose
 
   useVisit(close);
 
-  useEffect(() => {
+  // before the browser paints: a canvas nothing was drawn on yet is a black hole in the bench
+  useLayoutEffect(() => {
     const el = canvas.current;
     if (!el || flat) return;
     const night = theme === "dark";
@@ -77,7 +78,7 @@ export function GlazedView({ tiles, onClose }: { tiles: readonly Tile[]; onClose
       renderer.render(view);
       frame = requestAnimationFrame(draw);
     };
-    frame = requestAnimationFrame(draw);
+    draw(started);
     const onMove = (e: PointerEvent) => {
       const box = el.getBoundingClientRect();
       const [wx, wy] = renderer.unproject(e.clientX - box.left, e.clientY - box.top, view);
