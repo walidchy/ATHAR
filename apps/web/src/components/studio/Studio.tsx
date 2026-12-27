@@ -626,7 +626,7 @@ export function Studio({
             {(challenge.hints?.length ?? 0) > 0 && (
               <div>
                 {challenge.hints!.slice(0, hints).map((hint, i) => (
-                  <p key={i} className="mb-2 flex gap-2.5 text-sm">
+                  <p key={i} id={`hint-${i + 1}`} tabIndex={-1} className="mb-2 flex gap-2.5 text-sm outline-none">
                     <Star size={11} className="mt-[0.35rem] shrink-0 text-env2" />
                     <span>
                       <span className="font-semibold">{t("studio.hintN", { n: i + 1 })}.</span> {hint}
@@ -638,7 +638,11 @@ export function Studio({
                     <button
                       type="button"
                       className="link gap-1.5"
-                      onClick={() => change((w) => ({ ...w, hints: w.hints + 1 }))}
+                      onClick={() => {
+                        flushSync(() => change((w) => ({ ...w, hints: w.hints + 1 })));
+                        // read out at once, and the way to the next one follows it
+                        document.getElementById(`hint-${hints + 1}`)?.focus();
+                      }}
                       aria-describedby="hint-cost"
                     >
                       <Lightbulb size={15} aria-hidden="true" />

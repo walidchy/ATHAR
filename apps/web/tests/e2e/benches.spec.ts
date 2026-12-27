@@ -45,6 +45,25 @@ test.describe("with the keyboard alone", () => {
     await expect(coach(page)).toContainText("This piece passes");
   });
 
+  test("a hint is read, and the cutting list put away, without losing one's place", async ({ page }) => {
+    await open(page, "/workshops/zellige?challenge=almond-ring");
+    // the last hint takes its button away: the hint itself has the keyboard then
+    const more = page.getByRole("button", { name: "Show a hint" });
+    for (let i = 1; await more.isVisible(); i++) {
+      await tabTo(page, more);
+      await page.keyboard.press("Enter");
+      await expect(page.locator(":focus")).toContainText(`Hint ${i}`);
+    }
+    const list = page.getByRole("button", { name: "Cutting list" });
+    await tabTo(page, list, "Shift+Tab");
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("region", { name: "Cutting list" }).getByRole("button", { name: "Close" }),
+    ).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(list).toBeFocused();
+  });
+
   test("a plain cloth is woven", async ({ page }) => {
     await open(page, "/workshops/loom?challenge=plain-weave");
     // a digit pressed before the loom has the focus was meant for something else
