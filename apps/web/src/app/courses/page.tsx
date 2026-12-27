@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check } from "lucide-react";
 import { BenchDrawing } from "@/components/BenchDrawing";
 import { Said, TongueScope } from "@/components/learn/tongue";
 import { Offline } from "@/components/Offline";
-import { Empty, EnvPanel, EnvScope, Meter } from "@/components/ui";
+import { StarMark } from "@/components/space/StarMark";
+import { Empty, EnvPanel, EnvScope } from "@/components/ui";
 import { capital, listOf } from "@/lib/format";
 import { HOUSE, lessonHref, originOf, resume, type CourseItem } from "@/lib/learn";
 import { getI18n, serverApi } from "@/lib/server";
@@ -96,35 +96,30 @@ export default async function CoursesPage() {
                     </p>
 
                     <ol className="mt-5 divide-y divide-line border-y border-line">
-                      {course.outline.map((lesson, i) => (
+                      {course.outline.map((lesson) => (
                         <li key={lesson.id}>
-                          <Link
-                            href={lessonHref(course.slug, lesson.slug)}
-                            className="group flex items-baseline gap-3 py-2.5"
-                          >
-                            <span className="w-5 shrink-0 text-sm tabular-nums text-muted">
-                              {done.has(lesson.id) ? (
-                                <Check
-                                  size={16}
-                                  className="translate-y-0.5 text-envtext"
-                                  aria-label={t("world.done")}
-                                />
-                              ) : (
-                                i + 1
-                              )}
-                            </span>
-                            <span className="min-w-0 flex-1">
-                              <span className="font-semibold underline-offset-4 group-hover:underline">
+                          <div className="opened flex items-center gap-3 py-2">
+                            <StarMark state={done.has(lesson.id) ? "laid" : "pencil"} size={24} />
+                            <p className="min-w-0 flex-1">
+                              <Link
+                                href={lessonHref(course.slug, lesson.slug)}
+                                className="opens link-name font-semibold"
+                              >
                                 <Said>{lesson.title}</Said>
-                              </span>
+                              </Link>
+                              {done.has(lesson.id) && (
+                                <span className="ms-3 inline-block text-sm font-semibold text-envtext">
+                                  {t("world.done")}
+                                </span>
+                              )}
                               {lesson.slug === here && (
-                                <span className="ms-3 text-sm font-semibold text-envtext">
+                                <span className="ms-3 inline-block text-sm font-semibold text-envtext">
                                   {t("learn.course.here")}
                                 </span>
                               )}
-                            </span>
+                            </p>
                             <span className="shrink-0 text-sm text-muted">{t("unit.min", { n: lesson.minutes })}</span>
-                          </Link>
+                          </div>
                         </li>
                       ))}
                     </ol>
@@ -142,14 +137,11 @@ export default async function CoursesPage() {
                         </Link>
                       )}
                       {course.progress && (
-                        <div className="min-w-40 flex-1">
-                          <Meter value={course.progress.percent} label={course.title} />
-                          <p className="mt-1.5 text-sm text-muted">
-                            {course.progress.completed
-                              ? t("learn.card.finished")
-                              : t("learn.card.done", { done: done.size, total: course.lesson_count })}
-                          </p>
-                        </div>
+                        <p className="text-sm font-semibold">
+                          {course.progress.completed
+                            ? t("learn.card.finished")
+                            : t("learn.card.done", { done: done.size, total: course.lesson_count })}
+                        </p>
                       )}
                     </div>
                   </div>

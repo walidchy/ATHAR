@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { CourseStars } from "@/components/learn/CourseStars";
 import { Offline } from "@/components/Offline";
 import { KeptPieces } from "@/components/space/KeptPieces";
 import { OwnWall, type CraftLook } from "@/components/space/OwnWall";
@@ -8,7 +9,7 @@ import { NextStep } from "@/components/space/NextStep";
 import { Part } from "@/components/space/Part";
 import { SavedList } from "@/components/space/SavedList";
 import { StarMark } from "@/components/space/StarMark";
-import { EnvScope, Meter, Notice } from "@/components/ui";
+import { EnvScope, Notice } from "@/components/ui";
 import { Words } from "@/i18n/Words";
 import type { Key } from "@/i18n/messages";
 import { signInHref } from "@/lib/door";
@@ -155,14 +156,11 @@ export default async function DashboardPage() {
                     <li key={course.id}>
                       <EnvScope
                         env={craft?.environment ?? HOUSE}
-                        className="grid items-center gap-x-8 gap-y-3 py-4 sm:grid-cols-[minmax(0,1fr)_12rem_auto]"
+                        className="grid items-center gap-x-8 gap-y-3 py-4 sm:grid-cols-[minmax(0,1fr)_13.5rem_auto]"
                       >
                         <div className="min-w-0">
                           <p>
-                            <Link
-                              href={`/courses/${course.slug}`}
-                              className="font-semibold underline-offset-4 hover:underline"
-                            >
+                            <Link href={`/courses/${course.slug}`} className="link-name font-semibold">
                               <bdi {...said(course.served_language)}>{course.title}</bdi>
                             </Link>
                           </p>
@@ -177,8 +175,8 @@ export default async function DashboardPage() {
                           </p>
                         </div>
                         <div>
-                          <Meter value={course.percent} label={course.title} />
-                          <p className="mt-1.5 text-xs text-muted">
+                          <CourseStars lessons={course.outline} done={new Set(course.progress?.completed_lessons)} />
+                          <p className="mt-1 text-sm text-muted">
                             {course.completed
                               ? t("learn.card.finished")
                               : t("learn.card.done", { done, total: course.lesson_count })}
