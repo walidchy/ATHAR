@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { Problem, useTrouble } from "@/components/form";
+import { useState } from "react";
+import { Confirm, Problem, useAsking, useTrouble } from "@/components/form";
 import { useToast } from "@/components/Providers";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
@@ -27,17 +27,9 @@ export function TakeBack({
   const trouble = useTrouble();
   const toast = useToast();
   const router = useRouter();
-  const [asking, setAsking] = useState<Way | null>(null);
+  const { asking, ask, close } = useAsking<Way>();
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
-
-  // the question takes the place of the button that asked it; the safe answer gets the keyboard
-  const last = useRef<Way | null>(null);
-  useEffect(() => {
-    if (asking) document.getElementById("back-keep")?.focus();
-    else if (last.current) document.getElementById(`back-${last.current}`)?.focus();
-    last.current = asking;
-  }, [asking]);
 
   const confirm = async () => {
     if (busy || !asking) return;
@@ -47,11 +39,12 @@ export function TakeBack({
       if (asking === "withdraw") {
         await api.post(`/contributions/${recording.id}/withdraw`);
         const next = await api.get<Recording>(`/contributions/${recording.id}`);
-        last.current = null;
-        setAsking(null);
+        close(true);
         setBusy(false);
         onWithdrawn(next);
         toast(t("record.bench.back.withdrawn"));
+        // the button that asked is gone with the recording's work: the heading takes the keyboard
+        document.getElementById("back-title")?.focus();
       } else {
         await api.del(`/contributions/${recording.id}`);
         toast(t("record.bench.back.removed"));
@@ -66,30 +59,21 @@ export function TakeBack({
 
   return (
     <section aria-labelledby="back-title" className="border-t border-line py-8">
-      <h2 id="back-title" className="text-2xl">
+      <h2 id="back-title" tabIndex={-1} className="text-2xl">
         {t("record.bench.back.title")}
       </h2>
       {asking ? (
-        <div
-          role="group"
-          aria-labelledby="back-what"
-          className="panel mt-4 max-w-[44rem] p-5"
-          style={{ borderInlineStartWidth: 4, borderInlineStartColor: "var(--warn)" }}
-        >
-          <p id="back-what" className="font-semibold">
-            {t(asking === "withdraw" ? "record.bench.back.withdraw" : "record.bench.back.remove")}
-          </p>
-          <p className="mt-1 text-muted">
-            {t(asking === "withdraw" ? "record.bench.back.withdrawBody" : "record.bench.back.removeBody")}
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button type="button" className="btn btn-sm" aria-disabled={busy} onClick={() => void confirm()}>
-              {t(asking === "withdraw" ? "record.bench.back.withdrawYes" : "record.bench.back.removeYes")}
-            </button>
-            <button type="button" id="back-keep" className="btn btn-ghost btn-sm" onClick={() => setAsking(null)}>
-              {t("record.bench.back.keep")}
-            </button>
-          </div>
+        <div className="mt-4">
+          <Confirm
+            id="back"
+            title={t(asking === "withdraw" ? "record.bench.back.withdraw" : "record.bench.back.remove")}
+            body={t(asking === "withdraw" ? "record.bench.back.withdrawBody" : "record.bench.back.removeBody")}
+            yes={t(asking === "withdraw" ? "record.bench.back.withdrawYes" : "record.bench.back.removeYes")}
+            no={t("record.bench.back.keep")}
+            busy={busy}
+            onYes={() => void confirm()}
+            onNo={() => close()}
+          />
         </div>
       ) : (
         <div className="mt-4 flex flex-wrap gap-3">
@@ -98,12 +82,17 @@ export function TakeBack({
               type="button"
               id="back-withdraw"
               className="btn btn-ghost btn-sm"
-              onClick={() => setAsking("withdraw")}
+              onClick={() => ask("withdraw", "back-withdraw")}
             >
               {t("record.bench.back.withdraw")}
             </button>
           )}
-          <button type="button" id="back-remove" className="btn btn-ghost btn-sm" onClick={() => setAsking("remove")}>
+          <button
+            type="button"
+            id="back-remove"
+            className="btn btn-ghost btn-sm"
+            onClick={() => ask("remove", "back-remove")}
+          >
             {t("record.bench.back.remove")}
           </button>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Problem, useTrouble } from "@/components/form";
+import { Confirm, Problem, useTrouble } from "@/components/form";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
 import type { Allowable, Recording } from "@/lib/contribute";
@@ -34,12 +34,12 @@ export function RightsPanel({
   const [busy, setBusy] = useState(false);
   const rights = recording.rights;
 
-  // the question takes the place of the buttons; the answer that changes nothing gets the keyboard.
-  // After a yes the button that asked is gone, so the heading takes it.
+  // The question can be raised from elsewhere on the page, so this panel cannot know which button
+  // asked: when it closes, the keyboard goes to the button of that permission here, or to the
+  // heading once a yes has taken the button away.
   const last = useRef<Allowable | null>(null);
   useEffect(() => {
-    if (asking) document.getElementById("allow-later")?.focus();
-    else if (last.current)
+    if (!asking && last.current)
       (document.getElementById(`allow-${last.current}`) ?? document.getElementById("rights-title"))?.focus();
     last.current = asking;
   }, [asking]);
@@ -105,25 +105,19 @@ export function RightsPanel({
         ))}
       </dl>
       {asking && (
-        <div
-          role="group"
-          aria-labelledby="allow-what"
-          className="panel mt-5 max-w-[44rem] p-5"
-          style={{ borderInlineStartWidth: 4, borderInlineStartColor: "var(--env-accent)" }}
-        >
-          {/* the sentence agreed to is the one of the statement made when the recording was sent */}
-          <p id="allow-what" className="font-semibold">
-            {t(`record.create.rights.${asking}`)}
-          </p>
-          <p className="mt-1 text-muted">{t(`record.bench.rights.then.${asking}`)}</p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button type="button" className="btn btn-env btn-sm" aria-disabled={busy} onClick={() => void confirm()}>
-              {t("record.bench.rights.allowYes")}
-            </button>
-            <button type="button" id="allow-later" className="btn btn-ghost btn-sm" onClick={() => onAsk(null)}>
-              {t("record.bench.rights.later")}
-            </button>
-          </div>
+        <div className="mt-5">
+          <Confirm
+            id="allow"
+            tone="calm"
+            // the sentence agreed to is the one of the statement made when the recording was sent
+            title={t(`record.create.rights.${asking}`)}
+            body={t(`record.bench.rights.then.${asking}`)}
+            yes={t("record.bench.rights.allowYes")}
+            no={t("record.bench.rights.later")}
+            busy={busy}
+            onYes={() => void confirm()}
+            onNo={() => onAsk(null)}
+          />
         </div>
       )}
       <div className="mt-4">

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useT } from "@/i18n/client";
 import { ApiError } from "@/lib/api";
 import { cx } from "@/lib/format";
@@ -154,5 +154,101 @@ export function Choice({
       />
       <span className="font-medium">{children}</span>
     </label>
+  );
+}
+
+/**
+ * A question asked in place of the button that raised it, before something is undone or sent.
+ * `ask` takes the id of that button: when the question closes without an answer the keyboard
+ * goes back to it. `close(true)` says the answer took the button away, so nothing is refocused.
+ */
+export function useAsking<T extends string>() {
+  const [asking, setAsking] = useState<{ what: T; from: string } | null>(null);
+  const from = useRef<string | null>(null);
+  useEffect(() => {
+    if (asking) from.current = asking.from;
+    else if (from.current) {
+      document.getElementById(from.current)?.focus();
+      from.current = null;
+    }
+  }, [asking]);
+  const ask = useCallback((what: T, trigger: string) => setAsking({ what, from: trigger }), []);
+  const close = useCallback((settled = false) => {
+    if (settled) from.current = null;
+    setAsking(null);
+  }, []);
+  return { asking: asking?.what ?? null, ask, close };
+}
+
+/**
+ * The question itself. The answer that changes nothing gets the keyboard, unless the question
+ * holds a field that has to be filled before any answer: `first` is then the id of that field.
+ */
+export function Confirm({
+  id,
+  title,
+  body,
+  yes,
+  no,
+  busy,
+  tone = "warn",
+  first,
+  onYes,
+  onNo,
+  children,
+}: {
+  id: string;
+  title: string;
+  body?: ReactNode;
+  yes: string;
+  no: string;
+  busy?: boolean;
+  first?: string;
+  /** warn for what erases or takes offline, calm for what only adds */
+  tone?: "warn" | "calm";
+  onYes: () => void;
+  onNo: () => void;
+  children?: ReactNode;
+}) {
+  const safe = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    (first ? document.getElementById(first) : safe.current)?.focus();
+  }, [first]);
+  return (
+    <div
+      role="group"
+      aria-labelledby={`${id}-what`}
+      className="panel max-w-[44rem] p-5"
+      // Escape answers no, as it does for every question a page asks
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        event.stopPropagation();
+        onNo();
+      }}
+      style={{
+        borderInlineStartWidth: 4,
+        borderInlineStartColor: tone === "warn" ? "var(--warn)" : "var(--env-accent)",
+      }}
+    >
+      <p id={`${id}-what`} className="font-semibold">
+        {title}
+      </p>
+      {body && <p className="mt-1 text-muted">{body}</p>}
+      {children && <div className="mt-4">{children}</div>}
+      <div className="mt-4 flex flex-wrap gap-3">
+        <button
+          type="button"
+          id={`${id}-yes`}
+          className={cx("btn btn-sm", tone === "calm" && "btn-env")}
+          aria-disabled={busy}
+          onClick={onYes}
+        >
+          {yes}
+        </button>
+        <button type="button" id={`${id}-no`} ref={safe} className="btn btn-ghost btn-sm" onClick={onNo}>
+          {no}
+        </button>
+      </div>
+    </div>
   );
 }
