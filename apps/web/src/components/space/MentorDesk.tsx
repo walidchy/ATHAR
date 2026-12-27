@@ -27,11 +27,14 @@ const SHOWN = 6;
 export function MentorDesk({
   initial,
   crafts,
+  first = "",
   engine,
 }: {
   /** the learner's earlier conversations; null when the list could not be read */
   initial: Talk[] | null;
   crafts: DeskCraft[];
+  /** the craft the learner comes from, read first from the start */
+  first?: string;
   /** how answers are worded for this learner on this install */
   engine: "model" | "declined" | "quotes";
 }) {
@@ -40,7 +43,7 @@ export function MentorDesk({
   const [talks, setTalks] = useState<Talk[] | null>(initial);
   const [pick, setPick] = useState<MentorPick>();
   const [inHand, setInHand] = useState<string | null>(null);
-  const [craft, setCraft] = useState("");
+  const [craft, setCraft] = useState(first);
   const [asking, setAsking] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [all, setAll] = useState(false);

@@ -13,14 +13,16 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("nav.tutor"), robots: { index: false, follow: false } };
 }
 
-export default async function TutorPage() {
+export default async function TutorPage({ searchParams }: { searchParams: Promise<{ craft?: string }> }) {
+  const { craft } = await searchParams;
   const [{ t }, profile, talks, atlas] = await Promise.all([
     getI18n(),
     serverRead<Profile>("/users/me/profile", { asUser: true }),
     serverApi<Talk[]>("/tutor/conversations", { asUser: true }),
     serverApi<Atlas>("/atlas"),
   ]);
-  if (profile.status === 401) redirect(signInHref("/tutor"));
+  if (profile.status === 401)
+    redirect(signInHref(typeof craft === "string" ? `/tutor?craft=${encodeURIComponent(craft)}` : "/tutor"));
   if (!profile.data) return <Offline />;
   // a craft that is only named has nothing yet for the mentor to read first
   const crafts = (atlas?.crafts ?? [])
@@ -34,7 +36,12 @@ export default async function TutorPage() {
           <h1 className="text-[2.5rem]">{t("nav.tutor")}</h1>
           <p className="mt-3 max-w-[60ch] text-lg text-muted">{t("space.mentor.lead")}</p>
         </header>
-        <MentorDesk initial={talks} crafts={crafts} engine={engine} />
+        <MentorDesk
+          initial={talks}
+          crafts={crafts}
+          first={crafts.some((each) => each.slug === craft) ? craft : undefined}
+          engine={engine}
+        />
       </div>
     </Words>
   );
