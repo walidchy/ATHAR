@@ -19,7 +19,8 @@ It is kept current while work is in progress, so it can be read cold.
 | Accounts | Works. Cookie session, e-mail confirmation, password reset, list of devices, export and deletion of one's data. |
 | Recording pipeline (API) | Works, tested end to end: upload, rights statement, transcript, steps, draft lesson, review, publication, withdrawal. |
 | Contributor screens (`/contribute`, `/studio`, `/studio/new`, `/studio/[id]`) | Works. Name a craft, send a film, a sound recording or a written account with its statement of rights, follow the preparation, correct the words and the steps, send the lesson to a reviewer, withdraw or delete. Driven in a browser with real films, see the checks of 2026-12-27. |
-| Reviewer and administrator screens (`/review`, `/admin`) | **Missing.** The API is complete, the pages are not built. See F01, F02. |
+| Reviewer screens (`/review`, `/review/[id]`) | Works. The queue of lessons waiting, the crafts named by visitors (accepted into a family or declined in place) and the lessons decided lately; the desk where a lesson is read against its recording, then published, sent back with a note or refused. A published lesson can be reopened with a note; an administrator can take one offline and put it back. Driven in a browser, see the checks of 2026-12-27 on the reviewer screens. |
+| Administrator screens (`/admin`) | **Missing.** The API is complete, the pages are not built. See F01, F02. |
 | Project and rules pages | About, mission, roadmap, contact, privacy, terms, content and rights: written in three languages. Accessibility: not written until its claims are checked again. |
 
 ## Checks run on 2026-12-26, before the finishing pass
@@ -49,6 +50,23 @@ It is kept current while work is in progress, so it can be read cold.
 | The draft's page in English, French and Arabic, light and dark, at 390, 768 and 1440 px | no sideways overflow, no console error |
 | The draft's page with the keyboard only | 70 stops in reading order, a visible ring on each |
 
+## Checks run on 2026-12-27, on the reviewer screens
+
+| Check | Result |
+|---|---|
+| `pytest` (API) | 291 passed |
+| `ruff check`, `ruff format --check` | clean |
+| `npm run check` (web: eslint, tsc, prettier, vitest) | clean; 352 tests, 14 files |
+| `next build` | passes; 103 kB of shared script, `/review` 118 kB, `/review/[id]` 140 kB, heaviest page 146 kB |
+| Every commit of the series, checked out on its own | API: lint and the tests of the pipeline and of administration pass at each; web: types, lint and unit tests pass at each |
+| A lesson decided from the queue, in a browser, with the keyboard | publishing with nothing ticked puts the focus on the first point and says why; sending back with no note puts it on the note; refusing asks twice with the focus on "keep it", Escape answers no. Sent back, read by its author on the workbench, sent again, published as version 1, reopened with a note, published as version 2, taken offline by an administrator, put back |
+| A craft named by a visitor | declined with a note; another accepted into a family, its page then answers 200 and the queue says no craft is waiting |
+| Someone else decides while the lesson is open | the page says so, shows where the lesson stands and takes the form away |
+| A reviewer opens a lesson made from their own recording | told that someone else has to review it, no decision offered, the API answers 403 when forced; an administrator is offered the decision |
+| A lesson written by the editorial team, on the desk | figures in the reader's language, every kind of question with its answer in words, one column |
+| The queue and the desk in English, French and Arabic, light and dark, at 390, 768 and 1440 px | no sideways overflow, no console error |
+| The desk with the keyboard only | 32 stops in reading order, a visible ring on each |
+
 ## Finishing pass
 
 Started 2026-12-26. Goal: from "it works" to finished.
@@ -58,8 +76,8 @@ Weight says how much a finding matters to someone who opens the product or the r
 
 | # | Finding | Where | Weight | Status |
 |---|---|---|---|---|
-| F01 | Links that lead to a missing page: Contribute (header, footer, landing, craft pages), About, Mission, Roadmap, Contact, Privacy, Terms, Content and rights, Accessibility, and Studio, Review, Admin in the account menu | 12 routes | high | About, Mission, Roadmap, Contact in `49b3851`; Privacy, Terms, Content and rights in `60367ca`; Contribute in `80273fc`; Studio in `766cc83`; Accessibility, Review, Admin still open |
-| F02 | No screen to send a recording and prepare its lesson, none to review, none to administer: the pipeline can only be driven through the API | web | high | contributor screens built (`766cc83`, `a04c9c1`, `41ea51a`, on the rules of `58cb798`); review and administration still open |
+| F01 | Links that lead to a missing page: Contribute (header, footer, landing, craft pages), About, Mission, Roadmap, Contact, Privacy, Terms, Content and rights, Accessibility, and Studio, Review, Admin in the account menu | 12 routes | high | About, Mission, Roadmap, Contact in `49b3851`; Privacy, Terms, Content and rights in `60367ca`; Contribute in `80273fc`; Studio in `766cc83`; Review in `089ac02` and `0a4d6c1`; Accessibility and Admin still open |
+| F02 | No screen to send a recording and prepare its lesson, none to review, none to administer: the pipeline can only be driven through the API | web | high | contributor screens built (`766cc83`, `a04c9c1`, `41ea51a`, on the rules of `58cb798`); reviewer screens built (`089ac02`, `0a4d6c1`, on the rules of `da062a2`); administration still open |
 | F03 | `Start-ATHAR.bat` runs a module that no longer exists (`app.seed`), starts the API on port 8000 and prints the wrong addresses | launcher | high | fixed in `a70f766`, run on Windows 11 |
 | F04 | `docker-compose.yml`: the API image cannot see `content/`, the web image is built with a variable the app no longer reads, Redis is started and never used | compose, Dockerfiles | high | fixed in `38d269e`; CI builds and starts the containers (`e68b3b5`) |
 | F05 | README, ROADMAP and the documents under `docs/` describe the application as it was before the rebuild | docs | high | open |
@@ -100,6 +118,13 @@ Weight says how much a finding matters to someone who opens the product or the r
 | F36 | A film with no sound track stopped with "The sound of this recording could not be read", or blamed a missing speech model | pipeline | medium | fixed in `f67e561`, with a test; the workbench then leads to the box for the words instead of offering the same request again |
 | F37 | Dates were written in the time zone of whoever drew the page: a server in UTC and a reader in Morocco disagree about the day late in the evening, and always about the hour, which React reports as hydration errors. In Arabic the date was all figures (27/12/2026) | `format.ts` | medium | fixed in `534bddf`: UTC on both sides, month in words in the three languages. The test changes the machine's time zone itself |
 | F38 | A statement of rights could never be widened: a draft made without the permission to publish could not be sent to a reviewer, and a recording sent without the permission to draft stayed "kept" for good | API, workbench | high | fixed in `77dbbd0` (API, only the holder, the earlier statement kept and closed) and `9ca8d45` (asked in place) |
+| F39 | A lesson waiting for a decision showed its exercise as a link, and the exercise only opens with publication: a reviewer who followed it met a missing page | lesson blocks | medium | shown closed until publication, in `0a4d6c1` |
+| F40 | A lesson taken offline had no way back: the only road to "published" was a new review, which a lesson written by the editorial team cannot have | API | high | `POST /review/courses/{id}/restore` in `4986c88`, with a test; never for a lesson that was refused or withdrawn |
+| F41 | Reopening a published lesson wrote "Reopened after publication." as the note its author reads, in English, whatever the reason | API | medium | the reviewer's own note is kept, in `65eaf82`; the desk asks for it |
+| F42 | A reviewer learned that a recording was their own from a 403 after ticking every point. Neither that rule nor taking a lesson offline had a test | API | medium | the lesson says so before a decision is offered, in `2721805`; both tested |
+| F43 | The expected answer of a matching question was printed as "[object Object]", several right answers were numbered as if their order mattered, and an angle was written "45 °" | workbench, desk, quiz | medium | fixed in `ee68a36` (web), `2721805` and `3bf70ba` (API), with tests |
+| F44 | Breadcrumb links and the "Go to 0:13" buttons were 20 px tall, under the 24 px a pointer target needs | web | low | fixed in `e793fe7` |
+| F45 | Each question asked in place (take back, allow, refuse) drew its own panel and moved the keyboard its own way | web | low | one shared part in `5f38879` |
 | D01 | Small labels in tracked capitals above most headings and panels; arrows appended to link texts | most screens | medium | open |
 | D02 | Colours written inside components instead of tokens (25 files); no scale for spacing, radius, shadow or motion | web | medium | scales named in `d1eddfc`; components still to move onto them |
 | D03 | The sentence under the landing headline could be about any product | landing | low | open |
