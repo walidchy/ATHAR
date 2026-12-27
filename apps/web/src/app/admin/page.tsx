@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Hourglass, TriangleAlert } from "lucide-react";
 import { AdminPage, adminRead, adminTitle } from "@/components/admin/AdminPage";
-import { Entry, Ledger } from "@/components/admin/Ledger";
+import { Entry, Ledger, LedgerSection } from "@/components/admin/Ledger";
 import { GLAZE, LevelStar } from "@/components/ui";
 import { JOB_STATUS, levelRows, waiting, type Overview, type SystemInfo } from "@/lib/admin";
 import { number } from "@/lib/format";
@@ -79,71 +79,54 @@ export default async function AdminOverviewPage() {
       </section>
 
       <div className="mt-12 grid gap-x-14 gap-y-10 md:grid-cols-2">
-        <section aria-labelledby="people-title">
-          <h2 id="people-title" className="text-xl">
-            {t("admin.overview.people.title")}
-          </h2>
-          <Ledger className="mt-4">
-            <Entry label={t("admin.overview.people.accounts")}>{count(overview.people.accounts)}</Entry>
-            <Entry label={t("admin.overview.people.active")}>{count(overview.people.active_this_week)}</Entry>
-            <Entry label={t("admin.overview.people.fresh")}>{count(overview.people.new_this_week)}</Entry>
-          </Ledger>
-        </section>
+        <LedgerSection id="people" title={t("admin.overview.people.title")}>
+          <Entry label={t("admin.overview.people.accounts")}>{count(overview.people.accounts)}</Entry>
+          <Entry label={t("admin.overview.people.active")}>{count(overview.people.active_this_week)}</Entry>
+          <Entry label={t("admin.overview.people.fresh")}>{count(overview.people.new_this_week)}</Entry>
+        </LedgerSection>
 
-        <section aria-labelledby="content-title">
-          <h2 id="content-title" className="text-xl">
-            {t("admin.overview.content.title")}
-          </h2>
-          <Ledger className="mt-4">
-            <Entry label={t("admin.overview.content.published")}>{count(overview.content.courses_published)}</Entry>
-            <Entry label={t("admin.overview.content.waiting")}>{count(overview.content.courses_waiting)}</Entry>
-            <Entry label={t("admin.overview.content.recordings")}>{count(overview.content.recordings)}</Entry>
-            <Entry part label={t("admin.overview.content.recordingsPublished")}>
-              {count(overview.content.recordings_published)}
-            </Entry>
-            <Entry label={t("admin.overview.content.workshops")}>{count(overview.content.workshops)}</Entry>
-          </Ledger>
-        </section>
+        <LedgerSection id="content" title={t("admin.overview.content.title")}>
+          <Entry label={t("admin.overview.content.published")}>{count(overview.content.courses_published)}</Entry>
+          <Entry label={t("admin.overview.content.waiting")}>{count(overview.content.courses_waiting)}</Entry>
+          <Entry label={t("admin.overview.content.recordings")}>{count(overview.content.recordings)}</Entry>
+          <Entry part label={t("admin.overview.content.recordingsPublished")}>
+            {count(overview.content.recordings_published)}
+          </Entry>
+          <Entry label={t("admin.overview.content.workshops")}>{count(overview.content.workshops)}</Entry>
+        </LedgerSection>
 
-        <section aria-labelledby="learning-title">
-          <h2 id="learning-title" className="text-xl">
-            {t("admin.overview.learning.title")}
-          </h2>
-          <Ledger className="mt-4">
-            <Entry label={t("admin.overview.learning.enrollments")}>{count(overview.learning.enrollments)}</Entry>
-            <Entry label={t("admin.overview.learning.lessons")}>{count(overview.learning.lessons_completed)}</Entry>
-            <Entry label={t("admin.overview.learning.quizzes")}>{count(overview.learning.quiz_attempts)}</Entry>
-            <Entry part label={t("admin.overview.learning.quizzesPassed")}>
-              {count(overview.learning.quiz_passed)}
-            </Entry>
-            <Entry label={t("admin.overview.learning.challenges")}>{count(overview.learning.challenges_tried)}</Entry>
-            <Entry part label={t("admin.overview.learning.challengesPassed")}>
-              {count(overview.learning.challenges_passed)}
-            </Entry>
-          </Ledger>
-        </section>
+        <LedgerSection id="learning" title={t("admin.overview.learning.title")}>
+          <Entry label={t("admin.overview.learning.enrollments")}>{count(overview.learning.enrollments)}</Entry>
+          <Entry label={t("admin.overview.learning.lessons")}>{count(overview.learning.lessons_completed)}</Entry>
+          <Entry label={t("admin.overview.learning.quizzes")}>{count(overview.learning.quiz_attempts)}</Entry>
+          <Entry part label={t("admin.overview.learning.quizzesPassed")}>
+            {count(overview.learning.quiz_passed)}
+          </Entry>
+          <Entry label={t("admin.overview.learning.challenges")}>{count(overview.learning.challenges_tried)}</Entry>
+          <Entry part label={t("admin.overview.learning.challengesPassed")}>
+            {count(overview.learning.challenges_passed)}
+          </Entry>
+        </LedgerSection>
 
-        <section aria-labelledby="tutor-title">
-          <h2 id="tutor-title" className="text-xl">
-            {t("admin.overview.tutor.title")}
-          </h2>
-          <Ledger className="mt-4">
-            <Entry label={t("admin.overview.tutor.questions")}>{count(overview.tutor.questions)}</Entry>
-            <Entry part label={t("admin.overview.tutor.silent")}>
-              {count(overview.tutor.not_in_sources)}
-            </Entry>
-            <Entry part label={t("admin.overview.tutor.closest")}>
-              {count(overview.tutor.closest_passage_only)}
-            </Entry>
-            <Entry label={t("admin.overview.tutor.helpful")}>{count(overview.tutor.marked_helpful)}</Entry>
-            <Entry label={t("admin.overview.tutor.unhelpful")}>{count(overview.tutor.marked_unhelpful)}</Entry>
-          </Ledger>
-          <p className="mt-3">
+        <LedgerSection
+          id="tutor"
+          title={t("admin.overview.tutor.title")}
+          after={
             <Link href="/admin/knowledge#asked" className="link">
               {t("admin.overview.tutor.open")}
             </Link>
-          </p>
-        </section>
+          }
+        >
+          <Entry label={t("admin.overview.tutor.questions")}>{count(overview.tutor.questions)}</Entry>
+          <Entry part label={t("admin.overview.tutor.silent")}>
+            {count(overview.tutor.not_in_sources)}
+          </Entry>
+          <Entry part label={t("admin.overview.tutor.closest")}>
+            {count(overview.tutor.closest_passage_only)}
+          </Entry>
+          <Entry label={t("admin.overview.tutor.helpful")}>{count(overview.tutor.marked_helpful)}</Entry>
+          <Entry label={t("admin.overview.tutor.unhelpful")}>{count(overview.tutor.marked_unhelpful)}</Entry>
+        </LedgerSection>
 
         <section aria-labelledby="jobs-title">
           <h2 id="jobs-title" className="text-xl">
