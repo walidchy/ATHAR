@@ -1,30 +1,18 @@
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
 import { FilmStage } from "@/components/film/FilmStage";
-import { Crumbs, EnvPanel, LevelMark, LevelStar } from "@/components/ui";
+import { Crumbs, EnvCard, EnvPanel, LevelMark, LevelStar } from "@/components/ui";
 import { signInHref } from "@/lib/door";
 import { cx } from "@/lib/format";
 import { getI18n } from "@/lib/server";
 import type { World } from "@/lib/types";
 
-/** The one thing to do now, on the light surface of the craft's own workshop. */
-function Now({ world, children }: { world: World; children: ReactNode }) {
-  const { surface, ink } = world.environment;
-  return (
-    <div className="cut cut-lg p-6" style={{ background: surface, color: ink }}>
-      {children}
-    </div>
-  );
-}
-
 async function NextStep({ world }: { world: World }) {
   const { t } = await getI18n();
   const next = world.next;
-  const paint: CSSProperties = { background: world.environment.accent, color: "var(--color-ivory)" };
 
   if (world.level === "taught" && next?.href)
     return (
-      <Now world={world}>
+      <EnvCard env={world.environment}>
         <p className="flex flex-wrap gap-x-3 text-sm">
           <span className="font-semibold">
             {next.reason === "continue_path"
@@ -34,7 +22,7 @@ async function NextStep({ world }: { world: World }) {
           {next.path && <span>{next.path}</span>}
         </p>
         <p className="display mt-1 text-2xl">{next.title}</p>
-        <Link href={next.href} className="btn mt-5 w-full" style={paint}>
+        <Link href={next.href} className="btn btn-env mt-5 w-full">
           {next.type === "project"
             ? t("world.startProject")
             : next.reason === "start_path"
@@ -48,14 +36,14 @@ async function NextStep({ world }: { world: World }) {
             </Link>
           </p>
         )}
-      </Now>
+      </EnvCard>
     );
 
   // what is missing is asked for by name: a question can be answered by whoever knows, a "contribute" button cannot
   const question = world.level === "taught" ? undefined : world.open_questions[0];
   const state = world.level === "taught" ? null : world.level;
   return (
-    <Now world={world}>
+    <EnvCard env={world.environment}>
       {question ? (
         <>
           <p className="text-sm font-semibold">{t("world.question")}</p>
@@ -68,11 +56,7 @@ async function NextStep({ world }: { world: World }) {
         </>
       )}
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <Link
-          href={question ? `/contact?about=${world.slug}` : `/contribute?craft=${world.slug}`}
-          className="btn"
-          style={paint}
-        >
+        <Link href={question ? `/contact?about=${world.slug}` : `/contribute?craft=${world.slug}`} className="btn btn-env">
           {question ? t("world.answer") : t("world.closed.record")}
         </Link>
         <Link
@@ -82,7 +66,7 @@ async function NextStep({ world }: { world: World }) {
           {question ? t("world.closed.record") : t("world.closed.correct")}
         </Link>
       </div>
-    </Now>
+    </EnvCard>
   );
 }
 

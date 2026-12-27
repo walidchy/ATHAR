@@ -140,6 +140,18 @@ export function EnvPanel({
   );
 }
 
+/** The light face of a workshop, whatever the theme around it: the one thing to do now stands on it. */
+export function EnvCard({ env, className, children }: { env: Environment; className?: string; children: ReactNode }) {
+  return (
+    <div
+      className={cx("cut cut-lg p-6", className)}
+      style={{ ...envVars(env), background: env.surface, color: env.ink }}
+    >
+      {children}
+    </div>
+  );
+}
+
 /** A share of a whole, drawn. The figure itself is always written or said beside it. */
 export function Bar({ share, tone = "var(--env-accent)" }: { share: number; tone?: string }) {
   return (
