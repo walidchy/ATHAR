@@ -100,7 +100,7 @@ export function NominationCard({
         <span>{tx(`review.crafts.relation.${nomination.relation}`, nomination.relation)}</span>
         <span>
           {t("review.crafts.written", {
-            language: tx(`review.crafts.language.${nomination.language}`, nomination.language.toUpperCase()),
+            language: tx(`tongue.${nomination.language}`, nomination.language.toUpperCase()),
           })}
         </span>
       </p>
@@ -118,7 +118,7 @@ export function NominationCard({
               className="font-semibold underline underline-offset-4"
             >
               <bdi dir="ltr">{shownAddress(nomination.evidence_url.trim())}</bdi>
-              <span className="sr-only"> ({t("review.crafts.newTab")})</span>
+              <span className="sr-only"> ({t("state.newTab")})</span>
             </a>
           ) : (
             <bdi>{nomination.evidence_url}</bdi>

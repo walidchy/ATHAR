@@ -60,11 +60,6 @@ export const review = {
     empty: m("No craft is waiting.", "Aucun métier n'est en attente.", "لا حرفة تنتظر."),
     named: m("Named on {date}", "Signalé le {date}", "سُمّيت في {date}"),
     written: m("Written in {language}", "Langue du texte : {language}", "لغة النص: {language}"),
-    language: {
-      en: m("English", "Anglais", "الإنجليزية"),
-      fr: m("French", "Français", "الفرنسية"),
-      ar: m("Arabic", "Arabe", "العربية"),
-    },
     relation: {
       practitioner: m("By someone who practises it", "Par une personne qui le pratique", "من شخص يمارسها"),
       family: m(
@@ -76,7 +71,6 @@ export const review = {
       research: m("By someone who studies it", "Par une personne qui l'étudie", "من شخص يدرسها"),
     },
     points: m("The page they point to", "La page indiquée", "الصفحة التي أشار إليها"),
-    newTab: m("opens in a new tab", "s'ouvre dans un nouvel onglet", "تُفتح في تبويب جديد"),
     recording: m(
       "A recording was sent with this craft. Its lesson can be published only once the craft is on the wall.",
       "Un enregistrement a été envoyé avec ce métier. Sa leçon ne pourra être publiée qu'une fois le métier au mur.",

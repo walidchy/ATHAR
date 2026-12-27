@@ -167,7 +167,7 @@ export function Catalogue({
                     <span>{tx(`admin.catalogue.lessons.origin.${course.origin}`, course.origin)}</span>
                     <span>
                       {listOf(
-                        course.languages.map((code) => tx(`admin.language.${code}`, code)),
+                        course.languages.map((code) => tx(`tongue.${code}`, code)),
                         locale,
                       )}
                     </span>

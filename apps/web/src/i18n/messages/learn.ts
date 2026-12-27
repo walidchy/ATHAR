@@ -351,7 +351,6 @@ export const learn = {
       "كل درس يسمّي ما يستند إليه.",
     ),
     none: m("This lesson names no source.", "Cette leçon ne cite aucune source.", "هذا الدرس لا يذكر مصدراً."),
-    newTab: m("opens in a new tab", "s'ouvre dans un nouvel onglet", "يُفتح في تبويب جديد"),
     licence: m("Licence", "Licence", "الرخصة"),
     fixture: m(
       "A sample made to show how ATHAR works. It is not a practitioner's recording.",
@@ -390,14 +389,6 @@ export const learn = {
       ),
       PUBLIC_DOMAIN: m("In the public domain.", "Dans le domaine public.", "في الملك العام."),
     },
-  },
-  /** The languages a lesson or a recording can be in. A code missing here is shown as it is. */
-  language: {
-    en: m("English", "anglais", "الإنجليزية"),
-    fr: m("French", "français", "الفرنسية"),
-    ar: m("Arabic", "arabe", "العربية"),
-    ary: m("Moroccan Arabic (Darija)", "arabe marocain (darija)", "الدارجة المغربية"),
-    zgh: m("Tamazight", "tamazight", "الأمازيغية"),
   },
   video: {
     title: m("The recording", "L'enregistrement", "التسجيل"),

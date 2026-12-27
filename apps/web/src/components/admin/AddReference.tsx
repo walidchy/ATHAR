@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Field, Problem, useTrouble } from "@/components/form";
 import { LOCALES } from "@/i18n";
 import { useT } from "@/i18n/client";
+import { capital } from "@/lib/format";
 import {
   checkReference,
   emptyReference,
@@ -166,7 +167,7 @@ export function AddReference({
           >
             {LOCALES.map((code) => (
               <option key={code} value={code}>
-                {t(`admin.language.${code}`)}
+                {capital(t(`tongue.${code}`))}
               </option>
             ))}
           </select>

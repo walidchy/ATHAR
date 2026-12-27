@@ -152,7 +152,7 @@ export function LessonPlayer({ lesson, startAt }: { lesson: LessonPage; startAt:
   const courseDone = course.lessons.every((item) => finished.has(item.id));
   // the server's figure when it has just answered; otherwise the same sum, from the lessons this page knows are finished
   const share = percent ?? (course.lessons.length ? (100 * finished.size) / course.lessons.length : 0);
-  const language = tx(`learn.language.${lesson.served_language}`, lesson.served_language.toUpperCase());
+  const language = tx(`tongue.${lesson.served_language}`, lesson.served_language.toUpperCase());
   const sources =
     lesson.video && !lesson.citations.some((source) => source.id === lesson.video!.source.id)
       ? [lesson.video.source, ...lesson.citations]

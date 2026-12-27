@@ -40,7 +40,7 @@ export function SourceList({ sources, dense = false }: { sources: (SourceCard | 
                   >
                     <bdi>{source.title}</bdi>
                     <ExternalLink size={13} aria-hidden="true" className="ms-1.5 inline align-baseline" />
-                    <span className="sr-only"> ({t("learn.source.newTab")})</span>
+                    <span className="sr-only"> ({t("state.newTab")})</span>
                   </a>
                 ) : (
                   <bdi>{source.title}</bdi>

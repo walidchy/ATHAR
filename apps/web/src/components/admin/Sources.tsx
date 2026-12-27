@@ -238,7 +238,7 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
                     <a href={source.url} target="_blank" rel="noreferrer noopener" className="link text-sm">
                       {t("admin.sources.address")}
                       <ArrowUpRight size={15} aria-hidden="true" className="ms-1 rtl:-scale-x-100" />
-                      <span className="sr-only">({t("admin.sources.newTab")})</span>
+                      <span className="sr-only">({t("state.newTab")})</span>
                     </a>
                   )}
                   {held ? (

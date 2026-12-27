@@ -8,7 +8,7 @@ import { Notice, WideTable } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { indexBehind, measureIsOld, type Evaluation, type IndexStatus, type Knowledge, type Rates } from "@/lib/admin";
 import { api, useApi } from "@/lib/api";
-import { formatDate, ltr, number, share } from "@/lib/format";
+import { capital, formatDate, ltr, number, share } from "@/lib/format";
 
 const ANSWERABLE = [
   "answered",
@@ -202,7 +202,7 @@ export function KnowledgeDesk({ initial }: { initial: Knowledge }) {
                   {Object.entries(evaluation.by_language).map(([code, rates]) => (
                     <tr key={code}>
                       <th scope="row" className="font-medium text-fg">
-                        {tx(`admin.language.${code}`, code)}
+                        {capital(tx(`tongue.${code}`, code))}
                       </th>
                       <td className="num">{number(rates.answerable, locale)}</td>
                       <td className="num">{share(rates.retrieval.hit_at_1, locale)}</td>

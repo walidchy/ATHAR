@@ -36,7 +36,6 @@ export const admin = {
     youtube: m("Video on YouTube", "Vidéo sur YouTube", "فيديو على يوتيوب"),
     document: m("Page on the web", "Page du web", "صفحة على الويب"),
   },
-  language: review.crafts.language,
   unit: {
     B: m("bytes", "octets", "بايت"),
     KB: m("KB", "Ko", "ك.ب"),
@@ -240,7 +239,6 @@ export const admin = {
     },
     added: m("Added on {date}", "Ajoutée le {date}", "أُضيف في {date}"),
     address: m("Open its address", "Ouvrir son adresse", "افتح عنوانه"),
-    newTab: m("opens in a new tab", "s'ouvre dans un nouvel onglet", "يُفتح في لسان جديد"),
     changeRights: m("Change its rights", "Changer ses droits", "غيّر حقوقه"),
     changeRightsOf: m("Change the rights of “{title}”", "Changer les droits de « {title} »", "غيّر حقوق «{title}»"),
     rightsTitle: m("Rights of “{title}”", "Droits de « {title} »", "حقوق «{title}»"),

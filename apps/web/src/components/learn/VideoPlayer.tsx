@@ -176,7 +176,7 @@ export function VideoPlayer({
   const hits = found(video.transcript, query);
   const shown = query.trim() ? hits : video.transcript.map((_, i) => i);
   const chapter = chapters.reduce((last, item, i) => (item.start_seconds <= time + 0.25 ? i : last), -1);
-  const language = tx(`learn.language.${video.language}`, video.language.toUpperCase());
+  const language = tx(`tongue.${video.language}`, video.language.toUpperCase());
   const KEYS: [string, string][] = [
     ["Space · K", t("learn.video.keyPlay")],
     ["← →", t("learn.video.keySeek")],
