@@ -230,6 +230,14 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
       }),
     );
 
+  /** A new piece on the bench has the keyboard: R turns it, the arrows move it, Escape comes back to the tray. */
+  const take = (tile: Tile) => {
+    flushSync(() => {
+      commit([...placed, tile]);
+      setSelected(tile.id);
+    });
+    svg.current?.querySelector<SVGElement>(`[data-tile="${tile.id}"]`)?.focus({ preventScroll: true });
+  };
   const add = (shape: ShapeId) => {
     if (!canAdd(shape)) return;
     const centre: Vec = [view.x + view.w / 2, view.y + view.h / 2];
@@ -237,13 +245,8 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     // with a frame the piece waits beside it; on an open bench it joins the work in progress
     const [x, y] = frame ? waitingSpot(tile, all, frame) : freeSpot(tile, all, centre);
     const next = frame ? { ...tile, x, y } : settle({ ...tile, x, y }, all, assist).tile;
-    flushSync(() => {
-      commit([...placed, next]);
-      setSelected(next.id);
-      tell(next);
-    });
-    // the arrow keys take over from here, and Escape comes back to the tray
-    svg.current?.querySelector<SVGElement>(`[data-tile="${next.id}"]`)?.focus({ preventScroll: true });
+    take(next);
+    tell(next);
   };
   const change = (id: string, patch: Partial<Tile>, group?: string) =>
     commit(
@@ -275,8 +278,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     if (!current || !canAdd(current.shape)) return;
     const tile = { ...fresh(current.shape, [current.x, current.y]), r: current.r, glaze: current.glaze };
     const [x, y] = freeSpot(tile, all, [current.x + 1.2, current.y]);
-    commit([...placed, { ...tile, x, y }]);
-    setSelected(tile.id);
+    take({ ...tile, x, y });
   };
   const paint = (id: GlazeId) => {
     setGlaze(id);
@@ -335,10 +337,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     setGhost(null);
     if (!d || !d.moved || !g) return;
     if (d.fresh) {
-      if (inside(clientX, clientY)) {
-        commit([...placed, g.tile]);
-        setSelected(g.tile.id);
-      }
+      if (inside(clientX, clientY)) take(g.tile);
     } else if (g.tile.x !== d.tile.x || g.tile.y !== d.tile.y || g.tile.r !== d.tile.r) {
       commit(placed.map((tile) => (tile.id === g.tile.id ? g.tile : tile)));
     }

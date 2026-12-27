@@ -31,6 +31,7 @@ test("a ring of almonds is closed with the mouse, in full screen", async ({ page
     await page.mouse.down();
     await page.mouse.move(left, top, { steps: 6 });
     await page.mouse.up();
+    await expect(bench.locator("[data-tile]:focus"), "the piece just laid can be turned with R").toHaveCount(1);
   }
   // a page in full screen lets the words of a button be selected, unless it says otherwise
   expect(await page.evaluate(() => getSelection()?.type), "the words on the way are left alone").toBe("None");
