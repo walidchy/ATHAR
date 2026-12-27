@@ -101,11 +101,14 @@ export const studio = {
       "L'établi. Faites glisser une pièce, ou sélectionnez-la et utilisez les flèches.",
       "طاولة العمل. اسحب قطعة، أو اخترها واستعمل الأسهم.",
     ),
-    keys: m(
-      "Arrows move, R turns, 1 to 7 change the glaze, Delete removes.",
-      "Flèches : déplacer. R : tourner. 1 à 7 : changer l'émail. Suppr : retirer.",
-      "الأسهم للتحريك، R للتدوير، 1 إلى 7 لتغيير اللون، Delete للإزالة.",
-    ),
+    key: {
+      move: m("Move the piece", "Déplacer la pièce", "تحريك القطعة"),
+      fine: m("With an arrow: a small step", "Avec une flèche : un petit pas", "مع سهم: خطوة صغيرة"),
+      fit: m("Fit it to its neighbour", "L'ajuster à sa voisine", "مطابقتها مع جارتها"),
+      turn: m("Turn the piece", "Tourner la pièce", "تدوير القطعة"),
+      glaze: m("Change its glaze", "Changer son émail", "تغيير لونها"),
+      back: m("Go back to the pieces", "Revenir aux pièces", "العودة إلى القطع"),
+    },
     fixed: m("Fixed piece", "Pièce fixe", "قطعة ثابتة"),
     pieceAt: m("{shape}, {glaze}", "{shape}, {glaze}", "{shape}، {glaze}"),
     where: m(
@@ -211,11 +214,11 @@ export const studio = {
       "Rien n'est encore tissé. Appuyez sur une pédale.",
       "لم يُنسج شيء بعد. اضغط دواسة.",
     ),
-    keys: m(
-      "Keys 1 to {n} press the treadles. Backspace unpicks.",
-      "Touches 1 à {n} : pédales. Retour arrière : défaire.",
-      "المفاتيح 1 إلى {n} للدوّاسات. Backspace للفكّ.",
-    ),
+    key: {
+      press: m("Press that treadle", "Appuyer sur cette pédale", "ضغط تلك الدواسة"),
+      move: m("Move in the draft", "Se déplacer dans le schéma", "التنقّل في المخطط"),
+      cell: m("Change the cell", "Changer la case", "تغيير الخانة"),
+    },
     threadingName: m("Threading", "Rentrage", "توزيع السدى"),
     tieupName: m("Tie-up", "Attachage", "ربط الدواسات"),
     treadlingName: m("Treadling", "Pédalage", "ترتيب الدواسات"),

@@ -3,10 +3,12 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { Download, Undo2 } from "lucide-react";
 import { Button } from "@/components/Button";
+import { BenchKeys } from "@/components/studio/BenchKeys";
 import { Swatches } from "@/components/studio/Swatches";
 import { useT } from "@/i18n/client";
 import type { Key } from "@/i18n/messages";
 import { listOf } from "@/lib/format";
+import { KEYS } from "@/lib/keys";
 import { BED, drawCloth, drawdown, lifted, WARP, type Pick } from "@/lib/loom";
 import type { BenchProps } from "@/lib/studio";
 
@@ -367,7 +369,7 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
           <p>{t("studio.loom.tieup")}.</p>
           <p>{t("studio.loom.treadling")}.</p>
           <p>{t("studio.loom.legend")}</p>
-          <p>{t("studio.loom.keys", { n: T })}</p>
+          <BenchKeys rows={KEYS.loom} />
         </div>
       </div>
 

@@ -182,6 +182,14 @@ export const common = {
       "طلبات كثيرة. انتظر لحظة.",
     ),
   },
+  keys: {
+    title: m("Keyboard", "Clavier", "لوحة المفاتيح"),
+    scope: m(
+      "These keys act while the focus is on the bench: click it, or reach it with Tab.",
+      "Ces touches agissent quand le focus est sur l'établi : cliquez dessus, ou allez-y avec Tab.",
+      "تعمل هذه المفاتيح ما دام التركيز على الطاولة: انقر عليها أو انتقل إليها بمفتاح Tab.",
+    ),
+  },
   ask: {
     label: m("Your question", "Votre question", "سؤالك"),
     placeholder: m(

@@ -405,7 +405,6 @@ export const learn = {
       "تعذّر تشغيل التسجيل هنا.",
     ),
     jump: m("Go to {time}", "Aller à {time}", "اذهب إلى {time}"),
-    keys: m("Keyboard", "Clavier", "لوحة المفاتيح"),
     keyPlay: m("Play or pause", "Lecture ou pause", "تشغيل أو إيقاف"),
     keySeek: m("Back or forward 5 seconds", "Reculer ou avancer de 5 secondes", "رجوع أو تقدّم 5 ثوانٍ"),
     keyJump: m("Back or forward 10 seconds", "Reculer ou avancer de 10 secondes", "رجوع أو تقدّم 10 ثوانٍ"),

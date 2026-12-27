@@ -25,9 +25,11 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/Button";
+import { BenchKeys } from "@/components/studio/BenchKeys";
 import { Swatches } from "@/components/studio/Swatches";
 import { useT } from "@/i18n/client";
 import { number } from "@/lib/format";
+import { KEYS } from "@/lib/keys";
 import type { BenchProps } from "@/lib/studio";
 import {
   analyse,
@@ -591,7 +593,9 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
             onPick={(id) => paint(id as GlazeId)}
           />
         </div>
-        <p className="mt-auto hidden text-xs leading-relaxed text-muted lg:block">{t("studio.zellige.keys")}</p>
+        <div className="mt-auto hidden text-xs leading-relaxed text-muted lg:block">
+          <BenchKeys rows={KEYS.zellige} />
+        </div>
       </div>
 
       {/* ------------------------------------------------------------ board */}

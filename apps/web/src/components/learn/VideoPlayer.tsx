@@ -3,9 +3,11 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Play, Search } from "lucide-react";
 import { YouTubeFrame, YouTubeLink } from "@/components/film/YouTube";
+import { Keys } from "@/components/Keys";
 import { Notice } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { clock, cx } from "@/lib/format";
+import { KEYS } from "@/lib/keys";
 import { found, segmentAt, webLink, youtubeEmbed, type LessonVideo } from "@/lib/learn";
 
 /** What the rest of the lesson may ask of the recording: go to a moment, say where it is. */
@@ -180,14 +182,6 @@ export function VideoPlayer({
   const chapter = chapters.reduce((last, item, i) => (item.start_seconds <= time + 0.25 ? i : last), -1);
   const language = tx(`tongue.${video.language}`, video.language.toUpperCase());
   const page = embed && webLink(video.source.url);
-  const KEYS: [string[], string][] = [
-    [["Space", "K"], t("learn.video.keyPlay")],
-    [["←", "→"], t("learn.video.keySeek")],
-    [["J", "L"], t("learn.video.keyJump")],
-    [["M"], t("learn.video.keyMute")],
-    [["C"], t("learn.video.keyCaptions")],
-    [["F"], t("learn.video.keyFull")],
-  ];
 
   return (
     <section aria-label={t(sound ? "learn.video.sound" : "learn.video.title")}>
@@ -412,21 +406,10 @@ export function VideoPlayer({
 
       {video.src && !failed && (
         <details className="fold mt-4 text-sm">
-          <summary>{t("learn.video.keys")}</summary>
-          <dl className="mt-2 grid max-w-xl grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
-            {KEYS.map(([keys, what]) => (
-              <div key={what} className="contents">
-                <dt className="flex gap-1.5" dir="ltr">
-                  {keys.map((key) => (
-                    <kbd key={key} className="border border-line px-1.5 py-0.5 text-xs">
-                      {key}
-                    </kbd>
-                  ))}
-                </dt>
-                <dd className="text-muted">{what}</dd>
-              </div>
-            ))}
-          </dl>
+          <summary>{t("keys.title")}</summary>
+          <div className="mt-2 max-w-xl">
+            <Keys rows={KEYS.player} t={t} />
+          </div>
         </details>
       )}
     </section>
