@@ -170,7 +170,7 @@ export function Sources({ initial, crafts }: { initial: SourceRow[]; crafts: Cra
                 <span>{t("admin.sources.added", { date: formatDate(source.created_at, locale) })}</span>
               </p>
               {isRecording(source) && (
-                <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[0.95rem]">
+                <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-ui">
                   <span>
                     {allowed.length
                       ? t("admin.sources.allowed", { list: listOf(allowed, locale) })

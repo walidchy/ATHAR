@@ -66,7 +66,7 @@ export function Shell({ stage, controls, children }: { stage: ReactNode; control
       </div>
       <div className="min-w-0 space-y-4">
         {controls}
-        <div aria-live="polite" className="space-y-3 text-[0.95rem]">
+        <div aria-live="polite" className="space-y-3 text-ui">
           {children}
         </div>
       </div>

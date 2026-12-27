@@ -127,7 +127,7 @@ export function People({ initial }: { initial: Account[] }) {
                     <bdi dir="ltr">{account.email}</bdi>
                   </p>
                   <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-                    <span className="text-[0.95rem] font-medium text-fg">
+                    <span className="text-ui font-medium text-fg">
                       {listOf(
                         (held.length ? held : (["learner"] as Role[])).map((role) => t(`admin.role.${role}`)),
                         locale,

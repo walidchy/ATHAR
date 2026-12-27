@@ -256,7 +256,7 @@ function Switch({
           {label}
         </label>
         {help && (
-          <div id={`${id}-help`} className="mt-1 text-[0.95rem] text-muted">
+          <div id={`${id}-help`} className="mt-1 text-ui text-muted">
             {help}
           </div>
         )}
@@ -544,7 +544,7 @@ function Data({ demo }: { demo: boolean }) {
           <Download size={16} aria-hidden="true" />
           {t("space.profile.data.export")}
         </button>
-        <p className="mt-2 text-[0.95rem] text-muted">{t("space.profile.data.exportHelp")}</p>
+        <p className="mt-2 text-ui text-muted">{t("space.profile.data.exportHelp")}</p>
       </div>
       <div className="border-t border-line pt-6">
         {demo ? (
@@ -556,7 +556,7 @@ function Data({ demo }: { demo: boolean }) {
         ) : (
           <form onSubmit={remove} noValidate className="space-y-4">
             <p className="font-medium">{t("space.profile.data.delete")}</p>
-            <p className="text-[0.95rem] text-muted">{t("space.profile.data.deleteHelp")}</p>
+            <p className="text-ui text-muted">{t("space.profile.data.deleteHelp")}</p>
             <PasswordField
               id="delete-password"
               label={t("space.profile.data.confirm")}

@@ -31,7 +31,7 @@ export async function Footer() {
         {groups.map((g) => (
           <nav key={g.title} aria-label={g.title}>
             <p className="eyebrow mb-3">{g.title}</p>
-            <ul className="space-y-2 text-[0.95rem]">
+            <ul className="space-y-1.5 text-ui">
               {g.links.map(([href, label]) => (
                 <li key={href}>
                   <Link href={href} className="link-name inline-flex min-h-6 items-center">

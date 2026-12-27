@@ -141,12 +141,12 @@ export function MentorDesk({
             {t("space.mentor.earlier")}
           </h2>
           {talks === null ? (
-            <p className="mt-3 text-[0.95rem] text-muted">{t("space.mentor.unread")}</p>
+            <p className="mt-3 text-ui text-muted">{t("space.mentor.unread")}</p>
           ) : rows.length === 0 ? (
-            <p className="mt-3 text-[0.95rem] text-muted">{t("space.mentor.none")}</p>
+            <p className="mt-3 text-ui text-muted">{t("space.mentor.none")}</p>
           ) : (
             <>
-              <p className="mt-2 text-[0.95rem] text-muted">{t("space.mentor.earlierNote")}</p>
+              <p className="mt-2 text-ui text-muted">{t("space.mentor.earlierNote")}</p>
               <ul ref={list} tabIndex={-1} className="mt-4 divide-y divide-line border-y border-line outline-none">
                 {shown.map((talk) => {
                   const here = inHand === talk.id;
@@ -231,7 +231,7 @@ export function MentorDesk({
           <h2 id="how-title" className="text-2xl">
             {t("space.mentor.how.title")}
           </h2>
-          <div className="mt-3 space-y-3 text-[0.95rem] text-muted">
+          <div className="mt-3 space-y-3 text-ui text-muted">
             <p>{t("space.mentor.how.sources")}</p>
             <p>
               {t(`space.mentor.how.${engine}`)}

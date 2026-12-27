@@ -208,7 +208,7 @@ export function Marking({
         {t(mark.correct ? "learn.quiz.right" : "learn.quiz.wrong")}
       </p>
       {!mark.correct && mark.solution.length > 0 && (
-        <div className="mt-2 text-[0.95rem]">
+        <div className="mt-2 text-ui">
           <span className="text-muted">{t("learn.quiz.solution")}: </span>
           {mark.solution.length === 1 ? (
             <bdi className="font-semibold">{mark.solution[0]}</bdi>
@@ -224,7 +224,7 @@ export function Marking({
         </div>
       )}
       {mark.explanation && (
-        <p className="mt-2 text-[0.95rem]" {...written}>
+        <p className="mt-2 text-ui" {...written}>
           {mark.explanation}
         </p>
       )}
