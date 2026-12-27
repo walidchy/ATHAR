@@ -88,7 +88,7 @@ export async function Lessons({ world }: { world: World }) {
                     className="max-w-56"
                   />
                   <span className="shrink-0 text-xs text-muted">
-                    {t("world.courseProgress", { done: course.done, total: course.lesson_count })}
+                    {t("learn.card.done", { done: course.done, total: course.lesson_count })}
                   </span>
                 </div>
               )}

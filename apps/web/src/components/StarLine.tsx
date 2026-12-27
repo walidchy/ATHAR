@@ -30,12 +30,12 @@ export function StarLine({
   className?: string;
 }) {
   return (
-    <ol className={cx("starline", className)} style={{ "--steps": steps.length } as CSSProperties}>
+    <ol className={cx("starline starline-across", className)} style={{ "--steps": steps.length } as CSSProperties}>
       {steps.map((step) => {
         const here = step.href === next;
         return (
           <li key={step.href}>
-            <Link href={step.href} aria-current={here ? "step" : undefined}>
+            <Link href={step.href} className="starline-step" aria-current={here ? "step" : undefined}>
               <StarMark state={step.done ? "laid" : "pencil"} />
               <span className="min-w-0">
                 <span className="starline-name">{step.title}</span>

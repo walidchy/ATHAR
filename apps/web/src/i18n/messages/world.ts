@@ -176,11 +176,6 @@ export const world = {
     "Chacune se termine là où l'on peut essayer ce qu'elle a dit.",
     "ينتهي كل درس حيث تستطيع تجربة ما قاله.",
   ),
-  courseProgress: m(
-    "{done} of {total} lessons done",
-    "{done} leçons faites sur {total}",
-    "أُنجز {done} من {total} دروس",
-  ),
   startCourse: m("Start the lessons", "Commencer les leçons", "ابدأ الدروس"),
   resumeCourse: m("Continue the lessons", "Continuer les leçons", "تابع الدروس"),
   studio: m("The studio", "L'atelier", "الورشة"),

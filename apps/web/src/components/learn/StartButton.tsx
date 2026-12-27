@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
 import { useToast } from "@/components/Providers";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
@@ -29,16 +28,15 @@ export function StartButton({
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const href = lessonHref(course, lesson);
-  const arrow = <ArrowRight size={17} aria-hidden="true" className="rtl:rotate-180" />;
 
   if (!enrol)
     return (
-      <Link href={href} className="btn btn-env w-full justify-center">
+      <Link href={href} className="btn btn-gold">
         {label}
-        {arrow}
       </Link>
     );
   const start = async () => {
+    if (busy) return;
     setBusy(true);
     try {
       await api.post(`/courses/${course}/enroll`);
@@ -51,9 +49,8 @@ export function StartButton({
     }
   };
   return (
-    <button type="button" className="btn btn-env w-full justify-center" onClick={start} disabled={busy}>
+    <button type="button" className="btn btn-gold" onClick={start} aria-disabled={busy || undefined}>
       {label}
-      {arrow}
     </button>
   );
 }

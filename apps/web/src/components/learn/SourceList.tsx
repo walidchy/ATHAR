@@ -16,7 +16,7 @@ export function SourceList({ sources, dense = false }: { sources: (SourceCard | 
   const { t, tx } = useT();
   if (sources.length === 0) return <p className="text-sm text-muted">{t("learn.source.none")}</p>;
   return (
-    <ul className={cx("grid gap-3", !dense && "md:grid-cols-2")}>
+    <ul className="divide-y divide-line border-y border-line">
       {sources.map((source) => {
         const Icon = ICON[source.kind as keyof typeof ICON] ?? FileText;
         const href = webLink(source.url);
@@ -24,13 +24,10 @@ export function SourceList({ sources, dense = false }: { sources: (SourceCard | 
         const note = "note" in source ? source.note : "";
         const start = "start_seconds" in source ? source.start_seconds : null;
         return (
-          <li key={source.id} className={cx("panel flex gap-3", dense ? "p-3.5" : "p-4")}>
+          <li key={source.id} className={cx("flex gap-3", dense ? "py-3.5" : "py-4")}>
             <Icon size={18} aria-hidden="true" className="mt-1 shrink-0 text-envtext" />
             <div className="min-w-0 flex-1">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted">
-                {tx(`learn.source.kind.${source.kind}`, source.kind)}
-              </p>
-              <p className="mt-0.5 font-semibold [overflow-wrap:anywhere]">
+              <p className="font-semibold [overflow-wrap:anywhere]">
                 {href ? (
                   <a
                     href={href}
@@ -46,14 +43,14 @@ export function SourceList({ sources, dense = false }: { sources: (SourceCard | 
                   <bdi>{source.title}</bdi>
                 )}
               </p>
-              <p className="mt-0.5 text-sm text-muted">
+              <p className="mt-0.5 flex flex-wrap gap-x-3 text-sm text-muted">
+                <span>{tx(`learn.source.kind.${source.kind}`, source.kind)}</span>
                 {source.creator && <bdi>{source.creator}</bdi>}
-                {source.creator && source.license ? " · " : ""}
                 {source.license && (
-                  <>
+                  <span>
                     <span className="sr-only">{t("learn.source.licence")}: </span>
                     <bdi>{source.license}</bdi>
-                  </>
+                  </span>
                 )}
               </p>
               {rights && <p className="mt-1.5 text-sm">{rights}</p>}

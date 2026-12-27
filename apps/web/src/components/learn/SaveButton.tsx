@@ -29,7 +29,7 @@ export function SaveButton({
   const toast = useToast();
   const [saved, setSaved] = useState(initial);
   const [busy, setBusy] = useState(false);
-  const look = cx("btn btn-ghost btn-sm", className);
+  const look = cx("btn btn-ghost", className);
 
   if (!user) {
     return (

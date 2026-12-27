@@ -828,22 +828,24 @@ button.chip:disabled {
   }
 }
 
-/* The steps of a path or the exercises of a bench, each one a link: down the page on a phone, across it elsewhere. */
+/* Steps joined by a line, each beside its star. It runs down the page; `starline-across` turns it where there is room.
+   `--star` is the size of a star and `--pad` the room above it. */
 .starline {
   --star: 2.25rem;
+  --pad: 0.55rem;
   display: grid;
 }
 .starline > li {
   position: relative;
 }
-.starline a {
+.starline-step {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.75rem 0.9rem;
   height: 100%;
-  padding-block: 0.55rem;
+  padding-block: var(--pad);
 }
-.starline svg {
+.starline-step > svg:first-child {
   width: var(--star);
   height: var(--star);
 }
@@ -857,7 +859,7 @@ button.chip:disabled {
   content: "";
   position: absolute;
   inset-inline-start: calc(var(--star) / 2 - 0.75px);
-  inset-block: calc(var(--star) + 0.8rem) -0.3rem;
+  inset-block: calc(var(--pad) + var(--star) + 0.25rem) calc(0.25rem - var(--pad));
   width: 1.5px;
   background: color-mix(in srgb, currentColor 30%, transparent);
 }
@@ -868,21 +870,39 @@ button.chip:disabled {
   }
 }
 @media (min-width: 40rem) {
-  .starline {
+  .starline-across {
     /* one row as long as the names have room, else as many rows as it takes */
     grid-template-columns: repeat(auto-fit, minmax(max(8.5rem, 100% / var(--steps) - 1px), 1fr));
     row-gap: 1rem;
   }
-  .starline a {
+  .starline-across .starline-step {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     padding-inline-end: 1.25rem;
   }
-  .starline > li:not(:last-child)::after {
+  .starline-across > li:not(:last-child)::after {
     inset-inline: calc(var(--star) + 0.4rem) 0.4rem;
-    inset-block: calc(0.55rem + var(--star) / 2) auto;
+    inset-block: calc(var(--pad) + var(--star) / 2) auto;
     width: auto;
     height: 1.5px;
+  }
+}
+/* the lessons of a course: the drawing of each one stands at the far end of its row */
+.starline-lessons {
+  --star: 2rem;
+  --pad: 1.15rem;
+}
+.starline-lessons > .starline-step {
+  grid-template-columns: auto minmax(0, 1fr) 4.5rem;
+}
+@media (min-width: 40rem) {
+  .starline-lessons {
+    --star: 2.75rem;
+    --pad: 1.4rem;
+  }
+  .starline-lessons > .starline-step {
+    grid-template-columns: auto minmax(0, 1fr) 8rem;
+    column-gap: 1.5rem;
   }
 }
 
