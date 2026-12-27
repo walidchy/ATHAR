@@ -318,7 +318,7 @@ export function OwnWall({ pieces, crafts }: { pieces: WallPiece[]; crafts: Recor
               href={shown.href}
               tabIndex={-1}
               data-instant={named?.instant}
-              className="wall-tip cut cut-sm pointer-events-auto block w-max max-w-[min(17rem,78vw)] bg-fg px-3 py-2 text-sm text-bg"
+              className="wall-tip cut cut-sm pointer-events-auto block w-max max-w-[min(20rem,78vw)] bg-fg px-3 py-2 text-sm text-bg"
               style={{ "--tip-origin": `${lean}% ${below ? "0%" : "100%"}` } as CSSProperties}
             >
               <span className="flex items-center gap-1.5 text-xs text-bg/80">
