@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image
 
 SAMPLE_FPS = 2.0
+STILL_TRIES = 6
 THUMB = (64, 36)
 
 
@@ -74,7 +75,7 @@ def _sharpness(gray: np.ndarray) -> float:
 def grab_stills(
     path: Path, moments: list[tuple[float, float]], folder: Path, width: int = 960
 ) -> list[tuple[float, Path, int, int]]:
-    """For each (start, end) pick the sharpest of a few frames after the start. Returns (seconds, file, w, h)."""
+    """For each (start, end) pick the sharpest of a few frames of its first seconds. Returns (seconds, file, w, h)."""
     folder.mkdir(parents=True, exist_ok=True)
     out: list[tuple[float, Path, int, int]] = []
     with av.open(str(path)) as container:
@@ -90,9 +91,9 @@ def grab_stills(
                 if frame.pts is None:
                     continue
                 t = float(frame.pts * stream.time_base)
-                if t < lo:
+                if t < lo + taken * (hi - lo) / STILL_TRIES:
                     continue
-                if t > hi or taken >= 6:
+                if t > hi or taken >= STILL_TRIES:
                     break
                 taken += 1
                 image = frame.to_image()

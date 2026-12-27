@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import timedelta
 from pathlib import Path
 
+import av
+import numpy as np
 import pytest
 from sqlalchemy import select
 
@@ -13,7 +15,7 @@ from app.models.entities import IngestionJob, MediaAsset, RightsDeclaration, Sou
 from app.services import contributions
 from app.services.ingestion import pipeline
 from app.services.ingestion.extract import Seg, build_steps
-from app.services.media import speech
+from app.services.media import scenes, speech
 from tests.conftest import API, ROOT, contribution, make_video, new_account, run_jobs, upload
 
 
@@ -81,6 +83,23 @@ def test_the_quiet_work_after_the_words_belongs_to_the_step():
     # the same words read out one after another are a list, not three gestures
     read_out = [Seg(3.4 * i, 3.4 * i + 1.5, one.text) for i, one in enumerate(shown)]
     assert len(build_steps(read_out, [], "en")) < 3
+
+
+def test_the_still_of_a_step_is_a_sharp_moment_of_its_first_seconds():
+    # one second in, the first shot is still a plain wall: the picture is worth taking two seconds later
+    film = ROOT / "late.mp4"
+    with av.open(str(film), "w") as out:
+        track = out.add_stream("libx264", rate=10)
+        frame = track.codec_context
+        frame.width, frame.height, frame.pix_fmt = 320, 180, "yuv420p"
+        for n in range(60):
+            wall = np.full((180, 320, 3), 200, dtype=np.uint8)
+            if n >= 25:
+                wall[::8] = 20
+            out.mux(track.encode(av.VideoFrame.from_ndarray(wall, format="rgb24")))
+        out.mux(track.encode())
+    [(at, picture, *_)] = scenes.grab_stills(film, [(0.0, 6.0)], ROOT / "late-stills")
+    assert 2.5 <= at <= 4.0 and picture.exists()
 
 
 def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, reviewer, visitor, db):
