@@ -34,6 +34,7 @@ export function ReviewDesk({ initial }: { initial: ReviewLesson }) {
   const [lesson, setLesson] = useState(initial);
   const [failure, setFailure] = useState("");
   const player = useRef<PlayerControl | null>(null);
+  const [spoken, setSpoken] = useState(-1);
   const state = useRef<HTMLParagraphElement>(null);
 
   const { recording } = lesson;
@@ -144,7 +145,7 @@ export function ReviewDesk({ initial }: { initial: ReviewLesson }) {
       >
         {film && recording && (
           <div className="lg:sticky lg:top-24 lg:self-start">
-            <BenchPlayer recording={recording} working={false} control={player} version={0} />
+            <BenchPlayer recording={recording} working={false} control={player} version={0} onLine={setSpoken} />
           </div>
         )}
 
@@ -186,6 +187,7 @@ export function ReviewDesk({ initial }: { initial: ReviewLesson }) {
               recording={recording}
               readOnly
               seek={seek}
+              spoken={spoken}
               onSaved={nothing}
               onConflict={nothing}
               onDirty={nothing}

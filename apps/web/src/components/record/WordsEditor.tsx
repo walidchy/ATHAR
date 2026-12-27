@@ -10,7 +10,7 @@ import { api, ApiError } from "@/lib/api";
 import { emptyLines, isUnsure, linesBody, type Recording, type Segment } from "@/lib/contribute";
 import { clock, cx } from "@/lib/format";
 
-/** a line keeps its name while others are removed around it */
+/** a line keeps its name, its place in the saved words, while others are removed around it */
 type Line = Segment & { key: number };
 
 /** how many rows a line takes where the browser cannot size the box to its words */
@@ -24,6 +24,7 @@ export function WordsEditor({
   recording,
   readOnly,
   seek,
+  spoken,
   onSaved,
   onConflict,
   onDirty,
@@ -33,6 +34,8 @@ export function WordsEditor({
   readOnly: boolean;
   /** sends the film to a moment; absent when there is nothing to play */
   seek?: (seconds: number) => void;
+  /** the line of the saved words being said, -1 when there is none */
+  spoken: number;
   onSaved: (next: Recording) => void;
   onConflict: () => void;
   onDirty: (dirty: boolean) => void;
@@ -185,7 +188,7 @@ export function WordsEditor({
           {transcript.segments.map((line, i) => (
             <li key={i} className="grid grid-cols-[3.6rem_minmax(0,1fr)] items-baseline gap-x-3 py-2.5">
               {timed ? (
-                <Moment at={line.start} seek={seek} className="justify-self-start" />
+                <Moment at={line.start} seek={seek} now={i === spoken} className="justify-self-start" />
               ) : (
                 <span className="text-sm tabular-nums text-muted">{i + 1}</span>
               )}
@@ -218,7 +221,12 @@ export function WordsEditor({
                 )}
               >
                 {timed ? (
-                  <Moment at={line.start} seek={seek} className="col-span-2 justify-self-start sm:col-span-1 sm:mt-2" />
+                  <Moment
+                    at={line.start}
+                    seek={seek}
+                    now={line.key === spoken}
+                    className="col-span-2 justify-self-start sm:col-span-1 sm:mt-2"
+                  />
                 ) : (
                   <span className="mt-3 text-sm tabular-nums text-muted">{i + 1}</span>
                 )}

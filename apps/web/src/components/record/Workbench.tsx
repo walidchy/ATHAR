@@ -50,6 +50,7 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
   /** the permission its holder is being asked about, under "What you allowed" */
   const [allowing, setAllowing] = useState<Allowable | null>(null);
   const player = useRef<PlayerControl | null>(null);
+  const [spoken, setSpoken] = useState(-1);
 
   const { id, job, rights, review } = recording;
   const standing = standingOf(recording);
@@ -263,7 +264,13 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
       >
         {aside && (
           <div className="space-y-6 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto">
-            <BenchPlayer recording={recording} working={working} control={player} version={stamp.words} />
+            <BenchPlayer
+              recording={recording}
+              working={working}
+              control={player}
+              version={stamp.words}
+              onLine={setSpoken}
+            />
             {stages}
           </div>
         )}
@@ -277,6 +284,7 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
                 recording={recording}
                 readOnly={fixed}
                 seek={seek}
+                spoken={spoken}
                 onSaved={(next) => {
                   setRecording(next);
                   setStamp((now) => ({ ...now, words: now.words + 1 }));

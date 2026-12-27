@@ -5,6 +5,7 @@ import type { PlayerControl } from "@/components/learn/VideoPlayer";
 import { Notice } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import type { Recording } from "@/lib/contribute";
+import { segmentAt } from "@/lib/learn";
 
 /**
  * The film or the voice being corrected. The lines and the steps send it to their moment.
@@ -15,6 +16,7 @@ export function BenchPlayer({
   working,
   control,
   version,
+  onLine,
 }: {
   recording: Recording;
   /** the server is still preparing the recording: a copy that is missing may yet come */
@@ -22,6 +24,8 @@ export function BenchPlayer({
   control: RefObject<PlayerControl | null>;
   /** changes when the words were saved, so the captions are asked for again */
   version: number;
+  /** which line of the words is being said, -1 between two of them: whoever checks them finds it while listening */
+  onLine: (index: number) => void;
 }) {
   const { t, tx } = useT();
   const media = useRef<HTMLVideoElement & HTMLAudioElement>(null);
@@ -55,6 +59,7 @@ export function BenchPlayer({
     media.current.currentTime = wish.current;
     wish.current = null;
   };
+  const tick = () => onLine(segmentAt(recording.transcript?.segments ?? [], media.current?.currentTime ?? 0));
   const label = `${t("record.bench.player.title")}: ${recording.title}`;
   const voice = recording.transcript?.language ?? recording.language;
 
@@ -70,6 +75,7 @@ export function BenchPlayer({
             src={src}
             aria-label={label}
             onLoadedMetadata={ready}
+            onTimeUpdate={tick}
             onError={() => setBroken(src)}
           />
         </div>
@@ -84,6 +90,7 @@ export function BenchPlayer({
           poster={recording.poster ?? undefined}
           aria-label={label}
           onLoadedMetadata={ready}
+          onTimeUpdate={tick}
           onError={() => setBroken(src)}
         >
           {recording.captions && (

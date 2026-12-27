@@ -4,6 +4,16 @@ import { open, person, tabTo } from "./hand";
 const TOLD = `[0:00] D'abord, on trace deux carrés égaux avec la règle et le compas.
 [0:07] Ensuite, on tourne le deuxième carré de 45 degrés pour obtenir l'étoile à huit pointes.
 [0:14] Enfin, on taille la pièce au marteau. Attention aux éclats, portez toujours des lunettes.`;
+/** Twenty seconds of silence, enough for a player to move in. */
+const VOICE = Buffer.concat([
+  Buffer.from("RIFF"),
+  Buffer.from(Uint32Array.of(36 + 320_000).buffer),
+  Buffer.from("WAVEfmt "),
+  Buffer.from(Uint32Array.of(16, 0x00010001, 8_000, 16_000, 0x00100002).buffer),
+  Buffer.from("data"),
+  Buffer.from(Uint32Array.of(320_000).buffer),
+  Buffer.alloc(320_000),
+]);
 /** its own name: a site that already runs may hold the one of an earlier run */
 const TITLE = `Tracer une étoile à huit pointes ${Date.now()}`;
 
@@ -75,4 +85,27 @@ test("what an artisan tells is a lesson once a reviewer agrees, and an exercise"
   }
   await reader.keyboard.press("Control+Enter");
   await expect(reader.getByRole("complementary", { name: "Coach" })).toContainText("This piece passes");
+});
+
+test("the line being said is marked while its author listens", async ({ browser, baseURL }) => {
+  const artisan = await person(browser, baseURL!, "artisan");
+  await open(artisan, "/studio/new?craft=zellige-tetouan");
+  await artisan.locator("#file").setInputFiles({ name: "voice.wav", mimeType: "audio/wav", buffer: VOICE });
+  await artisan.locator("#words").fill(TOLD);
+  await artisan.locator("#language").selectOption("fr");
+  await artisan.locator("#title").fill(`${TITLE}, à voix haute`);
+  await artisan.locator("#creator").fill("Atelier de test");
+  for (const box of ["#consent", "#processing"]) await artisan.locator(box).check();
+  await artisan.locator("section[aria-labelledby=part-file] svg.lucide-check").waitFor();
+  await artisan.getByRole("main").locator("form button[type=submit]").click();
+  await artisan.waitForURL(/\/studio\/[0-9a-f-]{36}$/);
+  await expect(artisan.locator('input[id^="step-"][id$="-title"]')).toHaveCount(3, { timeout: 60_000 });
+
+  const words = artisan.getByRole("region", { name: "What is said" });
+  const moment = (time: string) => words.getByRole("button", { name: new RegExp(`${time}$`) });
+  for (const time of ["0:07", "0:14", "0:00"]) {
+    await moment(time).click();
+    await expect(moment(time)).toHaveAttribute("aria-current", "true");
+    await expect(words.locator('[aria-current="true"]')).toHaveCount(1);
+  }
 });
