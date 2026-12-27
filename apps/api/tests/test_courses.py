@@ -221,7 +221,7 @@ def test_a_number_is_marked_within_its_tolerance(learner, given, correct):
     )
     assert answer.status_code in (200, 422)
     if answer.status_code == 200:
-        assert answer.json()["correct"] is correct and answer.json()["solution"] == ["45 °"]
+        assert answer.json()["correct"] is correct and answer.json()["solution"] == ["45°"]
 
 
 def test_wrong_answers_fail_and_show_the_explanation():

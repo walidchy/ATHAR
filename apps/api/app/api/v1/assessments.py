@@ -45,7 +45,8 @@ def solution(q: Question, lang: str) -> dict[str, Any]:
     elif q.question_type in ("multiple", "order"):
         shown = [labels[k] for k in q.answer]
     elif q.question_type == "number":
-        shown = [f"{q.answer:g} {q.unit}".strip()]
+        # a degree sign touches its figure, a unit written in letters does not
+        shown = [f"{q.answer:g}°" if q.unit == "°" else f"{q.answer:g} {q.unit}".strip()]
     else:
         shown = [labels.get(q.answer, str(q.answer))]
     return {"solution": shown, "explanation": pick(q.explanation, lang), "evidence_seconds": q.evidence_seconds}
