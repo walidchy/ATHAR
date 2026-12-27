@@ -107,8 +107,8 @@ export default async function PathsPage() {
                     done: item.done,
                   }))}
                   doneLabel={t("world.done")}
-                  next={at.state === "going" ? at.next?.href : null}
-                  nextLabel={t("space.paths.nextStep")}
+                  here={at.state === "going" ? at.next?.href : null}
+                  hereLabel={t("space.paths.nextStep")}
                 />
               </EnvScope>
             );
