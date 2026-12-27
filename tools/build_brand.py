@@ -102,6 +102,8 @@ def main() -> None:
     for size in (192, 512):
         png(size).save(brand / f"athar-icon-{size}.png", optimize=True)
     png(180).save(WEB / "src" / "app" / "apple-icon.png", optimize=True)
+    # for the browsers and tools that ask for /favicon.ico whatever the page declares
+    png(256).save(WEB / "src" / "app" / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
     print("brand written:", sorted(p.name for p in brand.iterdir()))
 
 
