@@ -137,12 +137,13 @@ def build_steps(segments: Sequence[Seg], cuts: Sequence[float], language: str) -
     for i, seg in enumerate(segments):
         if current:
             previous = segments[i - 1]
-            length = previous.end - current[0].start
+            # hands go on after the words: a step lasts until the next thing that is said
+            length = seg.start - current[0].start
             new_shot = any(previous.end - 0.75 <= c <= seg.start + 0.75 for c in cuts)
             if (
                 (length >= MIN_STEP and (_starts_with(seg.text, markers) or seg.start - previous.end >= PAUSE))
                 or (new_shot and length >= 8.0)
-                or length + (seg.end - seg.start) > MAX_STEP
+                or seg.end - current[0].start > MAX_STEP
             ):
                 groups.append(current)
                 current = []

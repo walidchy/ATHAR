@@ -12,6 +12,7 @@ from app.core.clock import utcnow
 from app.models.entities import IngestionJob, MediaAsset, RightsDeclaration, Source
 from app.services import contributions
 from app.services.ingestion import pipeline
+from app.services.ingestion.extract import Seg, build_steps
 from app.services.media import speech
 from tests.conftest import API, ROOT, contribution, make_video, new_account, run_jobs, upload
 
@@ -67,6 +68,19 @@ def test_an_upload_can_be_interrupted_and_continued(video_file):
     stranger, _ = new_account()
     assert stranger.get(f"{API}/uploads/{opened['id']}").status_code == 404
     assert client.delete(f"{API}/uploads/{opened['id']}").status_code == 204
+
+
+def test_the_quiet_work_after_the_words_belongs_to_the_step():
+    # said in three seconds, done in nine: the usual pace of someone who shows a gesture
+    shown = [
+        Seg(0.4, 3.2, "First, draw a square with the ruler."),
+        Seg(9.0, 12.5, "Then lay a second square on the same centre."),
+        Seg(18.0, 21.5, "Finally, go over the sixteen sides."),
+    ]
+    assert [s.start for s in build_steps(shown, [], "en")] == [0.4, 9.0, 18.0]
+    # the same words read out one after another are a list, not three gestures
+    read_out = [Seg(3.4 * i, 3.4 * i + 1.5, one.text) for i, one in enumerate(shown)]
+    assert len(build_steps(read_out, [], "en")) < 3
 
 
 def test_the_whole_road_from_a_recording_to_a_finished_lesson(video_file, reviewer, visitor, db):
