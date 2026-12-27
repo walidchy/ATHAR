@@ -330,6 +330,18 @@ p {
   outline-offset: -4px;
 }
 
+/* A link that stands alone as the next thing to do: weighted, underlined, tall enough for a finger. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  font-weight: 600;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
 /* A small label that names what follows. Set like a sentence: it is read, not decoded. */
 .eyebrow {
   font-size: var(--text-sm);
@@ -560,7 +572,7 @@ button.chip:disabled {
   border-collapse: collapse;
   font-size: var(--text-ui);
 }
-.table th {
+.table thead th {
   padding: 0.55rem 0.75rem;
   font-size: var(--text-sm);
   font-weight: 600;
@@ -569,13 +581,24 @@ button.chip:disabled {
   white-space: nowrap;
   border-bottom: 1px solid var(--line);
 }
-.table td {
+/* the cell that names a row is set as the rest of its row */
+.table tbody :is(th, td) {
   padding: 0.7rem 0.75rem;
+  font-weight: inherit;
   vertical-align: top;
   border-bottom: 1px solid var(--line);
 }
-.table tbody tr:last-child td {
+.table tbody th {
+  text-align: start;
+}
+.table tbody tr:last-child :is(th, td) {
   border-bottom: 0;
+}
+/* a column of figures: set against the far edge so that units line up */
+.table .num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .table :is(th, td):first-child {
   padding-inline-start: 0;
