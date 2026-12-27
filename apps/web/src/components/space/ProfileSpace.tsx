@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Check, Copy, Download, TriangleAlert } from "lucide-react";
+import { Check, Download, TriangleAlert } from "lucide-react";
+import { CopyButton } from "@/components/CopyButton";
 import { PasswordField, useProblem } from "@/components/door/fields";
 import { Field, Problem } from "@/components/form";
 import { useToast } from "@/components/Providers";
@@ -293,18 +294,9 @@ function useChoice(profile: Profile, onSaved: Saved) {
 
 function PublicPage({ profile, onSaved }: { profile: Profile; onSaved: Saved }) {
   const { busy, choose, t } = useChoice(profile, onSaved);
-  const toast = useToast();
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin), []);
   const path = profile.portfolio_slug ? `/portfolio/${profile.portfolio_slug}` : null;
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(`${origin}${path}`);
-      toast(t("action.copied"));
-    } catch {
-      toast(t("state.failed"), "warn");
-    }
-  };
   return (
     <div className="max-w-[38rem] space-y-5">
       <Switch
@@ -324,10 +316,7 @@ function PublicPage({ profile, onSaved }: { profile: Profile; onSaved: Saved }) 
               {origin}
               {path}
             </bdi>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={copy}>
-              <Copy size={15} aria-hidden="true" />
-              {t("action.copy")}
-            </button>
+            <CopyButton text={`${origin}${path}`} className="btn-sm" />
             <Link href={path} className="btn btn-ghost btn-sm">
               {t("space.profile.public.open")}
             </Link>
