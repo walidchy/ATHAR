@@ -7,7 +7,7 @@ import { Check, Download, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/Button";
 import { CopyButton } from "@/components/CopyButton";
 import { PasswordField, useProblem } from "@/components/door/fields";
-import { Field, Problem } from "@/components/form";
+import { Field, focusSoon, Problem } from "@/components/form";
 import { useToast } from "@/components/Providers";
 import { Part } from "@/components/space/Part";
 import { Notice } from "@/components/ui";
@@ -560,7 +560,15 @@ function Data({ demo }: { demo: boolean }) {
         {demo ? (
           <Notice>{t("space.profile.data.demo")}</Notice>
         ) : !open ? (
-          <button type="button" className="link text-warn" onClick={() => setOpen(true)}>
+          <button
+            type="button"
+            id="delete-open"
+            className="link text-warn"
+            onClick={() => {
+              setOpen(true);
+              focusSoon("delete-password");
+            }}
+          >
             {t("space.profile.data.delete")}
           </button>
         ) : (
@@ -576,12 +584,7 @@ function Data({ demo }: { demo: boolean }) {
             />
             <Problem id="delete-problem">{problem}</Problem>
             <div className="flex flex-wrap gap-3">
-              <Button
-                type="submit"
-                className="btn"
-                style={{ background: "var(--warn)", color: "var(--bg)" }}
-                busy={busy}
-              >
+              <Button type="submit" className="btn btn-warn" busy={busy}>
                 {busy ? t("space.profile.data.busy") : t("space.profile.data.button")}
               </Button>
               <button
@@ -592,6 +595,7 @@ function Data({ demo }: { demo: boolean }) {
                   setPassword("");
                   setProblem("");
                   setWrong("");
+                  focusSoon("delete-open");
                 }}
               >
                 {t("action.cancel")}

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/Button";
-import { Field, Problem, useTrouble } from "@/components/form";
+import { Field, focusSoon, Problem, useTrouble } from "@/components/form";
 import { Moment } from "@/components/record/Moment";
 import { Notice } from "@/components/ui";
 import { useT } from "@/i18n/client";
@@ -25,9 +25,6 @@ import {
 import { clock, cx } from "@/lib/format";
 
 type Term = FormInfo["terms"][number];
-
-/** puts the keyboard on a control once the list has been drawn again */
-const focusSoon = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus());
 
 /** The tools or the materials of one step, from the words the lexicon knows. */
 function Terms({
@@ -579,7 +576,7 @@ export function StepsEditor({
         {(drafts.length > 0 || recording.steps.length > 0) && (
           <>
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <Button type="submit" className="btn btn-env" busy={busy}>
+              <Button type="submit" id="steps-save" className="btn btn-env" busy={busy}>
                 {t("record.bench.steps.save")}
               </Button>
               {dirty && <span className="chip">{t("record.bench.unsaved")}</span>}

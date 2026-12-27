@@ -43,8 +43,6 @@ export function TakeBack({
         setBusy(false);
         onWithdrawn(next);
         toast(t("record.bench.back.withdrawn"));
-        // the button that asked is gone with the recording's work: the heading takes the keyboard
-        document.getElementById("back-title")?.focus();
       } else {
         await api.del(`/contributions/${recording.id}`);
         toast(t("record.bench.back.removed"));
@@ -59,7 +57,7 @@ export function TakeBack({
 
   return (
     <section aria-labelledby="back-title" className="border-t border-line py-8">
-      <h2 id="back-title" tabIndex={-1} className="text-2xl">
+      <h2 id="back-title" className="text-2xl">
         {t("record.bench.back.title")}
       </h2>
       {asking ? (

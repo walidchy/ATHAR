@@ -169,7 +169,7 @@ export function WordsEditor({
               />
             </Field>
             <Problem id="words-problem">{problem}</Problem>
-            <Button type="submit" className="btn btn-env" busy={busy}>
+            <Button type="submit" id="words-save" className="btn btn-env" busy={busy}>
               {t("record.bench.words.save")}
             </Button>
           </form>
@@ -285,7 +285,7 @@ export function WordsEditor({
           <Problem id="words-problem">{stuck || problem}</Problem>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button type="submit" className="btn btn-env" busy={busy}>
+          <Button type="submit" id="words-save" className="btn btn-env" busy={busy}>
             {t("record.bench.words.save")}
           </Button>
           {dirty && <span className="chip">{t("record.bench.unsaved")}</span>}

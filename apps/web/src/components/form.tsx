@@ -29,7 +29,12 @@ export function useTrouble() {
 export function Problem({ id, children }: { id: string; children: ReactNode }) {
   return (
     // it stands empty until something stops the form: a screen reader only announces what changes in a place it knows
-    <div id={id} role="alert" className={children ? "notice notice-warn text-ui font-medium" : "hidden"}>
+    <div
+      id={id}
+      role="alert"
+      tabIndex={-1}
+      className={children ? "notice notice-warn text-ui font-medium outline-none" : "hidden"}
+    >
       {children && <Sign tone="warn" className="notice-sign" />}
       <div className="min-w-0">{children}</div>
     </div>
@@ -151,6 +156,9 @@ export function Choice({
     </label>
   );
 }
+
+/** Puts the keyboard on something that is about to be drawn. */
+export const focusSoon = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus());
 
 /**
  * A control that was just used can be gone once the page is drawn again: its row left the list,

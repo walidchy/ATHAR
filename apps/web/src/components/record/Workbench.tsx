@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/Button";
-import { Problem, useTrouble } from "@/components/form";
+import { focusSoon, handOver, Problem, useTrouble } from "@/components/form";
 import type { PlayerControl } from "@/components/learn/VideoPlayer";
 import { useToast } from "@/components/Providers";
 import { BenchPlayer } from "@/components/record/BenchPlayer";
@@ -67,6 +67,8 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
   const refresh = useCallback((next: Recording) => {
     setRecording(next);
     setStamp((now) => ({ words: now.words + 1, steps: now.steps + 1 }));
+    // what led here is often gone with the old version: the sentence that says what comes next has the keyboard
+    handOver("bench-next");
   }, []);
 
   useEffect(() => {
@@ -107,6 +109,7 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
     try {
       refresh(await api.get<Recording>(`/contributions/${id}`));
       setFailure(t("record.bench.conflict"));
+      focusSoon("bench-problem"); // it explains, at the top of the page, why the corrections below have changed
     } catch (error) {
       setFailure(trouble(error));
     }
@@ -177,7 +180,7 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
           <span>{t(film ? "record.bench.spoken" : "record.bench.written", { language })}</span>
           <span>{t("record.list.sent", { date: formatDate(recording.created_at, locale) })}</span>
         </p>
-        <p aria-live="polite" className="mt-4 max-w-[62ch] text-lg">
+        <p id="bench-next" tabIndex={-1} aria-live="polite" className="mt-4 max-w-[62ch] text-lg outline-none">
           {t(`record.next.${standing}`)}
         </p>
         {recording.is_sample && (
@@ -277,6 +280,7 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
                 onSaved={(next) => {
                   setRecording(next);
                   setStamp((now) => ({ ...now, words: now.words + 1 }));
+                  handOver("words-save");
                   setFailure("");
                   toast(t("record.bench.words.saved"));
                 }}
@@ -292,6 +296,7 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
                 onSaved={(next) => {
                   setRecording(next);
                   setStamp((now) => ({ ...now, steps: now.steps + 1 }));
+                  handOver("steps-save");
                   setFailure("");
                   toast(t("record.bench.steps.saved"));
                 }}

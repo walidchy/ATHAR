@@ -4,6 +4,8 @@ import { open, person, tabTo } from "./hand";
 const TOLD = `[0:00] D'abord, on trace deux carrés égaux avec la règle et le compas.
 [0:07] Ensuite, on tourne le deuxième carré de 45 degrés pour obtenir l'étoile à huit pointes.
 [0:14] Enfin, on taille la pièce au marteau. Attention aux éclats, portez toujours des lunettes.`;
+/** its own name: a site that already runs may hold the one of an earlier run */
+const TITLE = `Tracer une étoile à huit pointes ${Date.now()}`;
 
 test("what an artisan tells is a lesson once a reviewer agrees, and an exercise", async ({ browser, baseURL }) => {
   test.setTimeout(150_000);
@@ -16,7 +18,7 @@ test("what an artisan tells is a lesson once a reviewer agrees, and an exercise"
   await expect(artisan.locator("#file")).toBeFocused();
   await artisan.locator("#words").fill(TOLD);
   await artisan.locator("#language").selectOption("fr");
-  await artisan.locator("#title").fill("Tracer une étoile à huit pointes");
+  await artisan.locator("#title").fill(TITLE);
   await artisan.locator("#creator").fill("Atelier de test");
   for (const box of ["#consent", "#processing", "#publication"]) await artisan.locator(box).check();
   await start.click();
@@ -28,15 +30,19 @@ test("what an artisan tells is a lesson once a reviewer agrees, and an exercise"
   await hand.click();
   await expect(artisan.locator("#send-problem")).not.toBeEmpty();
   await artisan.locator("#words-checked").check();
-  await artisan.getByRole("button", { name: "Save the words" }).click();
+  const save = artisan.getByRole("button", { name: "Save the words" });
+  await save.press("Enter");
   await expect(artisan.locator("#words-title + p")).toContainText("confirmed");
-  await hand.click();
+  await expect(save).toBeFocused();
+  await hand.press("Enter");
   await expect(artisan.getByRole("main").locator("header .chip").first()).toHaveText(/With a reviewer/);
+  // the button that sent it is gone: the sentence that says what comes next has the keyboard
+  await expect(artisan.locator("#bench-next")).toBeFocused();
 
   // a second person answers four questions, then publishes
   const reviewer = await person(browser, baseURL!, "reviewer");
   await open(reviewer, "/review");
-  await reviewer.getByRole("link", { name: "Tracer une étoile à huit pointes", exact: true }).click();
+  await reviewer.getByRole("link", { name: TITLE, exact: true }).click();
   const publish = reviewer.locator("#decide-publish");
   await publish.click();
   await expect(reviewer.locator("#points-error")).toBeVisible();
