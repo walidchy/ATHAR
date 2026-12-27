@@ -23,7 +23,7 @@ import {
 import { Star } from "@/components/Logo";
 import { useToast } from "@/components/Providers";
 import { Sign } from "@/components/Sign";
-import { EnvScope } from "@/components/ui";
+import { Bar, EnvScope } from "@/components/ui";
 import { Waiting } from "@/components/Waiting";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
@@ -682,14 +682,8 @@ export function Studio({
                                 {Math.round(c.earned)} / {Math.round(c.weight)}
                               </span>
                             </div>
-                            <div
-                              className="mt-1 h-1.5"
-                              style={{ background: `color-mix(in srgb, ${tone} 20%, transparent)` }}
-                            >
-                              <div
-                                className="h-full transition-[width] duration-500"
-                                style={{ width: `${c.weight ? (c.earned / c.weight) * 100 : 0}%`, background: tone }}
-                              />
+                            <div className="mt-1">
+                              <Bar share={c.weight ? c.earned / c.weight : 0} tone={tone} />
                             </div>
                           </li>
                         );

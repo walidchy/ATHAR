@@ -140,19 +140,30 @@ export function EnvPanel({
   );
 }
 
+/** A share of a whole, drawn. The figure itself is always written or said beside it. */
+export function Bar({ share, tone = "var(--env-accent)" }: { share: number; tone?: string }) {
+  return (
+    <div className="h-1.5 w-full" style={{ background: `color-mix(in srgb, ${tone} 22%, transparent)` }}>
+      <div
+        className="h-full transition-[width] duration-(--motion-panel) ease-out"
+        style={{ width: `${Math.max(0, Math.min(1, share)) * 100}%`, background: tone }}
+      />
+    </div>
+  );
+}
+
 export function Meter({ value, label, className }: { value: number; label?: string; className?: string }) {
   const percent = Math.max(0, Math.min(100, Math.round(value)));
   return (
     <div
-      className={cx("h-1.5 w-full", className)}
-      style={{ background: "color-mix(in srgb, var(--env-accent) 22%, transparent)" }}
+      className={className}
       role="progressbar"
       aria-valuenow={percent}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label={label}
     >
-      <div className="h-full bg-env transition-[width] duration-500" style={{ width: `${percent}%` }} />
+      <Bar share={percent / 100} />
     </div>
   );
 }
