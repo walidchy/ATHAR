@@ -489,9 +489,10 @@ export interface SystemInfo {
     demo_accounts: boolean;
     youtube_api: boolean;
   };
+  films: { shown: number; unavailable: number; last_checked: string | null };
 }
 
-export type SystemConcern = "worker" | "mail" | "cookie" | "speech";
+export type SystemConcern = "worker" | "mail" | "cookie" | "speech" | "youtube" | "films";
 
 /**
  * What an operator should know about this install before anything else. On a development
@@ -504,6 +505,8 @@ export function concerns(system: SystemInfo): SystemConcern[] {
   if (live && system.mail !== "smtp") list.push("mail");
   if (live && !system.settings.cookie_secure) list.push("cookie");
   if (!system.engines.speech) list.push("speech");
+  if (system.films.shown && !system.settings.youtube_api) list.push("youtube");
+  if (system.films.unavailable) list.push("films");
   return list;
 }
 

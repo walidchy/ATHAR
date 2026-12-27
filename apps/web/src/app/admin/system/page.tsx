@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AdminPage, adminRead, adminTitle } from "@/components/admin/AdminPage";
-import { Entry, Ledger } from "@/components/admin/Ledger";
+import { Entry, LedgerSection } from "@/components/admin/Ledger";
 import { Notice, WideTable } from "@/components/ui";
 import { concerns, size, type AiUsage, type Mail, type SystemInfo } from "@/lib/admin";
 import { dollars, formatDate, number } from "@/lib/format";
@@ -42,17 +43,23 @@ export default async function AdminSystemPage() {
       <div className="mt-8 grid max-w-[46rem] gap-3 empty:hidden">
         {concerns(system).map((concern) => (
           <Notice key={concern} tone="warn">
-            {t(`admin.system.concern.${concern}`)}
+            {t(`admin.system.concern.${concern}`, { n: system.films.unavailable })}
+            {concern === "films" && (
+              <>
+                {" "}
+                <Link href="/admin/sources" className="link-text">
+                  {t("admin.system.concern.filmsLink")}
+                </Link>
+              </>
+            )}
           </Notice>
         ))}
       </div>
 
       <div className="mt-10 grid gap-x-14 gap-y-10 md:grid-cols-2">
-        <section aria-labelledby="server-title">
-          <h2 id="server-title" className="text-xl">
-            {t("admin.system.server.title")}
-          </h2>
-          <Ledger className="mt-4">
+        {/* each side fills on its own: the lists are of different lengths */}
+        <div className="grid content-start gap-y-10">
+          <LedgerSection id="server" title={t("admin.system.server.title")}>
             <Entry label={t("admin.system.server.environment")}>
               {environment ? t(`admin.system.server.env.${environment}`) : code(system.environment)}
             </Entry>
@@ -61,14 +68,29 @@ export default async function AdminSystemPage() {
             {system.schema_revision && (
               <Entry label={t("admin.system.server.schema")}>{code(system.schema_revision)}</Entry>
             )}
-          </Ledger>
-        </section>
-
-        <section aria-labelledby="worker-title">
-          <h2 id="worker-title" className="text-xl">
-            {t("admin.system.worker.title")}
-          </h2>
-          <Ledger className="mt-4">
+          </LedgerSection>
+          <LedgerSection id="engines" title={t("admin.system.engines.title")}>
+            <Entry label={t("admin.system.engines.answers")}>
+              {system.engines.answers === "quotes" ? t("admin.system.engines.quotes") : code(system.engines.answers)}
+            </Entry>
+            <Entry label={t("admin.system.engines.search")}>{code(system.engines.embeddings)}</Entry>
+            <Entry label={t("admin.system.engines.speech")}>
+              {system.engines.speech ? code(system.engines.speech) : t("admin.system.engines.none")}
+            </Entry>
+          </LedgerSection>
+          <LedgerSection id="films" title={t("admin.system.films.title")}>
+            <Entry label={t("admin.system.films.shown")}>{number(system.films.shown, locale)}</Entry>
+            <Entry label={t("admin.system.films.gone")}>{number(system.films.unavailable, locale)}</Entry>
+            <Entry label={t("admin.system.films.checked")}>
+              {system.films.last_checked
+                ? formatDate(system.films.last_checked, locale, true)
+                : t("admin.system.films.never")}
+            </Entry>
+            <Entry label={t("admin.system.films.key")}>{yesNo(system.settings.youtube_api)}</Entry>
+          </LedgerSection>
+        </div>
+        <div className="grid content-start gap-y-10">
+          <LedgerSection id="worker" title={t("admin.system.worker.title")}>
             <Entry label={t("admin.system.worker.state")}>
               {t(
                 !system.worker.enabled
@@ -81,29 +103,8 @@ export default async function AdminSystemPage() {
             <Entry label={t("admin.system.worker.together")}>{number(system.worker.concurrency, locale)}</Entry>
             <Entry label={t("admin.system.disk.recordings")}>{bytes(system.storage.recordings_bytes)}</Entry>
             <Entry label={t("admin.system.disk.free")}>{bytes(system.storage.disk_free_bytes)}</Entry>
-          </Ledger>
-        </section>
-
-        <section aria-labelledby="engines-title">
-          <h2 id="engines-title" className="text-xl">
-            {t("admin.system.engines.title")}
-          </h2>
-          <Ledger className="mt-4">
-            <Entry label={t("admin.system.engines.answers")}>
-              {system.engines.answers === "quotes" ? t("admin.system.engines.quotes") : code(system.engines.answers)}
-            </Entry>
-            <Entry label={t("admin.system.engines.search")}>{code(system.engines.embeddings)}</Entry>
-            <Entry label={t("admin.system.engines.speech")}>
-              {system.engines.speech ? code(system.engines.speech) : t("admin.system.engines.none")}
-            </Entry>
-          </Ledger>
-        </section>
-
-        <section aria-labelledby="limits-title">
-          <h2 id="limits-title" className="text-xl">
-            {t("admin.system.limits.title")}
-          </h2>
-          <Ledger className="mt-4">
+          </LedgerSection>
+          <LedgerSection id="limits" title={t("admin.system.limits.title")}>
             <Entry label={t("admin.system.limits.upload")}>
               {number(system.settings.max_upload_mb, locale)} {t("admin.unit.MB")}
             </Entry>
@@ -119,12 +120,11 @@ export default async function AdminSystemPage() {
                 : t("admin.system.limits.sessionValue", { n: system.settings.session_hours })}
             </Entry>
             <Entry label={t("admin.system.limits.cookie")}>{yesNo(system.settings.cookie_secure)}</Entry>
-            <Entry label={t("admin.system.limits.youtube")}>{yesNo(system.settings.youtube_api)}</Entry>
             <Entry label={t("admin.system.limits.demo")}>
               {t(system.settings.demo_accounts ? "admin.system.limits.present" : "admin.system.limits.absent")}
             </Entry>
-          </Ledger>
-        </section>
+          </LedgerSection>
+        </div>
       </div>
 
       <section aria-labelledby="spend-title" className="mt-14">

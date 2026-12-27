@@ -838,6 +838,17 @@ export const admin = {
         "Aucun modèle de parole n'est installé : un film ou une voix n'est préparé qu'une fois les paroles tapées par son auteur.",
         "لا نموذج للكلام مثبَّت: لا يُعَدّ فيلم أو صوت إلا بعد أن يكتب صاحبه الكلام.",
       ),
+      youtube: m(
+        "The server has no key for YouTube's API. The films still play, but nobody checks that they are still there, their titles are forgotten after a month, and no new one can be searched for.",
+        "Le serveur n'a pas de clé pour l'API de YouTube. Les films se lisent toujours, mais rien ne vérifie qu'ils existent encore, leurs titres sont oubliés après un mois, et aucun nouveau ne peut être cherché.",
+        "لا يملك الخادم مفتاحاً لواجهة يوتيوب. تبقى الأفلام قابلة للتشغيل، لكن لا شيء يتحقّق من بقائها، وتُنسى عناوينها بعد شهر، ولا يمكن البحث عن غيرها.",
+      ),
+      films: m(
+        "one:{n} film is no longer on YouTube and has left its craft's page.|other:{n} films are no longer on YouTube and have left the pages of their crafts.",
+        "one:{n} film n'est plus sur YouTube et a quitté la page de son métier.|other:{n} films ne sont plus sur YouTube et ont quitté les pages de leurs métiers.",
+        "one:فيلم واحد لم يعد على يوتيوب وغادر صفحة حرفته.|two:فيلمان لم يعودا على يوتيوب وغادرا صفحتي حرفتيهما.|few:{n} أفلام لم تعد على يوتيوب وغادرت صفحات حرفها.|many:{n} فيلماً لم تعد على يوتيوب وغادرت صفحات حرفها.|other:{n} فيلم لم تعد على يوتيوب وغادرت صفحات حرفها.",
+      ),
+      filmsLink: m("Look for another", "En chercher un autre", "ابحث عن غيره"),
     },
     server: {
       title: m("The server", "Le serveur", "الخادم"),
@@ -875,6 +886,14 @@ export const admin = {
       speech: m("Speech to text", "Parole vers texte", "تحويل الكلام إلى نص"),
       none: m("None installed", "Aucun installé", "غير مثبَّت"),
     },
+    films: {
+      title: m("Films", "Films", "الأفلام"),
+      shown: m("Shown beside the crafts", "Montrés près des métiers", "معروضة بجانب الحرف"),
+      gone: m("No longer on YouTube", "Absents de YouTube", "لم تعد على يوتيوب"),
+      checked: m("Last checked with YouTube", "Dernière vérification auprès de YouTube", "آخر تحقّق لدى يوتيوب"),
+      never: m("Never", "Jamais", "أبداً"),
+      key: m("Key for YouTube's API", "Clé pour l'API de YouTube", "مفتاح واجهة يوتيوب"),
+    },
     limits: {
       title: m("Limits", "Limites", "الحدود"),
       upload: m("Largest file accepted", "Plus gros fichier accepté", "أكبر ملف مقبول"),
@@ -904,11 +923,6 @@ export const admin = {
       demo: m("Demo accounts", "Comptes de démonstration", "الحسابات التجريبية"),
       present: m("Present", "Présents", "موجودة"),
       absent: m("Absent", "Absents", "غير موجودة"),
-      youtube: m(
-        "A video is checked with YouTube before it is added",
-        "Une vidéo est vérifiée auprès de YouTube avant d'être ajoutée",
-        "يُتحقَّق من الفيديو لدى يوتيوب قبل إضافته",
-      ),
     },
     spend: {
       title: m("Spending on models", "Dépenses en modèles", "الإنفاق على النماذج"),

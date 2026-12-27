@@ -69,8 +69,9 @@ const system = (changes: Partial<SystemInfo> = {}): SystemInfo => ({
     session_hours: 168,
     cookie_secure: false,
     demo_accounts: true,
-    youtube_api: false,
+    youtube_api: true,
   },
+  films: { shown: 28, unavailable: 0, last_checked: "2026-12-27T09:00:00+00:00" },
   ...changes,
 });
 
@@ -408,6 +409,15 @@ describe("what an operator should know first", () => {
         }),
       ),
     ).toEqual(["worker", "speech"]);
+  });
+
+  it("says when films are watched over by nobody, and when some have left YouTube", () => {
+    const keyless = { ...system().settings, youtube_api: false };
+    expect(concerns(system({ settings: keyless }))).toEqual(["youtube"]);
+    expect(concerns(system({ settings: keyless, films: { shown: 0, unavailable: 0, last_checked: null } }))).toEqual(
+      [],
+    );
+    expect(concerns(system({ films: { shown: 26, unavailable: 2, last_checked: null } }))).toEqual(["films"]);
   });
 });
 
