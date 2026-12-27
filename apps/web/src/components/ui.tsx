@@ -202,15 +202,6 @@ export function Empty({ title, body, action }: { title: string; body?: string; a
   );
 }
 
-export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <p className={cx("eyebrow flex items-center gap-2", className)}>
-      <span className="inline-block h-px w-8 bg-current opacity-60" />
-      {children}
-    </p>
-  );
-}
-
 /** The way back up. `label` names the trail for a screen reader, in the reader's language. */
 export function Crumbs({
   label,

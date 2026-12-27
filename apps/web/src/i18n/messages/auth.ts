@@ -2,7 +2,6 @@ import { m } from "@/i18n";
 
 /** The door: signing in, joining, and the links sent by mail. */
 export const auth = {
-  eyebrow: m("Your account", "Votre compte", "حسابك"),
   keeps: {
     title: m("What an account keeps", "Ce qu'un compte garde", "ما يحفظه الحساب"),
     attempts: m(

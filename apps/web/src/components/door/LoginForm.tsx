@@ -76,7 +76,7 @@ export function LoginForm({ next, demo }: { next: string; demo: DemoAccount[] })
           <button className="btn" aria-disabled={busy || undefined}>
             {busy ? t("auth.login.busy") : t("auth.login.submit")}
           </button>
-          <Link href="/forgot-password" className="text-sm font-semibold underline-offset-4 hover:underline">
+          <Link href="/forgot-password" className="link-name inline-block py-1 text-sm font-semibold">
             {t("auth.login.forgot")}
           </Link>
         </div>
@@ -84,7 +84,7 @@ export function LoginForm({ next, demo }: { next: string; demo: DemoAccount[] })
 
       <p className="mt-8 border-t border-line pt-5 text-sm">
         <span className="text-muted">{t("auth.login.fresh")}</span>{" "}
-        <Link href={signInHref(next, "register")} className="font-semibold underline underline-offset-4">
+        <Link href={signInHref(next, "register")} className="link">
           {t("auth.login.join")}
         </Link>
       </p>
@@ -115,9 +115,7 @@ export function LoginForm({ next, demo }: { next: string; demo: DemoAccount[] })
                       {account.email}
                     </span>
                   </span>
-                  <span className="shrink-0 text-xs font-semibold uppercase tracking-wider text-muted">
-                    {t("auth.demo.use")}
-                  </span>
+                  <span className="shrink-0 text-xs font-semibold text-muted">{t("auth.demo.use")}</span>
                 </button>
               </li>
             ))}

@@ -489,7 +489,7 @@ export const space = {
     },
   },
   portfolio: {
-    eyebrow: m("Public portfolio", "Portfolio public", "ملف أعمال عام"),
+    what: m("Public portfolio on ATHAR", "Portfolio public sur ATHAR", "ملف أعمال عام على أثر"),
     lead: m(
       "What {name} chose to show of their work on ATHAR.",
       "Ce que {name} a choisi de montrer de son travail sur ATHAR.",
@@ -498,7 +498,6 @@ export const space = {
     pieces: m("Pieces", "Pièces", "القطع"),
     noPieces: m("No piece is shown yet.", "Aucune pièce n'est encore montrée.", "لا قطعة معروضة بعد."),
     courses: m("Courses finished", "Cours terminés", "الدورات المكتملة"),
-    noCourses: m("No course finished yet.", "Aucun cours terminé pour l'instant.", "لا دورة مكتملة بعد."),
     finishedOn: m("Finished on {date}", "Terminé le {date}", "اكتملت في {date}"),
     interests: m("Crafts they care about", "Métiers qui lui tiennent à cœur", "الحرف موضع الاهتمام"),
     honest: m(

@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { Check, MapPin, X } from "lucide-react";
 import { Offline } from "@/components/Offline";
 import { isDrawn, PieceThumb } from "@/components/space/PieceThumb";
-import { Eyebrow, Notice } from "@/components/ui";
-import { formatDate } from "@/lib/format";
+import { StarMark } from "@/components/space/StarMark";
+import { Notice } from "@/components/ui";
+import { formatDate, listOf } from "@/lib/format";
 import { looksOf } from "@/lib/pieces";
 import { getI18n, serverApi, serverRead } from "@/lib/server";
 import type { KeptPiece, Profile } from "@/lib/space";
@@ -63,32 +64,29 @@ export default async function PortfolioPage({ params }: Props) {
         </div>
       )}
       <header className="max-w-[46rem]">
-        <Eyebrow>{t("space.portfolio.eyebrow")}</Eyebrow>
-        <h1 className="mt-4 text-[clamp(2rem,4vw,3.2rem)]">
+        <h1 className="title-page">
           <bdi>{data.name}</bdi>
         </h1>
-        {data.region && (
-          <p className="mt-3 flex items-center gap-1.5 text-muted">
-            <MapPin size={16} aria-hidden="true" />
-            <bdi>{data.region}</bdi>
-          </p>
-        )}
+        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-muted">
+          <span>{t("space.portfolio.what")}</span>
+          {data.region && (
+            <span className="flex items-center gap-1.5">
+              <MapPin size={16} aria-hidden="true" />
+              <bdi>{data.region}</bdi>
+            </span>
+          )}
+        </p>
         {data.bio && (
           <p className="mt-4 whitespace-pre-line text-lg" dir="auto">
             {data.bio}
           </p>
         )}
         {data.interests.length > 0 && (
-          <div className="mt-5">
-            <p className="text-sm font-semibold text-muted">{t("space.portfolio.interests")}</p>
-            <ul className="mt-2 flex flex-wrap gap-1.5">
-              {data.interests.map((interest) => (
-                <li key={interest} className="chip">
-                  <bdi>{interest}</bdi>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <p className="mt-4">
+            <span className="font-semibold">{t("space.portfolio.interests")}</span>
+            <br />
+            <bdi>{listOf(data.interests, locale)}</bdi>
+          </p>
         )}
       </header>
 
@@ -133,27 +131,28 @@ export default async function PortfolioPage({ params }: Props) {
         )}
       </section>
 
-      <section aria-labelledby="finished" className="mt-12 border-t border-line pt-8">
-        <h2 id="finished" className="text-2xl">
-          {t("space.portfolio.courses")}
-        </h2>
-        {data.courses.length === 0 ? (
-          <p className="mt-4 text-muted">{t("space.portfolio.noCourses")}</p>
-        ) : (
+      {data.courses.length > 0 && (
+        <section aria-labelledby="finished" className="mt-12 border-t border-line pt-8">
+          <h2 id="finished" className="text-2xl">
+            {t("space.portfolio.courses")}
+          </h2>
           <ul className="mt-5 max-w-[46rem] divide-y divide-line border-y border-line">
             {data.courses.map((course) => (
-              <li key={course.slug} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
-                <Link href={`/courses/${course.slug}`} className="font-medium underline-offset-4 hover:underline">
-                  <bdi>{course.title}</bdi>
-                </Link>
-                <span className="text-sm text-muted">
-                  {t("space.portfolio.finishedOn", { date: formatDate(course.completed_at, locale) })}
-                </span>
+              <li key={course.slug} className="flex items-center gap-3 py-3">
+                <StarMark state="laid" size={24} />
+                <p className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                  <Link href={`/courses/${course.slug}`} className="link-name font-semibold">
+                    <bdi>{course.title}</bdi>
+                  </Link>
+                  <span className="text-sm text-muted">
+                    {t("space.portfolio.finishedOn", { date: formatDate(course.completed_at, locale) })}
+                  </span>
+                </p>
               </li>
             ))}
           </ul>
-        )}
-      </section>
+        </section>
+      )}
     </div>
   );
 }
