@@ -155,12 +155,17 @@ export function Choice({
 /**
  * A control that was just used can be gone once the page is drawn again: its row left the list,
  * or the action it offered is no longer possible. The keyboard would be dropped on the page as a
- * whole; `heir` takes it instead, only if `gone` really left.
+ * whole; `heir` takes it instead, as soon as what held it has really left. When the page may have
+ * changed already, what held it has to be noted before and passed as `held`.
  */
-export const handOver = (gone: string, heir: string) =>
+export function handOver(heir: string, held = document.activeElement, frames = 30) {
+  if (!held || held === document.body) return;
   requestAnimationFrame(() => {
-    if (!document.getElementById(gone)) document.getElementById(heir)?.focus();
+    // the page is drawn again when React gets to it, which may take more than one frame
+    if (held.isConnected) return frames > 0 && handOver(heir, held, frames - 1);
+    if (document.activeElement === document.body) document.getElementById(heir)?.focus();
   });
+}
 
 /**
  * A question asked in place of the button that raised it, before something is undone or sent.

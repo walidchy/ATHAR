@@ -51,8 +51,8 @@ export function Jobs({ initial }: { initial: JobRow[] }) {
 
   const move = async (job: JobRow, what: "cancel" | "retry") => {
     if (busy) return;
-    const button = `${what}-${job.id}`;
-    setBusy(button);
+    const held = document.activeElement;
+    setBusy(`${what}-${job.id}`);
     setFailure(null);
     try {
       await api.post(`/admin/jobs/${job.id}/${what}`);
@@ -66,7 +66,7 @@ export function Jobs({ initial }: { initial: JobRow[] }) {
     } finally {
       setBusy("");
       // the button that was pressed is gone once the preparation has moved on: its row takes the keyboard
-      handOver(button, `job-${job.id}`);
+      handOver(`job-${job.id}`, held);
     }
   };
 

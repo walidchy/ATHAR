@@ -91,6 +91,7 @@ export function Catalogue({
     const list = kind === "crafts" ? crafts : workshops;
     const words = kind === "crafts" ? "crafts" : "studios";
     const opening = !row.is_published;
+    const held = document.activeElement;
     setBusy(button);
     setFailure(null);
     try {
@@ -102,7 +103,7 @@ export function Catalogue({
           : t(opening ? "admin.catalogue.studios.nowOpen" : "admin.catalogue.studios.nowClosed", { name }),
       );
       // a row that left the filtered list takes the keyboard with it: the heading of its list takes it back
-      handOver(button, `${words}-title`);
+      handOver(`${words}-title`, held);
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) {
         toast(t("admin.catalogue.behind"), "warn");
