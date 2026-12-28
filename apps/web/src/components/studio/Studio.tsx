@@ -38,6 +38,7 @@ import { useAuth } from "@/lib/auth";
 import { signInHref } from "@/lib/door";
 import { cx } from "@/lib/format";
 import { useServed } from "@/lib/fresh";
+import { keyOf } from "@/lib/keys";
 import {
   heldState,
   startState,
@@ -342,13 +343,13 @@ export function Studio({ shop }: { shop: Shop }) {
         e.preventDefault();
         void check();
       } else if (typing) return;
-      else if (e.key.toLowerCase() === "z" && e.shiftKey) {
+      else if (keyOf(e) === "z" && e.shiftKey) {
         e.preventDefault();
         redo();
-      } else if (e.key.toLowerCase() === "z") {
+      } else if (keyOf(e) === "z") {
         e.preventDefault();
         undo();
-      } else if (e.key.toLowerCase() === "y") {
+      } else if (keyOf(e) === "y") {
         e.preventDefault();
         redo();
       }

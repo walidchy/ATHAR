@@ -50,3 +50,16 @@ export const KEYS = {
     [["Space"], "studio.loom.key.cell"],
   ],
 } as const satisfies Record<string, readonly KeyRow[]>;
+
+/**
+ * The key a shortcut is written with, whatever the keyboard. On a French one the digits above the letters need Shift,
+ * and on an Arabic one the letter keys type Arabic letters: there the place of the key tells which one it is.
+ */
+export function keyOf({ key, code }: { key: string; code: string }): string {
+  if (key.length !== 1) return key;
+  if (/[0-9a-z]/i.test(key)) return key.toLowerCase();
+  const digit = /^(?:Digit|Numpad)(\d)$/.exec(code);
+  if (digit) return digit[1];
+  const letter = /^Key([A-Z])$/.exec(code);
+  return letter && /\p{L}/u.test(key) && !/\p{Script=Latin}/u.test(key) ? letter[1].toLowerCase() : key;
+}

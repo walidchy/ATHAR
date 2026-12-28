@@ -7,7 +7,7 @@ import { Keys } from "@/components/Keys";
 import { Notice } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { clock, cx } from "@/lib/format";
-import { KEYS } from "@/lib/keys";
+import { keyOf, KEYS } from "@/lib/keys";
 import { found, segmentAt, webLink, youtubeEmbed, type LessonVideo } from "@/lib/learn";
 
 /** What the rest of the lesson may ask of the recording: go to a moment, say where it is. */
@@ -165,7 +165,7 @@ export function VideoPlayer({
         if (track) track.mode = track.mode === "showing" ? "hidden" : "showing";
       },
     };
-    const act = acts[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+    const act = acts[keyOf(event)];
     if (!act) return;
     event.preventDefault();
     event.stopPropagation();

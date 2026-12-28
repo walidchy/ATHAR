@@ -32,7 +32,7 @@ import { Sheet } from "@/components/studio/Sheet";
 import { Swatches } from "@/components/studio/Swatches";
 import { useT } from "@/i18n/client";
 import { number } from "@/lib/format";
-import { KEYS } from "@/lib/keys";
+import { keyOf, KEYS } from "@/lib/keys";
 import type { BenchProps, Model } from "@/lib/studio";
 import {
   analyse,
@@ -332,7 +332,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
 
   const onKey = (e: ReactKeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const key = e.key;
+    const key = keyOf(e);
     const step = e.shiftKey ? 0.1 : 0.5;
     if (key === "Escape") {
       if (panel) return setPanel(null);
@@ -345,8 +345,8 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     else if (key === "ArrowRight") nudge(step, 0, e.shiftKey);
     else if (key === "ArrowUp") nudge(0, step, e.shiftKey);
     else if (key === "ArrowDown") nudge(0, -step, e.shiftKey);
-    else if (key === "r" || key === "R") turn(e.shiftKey ? 1 : -1);
-    else if (key === "a" || key === "A") repeat();
+    else if (key === "r") turn(e.shiftKey ? 1 : -1);
+    else if (key === "a") repeat();
     else if (key === "Enter" || key === " ") lay();
     else if (key === "Delete" || key === "Backspace") remove();
     else if (/^[1-7]$/.test(key)) paint(GLAZE_ORDER[Number(key) - 1]);
