@@ -31,7 +31,7 @@ from app.models.entities import (
 )
 from app.services.library import lesson_card, published_benches
 from app.services.publishing import current_snapshot
-from app.services.simulations import registry
+from app.services.simulations import registry, zellige
 
 PASS = 0.7
 
@@ -323,7 +323,11 @@ def award(db: Session, user: User) -> list[str]:
         "first_star": ("zellige", "almond-ring") in passed,
         "first_cloth": ("loom", "plain-weave") in passed,
         "first_joint": ("woodworking", "stool") in passed,
-        "every_challenge": sum(1 for s, _ in passed if s == "zellige") >= 6,
+        "every_challenge": all(
+            ("zellige", ch["id"]) in passed
+            for ch in zellige.load_definition()["challenges"]
+            if ch["level"] != "creative"
+        ),
         "course_finished": finished > 0,
         "curious": len(crafts_touched) >= 3,
         "keeper": kept > 0,

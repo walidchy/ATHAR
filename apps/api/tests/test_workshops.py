@@ -135,6 +135,25 @@ def test_hints_cost_points_and_are_remembered_by_the_server():
     assert again["score"] == 90
 
 
+def test_every_exercise_means_every_exercise():
+    """The open bench is no exercise: a panel that passes there does not stand in for one that was left out."""
+    client, _ = new_account()
+    solutions = {case["challenge"]: state_of("zellige", case) for case in GOLDEN["zellige"] if case["passed"]}
+    fixed = {c["id"]: c["fixed"] for c in client.get(f"{API}/workshops/zellige").json()["definition"]["challenges"]}
+    panel = {"tiles": [*fixed["star-field"], *solutions["star-field"]["tiles"]]}
+    left_out, *others = solutions.items()
+
+    def earned(challenge: str, state: dict) -> list[str]:
+        body = {"challenge_id": challenge, "state": state}
+        answer = client.post(f"{API}/workshops/zellige/validate", json=body).json()
+        assert answer["passed"], challenge
+        return answer["earned"]
+
+    for challenge, state in [*others, ("free", panel)]:
+        assert "every_challenge" not in earned(challenge, state)
+    assert "every_challenge" in earned(*left_out)
+
+
 def test_a_draft_is_saved_and_found_again():
     client, _ = new_account()
     state = {"picks": [{"t": 0, "y": "indigo"}, {"t": 1, "y": "ivory"}]}
