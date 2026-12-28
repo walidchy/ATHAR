@@ -2,12 +2,11 @@
 
 **ATHAR keeps the crafts of Morocco from disappearing. It writes down what a craft knows, says where every sentence comes from, and lets anyone practise it on a bench that measures the work.**
 
-[![ATHAR أثر — Download the trailer in Moroccan Arabic](docs/media/trailer.ar.jpg)](https://github.com/walidchy/ATHAR/raw/refs/heads/main/docs/media/ATHAR-Trailer.ar.mp4)
+[![ATHAR أثر — Watch the trailer in Moroccan Darija](docs/media/trailer.ar.jpg)](https://cdn.jsdelivr.net/gh/walidchy/ATHAR@7c45d68dbe35cd44756af3c68eeb3ab5f68a91ee/docs/media/ATHAR-Trailer.ar.mp4)
 
-[Moroccan Arabic trailer](https://github.com/walidchy/ATHAR/raw/refs/heads/main/docs/media/ATHAR-Trailer.ar.mp4) (1:11, MP4, 25 MB) · [Arabic subtitles](docs/media/ATHAR-Trailer.ar.srt)<br>
-[English trailer](https://cdn.jsdelivr.net/gh/walidchy/ATHAR@main/docs/media/ATHAR-Trailer.en.mp4) (1:16) · [English subtitles](docs/media/ATHAR-Trailer.en.srt)
+**[▶ بالدارجة المغربية · 1:11](https://cdn.jsdelivr.net/gh/walidchy/ATHAR@7c45d68dbe35cd44756af3c68eeb3ab5f68a91ee/docs/media/ATHAR-Trailer.ar.mp4)** &nbsp; · &nbsp; **[▶ English · 1:16](https://cdn.jsdelivr.net/gh/walidchy/ATHAR@7c45d68dbe35cd44756af3c68eeb3ab5f68a91ee/docs/media/ATHAR-Trailer.en.mp4)**
 
-Both trailers show the running application and include captions and synthetic narration.
+Both trailers include captions and synthetic narration.
 
 When the last person who knows a gesture stops, the gesture is gone. There are 46 Moroccan crafts on the wall of ATHAR. For most of them the honest answer today is "only a name", and the application says so.
 

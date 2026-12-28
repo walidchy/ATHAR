@@ -1,6 +1,11 @@
 # The trailer of ATHAR
 
-The published [Moroccan Arabic trailer](../docs/media/ATHAR-Trailer.ar.mp4) is a separate 70.6-second edit for LinkedIn (1080 × 1350). Its [subtitles](../docs/media/ATHAR-Trailer.ar.srt) follow that edit.
+| Watch | Duration | Subtitles |
+|---|---|---|
+| [بالدارجة المغربية](https://cdn.jsdelivr.net/gh/walidchy/ATHAR@7c45d68dbe35cd44756af3c68eeb3ab5f68a91ee/docs/media/ATHAR-Trailer.ar.mp4) | 1:11 | [Darija](../docs/media/ATHAR-Trailer.ar.srt) |
+| [English](https://cdn.jsdelivr.net/gh/walidchy/ATHAR@7c45d68dbe35cd44756af3c68eeb3ab5f68a91ee/docs/media/ATHAR-Trailer.en.mp4) | 1:16 | [English](../docs/media/ATHAR-Trailer.en.srt) |
+
+The Darija trailer is the 1080 × 1350 LinkedIn edit. The copy in `docs/media/` is compressed for browser playback. When replacing a video, update the playback links here and in the main README to the commit that contains the new file.
 
 This folder renders the original 76-second film in Moroccan Arabic and English. The screens are recorded from the running application, the walls are drawn with its own geometry, the music is computed and the voices are synthesised on this machine. Nothing in it comes from a stock library, and nothing on screen is a mock-up.
 
