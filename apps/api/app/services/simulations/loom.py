@@ -88,6 +88,10 @@ def validate(challenge_id: str, raw_state: Any, hints_used: int = 0) -> dict[str
     ch = challenge(challenge_id)
     if ch is None:
         raise ValueError("unknown challenge")
+    return judge(ch, raw_state, hints_used)
+
+
+def judge(ch: dict[str, Any], raw_state: Any, hints_used: int = 0) -> dict[str, Any]:
     state = parse_state(raw_state, ch)
     picks = state["picks"]
     cloth = drawdown(state["threading"], state["tieup"], picks)

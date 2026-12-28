@@ -563,10 +563,14 @@ def frame_of(ch: dict[str, Any]) -> Poly | None:
 
 
 def validate(challenge_id: str, raw_tiles: Any, hints_used: int = 0) -> dict[str, Any]:
-    """Score a panel. Every point is explained in ``criteria``."""
     ch = challenge(challenge_id)
     if ch is None:
         raise ValueError("unknown challenge")
+    return judge(ch, raw_tiles, hints_used)
+
+
+def judge(ch: dict[str, Any], raw_tiles: Any, hints_used: int = 0) -> dict[str, Any]:
+    """Score a panel against an exercise or a model of the book. Every point is explained in ``criteria``."""
     placed = [t for t in parse_tiles(raw_tiles) if not t.fixed]
     fixed = parse_tiles([{**t, "fixed": True} for t in ch.get("fixed", [])])
     tiles = fixed + placed
@@ -647,7 +651,7 @@ def validate(challenge_id: str, raw_tiles: Any, hints_used: int = 0) -> dict[str
     required = set(ch.get("mustPass", []))
     passed = score >= float(ch.get("passScore", 70)) and all(c["ok"] for c in criteria if c["id"] in required)
     return {
-        "challengeId": challenge_id,
+        "challengeId": ch["id"],
         "score": score,
         "passed": passed,
         "passScore": ch.get("passScore", 70),

@@ -163,12 +163,16 @@ def validate(challenge_id: str, raw_state: Any, hints_used: int = 0) -> dict[str
     ch = challenge(challenge_id)
     if ch is None:
         raise ValueError("unknown challenge")
+    return judge(ch, raw_state, hints_used)
+
+
+def judge(ch: dict[str, Any], raw_state: Any, hints_used: int = 0) -> dict[str, Any]:
     state = raw_state if isinstance(raw_state, dict) else {}
     goal = ch["goal"]
     card = Scorecard(ch["rubric"])
     report: dict[str, Any] = {}
 
-    if challenge_id == "mark-tenon":
+    if ch["id"] == "mark-tenon":
         a, b = _number(state, "near", 0, 500), _number(state, "far", 0, 500)
         if a is not None and b is not None and a > b:
             a, b = b, a
@@ -187,7 +191,7 @@ def validate(challenge_id: str, raw_state: Any, hints_used: int = 0) -> dict[str
             off=None if centre is None else round_half_up(centre - goal["thickness"] / 2, 2),
         )
         report = {"near": a, "far": b, "third": round_half_up(third, 3)}
-    elif challenge_id == "square-frame":
+    elif ch["id"] == "square-frame":
         lean = _number(state, "lean", -200, 200)
         d1, d2 = diagonals(goal["width"], goal["height"], goal["startLean"] if lean is None else lean)
         gap = abs(d1 - d2)
@@ -200,7 +204,7 @@ def validate(challenge_id: str, raw_state: Any, hints_used: int = 0) -> dict[str
         answer = _number(state, "diagonal", 0, 5000)
         card.add("reading", _near(answer, math.hypot(goal["width"], goal["height"]), goal["readTolerance"]), got=answer)
         report = {"d1": round_half_up(d1, 2), "d2": round_half_up(d2, 2)}
-    elif challenge_id == "panel-movement":
+    elif ch["id"] == "panel-movement":
         cut = state.get("cut")
         if cut not in (None, "tangential", "radial"):
             raise ValueError("cut must be tangential or radial")
@@ -210,7 +214,7 @@ def validate(challenge_id: str, raw_state: Any, hints_used: int = 0) -> dict[str
         # too tight splits the frame, too loose drops the panel out of its groove
         card.add("gap", _near(gap, need, goal["tolerance"]) if cut else 0.0, need=round_half_up(need, 2), got=gap)
         report = {"movement": round_half_up(need, 3)}
-    elif challenge_id == "stool":
+    elif ch["id"] == "stool":
         report = replay(state.get("ops", []))
         total = report["totalJoints"]
         card.add("joints", report["closedJoints"] / total, closed=report["closedJoints"], total=total)
