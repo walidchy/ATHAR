@@ -16,6 +16,7 @@ import {
   Lightbulb,
   Maximize2,
   Minimize2,
+  NotebookText,
   Package,
   Redo2,
   RotateCcw,
@@ -27,6 +28,7 @@ import { Star } from "@/components/Logo";
 import { useToast } from "@/components/Providers";
 import { Sign } from "@/components/Sign";
 import { StarMark } from "@/components/space/StarMark";
+import { ModelPlate } from "@/components/studio/ModelPlate";
 import { Bar, EnvScope } from "@/components/ui";
 import { Waiting } from "@/components/Waiting";
 import { useT } from "@/i18n/client";
@@ -84,17 +86,20 @@ export function Studio({ shop }: { shop: Shop }) {
   const address = useSearchParams();
   const { user } = useAuth();
   const toast = useToast();
-  const challenges = shop.definition.challenges;
+  const { model, neighbours } = shop;
+  const exercises = shop.definition.challenges;
+  const challenges = model ? [...exercises, model] : exercises;
   const [sessions, setSessions] = useServed(shop.sessions);
   /** The exercise its address asks for, or else the first one still to do. */
   const [id, setId] = useState(() => {
     const wanted = challenges.find((c) => c.id === address.get("challenge"));
-    return (wanted ?? challenges.find((c) => !shop.sessions[c.id]?.passed) ?? challenges[0]).id;
+    return (wanted ?? exercises.find((c) => !shop.sessions[c.id]?.passed) ?? exercises[0]).id;
   });
   const [projectSlug, setProjectSlug] = useState(
     () => shop.projects.find((p) => p.slug === address.get("project") && p.challenge === id)?.slug ?? null,
   );
   const challenge = challenges.find((c) => c.id === id) ?? challenges[0];
+  const onModel = model !== null && id === model.id;
   const project = shop.projects.find((p) => p.slug === projectSlug) ?? null;
   /**
    * Every exercise opened in this visit, so that each is found again as it was left. The first one may
@@ -364,11 +369,16 @@ export function Studio({ shop }: { shop: Shop }) {
   const Bench = BENCHES[shop.kind];
   const verdict = reading?.verdict ?? null;
   const stale = Boolean(reading) && readOf !== null && readOf !== text;
-  const next = challenges[challenges.findIndex((c) => c.id === id) + 1];
+  const next = onModel ? undefined : exercises[exercises.findIndex((c) => c.id === id) + 1];
   const session = sessions[id];
   const lesson = shop.lessons[id];
-  const canKeep = Boolean(project) || challenge.level === "creative";
-  const pathItems = challenges.map((c) => ({
+  const canKeep = Boolean(project) || onModel || challenge.level === "creative";
+  const bookHref = `${path}/models`;
+  /** A model made in this visit counts at once. */
+  const made = shop.book.made + (model && sessions[model.id]?.passed && !shop.sessions[model.id]?.passed ? 1 : 0);
+  const pathItems = challenges.map((c, i) => ({
+    /** its place among the exercises; a model has none, it has its book */
+    place: i < exercises.length ? i + 1 : null,
     key: c.id,
     challenge: c.id,
     project: null as string | null,
@@ -378,6 +388,43 @@ export function Studio({ shop }: { shop: Shop }) {
     passed: Boolean(sessions[c.id]?.passed),
     tried: Boolean(sessions[c.id]?.attempts),
   }));
+
+  /** One exercise in the list, or the model on the bench. */
+  const row = (item: (typeof pathItems)[number]) => {
+    const on = item.challenge === id && !projectSlug;
+    return (
+      <li key={item.key}>
+        <button
+          type="button"
+          onClick={() => open(item.challenge)}
+          aria-current={on ? "step" : undefined}
+          aria-label={wide ? undefined : `${item.place ? `${item.place}. ` : ""}${item.label}`}
+          title={item.label}
+          className={cx(
+            "flex w-full items-start gap-2.5 border-b border-line px-3 py-2.5 text-start transition-colors",
+            on ? "bg-raise" : "hover:bg-raise/60",
+          )}
+        >
+          <span className="flex shrink-0 flex-col items-center gap-0.5">
+            <StarMark state={item.passed ? "laid" : item.tried ? "begun" : "pencil"} size={24} />
+            {!wide && item.place && (
+              <span className={cx("text-xs tabular-nums", on ? "font-semibold" : "text-muted")}>{item.place}</span>
+            )}
+          </span>
+          {wide && (
+            <span className="min-w-0">
+              <span className={cx("block text-sm leading-snug", on && "font-semibold")}>{item.label}</span>
+              <span className="flex flex-wrap gap-x-2.5 text-xs text-muted">
+                {item.passed && <span className="font-semibold text-fg">{t("studio.passedBefore")}</span>}
+                <span>{tx(`difficulty.${item.level}`, item.level)}</span>
+                {item.minutes ? <span>{t("unit.min", { n: item.minutes })}</span> : null}
+              </span>
+            </span>
+          )}
+        </button>
+      </li>
+    );
+  };
 
   const body = (
     <div
@@ -416,9 +463,10 @@ export function Studio({ shop }: { shop: Shop }) {
             } else open(v);
           }}
         >
-          {pathItems.map((item, i) => (
+          {pathItems.map((item) => (
             <option key={item.key} value={item.challenge}>
-              {i + 1}. {item.label}
+              {item.place ? `${item.place}. ` : ""}
+              {item.label}
               {item.passed ? " ✓" : ""}
             </option>
           ))}
@@ -464,41 +512,7 @@ export function Studio({ shop }: { shop: Shop }) {
             {wide ? t("studio.exercises") : <span className="sr-only">{t("studio.showPath")}</span>}
           </button>
           <ol className="min-h-0 flex-1 overflow-y-auto">
-            {pathItems.map((item, i) => {
-              const on = item.challenge === id && !projectSlug;
-              return (
-                <li key={item.key}>
-                  <button
-                    type="button"
-                    onClick={() => open(item.challenge)}
-                    aria-current={on ? "step" : undefined}
-                    aria-label={wide ? undefined : `${i + 1}. ${item.label}`}
-                    title={item.label}
-                    className={cx(
-                      "flex w-full items-start gap-2.5 border-b border-line px-3 py-2.5 text-start transition-colors",
-                      on ? "bg-raise" : "hover:bg-raise/60",
-                    )}
-                  >
-                    <span className="flex shrink-0 flex-col items-center gap-0.5">
-                      <StarMark state={item.passed ? "laid" : item.tried ? "begun" : "pencil"} size={24} />
-                      {!wide && (
-                        <span className={cx("text-xs tabular-nums", on ? "font-semibold" : "text-muted")}>{i + 1}</span>
-                      )}
-                    </span>
-                    {wide && (
-                      <span className="min-w-0">
-                        <span className={cx("block text-sm leading-snug", on && "font-semibold")}>{item.label}</span>
-                        <span className="flex flex-wrap gap-x-2.5 text-xs text-muted">
-                          {item.passed && <span className="font-semibold text-fg">{t("studio.passedBefore")}</span>}
-                          <span>{tx(`difficulty.${item.level}`, item.level)}</span>
-                          {item.minutes ? <span>{t("unit.min", { n: item.minutes })}</span> : null}
-                        </span>
-                      </span>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
+            {pathItems.filter((item) => item.place).map(row)}
             {shop.projects.map((p) => {
               const on = projectSlug === p.slug;
               return (
@@ -527,6 +541,29 @@ export function Studio({ shop }: { shop: Shop }) {
                 </li>
               );
             })}
+            {shop.book.models > 0 && (
+              <li>
+                <Link
+                  href={bookHref}
+                  aria-label={wide ? undefined : t("studio.book.title")}
+                  title={t("studio.book.title")}
+                  className="flex w-full items-start gap-2.5 border-b border-line px-3 py-2.5 transition-colors hover:bg-raise/60"
+                >
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center text-envtext">
+                    <NotebookText size={15} aria-hidden="true" />
+                  </span>
+                  {wide && (
+                    <span className="min-w-0">
+                      <span className="block text-sm leading-snug">{t("studio.book.title")}</span>
+                      <span className="block text-xs text-muted">
+                        {t("studio.book.made", { made, n: shop.book.models })}
+                      </span>
+                    </span>
+                  )}
+                </Link>
+              </li>
+            )}
+            {pathItems.filter((item) => !item.place).map(row)}
           </ol>
         </nav>
 
@@ -574,7 +611,13 @@ export function Studio({ shop }: { shop: Shop }) {
         >
           <div className="space-y-6 p-5">
             <div>
-              <p className="eyebrow">{project ? t("studio.project") : t("studio.brief")}</p>
+              {onModel ? (
+                <Link href={`${bookHref}#${model.family}`} className="eyebrow link-name">
+                  {t("studio.book.title")}
+                </Link>
+              ) : (
+                <p className="eyebrow">{project ? t("studio.project") : t("studio.brief")}</p>
+              )}
               <h2 ref={brief} tabIndex={-1} className="mt-2 text-xl">
                 {project ? project.title : title(challenge)}
               </h2>
@@ -597,6 +640,36 @@ export function Studio({ shop }: { shop: Shop }) {
                 </Link>
               )}
             </div>
+
+            {onModel && (
+              <div>
+                <ModelPlate model={model} />
+                <div className="mt-4 flex items-center justify-between gap-4 text-sm">
+                  {neighbours?.previous ? (
+                    <Link
+                      href={`${path}?challenge=${neighbours.previous.id}`}
+                      aria-label={t("studio.book.previous", { title: neighbours.previous.title })}
+                      className="link-name inline-flex min-h-6 items-center gap-1.5"
+                    >
+                      <ArrowLeft size={15} aria-hidden="true" className="rtl:rotate-180" />
+                      {neighbours.previous.title}
+                    </Link>
+                  ) : (
+                    <span />
+                  )}
+                  {neighbours?.next && (
+                    <Link
+                      href={`${path}?challenge=${neighbours.next.id}`}
+                      aria-label={t("studio.book.next", { title: neighbours.next.title })}
+                      className="link-name inline-flex min-h-6 items-center gap-1.5"
+                    >
+                      {neighbours.next.title}
+                      <ArrowRight size={15} aria-hidden="true" className="rtl:rotate-180" />
+                    </Link>
+                  )}
+                </div>
+              </div>
+            )}
 
             {project && (
               <div>
@@ -768,6 +841,12 @@ export function Studio({ shop }: { shop: Shop }) {
                       {t("studio.nextExercise")}: {title(next)}
                       <ArrowRight size={16} aria-hidden="true" className="rtl:rotate-180" />
                     </button>
+                  )}
+                  {result?.passed && onModel && neighbours?.next && (
+                    <Link href={`${path}?challenge=${neighbours.next.id}`} className="btn w-full justify-center">
+                      {t("studio.book.next", { title: neighbours.next.title })}
+                      <ArrowRight size={16} aria-hidden="true" className="rtl:rotate-180" />
+                    </Link>
                   )}
                   {reading.lesson && !verdict.passed && (
                     <Link

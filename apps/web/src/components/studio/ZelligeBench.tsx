@@ -24,13 +24,15 @@ import {
   Trash2,
 } from "lucide-react";
 import { Button } from "@/components/Button";
+import { Plate } from "@/components/Plate";
 import { BenchKeys } from "@/components/studio/BenchKeys";
+import { ModelPlate } from "@/components/studio/ModelPlate";
 import { Sheet } from "@/components/studio/Sheet";
 import { Swatches } from "@/components/studio/Swatches";
 import { useT } from "@/i18n/client";
 import { number } from "@/lib/format";
 import { KEYS } from "@/lib/keys";
-import type { BenchProps } from "@/lib/studio";
+import type { BenchProps, Model } from "@/lib/studio";
 import {
   analyse,
   area,
@@ -107,6 +109,7 @@ const save = (blob: Blob, name: string) => {
 export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>) {
   const { t, locale } = useT();
   const frame = (challenge.frame ?? null) as Vec[] | null;
+  const model = "picture" in challenge ? (challenge as Model) : null;
   const assist = Boolean(challenge.assist);
   const fixedTiles = useMemo(
     () => ((challenge.fixed ?? []) as Tile[]).map((tile) => ({ ...tile, fixed: true })),
@@ -129,7 +132,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     showGhost(next);
   };
   const carried = useRef(false);
-  const [panel, setPanel] = useState<"list" | "reveal" | null>(null);
+  const [panel, setPanel] = useState<"list" | "reveal" | "model" | null>(null);
   const [edge, setEdge] = useState(3);
   const around = useCallback(
     (tiles: readonly Tile[]): View => {
@@ -834,6 +837,23 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
                   {t("studio.zellige.png")}
                 </button>
               </div>
+            </Sheet>
+          )}
+
+          {/* where the coach's column stands below the bench, the model stays in sight in its corner */}
+          {model && panel !== "model" && (
+            <button
+              type="button"
+              className="absolute bottom-3 start-3 w-24 bg-card/90 p-1.5 lg:hidden"
+              onClick={() => setPanel("model")}
+              aria-label={`${t("studio.book.model")}: ${model.title}`}
+            >
+              <Plate picture={model.picture} className="w-full" />
+            </button>
+          )}
+          {model && panel === "model" && (
+            <Sheet title={model.title} onClose={() => setPanel(null)}>
+              <ModelPlate model={model} />
             </Sheet>
           )}
 

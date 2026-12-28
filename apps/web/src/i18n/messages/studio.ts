@@ -85,6 +85,35 @@ export const studio = {
     "Une pièce validée ici montre la compréhension. Elle ne certifie pas le geste.",
     "القطعة الناجحة هنا تدل على الفهم. ولا تشهد على مهارة اليد.",
   ),
+  /** The pattern book of a bench: finished pieces to make again, one plate after another. */
+  book: {
+    title: m("Pattern book", "Cahier de modèles", "دفتر النماذج"),
+    body: m(
+      "Pieces to make once the exercises are done. Each plate shows the finished work, and the bench checks yours with the same rules.",
+      "Des pièces à faire une fois les exercices terminés. Chaque planche montre l'ouvrage fini, et l'établi vérifie le vôtre avec les mêmes règles.",
+      "قطع تُنجَز بعد الانتهاء من التمارين. كل صفحة تعرض العمل مكتملاً، والطاولة تتحقق من عملك بالقواعد نفسها.",
+    ),
+    practice: m(
+      "The exercises show what you understood. The book is for practice: it adds nothing to your skills.",
+      "Les exercices montrent ce que vous avez compris. Le cahier sert à s'entraîner : il n'ajoute rien à vos acquis.",
+      "التمارين تُظهر ما فهمته. أما الدفتر فللتدرّب، ولا يضيف شيئاً إلى مهاراتك.",
+    ),
+    holds: m(
+      "one:{n} model to make|other:{n} models to make",
+      "one:{n} modèle à faire|other:{n} modèles à faire",
+      "one:نموذج واحد للإنجاز|two:نموذجان للإنجاز|few:{n} نماذج للإنجاز|many:{n} نموذجاً للإنجاز|other:{n} نموذج للإنجاز",
+    ),
+    made: m("Made: {made} of {n}", "Faits : {made} sur {n}", "المنجَز: {made} من {n}"),
+    done: m("Made", "Fait", "منجَز"),
+    open: m("Open the pattern book", "Ouvrir le cahier", "افتح الدفتر"),
+    begin: m("Begin with {title}", "Commencer par {title}", "ابدأ بـ{title}"),
+    goOn: m("Go on with {title}", "Continuer avec {title}", "واصل مع {title}"),
+    next: m("Next model: {title}", "Modèle suivant : {title}", "النموذج التالي: {title}"),
+    previous: m("Previous model: {title}", "Modèle précédent : {title}", "النموذج السابق: {title}"),
+    model: m("The model", "Le modèle", "النموذج"),
+    centre: m("The centre", "Le centre", "المركز"),
+    ring: m("Ring {n} of {of}", "Couronne {n} sur {of}", "الحلقة {n} من {of}"),
+  },
   zellige: {
     tray: m("Pieces", "Pièces", "القطع"),
     left: m("{n} left", "{n} restantes", "بقي {n}"),

@@ -1227,6 +1227,68 @@ button.chip[data-off] {
   }
 }
 
+/* ------------------------------------------------------------ the plates of a pattern book */
+/* A panel stands in the circle its compass drew. Its lines are there first, then its rings are glazed from the centre
+   outwards, the way it is made: once when a plate opens a page, and again under the pointer. */
+.plate {
+  display: block;
+  height: auto;
+  overflow: visible;
+}
+.plate-compass,
+.plate-ring {
+  vector-effect: non-scaling-stroke;
+}
+.plate-compass {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.3;
+  stroke-dasharray: 3 4;
+}
+.plate-ring {
+  stroke: var(--color-joint);
+  stroke-linejoin: round;
+  transition:
+    fill-opacity var(--motion-panel) var(--ease-out),
+    stroke var(--motion-panel) var(--ease-out);
+}
+.plate-ring[data-drawn] {
+  fill-opacity: 0;
+  stroke: currentColor;
+}
+@keyframes glaze-ring {
+  from {
+    fill-opacity: 0;
+    stroke: currentColor;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plate-lay > .plate-ring {
+    animation: glaze-ring var(--motion-panel) var(--ease-out) both;
+    animation-delay: calc(var(--ring) * 90ms);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .plate-door:hover .plate-ring {
+    animation: glaze-ring var(--motion-panel) var(--ease-out) both;
+    animation-delay: calc(var(--ring) * 90ms);
+  }
+}
+.plate-door {
+  display: block;
+}
+.plate-name {
+  display: block;
+  font-weight: 600;
+  line-height: 1.3;
+}
+@media (hover: hover) and (pointer: fine) {
+  .plate-door:hover .plate-name {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
 /* ------------------------------------------------------------ something folded away */
 /* A disclosure of the browser, with a mark that is a tile turned on its corner. */
 .fold > summary {

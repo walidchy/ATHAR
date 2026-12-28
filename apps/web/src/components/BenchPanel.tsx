@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BenchDrawing } from "@/components/BenchDrawing";
 import { Said, TongueScope } from "@/components/learn/tongue";
+import { Plate } from "@/components/Plate";
 import { StarLine, type Step } from "@/components/StarLine";
 import { EnvPanel, EnvScope } from "@/components/ui";
 import { cx } from "@/lib/format";
@@ -89,6 +90,34 @@ export async function BenchPanel({
           doneLabel={t("world.passed")}
           className="mt-8 border-t border-ivory/20 pt-6"
         />
+        {shop.book.models > 0 && (
+          <section className="mt-8 grid items-center gap-x-12 gap-y-8 border-t border-ivory/20 pt-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+            <div>
+              <Subtitle className="text-2xl">{t("studio.book.title")}</Subtitle>
+              <p className="mt-2 text-ivory/90">
+                {shop.book.made
+                  ? t("studio.book.made", { made: shop.book.made, n: shop.book.models })
+                  : t("studio.book.holds", { n: shop.book.models })}
+              </p>
+              <Link href={`/workshops/${shop.slug}/models`} className="btn btn-ghost mt-5">
+                {t("studio.book.open")}
+              </Link>
+            </div>
+            <ul className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+              {shop.book.samples.map((plate) => (
+                <li key={plate.id}>
+                  <Link
+                    href={`/workshops/${shop.slug}?challenge=${encodeURIComponent(plate.id)}`}
+                    aria-label={plate.title}
+                    className="plate-door"
+                  >
+                    <Plate picture={plate.picture} className="w-full" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </EnvPanel>
     </EnvScope>
   );

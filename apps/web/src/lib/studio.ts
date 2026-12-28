@@ -1,4 +1,5 @@
 /** The contract between a studio and its bench: what the API sends, and what a bench is given. */
+import type { Picture } from "@/lib/plates";
 import type { CraftCard, WorkshopCard } from "@/lib/types";
 
 export interface StudioChallenge {
@@ -14,6 +15,16 @@ export interface StudioChallenge {
   passScore: number;
   goal?: Record<string, unknown>;
   [key: string]: unknown;
+}
+
+/** A model of the pattern book: an exercise that comes with the picture of the finished piece. */
+export interface Model extends StudioChallenge {
+  title: string;
+  family: string;
+  pieces: number;
+  picture: Picture;
+  /** what each ring of a panel is made of, from the centre outwards */
+  steps?: string[];
 }
 
 export interface Criterion {
@@ -91,6 +102,10 @@ export interface ProjectBrief {
 
 export interface Shop extends WorkshopCard {
   definition: { version: string; challenges: StudioChallenge[]; [key: string]: unknown };
+  /** the model of the pattern book its address asked for, with the ones before and after it */
+  model: Model | null;
+  neighbours: { previous: { id: string; title: string } | null; next: { id: string; title: string } | null } | null;
+  book: { models: number; made: number };
   sessions: Record<string, Session>;
   challenge_skills: Record<string, string[]>;
   labels: Record<string, string>;

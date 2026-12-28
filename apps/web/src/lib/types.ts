@@ -1,4 +1,5 @@
 /** Shapes of what the API returns. Kept by hand, next to the pages that read them. */
+import type { Picture } from "@/lib/plates";
 
 export type Level = "named" | "sourced" | "recorded" | "taught";
 /** From a craft the wall only names to one it teaches. */
@@ -133,6 +134,19 @@ export interface OpenExercise {
 /** A bench in the list of all of them, with its exercises in the order they get harder. */
 export interface OpenWorkshop extends WorkshopCard {
   challenges: OpenExercise[];
+  /** its pattern book: how many models it holds, how many the learner has made, and a few of its plates */
+  book: { models: number; made: number; samples: { id: string; title: string; picture: Picture }[] };
+}
+
+/** A model of a pattern book, with the finished piece as its plate shows it. */
+export interface BookModel extends OpenExercise {
+  pieces: number;
+  picture: Picture;
+}
+
+export interface PatternBook extends WorkshopCard {
+  craft: CraftCard | null;
+  families: { id: string; title: string; note: string; models: BookModel[] }[];
 }
 
 export interface SourceCard {
@@ -236,7 +250,7 @@ export interface World extends CraftCard {
   materials: { id: string; name: string }[];
   safety_notice: string;
   courses: WorldCourse[];
-  workshops: (WorkshopCard & { challenges: WorldChallenge[] })[];
+  workshops: (Omit<OpenWorkshop, "challenges"> & { challenges: WorldChallenge[] })[];
   /** Films and voices held here, with their makers' consent. */
   recordings: (SourceCard & { poster: string | null })[];
   films: Film[];
