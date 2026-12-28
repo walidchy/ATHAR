@@ -60,7 +60,7 @@ def loom() -> dict:
                 "title": L("One over, one under", "Un dessus, un dessous", "واحد فوق وواحد تحت"),
                 "story": L(
                     "Two treadles, two sheds. Alternate them for eight picks and you have made cloth.",
-                    "Deux pédales, deux foules. Alternez-les pendant huit passages : vous avez fait une étoffe.",
+                    "Deux pédales, deux foules. Alternez-les pendant huit duites : vous avez fait une étoffe.",
                     "دواستان وفتحتان. بدّل بينهما ثماني مرات فتكون قد صنعت قماشاً.",
                 ),
                 "learn": L(
@@ -90,12 +90,12 @@ def loom() -> dict:
                 "title": L("Make the cloth walk", "Faire marcher l'étoffe", "اجعل القماش يمشي"),
                 "story": L(
                     "Four treadles, each lifting two neighbouring shafts. Press them in order and a diagonal appears.",
-                    "Quatre pédales, chacune lève deux lames voisines. Dans l'ordre, une diagonale apparaît.",
+                    "Quatre pédales, chacune lève deux cadres voisins. Dans l'ordre, une diagonale apparaît.",
                     "أربع دواسات ترفع كل منها إطارين متجاورين. اضغطها بالترتيب فيظهر خط مائل.",
                 ),
                 "learn": L(
                     "Shifting the shed by one thread on every pick draws the diagonal of a twill.",
-                    "Décaler la foule d'un fil à chaque passage dessine la diagonale du sergé.",
+                    "Décaler la foule d'un fil à chaque duite dessine la diagonale du sergé.",
                     "إزاحة الفتحة بخيط واحد في كل تمريرة ترسم قطر المبرد.",
                 ),
                 "hints": [
@@ -118,7 +118,7 @@ def loom() -> dict:
                 "level": "intermediate",
                 "minutes": 4,
                 "title": L(
-                    "Find the two wrong picks", "Trouver les deux passages faux", "اعثر على التمريرتين الخاطئتين"
+                    "Find the two wrong picks", "Trouver les deux duites fausses", "اعثر على التمريرتين الخاطئتين"
                 ),
                 "story": L(
                     "Someone lost count while weaving. Unpick as little as possible and mend the diagonal.",
@@ -184,18 +184,18 @@ def loom() -> dict:
                 "title": L("Bands that answer each other", "Des bandes qui se répondent", "أشرطة يجيب بعضها بعضاً"),
                 "story": L(
                     "Compose at least 17 picks in three colours so that the cloth reads the same from both ends.",
-                    "Composez au moins 17 passages en trois couleurs pour que l'étoffe se lise pareil des deux bouts.",
+                    "Composez au moins 17 duites en trois couleurs pour que l'étoffe se lise pareil des deux bouts.",
                     "ألّف 17 تمريرة على الأقل بثلاثة ألوان بحيث يُقرأ القماش بالشكل نفسه من الطرفين.",
                 ),
                 "learn": L(
                     "In plain weave a mirror needs an odd number of picks: the middle one is shared.",
-                    "En toile, un miroir demande un nombre impair de passages : celui du milieu est partagé.",
+                    "En toile, un miroir demande un nombre impair de duites : celle du milieu est partagée.",
                     "في النسج البسيط يحتاج الانعكاس إلى عدد فردي من التمريرات: الوسطى مشتركة.",
                 ),
                 "hints": [
                     L(
                         "Weave the first half, one middle pick, then read your colours backwards.",
-                        "Tissez la première moitié, un passage central, puis relisez vos couleurs à l'envers.",
+                        "Tissez la première moitié, une duite centrale, puis relisez vos couleurs à l'envers.",
                         "انسج النصف الأول ثم تمريرة وسطى ثم اقرأ ألوانك بالعكس.",
                     )
                 ],
@@ -220,7 +220,7 @@ def loom() -> dict:
                 ),
                 "learn": L(
                     "Threading, tie-up and treadling are three small choices. Together they hold every pattern four shafts can make.",
-                    "Enfilage, attachage, pédalage : trois petits choix qui contiennent tous les motifs possibles sur quatre lames.",
+                    "Rentrage, attachage, pédalage : trois petits choix qui contiennent tous les motifs possibles sur quatre cadres.",
                     "التمرير والربط وترتيب الدواسات: ثلاثة اختيارات صغيرة تحوي كل ما تنتجه أربعة إطارات.",
                 ),
                 "hints": [],

@@ -63,7 +63,7 @@
    },
    "story": {
     "en": "Two treadles, two sheds. Alternate them for eight picks and you have made cloth.",
-    "fr": "Deux pédales, deux foules. Alternez-les pendant huit passages : vous avez fait une étoffe.",
+    "fr": "Deux pédales, deux foules. Alternez-les pendant huit duites : vous avez fait une étoffe.",
     "ar": "دواستان وفتحتان. بدّل بينهما ثماني مرات فتكون قد صنعت قماشاً."
    },
    "learn": {
@@ -199,12 +199,12 @@
    },
    "story": {
     "en": "Four treadles, each lifting two neighbouring shafts. Press them in order and a diagonal appears.",
-    "fr": "Quatre pédales, chacune lève deux lames voisines. Dans l'ordre, une diagonale apparaît.",
+    "fr": "Quatre pédales, chacune lève deux cadres voisins. Dans l'ordre, une diagonale apparaît.",
     "ar": "أربع دواسات ترفع كل منها إطارين متجاورين. اضغطها بالترتيب فيظهر خط مائل."
    },
    "learn": {
     "en": "Shifting the shed by one thread on every pick draws the diagonal of a twill.",
-    "fr": "Décaler la foule d'un fil à chaque passage dessine la diagonale du sergé.",
+    "fr": "Décaler la foule d'un fil à chaque duite dessine la diagonale du sergé.",
     "ar": "إزاحة الفتحة بخيط واحد في كل تمريرة ترسم قطر المبرد."
    },
    "hints": [
@@ -364,7 +364,7 @@
    "minutes": 4,
    "title": {
     "en": "Find the two wrong picks",
-    "fr": "Trouver les deux passages faux",
+    "fr": "Trouver les deux duites fausses",
     "ar": "اعثر على التمريرتين الخاطئتين"
    },
    "story": {
@@ -774,18 +774,18 @@
    },
    "story": {
     "en": "Compose at least 17 picks in three colours so that the cloth reads the same from both ends.",
-    "fr": "Composez au moins 17 passages en trois couleurs pour que l'étoffe se lise pareil des deux bouts.",
+    "fr": "Composez au moins 17 duites en trois couleurs pour que l'étoffe se lise pareil des deux bouts.",
     "ar": "ألّف 17 تمريرة على الأقل بثلاثة ألوان بحيث يُقرأ القماش بالشكل نفسه من الطرفين."
    },
    "learn": {
     "en": "In plain weave a mirror needs an odd number of picks: the middle one is shared.",
-    "fr": "En toile, un miroir demande un nombre impair de passages : celui du milieu est partagé.",
+    "fr": "En toile, un miroir demande un nombre impair de duites : celle du milieu est partagée.",
     "ar": "في النسج البسيط يحتاج الانعكاس إلى عدد فردي من التمريرات: الوسطى مشتركة."
    },
    "hints": [
     {
      "en": "Weave the first half, one middle pick, then read your colours backwards.",
-     "fr": "Tissez la première moitié, un passage central, puis relisez vos couleurs à l'envers.",
+     "fr": "Tissez la première moitié, une duite centrale, puis relisez vos couleurs à l'envers.",
      "ar": "انسج النصف الأول ثم تمريرة وسطى ثم اقرأ ألوانك بالعكس."
     }
    ],
@@ -923,7 +923,7 @@
    },
    "learn": {
     "en": "Threading, tie-up and treadling are three small choices. Together they hold every pattern four shafts can make.",
-    "fr": "Enfilage, attachage, pédalage : trois petits choix qui contiennent tous les motifs possibles sur quatre lames.",
+    "fr": "Rentrage, attachage, pédalage : trois petits choix qui contiennent tous les motifs possibles sur quatre cadres.",
     "ar": "التمرير والربط وترتيب الدواسات: ثلاثة اختيارات صغيرة تحوي كل ما تنتجه أربعة إطارات."
    },
    "hints": [],

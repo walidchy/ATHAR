@@ -11,7 +11,7 @@
  },
  "description": {
   "en": "Four lessons at a small loom with four shafts. By the end you can look at a cloth and say how it was made.",
-  "fr": "Quatre leçons sur un petit métier à quatre lames. À la fin, vous regardez une étoffe et vous dites comment elle a été faite.",
+  "fr": "Quatre leçons sur un petit métier à quatre cadres. À la fin, vous regardez une étoffe et vous dites comment elle a été faite.",
   "ar": "أربعة دروس على نول صغير بأربعة إطارات. وفي النهاية تنظر إلى قماش فتقول كيف صُنع."
  },
  "objectives": [
@@ -82,7 +82,7 @@
      },
      "remedy": {
       "en": "Look at the last diagonal step before each pick.",
-      "fr": "Regardez la dernière marche de la diagonale avant chaque passage.",
+      "fr": "Regardez la dernière marche de la diagonale avant chaque duite.",
       "ar": "انظر إلى آخر درجة في القطر قبل كل تمريرة."
      }
     }
@@ -123,12 +123,12 @@
     {
      "text": {
       "en": "Repeating the turning pick",
-      "fr": "Répéter le passage du retour",
+      "fr": "Répéter la duite du retour",
       "ar": "تكرار تمريرة الانعطاف"
      },
      "remedy": {
       "en": "The pick at the point is woven once.",
-      "fr": "Le passage de la pointe se tisse une seule fois.",
+      "fr": "La duite de la pointe se tisse une seule fois.",
       "ar": "تمريرة الرأس تُنسج مرة واحدة."
      }
     }
@@ -153,9 +153,9 @@
     {
      "type": "text",
      "body": {
-      "en": "The threads stretched on the loom are the warp. The thread that travels from side to side is the weft. When a treadle goes down, some shafts rise and open a gap, the shed. The shuttle flies through it and a comb beats the thread into place.",
-      "fr": "Les fils tendus sur le métier sont la chaîne. Celui qui va d'un bord à l'autre est la trame. Quand une pédale descend, des lames se lèvent et ouvrent un passage, la foule. La navette y file et le peigne tasse le fil.",
-      "ar": "الخيوط المشدودة على النول هي السدى، والخيط المسافر من جانب إلى جانب هو اللحمة. حين تنزل دواسة ترتفع بعض الإطارات فتنفتح فتحة تمر فيها المكوك، ثم يضغط المشط الخيط في مكانه."
+      "en": "The threads stretched on the loom are the warp. The thread that travels from side to side is the weft. When a treadle goes down, some shafts rise and open a gap, the shed. The shuttle flies through it and a comb beats the thread into place. Each crossing of the shuttle is a pick.",
+      "fr": "Les fils tendus sur le métier sont la chaîne. Celui qui va d'un bord à l'autre est la trame. Quand une pédale descend, des cadres se lèvent et ouvrent un passage, la foule. La navette y file et le peigne tasse le fil. Chaque traversée de la navette est une duite.",
+      "ar": "الخيوط المشدودة على النول هي السدى، والخيط المسافر من جانب إلى جانب هو اللحمة. حين تنزل دواسة ترتفع بعض الإطارات فتنفتح فتحة يمر فيها المكوك، ثم يضغط المشط الخيط في مكانه. وكل عبور للمكوك تمريرة."
      }
     },
     {
@@ -181,7 +181,7 @@
      "challenge": "plain-weave",
      "body": {
       "en": "Two treadles, eight picks.",
-      "fr": "Deux pédales, huit passages.",
+      "fr": "Deux pédales, huit duites.",
       "ar": "دواستان وثماني تمريرات."
      }
     },
@@ -328,7 +328,7 @@
    },
    "summary": {
     "en": "Move the crossing one thread at every pick and the cloth draws a diagonal.",
-    "fr": "Décalez le croisement d'un fil à chaque passage : l'étoffe dessine une diagonale.",
+    "fr": "Décalez le croisement d'un fil à chaque duite : l'étoffe dessine une diagonale.",
     "ar": "أزح التقاطع خيطاً واحداً مع كل تمريرة فيرسم القماش خطاً مائلاً."
    },
    "blocks": [
@@ -336,7 +336,7 @@
      "type": "text",
      "body": {
       "en": "Now lift two neighbouring shafts instead of one in two. On the next pick lift the pair one step further. The pairs climb like stairs, and what you see is a slanting line. This is twill.",
-      "fr": "Levez maintenant deux lames voisines au lieu d'une sur deux. Au passage suivant, levez la paire d'un cran plus loin. Les paires montent comme un escalier et l'on voit une ligne oblique : c'est le sergé.",
+      "fr": "Levez maintenant deux cadres voisins au lieu d'un sur deux. À la duite suivante, levez la paire d'un cran plus loin. Les paires montent comme un escalier et l'on voit une ligne oblique : c'est le sergé.",
       "ar": "ارفع الآن إطارين متجاورين بدل إطار من كل اثنين. وفي التمريرة التالية ارفع الزوج الذي يليه. تصعد الأزواج كالدرج فيظهر خط مائل. هذا هو المبرد."
      }
     },
@@ -363,7 +363,7 @@
      "challenge": "twill",
      "body": {
       "en": "Twelve picks, one long diagonal.",
-      "fr": "Douze passages, une longue diagonale.",
+      "fr": "Douze duites, une longue diagonale.",
       "ar": "اثنتا عشرة تمريرة وقطر طويل واحد."
      }
     }
@@ -402,7 +402,7 @@
        "key": "b",
        "label": {
         "en": "Shifting the shed by one thread each pick",
-        "fr": "Décaler la foule d'un fil à chaque passage",
+        "fr": "Décaler la foule d'un fil à chaque duite",
         "ar": "إزاحة الفتحة خيطاً واحداً في كل تمريرة"
        }
       },
@@ -418,7 +418,7 @@
      "answer": "b",
      "explanation": {
       "en": "The shed moves over by one thread on each pick.",
-      "fr": "La foule se décale d'un fil à chaque passage.",
+      "fr": "La foule se décale d'un fil à chaque duite.",
       "ar": "تنزاح الفتحة خيطاً واحداً في كل تمريرة."
      },
      "skill": "twill-reading",
@@ -482,7 +482,7 @@
      "type": "text",
      "body": {
       "en": "A wrong pick does not stay hidden. The diagonal stumbles, or a thread floats over three or four neighbours instead of two. Follow the line with your eyes from the bottom. The row where it hesitates is the row to unpick.",
-      "fr": "Un passage faux ne reste pas caché. La diagonale trébuche, ou un fil flotte par-dessus trois ou quatre voisins au lieu de deux. Suivez la ligne des yeux depuis le bas. Le rang où elle hésite est celui qu'il faut défaire.",
+      "fr": "Une duite fausse ne reste pas cachée. La diagonale trébuche, ou un fil flotte par-dessus trois ou quatre voisins au lieu de deux. Suivez la ligne des yeux depuis le bas. Le rang où elle hésite est celui qu'il faut défaire.",
       "ar": "التمريرة الخاطئة لا تبقى مخفية. يتعثر القطر أو يطفو خيط فوق ثلاثة أو أربعة بدل اثنين. تتبع الخط بعينيك من الأسفل. الصف الذي يتردد فيه هو الصف الذي يجب فكه."
      }
     },
@@ -509,7 +509,7 @@
      "challenge": "broken-twill",
      "body": {
       "en": "Two picks are wrong. Mend only those.",
-      "fr": "Deux passages sont faux. Ne réparez que ceux-là.",
+      "fr": "Deux duites sont fausses. Ne réparez que celles-là.",
       "ar": "تمريرتان خاطئتان. أصلحهما وحدهما."
      }
     }
@@ -541,7 +541,7 @@
        "key": "a",
        "label": {
         "en": "A pick was repeated or skipped",
-        "fr": "Un passage a été répété ou sauté",
+        "fr": "Une duite a été répétée ou sautée",
         "ar": "تكررت تمريرة أو سقطت"
        }
       },
@@ -565,7 +565,7 @@
      "answer": "a",
      "explanation": {
       "en": "Two overs met because a pick was repeated or skipped.",
-      "fr": "Deux dessus se sont rejoints : un passage répété ou sauté.",
+      "fr": "Deux dessus se sont rejoints : une duite répétée ou sautée.",
       "ar": "التقى مروران فوق بعضهما لأن تمريرة تكررت أو سقطت."
      },
      "skill": "float-control",
@@ -629,7 +629,7 @@
      "type": "text",
      "body": {
       "en": "Thread the shafts 1, 2, 3, 4 and then come back 3, 2, 1. Treadle the same way, there and back. The diagonal climbs, turns and climbs again in the other direction. A lozenge appears, the figure you meet again and again on Moroccan carpets.",
-      "fr": "Enfilez les lames 1, 2, 3, 4 puis revenez 3, 2, 1. Pédalez de même, aller et retour. La diagonale monte, tourne et remonte dans l'autre sens. Un losange apparaît, la figure que l'on retrouve sans cesse sur les tapis marocains.",
+      "fr": "Enfilez les cadres 1, 2, 3, 4 puis revenez 3, 2, 1. Pédalez de même, aller et retour. La diagonale monte, tourne et remonte dans l'autre sens. Un losange apparaît, la figure que l'on retrouve sans cesse sur les tapis marocains.",
       "ar": "مرّر الإطارات 1، 2، 3، 4 ثم عد 3، 2، 1. واضغط الدواسات بالطريقة نفسها ذهاباً وإياباً. يصعد القطر ثم ينعطف ويصعد في الاتجاه الآخر. فيظهر المعين، الشكل الذي تلقاه كثيراً في الزرابي المغربية."
      }
     },
@@ -646,7 +646,7 @@
      "type": "text",
      "body": {
       "en": "The pick at the turning point belongs to both halves, so it is woven once. Weave it twice and the tip becomes flat. The same rule holds for bands of colour that answer each other: one middle, shared.",
-      "fr": "Le passage du retour appartient aux deux moitiés : on le tisse une seule fois. Tissez-le deux fois et la pointe s'aplatit. La règle vaut aussi pour des bandes de couleur qui se répondent : un seul milieu, partagé.",
+      "fr": "La duite du retour appartient aux deux moitiés : on la tisse une seule fois. Tissez-la deux fois et la pointe s'aplatit. La règle vaut aussi pour des bandes de couleur qui se répondent : un seul milieu, partagé.",
       "ar": "تمريرة الانعطاف تنتمي إلى النصفين فتُنسج مرة واحدة. وإن نُسجت مرتين تسطح الرأس. والقاعدة نفسها لأشرطة الألوان المتجاوبة: وسط واحد مشترك."
      }
     },
@@ -687,7 +687,7 @@
      "type": "single",
      "prompt": {
       "en": "How many times is the pick at the turning point woven?",
-      "fr": "Combien de fois tisse-t-on le passage du retour ?",
+      "fr": "Combien de fois tisse-t-on la duite du retour ?",
       "ar": "كم مرة تُنسج تمريرة الانعطاف؟"
      },
      "options": [
@@ -731,7 +731,7 @@
      "type": "order",
      "prompt": {
       "en": "Treadle one full lozenge with four shafts.",
-      "fr": "Pédalez un losange entier avec quatre lames.",
+      "fr": "Pédalez un losange entier avec quatre cadres.",
       "ar": "اضغط دواسات معين كامل بأربعة إطارات."
      },
      "options": [

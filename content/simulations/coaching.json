@@ -108,42 +108,42 @@
       "fix": {"en": "Fill each hole with the piece whose angles close it.", "fr": "Comblez chaque trou avec la pièce dont les angles le ferment.", "ar": "املأ كل ثقب بالقطعة التي تغلقه زواياها."}
     },
     "loom.empty": {
-      "text": {"en": "Nothing is woven yet. Press a treadle to throw the first pick.", "fr": "Rien n'est encore tissé. Appuyez sur une pédale pour lancer le premier passage.", "ar": "لم يُنسج شيء بعد. اضغط دواسة لتمرير الخيط الأول."}
+      "text": {"en": "Nothing is woven yet. Press a treadle to throw the first pick.", "fr": "Rien n'est encore tissé. Appuyez sur une pédale pour lancer la première duite.", "ar": "لم يُنسج شيء بعد. اضغط دواسة لتمرير الخيط الأول."}
     },
     "loom.pattern.rows": {
-      "text": {"en": "Picks that differ from the draft, counted from the first: {rows}.", "fr": "Passages qui diffèrent du modèle, comptés depuis le premier : {rows}.", "ar": "تمريرات تخالف النموذج، عدّاً من الأولى: {rows}."},
-      "fix": {"en": "Select a pick in the cloth, then press the treadle it should have had.", "fr": "Sélectionnez un passage dans l'étoffe, puis appuyez sur la pédale qu'il aurait dû avoir.", "ar": "اختر تمريرة في القماش ثم اضغط الدواسة التي كان يجب استعمالها."}
+      "text": {"en": "Rows that differ from the model, counted from the first: {rows}.", "fr": "Rangs qui diffèrent du modèle, comptés depuis le premier : {rows}.", "ar": "صفوف تخالف النموذج، عدّاً من الأول: {rows}."},
+      "fix": {"en": "In the treadling beside the cloth, give that row the treadle it should have had.", "fr": "Dans le pédalage, à côté de l'étoffe, donnez à ce rang la pédale qu'il aurait dû avoir.", "ar": "في ترتيب الدواسات بجانب القماش، أعطِ ذلك الصف الدواسة التي كان يجب استعمالها."}
     },
     "loom.pattern.short": {
-      "text": {"en": "The cloth stops at pick {have}. The draft has {rows}.", "fr": "L'étoffe s'arrête au passage {have}. Le modèle en compte {rows}.", "ar": "القماش يتوقف عند التمريرة {have}. النموذج فيه {rows}."}
+      "text": {"en": "The cloth stops at row {have}. The model has {rows}.", "fr": "L'étoffe s'arrête au rang {have}. Le modèle en compte {rows}.", "ar": "القماش يتوقف عند الصف {have}. النموذج فيه {rows}."}
     },
     "loom.pattern.extra": {
-      "text": {"en": "Picks beyond the end of the draft: {extra}.", "fr": "Passages au-delà de la fin du modèle : {extra}.", "ar": "تمريرات زائدة بعد نهاية النموذج: {extra}."},
+      "text": {"en": "Rows beyond the end of the model: {extra}.", "fr": "Rangs au-delà de la fin du modèle : {extra}.", "ar": "صفوف زائدة بعد نهاية النموذج: {extra}."},
       "fix": {"en": "Unpick the last ones.", "fr": "Défaites les derniers.", "ar": "فكّ التمريرات الأخيرة."}
     },
     "loom.yarn.wrong": {
-      "text": {"en": "Picks woven with another yarn than the draft: {wrong}.", "fr": "Passages tissés avec un autre fil que le modèle : {wrong}.", "ar": "تمريرات نُسجت بخيط غير خيط النموذج: {wrong}."}
+      "text": {"en": "Rows woven with another yarn than the model: {wrong}.", "fr": "Rangs tissés avec un autre fil que le modèle : {wrong}.", "ar": "صفوف نُسجت بخيط غير خيط النموذج: {wrong}."}
     },
     "loom.floats.long": {
       "text": {"en": "A thread passes over {longest} crossings without being held. The limit here is {limit}.", "fr": "Un fil passe sur {longest} croisements sans être tenu. La limite ici est {limit}.", "ar": "خيط يمرّ فوق {longest} تقاطعات دون أن يُمسك. الحد هنا {limit}."},
-      "fix": {"en": "A float appears where the same shed repeats or where the order of the treadles breaks. Change the treadle of one pick inside it.", "fr": "Un flotté apparaît là où la même foule se répète ou quand l'ordre des pédales se rompt. Changez la pédale d'un passage à cet endroit.", "ar": "يظهر الخيط الطافي حيث تتكرر الفتحة نفسها أو ينكسر ترتيب الدواسات. غيّر دواسة تمريرة في ذلك الموضع."}
+      "fix": {"en": "A float appears where the same shed repeats or where the order of the treadles breaks. Change the treadle of one pick inside it.", "fr": "Un flotté apparaît là où la même foule se répète ou quand l'ordre des pédales se rompt. Changez la pédale d'une duite à cet endroit.", "ar": "يظهر الخيط الطافي حيث تتكرر الفتحة نفسها أو ينكسر ترتيب الدواسات. غيّر دواسة تمريرة في ذلك الموضع."}
     },
     "loom.sheds.dead": {
-      "text": {"en": "Picks where every thread is lifted, or none: {dead}. The weft passes without being held.", "fr": "Passages où tous les fils sont levés, ou aucun : {dead}. La trame passe sans être tenue.", "ar": "تمريرات رُفعت فيها كل الخيوط أو لم يُرفع أي خيط: {dead}. تمرّ اللحمة دون أن تُمسك."}
+      "text": {"en": "Picks where every thread is lifted, or none: {dead}. The weft passes without being held.", "fr": "Duites où tous les fils sont levés, ou aucun : {dead}. La trame passe sans être tenue.", "ar": "تمريرات رُفعت فيها كل الخيوط أو لم يُرفع أي خيط: {dead}. تمرّ اللحمة دون أن تُمسك."}
     },
     "loom.length.short": {
-      "text": {"en": "Picks woven: {picks}. This cloth needs {need}.", "fr": "Passages tissés : {picks}. Cette étoffe en demande {need}.", "ar": "التمريرات المنسوجة: {picks}. هذا القماش يحتاج {need}."}
+      "text": {"en": "Picks woven: {picks}. This cloth needs {need}.", "fr": "Duites tissées : {picks}. Cette étoffe en demande {need}.", "ar": "التمريرات المنسوجة: {picks}. هذا القماش يحتاج {need}."}
     },
     "loom.mirror.no": {
-      "text": {"en": "Read from the last pick to the first, the cloth is not the same as from the first to the last.", "fr": "Lue du dernier passage au premier, l'étoffe n'est pas la même que du premier au dernier.", "ar": "إذا قُرئ القماش من آخر تمريرة إلى أولها لم يكن كما هو من أولها إلى آخرها."},
-      "fix": {"en": "Weave the first half, one middle pick, then repeat your treadles and colours in reverse order.", "fr": "Tissez la première moitié, un passage central, puis reprenez pédales et couleurs dans l'ordre inverse.", "ar": "انسج النصف الأول ثم تمريرة وسطى، ثم أعد الدواسات والألوان بترتيب معكوس."}
+      "text": {"en": "Read from the last pick to the first, the cloth is not the same as from the first to the last.", "fr": "Lue de la dernière duite à la première, l'étoffe n'est pas la même que de la première à la dernière.", "ar": "إذا قُرئ القماش من آخر تمريرة إلى أولها لم يكن كما هو من أولها إلى آخرها."},
+      "fix": {"en": "Weave the first half, one middle pick, then repeat your treadles and colours in reverse order.", "fr": "Tissez la première moitié, une duite centrale, puis reprenez pédales et couleurs dans l'ordre inverse.", "ar": "انسج النصف الأول ثم تمريرة وسطى، ثم أعد الدواسات والألوان بترتيب معكوس."}
     },
     "loom.yarns.few": {
       "text": {"en": "Colours used: {used}. {need} are asked.", "fr": "Couleurs utilisées : {used}. Il en faut {need}.", "ar": "الألوان المستعملة: {used}. المطلوب {need}."}
     },
     "loom.bound.loose": {
       "text": {"en": "Warp threads the weft never crosses both ways: {loose}. They would slide out of the cloth.", "fr": "Fils de chaîne que la trame ne croise jamais dans les deux sens : {loose}. Ils glisseraient hors de l'étoffe.", "ar": "خيوط سدى لا تعبرها اللحمة من الجهتين أبداً: {loose}. ستنزلق خارج القماش."},
-      "fix": {"en": "Every shaft must be lifted by some of the treadles you use and left down by others.", "fr": "Chaque lame doit être levée par certaines des pédales que vous utilisez et laissée en bas par d'autres.", "ar": "يجب أن يُرفع كل إطار ببعض الدواسات التي تستعملها وأن يبقى منخفضاً مع غيرها."}
+      "fix": {"en": "Every shaft must be lifted by some of the treadles you use and left down by others.", "fr": "Chaque cadre doit être levé par certaines des pédales que vous utilisez et laissé en bas par d'autres.", "ar": "يجب أن يُرفع كل إطار ببعض الدواسات التي تستعملها وأن يبقى منخفضاً مع غيرها."}
     },
     "woodworking.thickness.missing": {
       "text": {"en": "Set both pins of the gauge first.", "fr": "Réglez d'abord les deux pointes du trusquin.", "ar": "اضبط رأسي المخطط أولاً."}
