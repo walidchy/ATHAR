@@ -92,7 +92,7 @@ def main(source: str) -> None:
         "path": "".join(paths),
     }
     target = Path(__file__).resolve().parents[1] / "apps" / "web" / "src" / "content" / "coast.json"
-    target.write_text(json.dumps(out), encoding="utf-8")
+    target.write_text(json.dumps(out), encoding="utf-8", newline="\n")
     print(f"{len(paths)} shapes, {len(out['path'])} characters, {WIDTH:.0f}×{HEIGHT:.0f}")
 
 

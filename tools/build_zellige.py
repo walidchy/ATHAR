@@ -272,7 +272,7 @@ def build() -> dict:
         "challenges": [],
     }
     path = OUT / "zellige.json"
-    path.write_text(json.dumps(definition, ensure_ascii=False, indent=1), encoding="utf-8")
+    path.write_text(json.dumps(definition, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
 
     from app.services.simulations import zellige as z
 
@@ -595,7 +595,7 @@ def build() -> dict:
             "solution": [],
         },
     ]
-    path.write_text(json.dumps(definition, ensure_ascii=False, indent=1), encoding="utf-8")
+    path.write_text(json.dumps(definition, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     z.load_definition.cache_clear()
     z.shapes.cache_clear()
     return definition
@@ -639,12 +639,12 @@ if __name__ == "__main__":
     data = build()
     gold = golden(data)
     (OUT / "golden").mkdir(parents=True, exist_ok=True)
-    (OUT / "golden" / "zellige.json").write_text(json.dumps(gold, indent=1), encoding="utf-8")
+    (OUT / "golden" / "zellige.json").write_text(json.dumps(gold, indent=1), encoding="utf-8", newline="\n")
     # The browser gets the pieces and the tolerances only. Challenges come from the API,
     # which leaves their solutions out; they must never be shipped with the page.
     rules = {key: data[key] for key in ("version", "unit", "tolerances", "shapes", "glazes")}
     (ROOT / "apps" / "web" / "src" / "content" / "zellige.json").write_text(
-        json.dumps(rules, ensure_ascii=False, indent=1), encoding="utf-8"
+        json.dumps(rules, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n"
     )
     for case in gold["cases"]:
         print(

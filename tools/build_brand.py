@@ -89,9 +89,9 @@ def png(size: int) -> Image.Image:
 def main() -> None:
     brand = WEB / "public" / "brand"
     brand.mkdir(parents=True, exist_ok=True)
-    (WEB / "src" / "app" / "icon.svg").write_text(mark_svg(48, plate=True), encoding="utf-8")
-    (brand / "athar-icon.svg").write_text(mark_svg(48, plate=True), encoding="utf-8")
-    (brand / "athar-mark.svg").write_text(mark_svg(48), encoding="utf-8")
+    (WEB / "src" / "app" / "icon.svg").write_text(mark_svg(48, plate=True), encoding="utf-8", newline="\n")
+    (brand / "athar-icon.svg").write_text(mark_svg(48, plate=True), encoding="utf-8", newline="\n")
+    (brand / "athar-mark.svg").write_text(mark_svg(48), encoding="utf-8", newline="\n")
     for size in (192, 512):
         png(size).save(brand / f"athar-icon-{size}.png", optimize=True)
     png(180).save(WEB / "src" / "app" / "apple-icon.png", optimize=True)
