@@ -136,6 +136,7 @@ export default async function PatternBookPage({ params }: Props) {
             </ul>
           </section>
         ))}
+        <p className="mt-20 max-w-[62ch] text-sm text-muted">{t("studio.book.origin")}</p>
       </div>
     </EnvScope>
   );

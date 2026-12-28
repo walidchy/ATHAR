@@ -98,6 +98,11 @@ export const studio = {
       "Les exercices montrent ce que vous avez compris. Le cahier sert à s'entraîner : il n'ajoute rien à vos acquis.",
       "التمارين تُظهر ما فهمته. أما الدفتر فللتدرّب، ولا يضيف شيئاً إلى مهاراتك.",
     ),
+    origin: m(
+      "These models were drawn for ATHAR from the rules its exercises teach. None is a copy of an old piece, and none comes from a practitioner.",
+      "Ces modèles ont été dessinés pour ATHAR à partir des règles que ses exercices enseignent. Aucun n'est la copie d'un ouvrage ancien, et aucun ne vient d'un praticien.",
+      "رُسمت هذه النماذج لأثر انطلاقاً من القواعد التي تعلّمها تمارينه. ليس بينها نسخة من عمل قديم، ولا نموذج وضعه حِرفيّ.",
+    ),
     holds: m(
       "one:{n} model to make|other:{n} models to make",
       "one:{n} modèle à faire|other:{n} modèles à faire",
