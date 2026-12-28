@@ -133,6 +133,29 @@
      }
     }
    ]
+  },
+  {
+   "slug": "straight-stroke",
+   "name": {
+    "en": "A straight stroke",
+    "fr": "Rectitude du coup",
+    "ar": "استقامة الدفعة"
+   },
+   "difficulty": "beginner",
+   "mistakes": [
+    {
+     "text": {
+      "en": "A hand that turns around the elbow and draws an arc",
+      "fr": "Une main qui tourne autour du coude et trace un arc",
+      "ar": "يد تدور حول المرفق فترسم قوساً"
+     },
+     "remedy": {
+      "en": "Let the shoulder move too.",
+      "fr": "Laissez bouger l'épaule aussi.",
+      "ar": "دع الكتف تتحرك أيضاً."
+     }
+    }
+   ]
   }
  ],
  "lessons": [

@@ -23,7 +23,12 @@ def test_three_studios_are_open(visitor):
     shops = visitor.get(f"{API}/workshops").json()
     # benches built from recordings by other tests are listed too; these three always are
     built_in = [s for s in shops if s["kind"] != "process"]
-    assert [(s["slug"], len(s["challenges"])) for s in built_in] == [("zellige", 7), ("loom", 6), ("woodworking", 4)]
+    exercises = {s["slug"]: [bool(c["gesture"]) for c in s["challenges"]] for s in built_in}
+    assert exercises == {  # those of the bench first, then those done with the hand
+        "zellige": [False] * 7 + [True] * 2,
+        "loom": [False] * 6 + [True] * 2,
+        "woodworking": [False] * 4 + [True] * 2,
+    }
     assert all(s["limitation"] for s in shops), "each studio says what it cannot check"
     assert [s["language"] for s in built_in] == ["en"] * 3
     first = built_in[0]["challenges"][0]
@@ -32,6 +37,7 @@ def test_three_studios_are_open(visitor):
         "title": "Set the eight almonds",
         "level": "beginner",
         "minutes": 3,
+        "gesture": None,
         "passed": False,
         "attempts": 0,
         "best_score": None,
@@ -58,7 +64,7 @@ def test_the_list_of_studios_tells_what_a_learner_tried_and_passed(visitor):
     assert known(visitor) == {} and known(new_account()[0]) == {}, "nobody sees somebody else's work"
     world = client.get(f"{API}/crafts/hand-weaving/world").json()
     here = next(s for s in client.get(f"{API}/workshops").json() if s["slug"] == "loom")
-    kept = ("id", "title", "level", "minutes", "passed", "attempts", "best_score")
+    kept = ("id", "title", "level", "minutes", "gesture", "passed", "attempts", "best_score")
     assert [{k: c[k] for k in kept} for c in world["workshops"][0]["challenges"]] == here["challenges"]
 
 
@@ -139,7 +145,8 @@ def test_every_exercise_means_every_exercise():
     """The open bench is no exercise: a panel that passes there does not stand in for one that was left out."""
     client, _ = new_account()
     solutions = {case["challenge"]: state_of("zellige", case) for case in GOLDEN["zellige"] if case["passed"]}
-    fixed = {c["id"]: c["fixed"] for c in client.get(f"{API}/workshops/zellige").json()["definition"]["challenges"]}
+    shop = client.get(f"{API}/workshops/zellige").json()["definition"]["challenges"]
+    fixed = {c["id"]: c["fixed"] for c in shop if "gesture" not in c}
     panel = {"tiles": [*fixed["star-field"], *solutions["star-field"]["tiles"]]}
     left_out, *others = solutions.items()
 

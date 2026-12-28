@@ -1,4 +1,5 @@
 /** Shapes of what the API returns. Kept by hand, next to the pages that read them. */
+import type { Asked } from "@/lib/gesture";
 import type { Picture } from "@/lib/plates";
 
 export type Level = "named" | "sourced" | "recorded" | "taught";
@@ -125,6 +126,8 @@ export interface OpenExercise {
   title: string;
   level: string;
   minutes: number;
+  /** what is asked of the hand itself, for an exercise done with nothing else */
+  gesture: Asked | null;
   passed: boolean;
   /** null until it has been tried */
   best_score: number | null;

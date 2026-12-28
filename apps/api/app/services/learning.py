@@ -334,7 +334,7 @@ def award(db: Session, user: User) -> list[str]:
         "first_star": ("zellige", "almond-ring") in passed,
         "first_cloth": ("loom", "plain-weave") in passed,
         "first_joint": ("woodworking", "stool") in passed,
-        # the panels of the pattern book are practice: only the exercises count here
+        # the panels of the pattern book are practice, and a gesture is no pattern: only what the bench asks counts here
         "every_challenge": all(
             ("zellige", ch["id"]) in passed
             for ch in zellige.load_definition()["challenges"]

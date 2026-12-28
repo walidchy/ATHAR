@@ -439,7 +439,7 @@ def test_the_wall_lists_everything_open_today_and_what_was_proved():
     exercises = [p for p in empty if p["kind"] == "challenge"]
     assert len(lessons) == 14 and not any(p["done"] or p["at"] or p["score"] for p in empty)
     # the open bench and the open loom have nothing to pass, so they are not pieces of the wall
-    assert len(exercises) == 6 + 4 + 5 and not any("free" in p["href"] for p in exercises)
+    assert len(exercises) == 6 + 4 + 5 + 3 * 2 and not any("free" in p["href"] for p in exercises)
     assert {p["craft_slug"] for p in empty} == {"zellige-fes", "cedar-woodwork", "hand-weaving"}
     assert all(
         p["title"]

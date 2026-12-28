@@ -286,6 +286,12 @@
     ],
     "free": [
      "symmetry-reading"
+    ],
+    "even-blow": [
+     "steady-hand"
+    ],
+    "keep-the-beat": [
+     "steady-hand"
     ]
    }
   },
@@ -328,6 +334,12 @@
     ],
     "free": [
      "float-control"
+    ],
+    "edge-to-edge": [
+     "even-pass"
+    ],
+    "even-turns": [
+     "even-pass"
     ]
    }
   },
@@ -363,6 +375,12 @@
     ],
     "stool": [
      "assembly-order"
+    ],
+    "one-line": [
+     "straight-stroke"
+    ],
+    "long-stroke": [
+     "straight-stroke"
     ]
    }
   }

@@ -75,7 +75,7 @@ def test_a_world_says_what_is_open_and_what_is_still_missing(visitor):
         assert steps[step]["open"] and steps[step]["count"] > 0 and steps[step]["href"], step
     assert full["open_steps"] == sum(1 for c in full["cycle"] if c["open"])
     assert steps["explore"]["count"] == 6, "one moving figure per lesson of the course"
-    assert [len(w["challenges"]) for w in full["workshops"]] == [7]
+    assert [len(w["challenges"]) for w in full["workshops"]] == [7 + 2], "the bench, and the hand"
     assert [p["slug"] for p in full["paths"]] == ["discover-zellige", "compose-a-panel"]
     assert full["signed_in"] is False and full["mentor"]["open"]
     assert full["next"] == {
@@ -194,11 +194,14 @@ def test_a_project_counts_once_the_piece_is_kept():
 
 
 def test_every_line_a_studio_can_score_has_a_name_in_three_languages(visitor):
+    by_hand = set(COACHING["labels"]["gesture"])
     for shop in ("zellige", "loom", "woodworking"):
+        # a studio sends the names of its bench and those of the hand together: none may hide another
+        assert not by_hand & set(COACHING["labels"][shop])
         body = visitor.get(f"{API}/workshops/{shop}").json()
         scored = {cid for c in body["definition"]["challenges"] for cid in c["rubric"]}
         assert scored <= set(body["labels"]), f"{shop}: {scored - set(body['labels'])}"
-        assert scored <= set(COACHING["labels"][shop])
+        assert scored <= set(COACHING["labels"][shop]) | by_hand
     for entry in COACHING["messages"].values():
         for part in ("text", "fix"):
             if part in entry:

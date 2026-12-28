@@ -156,6 +156,29 @@
      }
     }
    ]
+  },
+  {
+   "slug": "steady-hand",
+   "name": {
+    "en": "A steady hand",
+    "fr": "Régularité de la main",
+    "ar": "انتظام اليد"
+   },
+   "difficulty": "beginner",
+   "mistakes": [
+    {
+     "text": {
+      "en": "Speeding up as the series goes on",
+      "fr": "Accélérer à mesure que la série avance",
+      "ar": "الإسراع كلما تقدمت السلسلة"
+     },
+     "remedy": {
+      "en": "Count out loud, one number for each blow.",
+      "fr": "Comptez à voix haute, un nombre par coup.",
+      "ar": "عُدّ بصوت مسموع، رقماً لكل ضربة."
+     }
+    }
+   ]
   }
  ],
  "lessons": [

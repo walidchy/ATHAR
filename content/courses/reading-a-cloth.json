@@ -133,6 +133,29 @@
      }
     }
    ]
+  },
+  {
+   "slug": "even-pass",
+   "name": {
+    "en": "An even pass",
+    "fr": "Régularité du passage",
+    "ar": "انتظام التمريرة"
+   },
+   "difficulty": "beginner",
+   "mistakes": [
+    {
+     "text": {
+      "en": "One direction slower than the other",
+      "fr": "Un sens plus lent que l'autre",
+      "ar": "اتجاه أبطأ من الآخر"
+     },
+     "remedy": {
+      "en": "Slow the quicker side down rather than hurrying the other.",
+      "fr": "Ralentissez le côté le plus rapide au lieu de presser l'autre.",
+      "ar": "أبطئ الجانب الأسرع بدل استعجال الآخر."
+     }
+    }
+   ]
   }
  ],
  "lessons": [

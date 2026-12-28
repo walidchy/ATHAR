@@ -149,9 +149,9 @@ export const space = {
         "انجح في التمرين الذي تحمل اسمه.",
       ),
       every_challenge: m(
-        "{bench}: pass every graded exercise.",
-        "{bench} : réussir tous les exercices notés.",
-        "{bench}: انجح في كل التمارين المنقَّطة.",
+        "{bench}: pass every graded exercise that is laid with tiles.",
+        "{bench} : réussir tous les exercices notés qui se posent en carreaux.",
+        "{bench}: انجح في كل التمارين المنقَّطة التي تُرصّ بالبلاطات.",
       ),
       ten_plates: m(
         "Make ten models of the pattern books.",

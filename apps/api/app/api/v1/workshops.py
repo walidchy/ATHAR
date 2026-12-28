@@ -139,7 +139,7 @@ def workshop(slug: str, db: Db, lang: Lang, user: MaybeUser, challenge: Annotate
             for ch, slugs in (sim.challenge_skills or {}).items()
         },
         "source_id": sim.source_id,
-        "labels": coach.labels(sim.kind, lang),
+        "labels": coach.labels(sim.kind, lang) | coach.labels("gesture", lang),
         "projects": worlds.brief_for(sim.slug, lang),
         "craft": library.craft_card(craft, library.craft_levels(db)[craft.id], lang)
         if (craft := db.get(Craft, sim.craft_id))
@@ -173,7 +173,7 @@ def save_draft(slug: str, body: DraftIn, user: CurrentUser, db: Db):
     if registry.work(sim, body.challenge_id) is None:
         raise HTTPException(404, "Challenge not found.")
     row = _session(db, user.id, sim, body.challenge_id)
-    row.state = bounded(body.state)
+    row.state = registry.kept(sim, body.challenge_id, bounded(body.state))
     db.commit()
     # a browser that keeps a copy can tell which of the two is the later one
     return {"saved": True, "kept_at": aware(row.updated_at).isoformat()}
@@ -207,7 +207,10 @@ def validate(slug: str, body: AttemptIn, db: Db, lang: Lang, user: MaybeUser, re
     # hints are remembered here, so reloading the page does not erase them
     row.hints_used = max(row.hints_used, body.hints_used)
     verdict = judge(sim, body.challenge_id, state, row.hints_used)
-    row.state, row.last_score, row.last_verdict = state, verdict["score"], verdict
+    row.state = registry.kept(sim, body.challenge_id, state)
+    # the strokes of a gesture are read out of its trace, and are forgotten with it
+    measured = {k: v for k, v in verdict["report"].items() if k != "strokes"}
+    row.last_score, row.last_verdict = verdict["score"], verdict | {"report": measured}
     row.best_score = max(row.best_score, verdict["score"])
     row.passed = row.passed or verdict["passed"]
     row.attempts += 1
@@ -272,6 +275,8 @@ def create_project(body: ProjectIn, user: CurrentUser, db: Db, lang: Lang):
     ) >= 200:
         raise HTTPException(409, "Too many projects.")
     sim = live(db, body.workshop)
+    if registry.by_hand(sim, body.challenge_id):
+        raise HTTPException(422, "A gesture leaves no piece to keep.")
     verdict = judge(sim, body.challenge_id, bounded(body.state))
     row = WorkshopProject(
         user_id=user.id,

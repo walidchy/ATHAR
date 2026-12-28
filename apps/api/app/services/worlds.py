@@ -105,6 +105,7 @@ def exercise_card(bench: str, exercise: dict[str, Any], standing: Standing, lang
         "title": pick(exercise.get("title"), lang) or exercise["id"],
         "level": exercise.get("level", "beginner"),
         "minutes": exercise.get("minutes", 0),
+        "gesture": exercise.get("gesture"),
         "passed": bool(session and session.passed),
         "best_score": round(session.best_score) if session and tried else None,
         "attempts": session.attempts if session else 0,

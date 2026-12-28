@@ -3,15 +3,25 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from types import ModuleType
 from typing import Any
 
 from app.models.entities import SimulationDefinition
-from app.services.simulations import book, joinery, loom, process, woodworking, zellige
+from app.services.simulations import book, gesture, joinery, loom, process, woodworking, zellige
 
 MAX_STATE_BYTES = 200_000
 
 #: The benches whose rules are written in ATHAR. The fourth kind, "process", is cut from a recording.
 ENGINES = {"zellige": zellige, "loom": loom, "woodworking": woodworking}
+
+
+def _asked(kind: str, work_id: str) -> tuple[ModuleType, dict[str, Any]] | None:
+    """What a studio asks for under this name, and the engine that judges it."""
+    by_hand = next((c for c in gesture.of_studio(kind) if c["id"] == work_id), None)
+    if by_hand:
+        return gesture, by_hand
+    asked = ENGINES[kind].challenge(work_id) or book.models(kind).get(work_id)
+    return (ENGINES[kind], asked) if asked else None
 
 
 def _shown(exercise: dict[str, Any]) -> dict[str, Any]:
@@ -26,13 +36,19 @@ def _shown(exercise: dict[str, Any]) -> dict[str, Any]:
     return c
 
 
-def _public(data: dict[str, Any]) -> dict[str, Any]:
-    return {**data, "challenges": [_shown(c) for c in data["challenges"]]}
+def _public(kind: str) -> dict[str, Any]:
+    """A studio as a learner sees it: the exercises of its bench, then those done with the hand."""
+    data, by_hand = ENGINES[kind].load_definition(), gesture.of_studio(kind)
+    return {
+        **data,
+        "challenges": [_shown(c) for c in [*data["challenges"], *by_hand]],
+        "gesture_limitation": gesture.load_definition()["limitation"] if by_hand else None,
+    }
 
 
 def definition(sim: SimulationDefinition) -> dict[str, Any]:
     if sim.kind in ENGINES:
-        return _public(ENGINES[sim.kind].load_definition())
+        return _public(sim.kind)
     steps = sim.config.get("steps", [])
     order = process.shuffled([x["id"] for x in steps], sim.id)
     return {
@@ -122,10 +138,23 @@ def validate(sim: SimulationDefinition, work_id: str, state: Any, hints_used: in
         return process.validate(sim.config, work_id, state, hints_used)
     if sim.kind not in ENGINES:
         raise ValueError("unknown workshop kind")
-    engine = ENGINES[sim.kind]
-    asked = engine.challenge(work_id) or book.models(sim.kind).get(work_id)
-    if asked is None:
+    found = _asked(sim.kind, work_id)
+    if found is None:
         raise ValueError("unknown exercise")
-    if sim.kind == "zellige":
+    engine, asked = found
+    if engine is zellige:
         state = (state.get("tiles") if isinstance(state, dict) else None) or []
     return engine.judge(asked, state, hints_used)
+
+
+def by_hand(sim: SimulationDefinition, work_id: str) -> bool:
+    """Whether the exercise is a gesture: something done and measured, of which no piece is left."""
+    return sim.kind in ENGINES and any(c["id"] == work_id for c in gesture.of_studio(sim.kind))
+
+
+def kept(sim: SimulationDefinition, work_id: str, state: dict[str, Any]) -> dict[str, Any]:
+    """What an account holds of the work on an exercise.
+
+    The way a person moves is theirs: a trace is measured, and it stays on the device that made it.
+    """
+    return {} if by_hand(sim, work_id) else state
