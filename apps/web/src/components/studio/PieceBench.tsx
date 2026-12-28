@@ -48,12 +48,12 @@ function FromAbove({ stock }: { stock: Stock }) {
       {mouths(stock).map(([dx, dz]) => (
         <line
           key={`${dx} ${dz}`}
-          x1={dx * 9.5 - dz * 6}
-          y1={dz * 9.5 - dx * 6}
-          x2={dx * 9.5 + dz * 6}
-          y2={dz * 9.5 + dx * 6}
+          x1={dx * 8 - dz * 4.5}
+          y1={dz * 8 - dx * 4.5}
+          x2={dx * 8 + dz * 4.5}
+          y2={dz * 8 + dx * 4.5}
           stroke={TIMBER.hollow}
-          strokeWidth={5}
+          strokeWidth={3.5}
         />
       ))}
     </svg>
