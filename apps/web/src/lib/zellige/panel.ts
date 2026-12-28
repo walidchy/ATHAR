@@ -8,6 +8,7 @@ import {
   GLAZES,
   SHAPES,
   TOL,
+  analyse,
   area,
   intersectionArea,
   tileParts,
@@ -105,6 +106,60 @@ export function waitingSpot(tile: Tile, others: readonly Tile[], frame: readonly
     }
   }
   return [start, minY - 1.5 - rows * 1.7];
+}
+
+/** The same piece lying in the same place: a khatam may be turned by an eighth and still be the same khatam. */
+const same = (a: Tile, b: Tile) =>
+  a.shape === b.shape && Math.hypot(a.x - b.x, a.y - b.y) < 0.05 && (a.r - b.r) % SHAPES[a.shape].order === 0;
+
+export interface Repeated {
+  /** the copies to lay */
+  added: Tile[];
+  /** the pieces already in their place, in the glaze of the one that is repeated */
+  repainted: Tile[];
+}
+
+/**
+ * A piece repeated all around a centre, the way a ring is finished before the next one is begun. `turns` are the
+ * numbers of copies to try: with 8, one lies an eighth of a turn from the next. The first number that fits is used;
+ * null when none does, whether a place is taken, lies across the edge, or the tray holds too few pieces.
+ */
+export function repeatAround(
+  piece: Tile,
+  all: readonly Tile[],
+  centre: Vec,
+  turns: readonly number[],
+  frame: readonly Vec[] | null,
+  left = Infinity,
+): Repeated | null {
+  const others = all.filter((tile) => tile.id !== piece.id);
+  const [dx, dy] = [piece.x - centre[0], piece.y - centre[1]];
+  for (const count of turns) {
+    const found: Repeated = { added: [], repainted: [] };
+    for (let k = 1; k < count; k++) {
+      const a = (k * 2 * Math.PI) / count;
+      const copy: Tile = {
+        id: freeName([...all, ...found.added]),
+        shape: piece.shape,
+        x: centre[0] + dx * Math.cos(a) - dy * Math.sin(a),
+        y: centre[1] + dx * Math.sin(a) + dy * Math.cos(a),
+        r: (piece.r + (k * 8) / count) % 8,
+        glaze: piece.glaze,
+      };
+      // on the centre, or with fewer different places than copies, a piece comes back onto itself
+      if ([piece, ...found.added].some((tile) => same(tile, copy))) continue;
+      const held = others.find((tile) => same(tile, copy));
+      if (!held) found.added.push(copy);
+      else if (!held.fixed && held.glaze !== piece.glaze) found.repainted.push({ ...held, glaze: piece.glaze });
+    }
+    if (found.added.length > left) continue;
+    const mine = new Set(found.added.map((tile) => tile.id));
+    const report = analyse([...all, ...found.added], frame);
+    if (report.overlaps.some(({ a, b }) => mine.has(a) || mine.has(b))) continue;
+    if (report.outside?.some(({ id }) => mine.has(id))) continue;
+    return found;
+  }
+  return null;
 }
 
 export interface CutRow {

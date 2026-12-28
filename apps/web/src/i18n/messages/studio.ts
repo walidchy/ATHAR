@@ -122,6 +122,22 @@ export const studio = {
     turnRight: m("Turn right", "Tourner à droite", "أدر يميناً"),
     remove: m("Remove the piece", "Retirer la pièce", "أزل القطعة"),
     copy: m("Copy the piece", "Copier la pièce", "انسخ القطعة"),
+    around: m("Repeat around the centre", "Répéter autour du centre", "كرّرها حول المركز"),
+    aroundLaid: m(
+      "one:{n} copy laid around the centre|other:{n} copies laid around the centre",
+      "one:{n} copie posée autour du centre|other:{n} copies posées autour du centre",
+      "one:وُضعت نسخة واحدة حول المركز|two:وُضعت نسختان حول المركز|few:وُضعت {n} نسخ حول المركز|many:وُضعت {n} نسخة حول المركز|other:وُضعت {n} نسخة حول المركز",
+    ),
+    aroundSame: m(
+      "The pieces around the centre now have the same glaze.",
+      "Les pièces autour du centre ont maintenant le même émail.",
+      "صار للقطع حول المركز اللون نفسه.",
+    ),
+    aroundNo: m(
+      "Its copies do not all fit around the centre.",
+      "Ses copies ne tiennent pas toutes autour du centre.",
+      "لا تتسع كل نسخها حول المركز.",
+    ),
     zoomIn: m("Closer", "Plus près", "أقرب"),
     zoomOut: m("Further", "Plus loin", "أبعد"),
     fit: m("See everything", "Tout voir", "اعرض الكل"),

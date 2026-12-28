@@ -38,6 +38,7 @@ export const KEYS = {
     [["Shift"], "studio.zellige.key.fine"],
     [["Enter"], "studio.zellige.key.fit"],
     [["R"], "studio.zellige.key.turn"],
+    [["A"], "studio.zellige.around"],
     [DIGITS, "studio.zellige.key.glaze"],
     [["Delete"], "studio.zellige.remove"],
     [["Escape"], "studio.zellige.key.back"],

@@ -1,7 +1,19 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { area, intersectionArea, tileParts, TOL, type ShapeId, type Tile, type Vec } from "@/lib/zellige/engine";
+import {
+  area,
+  centroid,
+  intersectionArea,
+  SHAPES,
+  tileParts,
+  TOL,
+  validate,
+  type Challenge,
+  type ShapeId,
+  type Tile,
+  type Vec,
+} from "@/lib/zellige/engine";
 import {
   boxOf,
   cuttingList,
@@ -11,6 +23,7 @@ import {
   panelBox,
   panelSize,
   panelSvg,
+  repeatAround,
   SHAPE_ORDER,
   trayLeft,
   waitingSpot,
@@ -161,5 +174,71 @@ describe("the drawing a learner keeps", () => {
   it("keeps room for an empty bench", () => {
     expect(boxOf([])).toBeNull();
     expect(panelBox([], null, 1, 5)).toEqual([-6, -6, 6, 6]);
+  });
+});
+
+describe("repeating a piece around a centre", () => {
+  // the pattern book as the API keeps it, with its finished drawings
+  const { models } = JSON.parse(readFileSync(resolve(repo, "content/simulations/models/zellige.json"), "utf8")) as {
+    models: (Challenge & { frame: Vec[]; turns: number; drawing: (Tile & { ring: number })[] })[];
+  };
+  const { fixed, frame, drawing } = models.find((one) => one.id === "star-7")!;
+  const heart = { ...fixed[0], fixed: true };
+  const almond = drawing.find((tile) => tile.ring === 1)!;
+
+  it("gives its glaze to the copies that are already there, and lays only what is missing", () => {
+    const first = repeatAround(almond, [heart, almond], [0, 0], [8], frame)!;
+    expect(first.added).toHaveLength(7);
+    expect(new Set([almond, ...first.added].map((tile) => tile.id)).size).toBe(8);
+    const honey: Tile = { ...almond, glaze: "honey" };
+    const again = repeatAround(honey, [heart, honey, ...first.added.slice(2)], [0, 0], [8], frame)!;
+    expect(again.added).toHaveLength(2);
+    expect(again.repainted.map((tile) => tile.glaze)).toEqual(Array(5).fill("honey"));
+  });
+
+  it("refuses when a place is taken, when a copy leaves the frame, and when the tray holds too few", () => {
+    const { added } = repeatAround(almond, [heart, almond], [0, 0], [8], frame)!;
+    const across: Tile = { ...added[3], id: "across", x: added[3].x + 0.3 };
+    expect(repeatAround(almond, [heart, almond, across], [0, 0], [8], frame)).toBeNull();
+    const far: Tile = { ...almond, x: almond.x * 3, y: almond.y * 3 };
+    expect(repeatAround(far, [heart, far], [0, 0], [8], frame)).toBeNull();
+    expect(repeatAround(almond, [heart, almond], [0, 0], [8], frame, 6)).toBeNull();
+    expect(repeatAround(almond, [heart, almond], [0, 0], [8], frame, 7)).not.toBeNull();
+  });
+
+  it("falls back to quarter turns where an eighth does not fit", () => {
+    const middle: Tile = { id: "m", shape: "square", x: 0, y: 0, r: 0, glaze: "honey" };
+    const side: Tile = { ...middle, id: "s", x: 1 };
+    const found = repeatAround(side, [middle, side], [0, 0], [8, 4], null)!;
+    expect(found.added.map(({ x, y }) => [Math.round(x) + 0, Math.round(y) + 0])).toEqual([
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+    ]);
+  });
+
+  it("comes back onto itself at the centre", () => {
+    expect(repeatAround(heart, [heart], [0, 0], [8], frame)).toEqual({ added: [], repainted: [] });
+  });
+
+  it("makes every panel of the pattern book a ring at a time: one piece in its place, the others from it", () => {
+    // two half squares can share one middle: a place is told by its turn as well
+    const at = ({ shape, x, y, r }: Tile) =>
+      `${shape} ${x.toFixed(2)} ${y.toFixed(2)} ${r % SHAPES[shape].order}`.replace(/-0\.00/g, "0.00");
+    for (const one of models) {
+      const centre = centroid(one.frame);
+      const bench: Tile[] = one.fixed.map((tile) => ({ ...tile, fixed: true }));
+      for (const wanted of one.drawing) {
+        const there = new Set(bench.map(at));
+        if (there.has(at(wanted)) && wanted.id !== one.fixed[0].id) continue;
+        const piece = wanted.id === one.fixed[0].id ? bench[0] : { ...wanted, id: freeName(bench) };
+        if (piece !== bench[0]) bench.push(piece);
+        const found = repeatAround(piece, bench, centre, [one.turns], one.frame);
+        expect(found, `${one.id}: the copies of ${at(wanted)}`).not.toBeNull();
+        bench.push(...found!.added);
+      }
+      expect(bench.map(at).sort(), one.id).toEqual(one.drawing.map(at).sort());
+      expect(validate(one, bench.slice(1)), one.id).toMatchObject({ score: 100, passed: true });
+    }
   });
 });

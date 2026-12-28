@@ -12,31 +12,70 @@ const golden = <T>(bench: string, challenge: string) =>
 
 const coach = (page: Page) => page.getByRole("complementary", { name: "Coach" });
 
+/** Carries a piece from the tray with the mouse, and lets go a little off its place: the bench finds the exact one. */
+async function carry(page: Page, shape: RegExp, { x, y }: { x: number; y: number }) {
+  const bench = page.getByRole("group", { name: /^The bench/ });
+  const [left, top] = await bench.evaluate(
+    (svg: SVGSVGElement, [x, y]) => {
+      const { x: left, y: top } = new DOMPoint(x, -y).matrixTransform(svg.getScreenCTM()!);
+      return [left, top];
+    },
+    [x * 1.04, y * 1.04],
+  );
+  await page.getByRole("button", { name: shape }).hover();
+  await page.mouse.down();
+  await page.mouse.move(left, top, { steps: 6 });
+  await page.mouse.up();
+  await expect(bench.locator("[data-tile]:focus"), "the piece just laid can be turned with R").toHaveCount(1);
+}
+
 test("a ring of almonds is closed with the mouse, in full screen", async ({ page }) => {
   const { tiles } = golden<{ tiles: { x: number; y: number }[] }>("zellige", "almond-ring");
   await open(page, "/workshops/zellige?challenge=almond-ring");
   await page.getByRole("button", { name: "Full screen" }).click();
-  const tray = page.getByRole("button", { name: /^Add/ });
-  const bench = page.getByRole("group", { name: /^The bench/ });
-  for (const { x, y } of tiles) {
-    // let go a little off its place: the bench finds the exact one
-    const [left, top] = await bench.evaluate(
-      (svg: SVGSVGElement, [x, y]) => {
-        const { x: left, y: top } = new DOMPoint(x, -y).matrixTransform(svg.getScreenCTM()!);
-        return [left, top];
-      },
-      [x * 1.04, y * 1.04],
-    );
-    await tray.hover();
-    await page.mouse.down();
-    await page.mouse.move(left, top, { steps: 6 });
-    await page.mouse.up();
-    await expect(bench.locator("[data-tile]:focus"), "the piece just laid can be turned with R").toHaveCount(1);
-  }
+  // finding the place of each piece is the exercise: the bench does not lay the others
+  await carry(page, /^Add/, tiles[0]);
+  await expect(page.getByRole("button", { name: "Repeat around the centre" })).toHaveCount(0);
+  for (const tile of tiles.slice(1)) await carry(page, /^Add/, tile);
   // a page in full screen lets the words of a button be selected, unless it says otherwise
   expect(await page.evaluate(() => getSelection()?.type), "the words on the way are left alone").toBe("None");
   await page.getByRole("button", { name: "Check my work" }).click();
   await expect(coach(page)).toContainText("This piece passes");
+});
+
+test("a model of the pattern book is made a ring at a time", async ({ browser, baseURL }) => {
+  const { models } = JSON.parse(readFileSync("../../content/simulations/models/zellige.json", "utf8")) as {
+    models: { id: string; drawing: { ring: number; x: number; y: number }[] }[];
+  };
+  const { drawing } = models.find((one) => one.id === "octagon-4")!;
+  const ring = (n: number) => drawing.filter((tile) => tile.ring === n);
+
+  const page = await person(browser, baseURL!, "learner");
+  await open(page, "/workshops");
+  await page.getByRole("link", { name: "Open the pattern book" }).first().click();
+  await page.getByRole("link", { name: /^Octagon 4/ }).click();
+  await expect(coach(page)).toContainText("24 pieces in 3 rings around a point");
+
+  // the first almond lies there already: the second finds its place beside it, and the other six are its copies
+  const laid = (n: number) => expect(page.getByText(`${n} pieces`, { exact: true })).toBeVisible();
+  await carry(page, /^Add: Louza/, ring(0)[1]);
+  await page.keyboard.press("a");
+  await laid(7);
+  await carry(page, /^Add: Square/, ring(1)[0]);
+  await page.getByRole("button", { name: "Repeat around the centre" }).click();
+  await laid(15);
+  await carry(page, /^Add: Louza/, ring(2)[0]);
+  await page.keyboard.press("a");
+  await laid(23);
+  await page.getByRole("button", { name: "Check my work" }).click();
+  await expect(coach(page)).toContainText("This piece passes");
+
+  // it is counted in the book, and the next plate is one press away
+  await coach(page).getByRole("link", { name: "Next model: Octagon 5" }).last().click();
+  await expect(coach(page).getByRole("heading", { name: "Octagon 5" })).toBeVisible();
+  await coach(page).getByRole("link", { name: "Pattern book" }).click();
+  await expect(page.getByText("Made: 1 of 48")).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Octagon 4/ })).toContainText("Made");
 });
 
 test.describe("with the keyboard alone", () => {

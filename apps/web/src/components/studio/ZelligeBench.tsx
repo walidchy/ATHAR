@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/Button";
 import { Plate } from "@/components/Plate";
+import { useToast } from "@/components/Providers";
 import { BenchKeys } from "@/components/studio/BenchKeys";
 import { ModelPlate } from "@/components/studio/ModelPlate";
 import { Sheet } from "@/components/studio/Sheet";
@@ -36,6 +37,7 @@ import type { BenchProps, Model } from "@/lib/studio";
 import {
   analyse,
   area,
+  centroid,
   GLAZES,
   SHAPES,
   snap,
@@ -55,6 +57,7 @@ import {
   panelBox,
   panelSize,
   panelSvg,
+  repeatAround,
   SHAPE_ORDER,
   trayLeft,
   waitingSpot,
@@ -96,6 +99,14 @@ interface Ghost {
 }
 
 const JOINT = "var(--color-joint)";
+/** Eight pieces around a point. */
+const AroundSign = () => (
+  <svg width={17} height={17} viewBox="-8 -8 16 16" fill="currentColor" aria-hidden="true">
+    {Array.from({ length: 8 }, (_, k) => (
+      <path key={k} d="M0-7.6L1.7-5.2 0-2.8-1.7-5.2z" transform={`rotate(${k * 45})`} />
+    ))}
+  </svg>
+);
 const points = (poly: readonly Vec[]) => poly.map(([x, y]) => `${x},${-y}`).join(" ");
 const save = (blob: Blob, name: string) => {
   const url = URL.createObjectURL(blob);
@@ -108,6 +119,7 @@ const save = (blob: Blob, name: string) => {
 
 export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>) {
   const { t, locale } = useT();
+  const toast = useToast();
   const frame = (challenge.frame ?? null) as Vec[] | null;
   const model = "picture" in challenge ? (challenge as Model) : null;
   const assist = Boolean(challenge.assist);
@@ -167,6 +179,16 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     return [new Set(out.filter((o) => !idle.has(o.id)).map((o) => o.id)), idle];
   }, [report, all]);
   const current = placed.find((tile) => tile.id === selected) ?? null;
+  /**
+   * What a piece can be repeated around: the centre of a model, or the first piece laid on the open bench. An exercise
+   * has none: finding where each piece goes is what it asks for.
+   */
+  const centre = useMemo<Vec | null>(() => {
+    if (model && frame) return centroid(frame);
+    return challenge.level === "creative" && placed.length > 0 ? [placed[0].x, placed[0].y] : null;
+  }, [model, frame, challenge.level, placed]);
+  const canRepeat =
+    current && centre && !waiting.has(current.id) && Math.hypot(current.x - centre[0], current.y - centre[1]) > 0.05;
 
   /* ------------------------------------------------------------- geometry */
   const world = useCallback((clientX: number, clientY: number): Vec => {
@@ -283,6 +305,18 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     const [x, y] = freeSpot(tile, all, [current.x + 1.2, current.y]);
     take({ ...tile, x, y });
   };
+  /** Lays the copies of the piece in hand all around the centre, and gives its glaze to those already there. */
+  const repeat = () => {
+    if (!current || !centre || !canRepeat) return;
+    const turns = typeof challenge.turns === "number" ? [challenge.turns] : [8, 4];
+    const found = repeatAround(current, all, centre, turns, frame, left ? (left[current.shape] ?? 0) : undefined);
+    if (!found) return toast(t("studio.zellige.aroundNo"), "warn");
+    const glazed = new Map(found.repainted.map((tile) => [tile.id, tile]));
+    commit([...placed.map((tile) => glazed.get(tile.id) ?? tile), ...found.added]);
+    setSaid(
+      found.added.length ? t("studio.zellige.aroundLaid", { n: found.added.length }) : t("studio.zellige.aroundSame"),
+    );
+  };
   const paint = (id: GlazeId) => {
     setGlaze(id);
     if (current && current.glaze !== id) change(current.id, { glaze: id }, `paint:${current.id}`);
@@ -312,6 +346,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     else if (key === "ArrowUp") nudge(0, step, e.shiftKey);
     else if (key === "ArrowDown") nudge(0, -step, e.shiftKey);
     else if (key === "r" || key === "R") turn(e.shiftKey ? 1 : -1);
+    else if (key === "a" || key === "A") repeat();
     else if (key === "Enter" || key === " ") lay();
     else if (key === "Delete" || key === "Backspace") remove();
     else if (/^[1-7]$/.test(key)) paint(GLAZE_ORDER[Number(key) - 1]);
@@ -604,7 +639,9 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
           />
         </div>
         <div className="mt-auto hidden text-xs leading-relaxed text-muted lg:block">
-          <BenchKeys rows={KEYS.zellige} />
+          <BenchKeys
+            rows={centre ? KEYS.zellige : KEYS.zellige.filter(([, does]) => does !== "studio.zellige.around")}
+          />
         </div>
       </div>
 
@@ -651,6 +688,21 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
               />
             )}
             {all.map(piece)}
+            {canRepeat && !ghost && (
+              // the compass: its point on the centre, its line where the copies of the piece in hand will lie
+              <g fill="none" stroke="var(--color-joint)" pointerEvents="none" aria-hidden="true">
+                <circle
+                  cx={centre[0]}
+                  cy={-centre[1]}
+                  r={Math.hypot(current.x - centre[0], current.y - centre[1])}
+                  stroke="var(--env-accent2)"
+                  strokeWidth={0.05}
+                  strokeDasharray="0.2 0.16"
+                />
+                <circle cx={centre[0]} cy={-centre[1]} r={0.2} strokeWidth={0.1} />
+                <circle cx={centre[0]} cy={-centre[1]} r={0.2} stroke="var(--color-ivory)" strokeWidth={0.05} />
+              </g>
+            )}
             {inHand()}
           </svg>
 
@@ -862,7 +914,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
 
         {/* the piece in hand: always the same place, so nothing on the bench is ever covered */}
         <div
-          className="flex h-12 shrink-0 items-center gap-1.5 border-t border-line bg-card px-3"
+          className="@container flex h-12 shrink-0 items-center gap-1.5 border-t border-line bg-card px-3"
           role="toolbar"
           aria-label={t("studio.zellige.selected")}
         >
@@ -896,6 +948,18 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
               >
                 <Copy size={16} aria-hidden="true" />
               </Button>
+              {centre && (
+                <Button
+                  className="tool whitespace-nowrap"
+                  onClick={repeat}
+                  off={!canRepeat}
+                  title={`${t("studio.zellige.around")} (A)`}
+                >
+                  <AroundSign />
+                  <span className="hidden @xl:inline">{t("studio.zellige.around")}</span>
+                  <span className="sr-only @xl:hidden">{t("studio.zellige.around")}</span>
+                </Button>
+              )}
               <button
                 type="button"
                 className="tool"
