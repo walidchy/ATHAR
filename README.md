@@ -111,7 +111,7 @@ docs        how it works, what was measured, rights and privacy, deployment, pro
 
 **It runs on an ordinary laptop.** SQLite, a search that is built in and a speech model on the processor. PostgreSQL, a better embedding model or a language model are a setting away, and nothing breaks when they are missing.
 
-On 49 questions written by hand, with the built-in search: the right passage came first for 82 % of the questions the lessons can answer, and among the first three for all of them. Of the 16 questions they cannot answer, none was given an answer. The price is caution: one question in five that the lessons do answer was turned away. The method, the other figures and how to run it again are in [docs/ai/AI_PIPELINE.md](docs/ai/AI_PIPELINE.md).
+On 49 questions written by hand, with the built-in search: the right passage came first for 85 % of the questions the lessons can answer, and among the first three for all of them. Of the 16 questions they cannot answer, none was given an answer. The price is caution: nearly one question in five that the lessons do answer was turned away. The method, the other figures and how to run it again are in [docs/ai/AI_PIPELINE.md](docs/ai/AI_PIPELINE.md).
 
 ## Check it
 

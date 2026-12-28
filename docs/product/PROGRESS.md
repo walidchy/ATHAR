@@ -48,7 +48,7 @@ On the last commit before this page was updated, on Windows 11, in Microsoft Edg
 
 ## Known, and left as it is
 
-- The search built in knows spelling, not meaning. One question in five that the lessons answer is turned away. [What was measured](../ai/AI_PIPELINE.md#3-what-was-measured).
+- The search built in knows spelling, not meaning. Nearly one question in five that the lessons answer is turned away. [What was measured](../ai/AI_PIPELINE.md#3-what-was-measured).
 - Four crafts have no film: `tataoui`, `horse-bits`, `taouka` and `cherbil-khenifra`. Nothing on YouTube was really about them.
 - The dependency audit skips one advisory for Pillow, for a function the API does not call. The exception in the workflow goes when Pillow publishes a fix.
 - What is missing on the side of security is listed in [SECURITY.md](../../SECURITY.md).

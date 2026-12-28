@@ -456,9 +456,9 @@
     {
      "type": "text",
      "body": {
-      "en": "Four sides can have the right length and the frame can still lean, like a cardboard box with no lid. Measure corner to corner, then the other two corners. If the two numbers agree, every angle is 90°.",
-      "fr": "Les quatre côtés peuvent avoir la bonne longueur et le cadre pencher quand même, comme une boîte en carton sans couvercle. Mesurez d'un coin à l'autre, puis les deux autres coins. Si les deux nombres s'accordent, tous les angles font 90°.",
-      "ar": "قد تكون الأضلاع الأربعة بأطوالها الصحيحة والإطار مائل، كعلبة كرتون بلا غطاء. قس من ركن إلى ركن ثم الركنين الآخرين. إن اتفق العددان فكل الزوايا 90°."
+      "en": "Four sides can have the right length and the frame can still lean, like a cardboard box with no lid. Measure corner to corner, then the other two corners. If the two numbers agree, every angle is 90° and the frame is square.",
+      "fr": "Les quatre côtés peuvent avoir la bonne longueur et le cadre pencher quand même, comme une boîte en carton sans couvercle. Mesurez d'un coin à l'autre, puis les deux autres coins. Si les deux nombres s'accordent, tous les angles font 90° et le cadre est d'équerre.",
+      "ar": "قد تكون الأضلاع الأربعة بأطوالها الصحيحة والإطار مائل، كعلبة كرتون بلا غطاء. قس من ركن إلى ركن ثم الركنين الآخرين. إن اتفق العددان فكل الزوايا 90° والإطار قائم الزوايا."
      }
     },
     {

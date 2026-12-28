@@ -61,17 +61,17 @@ cd apps\api
 
 An administrator can also run it from the application, in the page about the mentor. The result is stored with its date and the name of the embedding model.
 
-On 27 December 2026, on a freshly loaded database, with the built-in embedding:
+On 28 December 2026, on a freshly loaded database, with the built-in embedding:
 
 | The 33 questions the lessons answer | |
 |---|---|
-| Right page first | 82 % |
+| Right page first | 85 % |
 | Right page among the first three | 100 % |
-| Mean reciprocal rank | 0.90 |
+| Mean reciprocal rank | 0.92 |
 | Answered with a passage from the right page | 39 % |
-| Shown as the closest passage, from the right page | 33 % |
+| Shown as the closest passage, from the right page | 36 % |
 | Shown as the closest passage, from another page | 6 % |
-| Turned away | 21 % |
+| Turned away | 18 % |
 | Answered with a passage from the wrong page | 0 % |
 
 | The 16 questions they do not answer | |
