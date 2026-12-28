@@ -1,6 +1,8 @@
 # The trailer of ATHAR
 
-A film of 76 seconds, made in code, in Moroccan Arabic and in English. The screens are recorded from the running application, the walls are drawn with its own geometry, the music is computed and the voices are synthesised on this machine. Nothing in it comes from a stock library, and nothing on screen is a mock-up.
+The published [Moroccan Arabic trailer](../docs/media/ATHAR-Trailer.ar.mp4) is a separate 70.6-second edit for LinkedIn (1080 × 1350). Its [subtitles](../docs/media/ATHAR-Trailer.ar.srt) follow that edit.
+
+This folder renders the original 76-second film in Moroccan Arabic and English. The screens are recorded from the running application, the walls are drawn with its own geometry, the music is computed and the voices are synthesised on this machine. Nothing in it comes from a stock library, and nothing on screen is a mock-up.
 
 This folder stands apart. It has its own packages, and the application does not know it exists. It reads three things from it: the colours, the pattern of the walls and the solved exercises.
 
@@ -23,9 +25,9 @@ The films go to `out/`, which is not in git:
 |---|---|
 | `ATHAR-Official-Trailer.ar.mp4` | 1920 x 1080, a page or a screen |
 | `ATHAR-LinkedIn-Trailer.ar.mp4` | 1080 x 1350, which fills more of a phone in a feed. It is laid out for that shape, not cropped |
-| `ATHAR-Trailer-720p.ar.mp4` | the small copy shown in the repository, as `docs/media/ATHAR-Trailer.ar.mp4` |
+| `ATHAR-Trailer-720p.ar.mp4` | the 720p copy of the original film |
 | `ATHAR-Thumbnail.ar.png` | the picture shown before the film plays |
-| `ATHAR-Subtitles.ar_AE.srt` | the narration, also in `docs/media/`. The captions are already part of the picture: this file is for translating it, or for a player that draws its own |
+| `ATHAR-Subtitles.ar_AE.srt` | the narration of the original film for translation or playback |
 
 The recordings of the application are the one thing that is missing after a clone: 130 MB for each language, too heavy for git. `npm run film -- ar` makes them again.
 
