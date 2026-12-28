@@ -30,10 +30,19 @@ export interface PanelPicture {
   tiles: { points: string; fill: string }[];
 }
 
+/** What the bench had set up before the learner began, as the API gives it: it is no part of the work that was kept. */
+export interface Given {
+  tiles?: unknown;
+  threading?: unknown;
+  tieup?: unknown;
+}
+
 /** A zellige panel as it was kept: each piece in its place, glazed in one of the bench's own colours. */
-export function panelOf(state: unknown): PanelPicture | null {
-  const tiles = (state as { tiles?: unknown } | null)?.tiles;
-  if (!Array.isArray(tiles)) return null;
+export function panelOf(state: unknown, given: Given = {}): PanelPicture | null {
+  const mine = (state as { tiles?: unknown } | null)?.tiles;
+  if (!Array.isArray(mine)) return null;
+  // the piece a panel is built around lay there already; on its own it is no work to show
+  const tiles = mine.length > 0 && Array.isArray(given.tiles) ? [...given.tiles, ...mine] : mine;
   const drawn: PanelPicture["tiles"] = [];
   let [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity];
   for (const raw of tiles.slice(0, MOST_TILES)) {
@@ -62,10 +71,9 @@ export function panelOf(state: unknown): PanelPicture | null {
 
 // --------------------------------------------------------------------- cloths
 
-/** What a loom bench says of itself: its yarns, and how each exercise is threaded and tied up. */
+/** What the drawing of a cloth needs from its loom: the yarns. */
 export interface LoomRef {
   yarns: Record<string, { hex: string }>;
-  challenges: Record<string, { threading: number[]; tieup: number[] }>;
 }
 
 export interface ClothPicture {
@@ -80,15 +88,14 @@ const numbers = (value: unknown, most: number, below: number): number[] | null =
     : null;
 
 /**
- * A cloth as it was kept. On the open loom the weaver chose the threading and the tie-up, so they come with the
- * work; on an exercise they are the bench's own.
+ * A cloth as it was kept. Where the weaver chose the threading and the tie-up, they come with the work; elsewhere
+ * they are the bench's own.
  */
-export function clothOf(state: unknown, challenge: string, loom: LoomRef | undefined): ClothPicture | null {
+export function clothOf(state: unknown, given: Given = {}, loom: LoomRef | undefined): ClothPicture | null {
   if (!loom) return null;
   const work = state as { picks?: unknown; threading?: unknown; tieup?: unknown } | null;
-  const set = own(loom.challenges, challenge) ? loom.challenges[challenge] : undefined;
-  const threading = numbers(work?.threading, MOST_THREADS, SHAFTS) ?? numbers(set?.threading, MOST_THREADS, SHAFTS);
-  const tieup = numbers(work?.tieup, 32, 2 ** SHAFTS) ?? numbers(set?.tieup, 32, 2 ** SHAFTS);
+  const threading = numbers(work?.threading, MOST_THREADS, SHAFTS) ?? numbers(given.threading, MOST_THREADS, SHAFTS);
+  const tieup = numbers(work?.tieup, 32, 2 ** SHAFTS) ?? numbers(given.tieup, 32, 2 ** SHAFTS);
   if (!threading || !tieup || !Array.isArray(work?.picks)) return null;
   const picks: { t: number; y: string }[] = [];
   for (const raw of work.picks.slice(0, MOST_PICKS)) {
@@ -105,25 +112,13 @@ export function clothOf(state: unknown, challenge: string, loom: LoomRef | undef
   return { threads: threading.length, rows: rows.reverse() };
 }
 
-/** What the page keeps of a loom bench as the API describes it. Anything missing leaves the bench without pictures. */
+/** What the page keeps of a loom bench as the API describes it. Without its yarns, the bench has no pictures. */
 export function loomRef(definition: unknown): LoomRef | undefined {
-  const def = definition as { yarns?: unknown; challenges?: unknown } | null;
-  if (!def || typeof def.yarns !== "object" || def.yarns === null || !Array.isArray(def.challenges)) return undefined;
+  const def = definition as { yarns?: unknown } | null;
+  if (!def || typeof def.yarns !== "object" || def.yarns === null) return undefined;
   const yarns: LoomRef["yarns"] = {};
   for (const [id, yarn] of Object.entries(def.yarns as Record<string, { hex?: unknown } | null>)) {
     if (id !== "__proto__" && yarn && typeof yarn.hex === "string") yarns[id] = { hex: yarn.hex };
   }
-  const challenges: LoomRef["challenges"] = {};
-  for (const raw of def.challenges as ({ id?: unknown; threading?: unknown; tieup?: unknown } | null)[]) {
-    if (
-      raw &&
-      typeof raw.id === "string" &&
-      raw.id !== "__proto__" &&
-      Array.isArray(raw.threading) &&
-      Array.isArray(raw.tieup)
-    ) {
-      challenges[raw.id] = { threading: raw.threading as number[], tieup: raw.tieup as number[] };
-    }
-  }
-  return { yarns, challenges };
+  return Object.keys(yarns).length > 0 ? { yarns } : undefined;
 }

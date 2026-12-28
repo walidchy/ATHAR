@@ -76,6 +76,20 @@ def work(sim: SimulationDefinition, work_id: str) -> dict[str, Any] | None:
     return exercise or plates(sim.kind).get(work_id)
 
 
+def given(kind: str | None, work_id: str) -> dict[str, Any]:
+    """What the bench had set up before the learner began.
+
+    A kept piece holds only what the learner did: drawn without this, a panel would miss the star it is built around,
+    and a cloth its warp.
+    """
+    if kind not in ENGINES:
+        return {}
+    asked = ENGINES[kind].challenge(work_id) or book.models(kind).get(work_id) or {}
+    if kind == "zellige":
+        return {"tiles": asked.get("fixed", [])}
+    return {key: asked[key] for key in ("threading", "tieup") if key in asked}
+
+
 def titles(sim: SimulationDefinition) -> dict[str, dict[str, str] | None]:
     """The name of everything that can be made at a bench."""
     return {c["id"]: c.get("title") for c in [*definition(sim)["challenges"], *book.load(sim.kind)["models"]]}

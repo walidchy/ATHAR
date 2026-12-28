@@ -8,8 +8,9 @@ const bench = JSON.parse(readFileSync(resolve(repo, "content/simulations/loom.js
 
 const loom: LoomRef = {
   yarns: { ivory: { hex: "#EDE4D0" }, madder: { hex: "#A33A28" }, odd: { hex: "url(javascript:alert(1))" } },
-  challenges: { "plain-weave": { threading: [0, 1, 2, 3], tieup: [5, 10] } },
 };
+/** What the bench sets up for its first exercise. */
+const plain = { threading: [0, 1, 2, 3], tieup: [5, 10] };
 const ys = (points: string) => points.split(" ").map((pair) => Number(pair.split(",")[1]));
 const xs = (points: string) => points.split(" ").map((pair) => Number(pair.split(",")[0]));
 
@@ -93,6 +94,18 @@ describe("panelOf: a kept zellige panel as a picture", () => {
   });
 });
 
+describe("a panel built around a piece the bench had laid", () => {
+  const star = { id: "f1", shape: "khatam", x: 0, y: 0, r: 0, glaze: "celadon" };
+  const mine = [{ id: "p1", shape: "square", x: 2, y: 0, r: 0, glaze: "cobalt" }];
+
+  it("shows that piece with the learner's own, and nothing when the learner laid none", () => {
+    expect(panelOf({ tiles: mine }, { tiles: [star] })?.tiles).toHaveLength(2);
+    expect(panelOf({ tiles: mine }, {})?.tiles).toHaveLength(1);
+    expect(panelOf({ tiles: [] }, { tiles: [star] })).toBeNull();
+    expect(panelOf({ tiles: mine }, { tiles: "x" })?.tiles).toHaveLength(1);
+  });
+});
+
 describe("clothOf: a kept cloth as a picture", () => {
   it("weaves an exercise on the bench's own threading and tie-up, the first pick at the bottom", () => {
     const cloth = clothOf(
@@ -102,7 +115,7 @@ describe("clothOf: a kept cloth as a picture", () => {
           { t: 1, y: "ivory" },
         ],
       },
-      "plain-weave",
+      plain,
       loom,
     )!;
     expect(cloth.threads).toBe(4);
@@ -113,14 +126,14 @@ describe("clothOf: a kept cloth as a picture", () => {
   });
 
   it("uses the weaver's own threading and tie-up on the open loom", () => {
-    const cloth = clothOf({ threading: [0, 0, 1, 1], tieup: [1, 2], picks: [{ t: 0, y: "ivory" }] }, "free", loom)!;
+    const cloth = clothOf({ threading: [0, 0, 1, 1], tieup: [1, 2], picks: [{ t: 0, y: "ivory" }] }, {}, loom)!;
     expect(cloth.threads).toBe(4);
     expect(cloth.rows[0].up).toEqual([true, true, false, false]);
   });
 
   it("falls back to the exercise when the work carries a threading that cannot be one", () => {
     for (const threading of [[0, 99], ["0", "1"], [], [0.5], "0123", Array(200).fill(0)]) {
-      expect(clothOf({ threading, picks: [{ t: 0, y: "ivory" }] }, "plain-weave", loom)?.threads).toBe(4);
+      expect(clothOf({ threading, picks: [{ t: 0, y: "ivory" }] }, plain, loom)?.threads).toBe(4);
     }
   });
 
@@ -136,41 +149,32 @@ describe("clothOf: a kept cloth as a picture", () => {
       null,
       5,
     ];
-    expect(clothOf({ picks }, "plain-weave", loom)?.rows).toHaveLength(1);
+    expect(clothOf({ picks }, plain, loom)?.rows).toHaveLength(1);
   });
 
   it("has no picture without a bench, without a threading, or with nothing woven", () => {
     const picks = [{ t: 0, y: "ivory" }];
-    expect(clothOf({ picks }, "plain-weave", undefined)).toBeNull();
-    expect(clothOf({ picks }, "unknown-exercise", loom)).toBeNull();
-    expect(clothOf({ picks }, "constructor", loom)).toBeNull();
-    expect(clothOf({ picks: [] }, "plain-weave", loom)).toBeNull();
-    expect(clothOf({ picks: [{ t: 9, y: "ivory" }] }, "plain-weave", loom)).toBeNull();
-    for (const state of [null, undefined, "cloth", {}, { picks: "x" }])
-      expect(clothOf(state, "plain-weave", loom)).toBeNull();
+    expect(clothOf({ picks }, plain, undefined)).toBeNull();
+    expect(clothOf({ picks }, {}, loom)).toBeNull();
+    expect(clothOf({ picks }, { threading: "0123", tieup: [5, 10] }, loom)).toBeNull();
+    expect(clothOf({ picks: [] }, plain, loom)).toBeNull();
+    expect(clothOf({ picks: [{ t: 9, y: "ivory" }] }, plain, loom)).toBeNull();
+    for (const state of [null, undefined, "cloth", {}, { picks: "x" }]) expect(clothOf(state, plain, loom)).toBeNull();
   });
 
   it("never draws more picks than a cloth can hold", () => {
     const picks = Array.from({ length: MOST_PICKS + 60 }, (_, i) => ({ t: i % 2, y: "ivory" }));
-    expect(clothOf({ picks }, "plain-weave", loom)?.rows).toHaveLength(MOST_PICKS);
+    expect(clothOf({ picks }, plain, loom)?.rows).toHaveLength(MOST_PICKS);
   });
 });
 
 describe("loomRef: what a page keeps of a loom bench", () => {
-  it("keeps the yarns' colours and each exercise's threading and tie-up, nothing else", () => {
+  it("keeps the colours of the yarns, nothing else", () => {
     const ref = loomRef({
       yarns: { ivory: { hex: "#EDE4D0", names: { en: "Ivory" } }, bare: {}, nothing: null },
-      challenges: [
-        { id: "plain-weave", threading: [0, 1], tieup: [1, 2], story: "…" },
-        { id: "no-threading", tieup: [1] },
-        { threading: [0], tieup: [1] },
-        null,
-      ],
+      challenges: [{ id: "plain-weave", threading: [0, 1], tieup: [1, 2] }],
     });
-    expect(ref).toEqual({
-      yarns: { ivory: { hex: "#EDE4D0" } },
-      challenges: { "plain-weave": { threading: [0, 1], tieup: [1, 2] } },
-    });
+    expect(ref).toEqual({ yarns: { ivory: { hex: "#EDE4D0" } } });
   });
 
   it("is nothing when the bench does not describe itself as a loom", () => {
@@ -180,28 +184,21 @@ describe("loomRef: what a page keeps of a loom bench", () => {
       "loom",
       {},
       { yarns: {} },
-      { challenges: [] },
-      { yarns: null, challenges: [] },
-      { yarns: {}, challenges: {} },
+      { yarns: null },
+      { yarns: { ivory: null, madder: {} } },
     ])
       expect(loomRef(definition)).toBeUndefined();
   });
 
   it("does not let a name reach the prototype", () => {
-    const ref = loomRef(
-      JSON.parse(
-        '{"yarns":{"__proto__":{"hex":"#000000"}},"challenges":[{"id":"__proto__","threading":[0],"tieup":[1]}]}',
-      ),
-    )!;
-    expect(Object.keys(ref.yarns)).toEqual([]);
-    expect(Object.keys(ref.challenges)).toEqual([]);
+    const ref = loomRef(JSON.parse('{"yarns":{"__proto__":{"hex":"#000000"},"ivory":{"hex":"#EDE4D0"}}}'))!;
+    expect(Object.keys(ref.yarns)).toEqual(["ivory"]);
     expect(({} as Record<string, unknown>).hex).toBeUndefined();
   });
 
   it("reads the real loom bench, and a cloth kept on it can be drawn", () => {
     const ref = loomRef(bench)!;
     expect(Object.keys(ref.yarns).length).toBeGreaterThanOrEqual(4);
-    expect(ref.challenges["plain-weave"].tieup).toEqual([5, 10]);
     const cloth = clothOf(
       {
         picks: [
@@ -210,7 +207,7 @@ describe("loomRef: what a page keeps of a loom bench", () => {
           { t: 0, y: "madder" },
         ],
       },
-      "plain-weave",
+      plain,
       ref,
     )!;
     expect(cloth.rows).toHaveLength(3);

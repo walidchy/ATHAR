@@ -2,6 +2,7 @@
  * A learner's own space: what the dashboard, the paths and the profile read from the API,
  * and the small sums they make of it. Kept free of React so every rule can be tested.
  */
+import type { Given } from "@/lib/kept";
 import { lessonHref, resume, type CourseItem } from "@/lib/learn";
 import type { PathItem, WorkshopCard } from "@/lib/types";
 
@@ -356,6 +357,8 @@ export interface KeptPiece {
   updated_at: string;
   /** the work itself: what the bench held when the piece was kept. Untrusted: it is whatever the browser sent. */
   state?: Record<string, unknown>;
+  /** what the bench had set up before the first piece was laid: the star of a panel, the warp of a cloth */
+  given?: Given;
 }
 
 export interface SavedItem {

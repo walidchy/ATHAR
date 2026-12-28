@@ -5,7 +5,7 @@ import { WARP } from "@/lib/loom";
 import type { PieceLooks } from "@/lib/pieces";
 import type { KeptPiece } from "@/lib/space";
 
-type Drawable = Pick<KeptPiece, "kind" | "craft_slug" | "workshop" | "challenge_id" | "state">;
+type Drawable = Pick<KeptPiece, "kind" | "craft_slug" | "workshop" | "state" | "given">;
 
 /**
  * A kept piece as a small drawing: a zellige panel or a cloth. It is drawn from the work itself,
@@ -23,7 +23,7 @@ export function PieceThumb({
   label: string;
   className?: string;
 }) {
-  const panel = piece.kind === "zellige" ? panelOf(piece.state) : null;
+  const panel = piece.kind === "zellige" ? panelOf(piece.state, piece.given) : null;
   if (panel) {
     return (
       <svg
@@ -42,7 +42,7 @@ export function PieceThumb({
       </svg>
     );
   }
-  const cloth = piece.kind === "loom" ? clothOf(piece.state, piece.challenge_id, looks.looms[piece.workshop]) : null;
+  const cloth = piece.kind === "loom" ? clothOf(piece.state, piece.given, looks.looms[piece.workshop]) : null;
   if (cloth) {
     return (
       <svg
@@ -76,7 +76,7 @@ export function PieceThumb({
 /** Whether the drawing is of the piece itself, and not of the bench it was made on. */
 export const isDrawn = (piece: Drawable, looks: PieceLooks): boolean =>
   piece.kind === "zellige"
-    ? panelOf(piece.state) !== null
+    ? panelOf(piece.state, piece.given) !== null
     : piece.kind === "loom"
-      ? clothOf(piece.state, piece.challenge_id, looks.looms[piece.workshop]) !== null
+      ? clothOf(piece.state, piece.given, looks.looms[piece.workshop]) !== null
       : false;

@@ -143,7 +143,8 @@ def benches(db: Session, lang: str) -> dict[str, dict[str, Any]]:
 
 
 def piece_card(piece: WorkshopProject, names: dict[str, dict[str, Any]], full: bool = False) -> dict[str, Any]:
-    """A piece of work somebody kept, with the bench and the exercise it was made on. `full` adds the work itself."""
+    """A piece of work somebody kept, with the bench and the exercise it was made on. `full` adds the work itself, and
+    what the bench had set up for it."""
     bench = names.get(piece.simulation_slug, {})
     data = {
         "id": piece.id,
@@ -159,7 +160,9 @@ def piece_card(piece: WorkshopProject, names: dict[str, dict[str, Any]], full: b
         "is_public": piece.is_public,
         "updated_at": aware(piece.updated_at),
     }
-    return data | {"state": piece.state} if full else data
+    if full:
+        data |= {"state": piece.state, "given": registry.given(bench.get("kind"), piece.challenge_id)}
+    return data
 
 
 def passed_exercises(db: Session, user: User) -> dict[tuple[str, str], SimulationSession]:

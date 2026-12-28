@@ -116,6 +116,8 @@ def test_a_model_is_judged_kept_and_named_like_any_other_work():
     assert client.post(f"{API}/projects", json=piece).status_code == 201
     kept = client.get(f"{API}/projects").json()[0]
     assert (kept["title"], kept["exercise"]) == ("Four safts", "Square 2")
+    # the cross in the middle was laid by the bench: the piece is drawn with it, the work stays the learner's own
+    assert kept["state"] == state and [tile["shape"] for tile in kept["given"]["tiles"]] == ["cross"]
 
 
 def test_the_book_is_practice_and_proves_nothing():
