@@ -1,6 +1,6 @@
 # From a recording to a lesson, and from a question to an answer
 
-Two parts of ATHAR use machine learning or language processing: the road of a recording, and the mentor. Both follow one rule. The machine arranges what a person said; it never adds to it, and a person approves the result.
+Three parts of ATHAR use machine learning or language processing: the road of a recording, the mentor, and the camera that reads a hand. The first two follow one rule. The machine arranges what a person said; it never adds to it, and a person approves the result. The third only says where a hand is.
 
 Nothing here is trained on what people send. ATHAR retrieves and quotes.
 
@@ -87,3 +87,11 @@ The set is small and was written by the person who wrote the lessons. It shows a
 ## 4. The coach on the benches
 
 The coach that comments a piece of work is not a model either. The engine of the bench measures, and the coach finds the sentence a person wrote for that measure (`content/simulations/coaching.json`). It cannot report something the engine did not see.
+
+## 5. The hand before the camera
+
+Six exercises are done with the hand alone. A model finds the hand in each picture of the camera and gives twenty-one points, in the learner's own browser: [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker), used as Google published it. Nothing was trained for it, and no picture leaves the device.
+
+The model does not judge. The bench keeps the middle of the palm and its size, and the engine (`app/services/simulations/gesture.py`) cuts that path into blows, passes or turns, then compares them with one another: how many, how evenly in time, how alike in length, how straight, how round. A gesture is only ever compared with itself and with what the exercise asks. No limit comes from a practitioner yet, and the page says so.
+
+How well the hand is found was [measured on a hand drawn at known places](../../apps/web/src/lib/hands/README.md#what-was-measured). It was not measured on real people: not in poor light, not with a tool in the hand, not on hands of every age and colour. The model's own card should be read for what its makers found.

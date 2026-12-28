@@ -18,7 +18,7 @@ ATHAR is developed by one person and is not hosted anywhere yet. The version tha
 
 **Links.** The address of a source is checked and shown. The server never fetches it.
 
-**Pages.** A content security policy allows nothing from other sites, except YouTube's player in its own frame once a film is played. No page can be framed.
+**Pages.** A content security policy allows nothing from other sites, except YouTube's player in its own frame once a film is played. No page can be framed. The camera can only be asked for by ATHAR's own pages, the microphone and the position by none.
 
 **Too many attempts.** Signing in, creating an account, resetting a password, sending mail, uploads, contributions, the mentor and the benches each have a limit, by address or by account.
 
@@ -32,7 +32,7 @@ ATHAR is developed by one person and is not hosted anywhere yet. The version tha
 
 ## What is known to be missing
 
-- The policy of the pages allows inline scripts, which Next.js needs to start a page. Without them it would need a nonce on every request.
+- The policy of the pages allows inline scripts, which Next.js needs to start a page. Without them it would need a nonce on every request. It also allows WebAssembly, which reads the hand; the program comes from ATHAR itself.
 - The limits are counted inside one process. A second copy of the API would count apart.
 - There is no second factor for reviewers and administrators.
 - Uploads are not scanned for viruses. They are only read by the media tools and played back as a new file.

@@ -1,12 +1,12 @@
 # Roadmap
 
-ATHAR grows by levels, each resting on the one before. The first two are built and working. Nothing of the last three exists yet, and the site says so on its [roadmap page](https://github.com/walidchy/ATHAR/blob/main/apps/web/src/app/roadmap/page.tsx).
+ATHAR grows by levels, each resting on the one before. The first two are built and working, and the third has begun. Nothing of the last two exists yet, and the site says so on its [roadmap page](https://github.com/walidchy/ATHAR/blob/main/apps/web/src/app/roadmap/page.tsx).
 
 | Level | What it is | State |
 |---|---|---|
 | 1. Keep what is known | Collect what a craft knows, put it in order, say where every sentence comes from | Built. The tools work; the recordings of practitioners are still to be made |
 | 2. Learn by doing | Lessons, a mentor that shows its sources, benches where the hand is corrected at once | Built |
-| 3. See the hands | A camera that knows the tool, follows the hands and says what a master would correct | Not started |
+| 3. See the hands | A camera that knows the tool, follows the hands and says what a master would correct | Begun. A gesture is measured; the tool is not recognised yet |
 | 4. Bring masters and learners together | Finding a workshop, being taught by a practitioner, paying them for it | Not started |
 | 5. Join other countries | The same wall for the crafts of the world, in the languages of those who practise them | Not started |
 
@@ -42,7 +42,19 @@ Still to come:
 
 ## 3. See the hands
 
-A camera that recognises the tool, follows the hands and says what a master would correct. It starts with one gesture, on the learner's own device, with no picture leaving it. It needs films of real gestures made with the consent of the people in them, and masters who say which gesture is right.
+A camera that recognises the tool, follows the hands and says what a master would correct.
+
+Works today:
+
+- Six gestures, two in each studio, to make with an empty hand before the camera: blows that fall alike, a pace to keep, passes from edge to edge, turns, strokes along one line. Each stroke lays a tile, and the bench measures the gesture against itself: its rhythm, its length, its line.
+- The hand is found on the learner's own device. No picture leaves it, and the path of the hand is measured and forgotten.
+- A mouse, a finger or a pen does the same exercises where there is no camera.
+
+Still to come:
+
+- A gesture given by a practitioner, as a path and not as a film, for a learner to follow. Until then the limits of these exercises are ATHAR's own, and each of them says so.
+- The tool in the hand, recognised and named.
+- A master's eye on a learner's real piece, from a photograph or a short film. It needs films of real gestures made with the consent of the people in them, and masters who say which gesture is right.
 
 ## 4. Bring masters and learners together
 

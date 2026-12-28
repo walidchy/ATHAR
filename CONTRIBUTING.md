@@ -24,6 +24,7 @@ How the code is kept:
 
 - A rule of a bench is written in Python. When the browser needs it too, to answer the hand while it moves, it is written again in TypeScript, and a case is added to `content/simulations/golden`: both test suites read it.
 - A model of a pattern book is a recipe in `tools/patterns`. `python tools/build_models.py` lets the engine make it, then writes the book.
+- A gesture done before the camera is a recipe in `tools/patterns/gestures.py`, with hands that do it well and badly. `python tools/build_gestures.py` writes it once the good hand is given every point. Its limits are ours until a practitioner says better.
 - Every word a visitor reads exists in English, French and Arabic. A test finds the ones that do not.
 - Colours come from the tokens in `globals.css` or from `src/lib/paint.ts`. A test refuses the others.
 - Comments say why, not what.

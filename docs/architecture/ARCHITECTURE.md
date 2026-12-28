@@ -11,7 +11,7 @@ flowchart LR
   end
   subgraph api["apps/api, port 8010"]
     routes["Routes: who may do what"]
-    engines["Engines: zellige, loom, joinery, order of gestures"]
+    engines["Engines: zellige, loom, joinery, the hand's own gesture, the order of gestures"]
     mentor["Search and mentor"]
     worker["Worker: from a recording to a draft lesson"]
   end
@@ -37,7 +37,7 @@ The browser only ever talks to the web app, which passes `/api/v1` on to the API
 |---|---|
 | `app/api/v1` | The routes, one file for each part of the product. They check who is asking, call a service, and return typed answers |
 | `app/services/content.py` | Loads `content/` into the database, entry by entry and by hash. What a reviewer edited in the application is not overwritten |
-| `app/services/simulations` | One engine for each bench, a common verdict that can be read line by line, the pattern books, and the coach that finds the reviewed sentence for each line |
+| `app/services/simulations` | One engine for each bench and one for the gestures of the hand, a common verdict that can be read line by line, the pattern books, and the coach that finds the reviewed sentence for each line |
 | `app/services/ingestion` | The road of a recording: seven stages, and the worker that runs them |
 | `app/services/media` | What a file really is, playback copies, changes of scene, speech to text |
 | `app/services/retrieval`, `ai`, `tutor.py` | What may be indexed, how it is searched, when an answer is allowed |
@@ -75,9 +75,11 @@ The tables fall into six groups:
 
 **SQLite by default, PostgreSQL by a setting.** The same tests run on both. Vectors are kept as bytes and compared with numpy in memory, which takes about three milliseconds for the 238 passages ATHAR starts with. Past some tens of thousands it would need an index in the database.
 
-**Engines apart from the model and from the drawing.** A bench sends the state of the work, never a score, and the Python engine decides. Where the hand has to be answered while it moves, the rule is written a second time in TypeScript: the geometry of a panel, the crossings of a cloth, the measures of a frame. Both are held to `content/simulations/golden`, 65 cases with their verdicts, and that is what makes writing it twice safe. Putting parts of wood together has no second engine: the bench asks the server after each move and draws what it answers. The cost is a request for each move.
+**Engines apart from the model and from the drawing.** A bench sends the state of the work, never a score, and the Python engine decides. Where the hand has to be answered while it moves, the rule is written a second time in TypeScript: the geometry of a panel, the crossings of a cloth, the measures of a frame, the strokes of a hand. Both are held to `content/simulations/golden`, 86 cases with their verdicts, and that is what makes writing it twice safe. Putting parts of wood together has no second engine: the bench asks the server after each move and draws what it answers. The cost is a request for each move.
 
 **A pattern book is a recipe, not a picture.** `tools/patterns` holds the recipes of 48 panels, 36 cloths and 12 pieces of joinery, and `tools/build_models.py` writes them to `content/simulations/models`. Nothing is written before the engine of the bench has made the piece once and given it a full score. A cloth is a draft of shafts and treadles. A piece of joinery is parts and joints on a drawing board that cuts a tenon and its mortise from the same block, so that they always fit. The panels were found by a search that fills a frame from its centre outwards with the shapes of the bench, and chosen by eye. None is the copy of an old piece, and the book says so on its page. A model gives no star and proves no skill: it is there to practise.
+
+**A gesture is a line of points, not a film.** The camera's picture is read in the browser, on a thread of its own, and dropped. What leaves the page is where the middle of the hand was at each moment, and how large its palm looked: a few kilobytes that `gesture.py` cuts into strokes and measures against one another. The model that finds the hand is Google's MediaPipe, served by ATHAR itself ([where it comes from, and what was measured](../../apps/web/src/lib/hands/README.md)). It says where the hand is; what the gesture is worth is a rule in the engine, like everywhere else. The cost is about 11 MB to fetch the first time, and a camera cannot see a weight, a sound or an edge: the bench says so beside every exercise. A mouse or a finger does the same exercises.
 
 **Learners read a snapshot.** Publishing copies a course into a numbered version. Drafts can be edited in peace, a version can be taken offline and put back, and what learners did on it is kept.
 

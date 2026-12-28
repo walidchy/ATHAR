@@ -107,7 +107,7 @@ docs        how it works, what was measured, rights and privacy, deployment, pro
 
 ## Five decisions that shape it
 
-**A verdict never comes from a language model.** Each bench has an engine in Python that computes what fits and what does not, and the server has the last word. Where the hand has to be answered while it moves, the browser runs the same rule in TypeScript, and 65 recorded cases keep the two from drifting apart.
+**A verdict never comes from a language model.** Each bench has an engine in Python that computes what fits and what does not, and the server has the last word. Where the hand has to be answered while it moves, the browser runs the same rule in TypeScript, and 86 recorded cases keep the two from drifting apart.
 
 **Nothing is processed without the right to do so.** Every recording and every source carries a statement of rights. The first stage of the pipeline reads it on the server and stops there when it does not allow the rest. Films published on YouTube are played by YouTube's own player and never copied.
 
@@ -137,12 +137,13 @@ cd ..\api
 
 ## What it does not do yet
 
-- No practitioner has been recorded. The English trailer uses a synthetic demonstration. The hands in the Moroccan Arabic trailer illustrate a planned feature.
+- No practitioner has been recorded. The English trailer uses a synthetic demonstration. The Moroccan Arabic one announces the camera that follows a hand: it was made before that worked.
 - An exercise on a screen shows that a rule was understood. It does not prove that a hand can do it, and ATHAR never says it does.
 - The speech model writes standard Arabic. Darija and Tamazight have to be corrected by hand.
 - The API is one process: the rate limits, the search index and the worker live inside it.
 - Nobody has reviewed it against Moroccan law 09-08 on personal data. That has to happen before it is opened to the public.
-- A camera that sees the hands, and meeting a practitioner, are planned and not started: see the [roadmap](ROADMAP.md).
+- The camera follows an empty hand and measures how even its gesture is. It sees no tool, no weight and no sound, and the limits it judges by are ATHAR's own until a practitioner gives better ones.
+- Meeting a practitioner is planned and not started: see the [roadmap](ROADMAP.md).
 
 ## Read more
 
