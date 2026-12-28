@@ -23,7 +23,7 @@ Still to come:
 
 - **A first recording with a practitioner.** Until then no craft is shown as recorded. This is the one thing code cannot provide.
 - A guide for the person who records: what to ask a master so that a lesson can be built from the answers.
-- The interface in Tamazight, and Darija in transcripts. The speech model writes standard Arabic today.
+- The interface in Tamazight, and Darija in transcripts. The speech model writes standard Arabic today. An open one, [trained on Darija](https://huggingface.co/anaszil/whisper-large-v3-turbo-darija), heard 61 of the 63 words of the Moroccan trailer. It takes one and a half times the length of a recording on a laptop, and has not been tried on a craftsperson's voice.
 - A second language for a recorded lesson, translated by a person.
 
 ## 2. Learn by doing

@@ -17,7 +17,7 @@ What exists, what was checked and how, and what is still open. To be read first 
 | The road of a recording | Works. Upload that survives a cut connection, statement of rights, words, steps, draft lesson, review, publication, withdrawal |
 | Review and administration | Works. The queue and the desk; accounts, sources and rights, catalogue, search quality, preparations, the installation, the log |
 | Pages about the project and its rules | Written in three languages. Nobody has reviewed the ones about privacy and terms as legal texts |
-| The trailer | Made in code, in [`video/`](../../video/README.md) |
+| The trailer | In Moroccan Arabic and in English. Made in code, in [`video/`](../../video/README.md) |
 
 ## What was checked
 
@@ -25,14 +25,14 @@ On the last commit before this page was updated, on Windows 11, in Microsoft Edg
 
 | Check | Result |
 |---|---|
-| The tests of the API (`pytest`) | 331 passed |
+| The tests of the API (`pytest`) | 332 passed |
 | The tests of the web app (`vitest`) | 452 passed |
 | The tests in a browser (`playwright`) | 20 passed. A learner's first lesson, the three benches with the mouse and with the keyboard alone, a recording from its upload to its lesson, every page of the site map on a phone in three languages |
 | Linters, formatters, types, in both languages | Clean |
 | Every kind of page, every lesson and bench, as the account it belongs to, in eleven combinations of language, theme, width and size of the letters | 792 loads. No control and no field without a name, one title on every page, the first press of Tab leads to the content, nothing moves when the reader asked for less of it |
 | What that walk found | A lesson 19 pixels too wide at 320 pixels, pages that did not fold with letters twice as large on a phone, and a request lost now and then between the web app and the API. All three were repaired, and the pages concerned opened again |
 | 768 requests that leave as a connection is being closed | All answered. Seventeen were lost before the repair |
-| The trailer | Length, sizes, loudness, no black and no frozen picture, 18 subtitles that can be read in time. A speech model heard 65 of its 66 words as written |
+| The trailer, in each language | Length, sizes, loudness, no black and no frozen picture, 18 subtitles that can be read in time. Over the music, a speech model heard 60 of the 63 Moroccan words as written, and 65 of the 66 English ones |
 | The packages of the web app and of the trailer (`npm audit`) | No known vulnerability |
 
 [CI](../../.github/workflows/ci.yml) runs the linters, both test suites, the API on PostgreSQL, the browser tests, the audits of the dependencies and the checks of the trailer's code, and starts the containers, on every push.
@@ -44,7 +44,7 @@ On the last commit before this page was updated, on Windows 11, in Microsoft Edg
 | A recording made on a real phone, of a real voice, in Darija | Sign in as `artisan@athar.example`, open `/studio/new`, send 30 seconds as "Arabic or Darija". The workbench should show a line for each sentence, mark those the model doubted, and cut at least two steps |
 | An upload over a slow, real connection | On a phone, send a film of 100 MB, switch to airplane mode for a minute, switch back. The form should say that the connection was lost and go on from where the server has it |
 | A screen reader | The order of the focus, the names and what is announced were checked by script. With NVDA or VoiceOver, walk through `/studio/new` and one exercise of the zellige |
-| Films and sounds heard by a person | The trailer was measured and heard back by a speech model. Nobody has judged its music |
+| Films and sounds heard by a person | The trailer was measured and heard back by a speech model. Nobody has judged its voices and its music by ear |
 
 ## Known, and left as it is
 
