@@ -2,9 +2,9 @@
 
 **ATHAR keeps the crafts of Morocco from disappearing. It writes down what a craft knows, says where every sentence comes from, and lets anyone practise it on a bench that measures the work.**
 
-[![A wall of zellige that comes apart, and the name ATHAR. A mark says that it is a film](docs/media/trailer.jpg)](https://cdn.jsdelivr.net/gh/walidchy/ATHAR@main/docs/media/ATHAR-Trailer.mp4)
+[![A wall of zellige that comes apart, and the name ATHAR in Arabic and Latin letters. A mark says that it is a film](docs/media/trailer.ar.jpg)](https://cdn.jsdelivr.net/gh/walidchy/ATHAR@main/docs/media/ATHAR-Trailer.ar.mp4)
 
-[Watch the trailer](https://cdn.jsdelivr.net/gh/walidchy/ATHAR@main/docs/media/ATHAR-Trailer.mp4), 1 min 16 with captions, or take [the file](docs/media/ATHAR-Trailer.mp4) and [its words](docs/media/ATHAR-Trailer.en.srt). All you see of the application in it was filmed in the application, running.
+Watch the trailer [in Moroccan Arabic](https://cdn.jsdelivr.net/gh/walidchy/ATHAR@main/docs/media/ATHAR-Trailer.ar.mp4) or [in English](https://cdn.jsdelivr.net/gh/walidchy/ATHAR@main/docs/media/ATHAR-Trailer.en.mp4), 1 min 16 with captions. All you see of the application in it was filmed in the application, running. The voices are synthetic. The words are also there as subtitles, [Arabic](docs/media/ATHAR-Trailer.ar.srt) and [English](docs/media/ATHAR-Trailer.en.srt).
 
 When the last person who knows a gesture stops, the gesture is gone. There are 46 Moroccan crafts on the wall of ATHAR. For most of them the honest answer today is "only a name", and the application says so.
 
