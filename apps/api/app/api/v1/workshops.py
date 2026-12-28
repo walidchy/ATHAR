@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from typing import Annotated, Any
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import func, select
 
@@ -14,7 +14,7 @@ from app.core.i18n import pick, pick_all
 from app.core.security import clean_text
 from app.models.entities import Craft, SimulationDefinition, SimulationSession, Skill, WorkshopProject
 from app.services import learning, library, worlds
-from app.services.simulations import coach, registry
+from app.services.simulations import book, coach, registry
 
 router = APIRouter(tags=["Workshops"])
 
@@ -58,7 +58,7 @@ def bounded(state: dict[str, Any]) -> dict[str, Any]:
 
 
 def judge(sim: SimulationDefinition, challenge_id: str, state: dict[str, Any], hints: int = 0) -> dict[str, Any]:
-    if challenge_id not in registry.challenge_ids(sim):
+    if registry.work(sim, challenge_id) is None:
         raise HTTPException(404, "Challenge not found.")
     try:
         return registry.validate(sim, challenge_id, state, hints)
@@ -75,34 +75,63 @@ def workshops(db: Db, lang: Lang, user: MaybeUser):
         | {
             "challenges": [
                 worlds.exercise_card(sim.slug, c, standing, lang) for c in registry.definition(sim)["challenges"]
-            ]
+            ],
+            "book": worlds.book_card(sim, standing, lang),
         }
         for sim in library.published_benches(db)
     ]
 
 
+@router.get("/workshops/{slug}/models")
+def models(slug: str, db: Db, lang: Lang, user: MaybeUser):
+    """The pattern book of a bench, plate after plate, with those this learner has already made."""
+    sim = live(db, slug)
+    plates = registry.plates(sim.kind)
+    if not plates:
+        raise HTTPException(404, "This bench has no pattern book.")
+    standing = worlds.Standing(db, user)
+    craft = db.get(Craft, sim.craft_id)
+    return library.workshop_card(sim, lang) | {
+        "craft": library.craft_card(craft, library.craft_levels(db)[craft.id], lang) if craft else None,
+        "families": [
+            pick_all(family, lang)
+            | {
+                "models": [
+                    worlds.exercise_card(sim.slug, m, standing, lang) | {"pieces": m["pieces"], "picture": m["picture"]}
+                    for m in plates.values()
+                    if m["family"] == family["id"]
+                ]
+            }
+            for family in book.load(sim.kind)["families"]
+        ],
+    }
+
+
 @router.get("/workshops/{slug}")
-def workshop(slug: str, db: Db, lang: Lang, user: MaybeUser):
+def workshop(slug: str, db: Db, lang: Lang, user: MaybeUser, challenge: Annotated[str, Query(max_length=80)] = ""):
+    """A bench with its exercises. `challenge` may name a model of its book: only that one comes with the page."""
     sim = live(db, slug)
     data = registry.definition(sim)
-    sessions = {}
-    if user:
-        for s in db.scalars(
-            select(SimulationSession).where(
-                SimulationSession.user_id == user.id, SimulationSession.simulation_id == sim.id
-            )
-        ):
-            sessions[s.challenge_id] = {
-                "state": s.state,
-                "best_score": s.best_score,
-                "passed": s.passed,
-                "attempts": s.attempts,
-                "hints_used": s.hints_used,
-                "kept_at": aware(s.updated_at).isoformat(),
-            }
+    asked = registry.plates(sim.kind).get(challenge)
+    standing = worlds.Standing(db, user)
+    sessions = {
+        exercise: {
+            "state": s.state,
+            "best_score": s.best_score,
+            "passed": s.passed,
+            "attempts": s.attempts,
+            "hints_used": s.hints_used,
+            "kept_at": aware(s.updated_at).isoformat(),
+        }
+        for (bench, exercise), s in standing.sessions.items()
+        if bench == sim.slug
+    }
     skills = {s.slug: s for s in db.scalars(select(Skill).where(Skill.craft_id == sim.craft_id))}
     return library.workshop_card(sim, lang) | {
         "definition": pick_all(data, lang),
+        "model": pick_all(asked, lang) if asked else None,
+        "neighbours": worlds.neighbours(sim, challenge, lang) if asked else None,
+        "book": worlds.book_of(sim, standing),
         "sessions": sessions,
         "challenge_skills": {
             ch: [pick_all(skills[s].name, lang) for s in slugs if s in skills]
@@ -140,7 +169,7 @@ def _session(db: Db, user_id: str, sim: SimulationDefinition, challenge_id: str)
 def save_draft(slug: str, body: DraftIn, user: CurrentUser, db: Db):
     """Autosave, so work can be picked up on another device."""
     sim = live(db, slug)
-    if body.challenge_id not in registry.challenge_ids(sim):
+    if registry.work(sim, body.challenge_id) is None:
         raise HTTPException(404, "Challenge not found.")
     row = _session(db, user.id, sim, body.challenge_id)
     row.state = bounded(body.state)
@@ -153,7 +182,7 @@ def explain(
     db: Db, sim: SimulationDefinition, challenge_id: str, verdict: dict[str, Any], lang: str, state: dict[str, Any]
 ) -> dict[str, Any]:
     """The verdict put into words by the coach, with the lesson that teaches this exercise."""
-    challenge = next(c for c in registry.definition(sim)["challenges"] if c["id"] == challenge_id)
+    challenge = registry.work(sim, challenge_id)
     return coach.read(sim.kind, challenge, verdict, lang, state) | {
         "lesson": taught_in(db, sim, lang).get(challenge_id),
         "learn": pick(challenge.get("learn"), lang) if verdict["passed"] else "",

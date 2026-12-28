@@ -1,0 +1,59 @@
+# The panels of the zellige pattern book, one a line.
+#
+#   family  symmetry | one piece of each ring, from the centre outwards
+#
+# A piece is written: shape  x  y  turn  glaze. The turn is in eighths. x and y are a pair a,b and mean
+# (a + b * sqrt(2)) / 4 edges, so nothing here is rounded. The symmetry lays the rest of the ring: D8 repeats the
+# piece eight times around the centre and in a mirror, C4 four times and without a mirror.
+#
+# tools/build_models.py reads this file, proves that every panel closes without a hole or an overlap, and works out
+# its frame, its tray and its hints.
+
+square  D4 | square 0,0 0,0 0 manganese | square 0,0 4,0 0 ivory | triangle 4,0 4,0 0 cobalt | triangle 4,0 4,0 4 honey
+square  D4 | cross 0,0 0,0 0 oxblood | saft 2,3 2,3 3 ivory | triangle 4,4 0,2 7 green
+square  D4 | khatam 0,0 0,0 0 cobalt | louza 4,3 2,3 1 ivory | triangle 4,4 0,2 7 honey
+square  D4 | cross 0,0 0,0 0 green | square 2,2 2,2 0 honey | triangle 6,2 2,2 0 manganese | louza 6,3 0,1 3 ivory
+square  D4 | octagon 0,0 0,0 0 celadon | triangle 2,2 2,2 4 manganese | louza 2,1 4,3 3 ivory | triangle 4,2 0,0 3 manganese | triangle 4,4 4,2 7 oxblood
+square  D4 | octagon 0,0 0,0 0 honey | triangle 2,2 2,2 4 ivory | saft 2,2 4,4 2 cobalt | triangle 4,2 0,0 3 ivory | triangle 4,6 0,0 7 ivory | triangle 4,6 4,4 7 ivory
+square  D4 | square 0,0 0,0 0 cobalt | square 0,0 4,0 0 honey | saft 4,1 4,1 3 cobalt | saft 6,2 0,0 0 ivory | louza 6,3 4,3 1 ivory | triangle 6,4 2,2 7 cobalt
+square  D4 | square 0,0 0,0 0 cobalt | saft 0,0 2,2 2 ivory | louza 4,3 2,1 3 manganese | louza 2,3 4,3 1 ivory | square 4,4 0,0 0 honey | triangle 6,4 2,2 7 cobalt | square 4,4 4,4 0 cobalt
+square  D4 | cross 0,0 0,0 0 oxblood | triangle 2,2 2,2 0 ivory | louza 6,3 0,1 3 ivory | triangle 2,2 2,2 4 manganese | saft 6,3 2,3 3 celadon | triangle 8,4 0,2 7 manganese | triangle 6,4 6,4 0 manganese | triangle 6,4 6,4 4 ivory
+square  D4 | cross 0,0 0,0 0 honey | triangle 2,2 2,2 0 ivory | triangle 4,4 0,2 7 manganese | triangle 2,2 2,2 4 manganese | louza 4,3 2,3 1 ivory | louza 2,3 4,5 3 cobalt | triangle 4,4 0,2 3 ivory | triangle 4,6 0,0 7 cobalt | triangle 4,6 4,4 7 ivory
+square  D4 | octagon 0,0 0,0 0 green | triangle 2,2 2,2 4 ivory | saft 2,1 6,3 1 green | triangle 4,2 0,0 3 ivory | cross 8,4 8,4 1 ivory | triangle 8,4 4,2 5 manganese | triangle 8,4 4,2 1 ivory | triangle 12,6 8,4 7 manganese | saft 10,5 2,1 3 manganese | triangle 12,6 0,0 7 honey
+square  D4 | khatam 0,0 0,0 0 manganese | saft 6,3 2,1 1 ivory | khatam 8,4 8,4 0 cobalt | louza 8,5 2,1 1 manganese | triangle 8,6 0,0 5 honey | saft 10,7 2,1 1 ivory | louza 12,7 6,1 2 manganese | triangle 12,8 8,2 7 ivory | louza 12,7 10,5 2 ivory | triangle 12,8 12,6 7 manganese
+octagon D4 | khatam 0,0 0,0 0 green | saft 6,3 2,1 1 ivory | triangle 6,2 6,2 0 manganese
+octagon D8 | louza 2,1 0,1 0 cobalt | triangle 4,2 0,0 7 ivory
+octagon D4 | square 0,0 0,0 0 honey | square 0,0 4,0 0 ivory | saft 4,1 4,1 3 green | saft 6,2 0,0 0 cobalt | louza 6,3 4,1 2 ivory
+octagon D8 | louza 2,1 0,1 0 green | square 4,2 0,0 1 ivory | louza 4,3 2,1 2 oxblood
+octagon D8 | louza 2,1 0,1 0 manganese | triangle 4,2 0,0 7 honey | triangle 0,0 4,2 5 green | louza 4,3 2,1 2 ivory
+octagon D4 | khatam 0,0 0,0 0 cobalt | louza 4,3 2,1 2 ivory | louza 6,3 4,1 3 manganese | square 6,2 6,2 0 ivory | square 6,4 2,0 0 honey | louza 8,3 6,1 2 honey
+octagon D8 | louza 2,1 0,1 0 oxblood | saft 6,2 0,0 2 ivory | louza 6,3 0,3 0 manganese | triangle 8,4 0,2 7 celadon
+octagon D8 | khatam 0,0 0,0 0 green | louza 0,1 6,3 2 ivory | louza 6,3 0,3 0 honey | triangle 8,4 0,2 7 cobalt
+octagon D4 | cross 0,0 0,0 0 cobalt | square 2,2 2,2 0 ivory | square 6,2 2,2 0 manganese | louza 6,3 0,1 3 honey | square 6,2 6,2 0 ivory | louza 8,3 2,1 2 ivory | louza 8,3 6,1 2 cobalt
+octagon D8 | louza 2,1 0,1 0 green | square 4,2 0,0 1 ivory | louza 0,1 6,3 2 cobalt | louza 6,3 0,3 0 honey | triangle 8,4 0,2 7 ivory
+octagon D8 | louza 2,1 0,1 0 honey | saft 6,2 0,0 2 green | louza 6,3 0,3 0 ivory | triangle 8,4 0,2 5 manganese | triangle 8,4 0,2 1 ivory | triangle 8,6 0,0 7 green | louza 8,5 2,3 2 ivory
+octagon D8 | khatam 0,0 0,0 0 honey | louza 0,1 6,3 2 manganese | louza 6,3 0,3 0 honey | square 8,4 0,2 1 ivory | square 8,6 0,0 1 green | louza 8,5 2,3 2 manganese | louza 8,7 2,1 2 ivory | louza 8,7 6,1 2 manganese
+star    D8 | khatam 0,0 0,0 0 cobalt | louza 4,3 2,1 2 ivory | triangle 2,0 6,4 0 manganese
+star    D8 | louza 2,1 0,1 0 honey | louza 6,1 0,1 0 cobalt | louza 6,3 0,3 0 ivory
+star    D8 | octagon 0,0 0,0 0 green | triangle 0,0 4,2 5 honey | louza 4,3 2,1 2 manganese | triangle 2,0 6,4 0 ivory
+star    D8 | khatam 0,0 0,0 0 honey | louza 4,3 2,1 2 manganese | triangle 2,0 6,4 2 ivory | louza 6,5 4,1 0 cobalt
+star    D8 | louza 2,1 0,1 0 manganese | square 4,2 0,0 1 ivory | louza 4,3 2,1 2 oxblood | triangle 2,0 6,4 0 celadon
+star    D8 | louza 2,1 0,1 0 honey | square 4,2 0,0 1 manganese | louza 4,3 2,1 2 ivory | triangle 2,0 6,4 2 green | louza 6,5 4,1 0 ivory
+star    D8 | khatam 0,0 0,0 0 celadon | louza 0,1 6,3 2 manganese | louza 6,3 0,3 0 oxblood | square 8,4 0,2 1 ivory | square 8,6 0,0 1 oxblood
+star    D8 | octagon 0,0 0,0 0 honey | triangle 0,0 4,2 5 manganese | louza 0,1 6,3 2 ivory | louza 6,3 0,3 0 manganese | square 8,4 0,2 1 cobalt | square 8,6 0,0 1 ivory
+star    D8 | louza 2,1 0,1 0 honey | louza 6,1 0,1 0 manganese | louza 6,3 0,3 0 ivory | louza 10,1 0,1 0 ivory | louza 10,3 0,3 0 green | louza 10,5 0,5 0 ivory
+star    D8 | louza 2,1 0,1 0 honey | triangle 4,2 0,0 5 cobalt | triangle 0,2 4,4 7 ivory | louza 6,3 0,3 0 ivory | triangle 8,4 0,2 5 cobalt | saft 6,6 0,0 2 green
+star    D8 | khatam 0,0 0,0 0 honey | louza 4,3 2,1 2 cobalt | square 2,0 6,4 0 ivory | louza 6,5 4,1 0 cobalt | louza 10,5 4,1 0 ivory | louza 10,7 4,3 0 cobalt | triangle 10,4 2,0 6 cobalt
+star    D8 | louza 2,1 0,1 0 honey | louza 6,1 0,1 0 manganese | louza 6,3 0,3 0 ivory | triangle 8,2 0,0 7 ivory | triangle 8,4 0,2 5 cobalt | triangle 8,4 0,2 1 ivory | triangle 8,2 0,0 3 cobalt | square 8,6 0,0 1 cobalt
+wheel   C4 | square 0,0 0,0 0 manganese | saft 4,1 0,1 3 ivory | louza 2,1 4,1 1 honey | triangle 2,0 6,2 1 manganese | square 4,2 4,2 0 cobalt
+wheel   C4 | square 0,0 0,0 0 honey | louza 2,1 0,1 1 manganese | triangle 2,0 2,2 1 honey | louza 0,3 2,3 0 ivory | triangle 2,2 2,0 3 ivory | triangle -2,2 2,4 1 cobalt | triangle 2,4 2,2 7 cobalt
+wheel   C4 | cross 0,0 0,0 0 cobalt | saft 2,3 2,3 3 ivory | saft 6,4 0,2 2 honey | saft 0,2 6,4 0 green | square 6,4 2,4 0 cobalt | square 2,4 6,4 0 cobalt | square 8,6 0,0 1 ivory | square 6,4 6,4 0 ivory
+wheel   C8 | louza 2,1 0,1 0 cobalt | triangle 4,2 0,0 7 ivory | louza 4,1 2,3 2 honey | triangle 2,0 2,4 4 manganese
+wheel   C8 | louza 2,1 0,1 0 green | square 4,2 0,0 1 ivory | louza 4,3 2,1 2 manganese | triangle 2,0 6,4 0 honey
+wheel   C8 | khatam 0,0 0,0 0 honey | saft 0,2 6,4 0 green | louza 6,3 0,1 3 ivory | square 8,4 0,2 1 manganese | square 8,6 0,0 1 ivory
+wheel   C8 | louza 2,1 0,1 0 celadon | louza 6,1 0,1 0 oxblood | triangle 4,2 0,0 1 manganese | triangle 8,2 0,0 5 ivory | triangle 0,2 4,4 1 ivory
+wheel   C8 | louza 2,1 0,1 0 oxblood | square 4,2 0,0 1 ivory | louza 4,3 2,1 2 manganese | louza 2,-1 4,5 3 celadon | louza 4,5 2,1 1 ivory | louza 4,5 6,1 1 oxblood
+wheel   C8 | louza 2,1 0,1 0 green | saft 6,2 0,0 2 ivory | triangle 4,4 0,2 5 manganese | triangle 8,4 0,2 1 manganese | triangle 0,2 8,4 1 manganese | louza 6,5 0,3 3 honey
+wheel   C8 | khatam 0,0 0,0 0 honey | louza 4,3 2,1 2 manganese | square 2,0 6,4 0 green | square 6,4 2,0 0 ivory | louza 6,5 4,1 0 manganese | square 8,6 4,0 1 ivory | louza 8,5 2,-1 2 green | louza 2,1 8,5 0 ivory
+wheel   C8 | khatam 0,0 0,0 0 green | louza 4,3 2,1 2 ivory | louza 2,-1 4,5 3 manganese | louza 4,5 2,1 1 green | louza 4,5 6,1 1 ivory | louza 4,7 -2,3 1 honey | louza 4,5 10,1 1 manganese | louza 4,7 2,3 1 ivory | louza 4,7 6,3 1 green | louza 4,7 10,3 1 ivory
+wheel   C8 | khatam 0,0 0,0 0 honey | louza 4,3 2,1 2 manganese | saft 2,1 6,5 3 honey | square 6,4 2,0 0 ivory | louza 8,5 2,-1 2 cobalt | saft 10,6 4,0 2 ivory | louza 10,3 4,7 0 manganese | louza -2,3 8,7 0 ivory | louza 2,3 8,7 0 manganese | triangle -2,4 10,8 0 cobalt | square 12,8 4,-2 1 cobalt

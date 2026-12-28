@@ -31,7 +31,7 @@ from app.models.entities import (
 )
 from app.services.library import lesson_card, published_benches
 from app.services.publishing import current_snapshot
-from app.services.simulations import registry, zellige
+from app.services.simulations import book, registry, zellige
 
 PASS = 0.7
 
@@ -129,16 +129,14 @@ def exercises(db: Session, lang: str) -> list[dict[str, Any]]:
 
 
 def benches(db: Session, lang: str) -> dict[str, dict[str, Any]]:
-    """Every bench by its slug: its name, its kind, its craft, and the name of each of its exercises, the open one included."""
+    """Every bench by its slug: its name, its kind, its craft, and the name of everything that can be made at it."""
     crafts = {c.id: c.slug for c in db.scalars(select(Craft))}
     return {
         sim.slug: {
             "title": pick(sim.title, lang),
             "kind": sim.kind,
             "craft_slug": crafts.get(sim.craft_id),
-            "exercises": {
-                ch["id"]: pick(ch.get("title"), lang) or ch["id"] for ch in registry.definition(sim)["challenges"]
-            },
+            "exercises": {work: pick(title, lang) or work for work, title in registry.titles(sim).items()},
         }
         for sim in db.scalars(select(SimulationDefinition))
     }
@@ -287,7 +285,16 @@ def refresh_course_progress(db: Session, user: User, course: Course, last_lesson
 
 # --------------------------------------------------------------- achievements
 
-ACHIEVEMENTS = ("first_star", "first_cloth", "first_joint", "every_challenge", "course_finished", "curious", "keeper")
+ACHIEVEMENTS = (
+    "first_star",
+    "first_cloth",
+    "first_joint",
+    "every_challenge",
+    "ten_plates",
+    "course_finished",
+    "curious",
+    "keeper",
+)
 
 
 def award(db: Session, user: User) -> list[str]:
@@ -309,6 +316,7 @@ def award(db: Session, user: User) -> list[str]:
         or 0
     )
     crafts_touched = {slug for slug, _ in passed}
+    plates = {(sim.slug, name) for sim in published_benches(db) for name in book.models(sim.kind)}
     kept = (
         db.scalar(
             select(func.count())
@@ -323,11 +331,13 @@ def award(db: Session, user: User) -> list[str]:
         "first_star": ("zellige", "almond-ring") in passed,
         "first_cloth": ("loom", "plain-weave") in passed,
         "first_joint": ("woodworking", "stool") in passed,
+        # the panels of the pattern book are practice: only the exercises count here
         "every_challenge": all(
             ("zellige", ch["id"]) in passed
             for ch in zellige.load_definition()["challenges"]
             if ch["level"] != "creative"
         ),
+        "ten_plates": len(passed & plates) >= 10,
         "course_finished": finished > 0,
         "curious": len(crafts_touched) >= 3,
         "keeper": kept > 0,

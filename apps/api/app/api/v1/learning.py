@@ -103,7 +103,11 @@ def dashboard(user: CurrentUser, db: Db, lang: Lang):
                 }
             )
     skills = learning.skill_report(db, user, lang)
-    names = {(ex["workshop"], ex["challenge"]): ex["title"] for ex in learning.exercises(db, lang)}
+    names = {
+        (bench, work): title
+        for bench, card in learning.benches(db, lang).items()
+        for work, title in card["exercises"].items()
+    }
 
     # What the learner has proved, oldest first: one tile per lesson finished and per challenge passed.
     tiles = [

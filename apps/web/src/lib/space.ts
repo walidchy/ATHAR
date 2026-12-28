@@ -188,7 +188,7 @@ const MARK_EXERCISE: Record<string, readonly [string, string]> = {
   first_cloth: ["loom", "plain-weave"],
   first_joint: ["woodworking", "stool"],
 };
-const MARK_RULE = ["course_finished", "curious", "keeper"] as const;
+const MARK_RULE = ["ten_plates", "course_finished", "curious", "keeper"] as const;
 
 export type MarkHow =
   | { how: "exercise"; bench: string; exercise: string }

@@ -2,41 +2,42 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import Any
 
 from app.models.entities import SimulationDefinition
-from app.services.simulations import loom, process, woodworking, zellige
+from app.services.simulations import book, loom, process, woodworking, zellige
 
 MAX_STATE_BYTES = 200_000
 
+#: The benches whose rules are written in ATHAR. The fourth kind, "process", is cut from a recording.
+ENGINES = {"zellige": zellige, "loom": loom, "woodworking": woodworking}
+
+
+def _shown(exercise: dict[str, Any]) -> dict[str, Any]:
+    """An exercise, or a model of the book, without anything that gives the answer away."""
+    c = {k: v for k, v in exercise.items() if k not in ("solution", "drawing")}
+    goal = c.get("goal", {})
+    if "bestCut" in goal:
+        c["goal"] = {k: v for k, v in goal.items() if k != "bestCut"}
+    if "target" in goal:
+        # the learner is shown the cloth to weave, never the treadles that weave it
+        c["goal"] = {k: v for k, v in goal.items() if k != "target"} | {
+            "cloth": {
+                "rows": loom.drawdown(c["threading"], c["tieup"], goal["target"]),
+                "yarns": [pick["y"] for pick in goal["target"]],
+            }
+        }
+    return c
+
 
 def _public(data: dict[str, Any]) -> dict[str, Any]:
-    """Rules and challenges without anything that gives the answer away."""
-    challenges = []
-    for c in data["challenges"]:
-        c = {k: v for k, v in c.items() if k != "solution"}
-        goal = c.get("goal", {})
-        if "bestCut" in goal:
-            c["goal"] = {k: v for k, v in goal.items() if k != "bestCut"}
-        if "target" in goal:
-            # the learner is shown the cloth to weave, never the treadles that weave it
-            c["goal"] = {k: v for k, v in goal.items() if k != "target"} | {
-                "cloth": {
-                    "rows": loom.drawdown(c["threading"], c["tieup"], goal["target"]),
-                    "yarns": [pick["y"] for pick in goal["target"]],
-                }
-            }
-        challenges.append(c)
-    return {**data, "challenges": challenges}
+    return {**data, "challenges": [_shown(c) for c in data["challenges"]]}
 
 
 def definition(sim: SimulationDefinition) -> dict[str, Any]:
-    if sim.kind == "zellige":
-        return _public(zellige.load_definition())
-    if sim.kind == "loom":
-        return _public(loom.load_definition())
-    if sim.kind == "woodworking":
-        return _public(woodworking.load_definition())
+    if sim.kind in ENGINES:
+        return _public(ENGINES[sim.kind].load_definition())
     steps = sim.config.get("steps", [])
     order = process.shuffled([x["id"] for x in steps], sim.id)
     return {
@@ -51,18 +52,44 @@ def definition(sim: SimulationDefinition) -> dict[str, Any]:
     }
 
 
-def challenge_ids(sim: SimulationDefinition) -> list[str]:
-    return [c["id"] for c in definition(sim)["challenges"]]
+@lru_cache(maxsize=8)
+def plates(kind: str) -> dict[str, dict[str, Any]]:
+    """The models of a pattern book as a learner may see them: the finished piece, and not the way to it."""
+    return {name: _shown(model) | {"picture": _picture(kind, model)} for name, model in book.models(kind).items()}
 
 
-def validate(sim: SimulationDefinition, challenge_id: str, state: Any, hints_used: int = 0) -> dict[str, Any]:
-    if sim.kind == "zellige":
-        tiles = state.get("tiles") if isinstance(state, dict) else None
-        return zellige.validate(challenge_id, tiles or [], hints_used)
-    if sim.kind == "loom":
-        return loom.validate(challenge_id, state, hints_used)
-    if sim.kind == "woodworking":
-        return woodworking.validate(challenge_id, state, hints_used)
+def _picture(kind: str, model: dict[str, Any]) -> dict[str, Any]:
+    """The finished piece as its plate shows it: the pieces of a panel, ring by ring, or the threads of a cloth."""
+    if kind == "zellige":
+        rings: list[dict[str, Any]] = []
+        for tile in model["drawing"]:
+            if tile["ring"] == len(rings):
+                rings.append({"glaze": tile["glaze"], "pieces": []})
+            rings[-1]["pieces"].append([tile[key] for key in ("shape", "x", "y", "r")])
+        return {"rings": rings}
+    return {}
+
+
+def work(sim: SimulationDefinition, work_id: str) -> dict[str, Any] | None:
+    """What can be made at a bench under this name: one of its exercises, or a model of its book."""
+    exercise = next((c for c in definition(sim)["challenges"] if c["id"] == work_id), None)
+    return exercise or plates(sim.kind).get(work_id)
+
+
+def titles(sim: SimulationDefinition) -> dict[str, dict[str, str] | None]:
+    """The name of everything that can be made at a bench."""
+    return {c["id"]: c.get("title") for c in [*definition(sim)["challenges"], *book.load(sim.kind)["models"]]}
+
+
+def validate(sim: SimulationDefinition, work_id: str, state: Any, hints_used: int = 0) -> dict[str, Any]:
     if sim.kind == "process":
-        return process.validate(sim.config, challenge_id, state, hints_used)
-    raise ValueError("unknown workshop kind")
+        return process.validate(sim.config, work_id, state, hints_used)
+    if sim.kind not in ENGINES:
+        raise ValueError("unknown workshop kind")
+    engine = ENGINES[sim.kind]
+    asked = engine.challenge(work_id) or book.models(sim.kind).get(work_id)
+    if asked is None:
+        raise ValueError("unknown exercise")
+    if sim.kind == "zellige":
+        state = (state.get("tiles") if isinstance(state, dict) else None) or []
+    return engine.judge(asked, state, hints_used)

@@ -111,6 +111,31 @@ def exercise_card(bench: str, exercise: dict[str, Any], standing: Standing, lang
     }
 
 
+def book_of(sim: SimulationDefinition, standing: Standing) -> dict[str, int]:
+    """How many models the pattern book of a bench holds, and how many of them this learner has made."""
+    names = registry.plates(sim.kind)
+    return {"models": len(names), "made": sum(standing.passed(sim.slug, name) for name in names)}
+
+
+def book_card(sim: SimulationDefinition, standing: Standing, lang: Lang, most: int = 4) -> dict[str, Any]:
+    """The book as a list of benches shows it: with a few plates taken evenly through its pages."""
+    plates = list(registry.plates(sim.kind).values())
+    chosen = [plates[(2 * i + 1) * len(plates) // (2 * most)] for i in range(min(most, len(plates)))]
+    samples = [{"id": m["id"], "title": pick(m["title"], lang), "picture": m["picture"]} for m in chosen]
+    return book_of(sim, standing) | {"samples": samples}
+
+
+def neighbours(sim: SimulationDefinition, model_id: str, lang: Lang) -> dict[str, dict[str, str] | None]:
+    """The plates before and after a model, in the order of the book."""
+    plates = list(registry.plates(sim.kind).values())
+    at = next(i for i, m in enumerate(plates) if m["id"] == model_id)
+
+    def name(i: int) -> dict[str, str] | None:
+        return {"id": plates[i]["id"], "title": pick(plates[i]["title"], lang)} if 0 <= i < len(plates) else None
+
+    return {"previous": name(at - 1), "next": name(at + 1)}
+
+
 def _lessons(db: Session) -> dict[tuple[str, str], dict[str, Any]]:
     return {
         (c.slug, each["slug"]): each
@@ -198,7 +223,7 @@ def world(db: Session, craft: Craft, lang: Lang, user: User | None) -> dict[str,
                     else None,
                 }
             )
-        workshops.append(card | {"challenges": rows})
+        workshops.append(card | {"challenges": rows, "book": book_card(sim, standing, lang)})
 
     paths = []
     for p in db.scalars(

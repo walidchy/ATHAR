@@ -7,7 +7,8 @@ authors = [{ name = "Walid Chyboub", email = "chyboubwalid@gmail.com" }]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+# tools holds the recipes of the pattern books, which are checked against what they built
+pythonpath = [".", "../../tools"]
 addopts = "-q -p no:cacheprovider"
 filterwarnings = ["ignore::DeprecationWarning:alembic.*"]
 

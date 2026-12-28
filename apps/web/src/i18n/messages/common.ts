@@ -228,6 +228,7 @@ export const common = {
     first_cloth: m("First cloth", "Première étoffe", "القماش الأول"),
     first_joint: m("First joint", "Premier assemblage", "الوصلة الأولى"),
     every_challenge: m("Every zellige exercise", "Tous les exercices de zellige", "كل تمارين الزليج"),
+    ten_plates: m("Ten models made", "Dix modèles réalisés", "عشرة نماذج منجَزة"),
     course_finished: m("A course finished", "Un cours terminé", "دورة مكتملة"),
     curious: m("Three benches tried", "Trois établis essayés", "ثلاث طاولات مجرَّبة"),
     keeper: m("A recording kept", "Un enregistrement gardé", "تسجيل محفوظ"),

@@ -153,6 +153,11 @@ export const space = {
         "{bench} : réussir tous les exercices notés.",
         "{bench}: انجح في كل التمارين المنقَّطة.",
       ),
+      ten_plates: m(
+        "Make ten models of the pattern books.",
+        "Réaliser dix modèles des cahiers.",
+        "أنجز عشرة نماذج من الدفاتر.",
+      ),
       course_finished: m(
         "Finish every lesson of one course.",
         "Terminer toutes les leçons d'un cours.",
