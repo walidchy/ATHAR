@@ -1,0 +1,282 @@
+{
+ "version": "1.0.0",
+ "limitation": {
+  "en": "The camera sees where the hand goes. It sees neither the weight of the tool, nor its sound, nor the matter. These exercises and their limits are ours: no practitioner has set them yet.",
+  "fr": "La caméra voit où va la main. Elle ne voit ni le poids de l'outil, ni son bruit, ni la matière. Ces exercices et leurs limites sont les nôtres : aucun praticien ne les a encore fixés.",
+  "ar": "ترى الكاميرا أين تذهب اليد، ولا ترى ثقل الأداة ولا صوتها ولا المادة. هذه التمارين وحدودها من وضعنا، ولم يحددها أي حِرفيّ بعد."
+ },
+ "challenges": [
+  {
+   "id": "even-blow",
+   "studio": "zellige",
+   "level": "beginner",
+   "minutes": 2,
+   "title": {
+    "en": "The even blow",
+    "fr": "Le coup régulier",
+    "ar": "الضربة المنتظمة"
+   },
+   "story": {
+    "en": "Let your empty hand fall twelve times, as if it held the hammer. The same height, the same beat.",
+    "fr": "Laissez tomber votre main vide douze fois, comme si elle tenait le marteau. Même hauteur, même cadence.",
+    "ar": "أسقط يدك الفارغة اثنتي عشرة مرة كأنها تمسك المطرقة: الارتفاع نفسه والإيقاع نفسه."
+   },
+   "learn": {
+    "en": "Your hand can repeat a movement without being watched. What the hammer weighs, and where its edge lands, is learned beside a cutter.",
+    "fr": "Votre main sait répéter un mouvement sans qu'on la regarde. Le poids du marteau et l'endroit où tombe son tranchant s'apprennent auprès d'un tailleur.",
+    "ar": "يدك قادرة على تكرار حركة دون أن تراقبها. أما ثقل المطرقة وموضع سقوط حدها فيُتعلمان بجانب قاطع زليج."
+   },
+   "hints": [
+    {
+     "en": "Count out loud, one number for each blow.",
+     "fr": "Comptez à voix haute, un nombre par coup.",
+     "ar": "عُدّ بصوت مسموع، رقماً لكل ضربة."
+    },
+    {
+     "en": "Smaller blows are easier to repeat than big ones.",
+     "fr": "De petits coups se répètent plus facilement que de grands.",
+     "ar": "الضربات الصغيرة أسهل تكراراً من الكبيرة."
+    }
+   ],
+   "gesture": {
+    "way": "down",
+    "counts": "blow",
+    "count": 12
+   },
+   "rubric": {
+    "count": 20,
+    "beat": 40,
+    "reach": 25,
+    "place": 15
+   },
+   "mustPass": [
+    "count",
+    "beat"
+   ],
+   "passScore": 75
+  },
+  {
+   "id": "keep-the-beat",
+   "studio": "zellige",
+   "level": "intermediate",
+   "minutes": 2,
+   "title": {
+    "en": "Keep the beat",
+    "fr": "Garder la cadence",
+    "ar": "الحفاظ على الإيقاع"
+   },
+   "story": {
+    "en": "Four beats are shown to you, then nothing more. Go on for sixteen blows at the same pace.",
+    "fr": "Quatre temps vous sont montrés, puis plus rien. Continuez pendant seize coups, à la même cadence.",
+    "ar": "تُعرض عليك أربع دقات ثم لا شيء. واصل ست عشرة ضربة بالسرعة نفسها."
+   },
+   "learn": {
+    "en": "You can hold a pace that was given to you. The pace a cutter works at is still to be asked of a cutter.",
+    "fr": "Vous savez tenir une cadence donnée. Celle d'un tailleur au travail reste à lui demander.",
+    "ar": "تستطيع الحفاظ على إيقاع أُعطي لك. أما إيقاع القاطع في عمله فعلينا أن نسأله عنه."
+   },
+   "hints": [
+    {
+     "en": "Move with the four beats already: your hand will remember them better than your ear.",
+     "fr": "Bougez déjà avec les quatre temps : votre main les retiendra mieux que votre oreille.",
+     "ar": "تحرّك مع الدقات الأربع منذ البداية: ستتذكرها يدك أفضل من أذنك."
+    }
+   ],
+   "gesture": {
+    "way": "down",
+    "counts": "blow",
+    "count": 16,
+    "tempo": 640
+   },
+   "rubric": {
+    "count": 15,
+    "tempo": 40,
+    "beat": 30,
+    "reach": 15
+   },
+   "mustPass": [
+    "count",
+    "tempo"
+   ],
+   "passScore": 75
+  },
+  {
+   "id": "edge-to-edge",
+   "studio": "loom",
+   "level": "beginner",
+   "minutes": 2,
+   "title": {
+    "en": "From edge to edge",
+    "fr": "D'un bord à l'autre",
+    "ar": "من طرف إلى طرف"
+   },
+   "story": {
+    "en": "Carry an imaginary shuttle from one side to the other, sixteen times. The way back like the way there, on one level.",
+    "fr": "Lancez une navette imaginaire, seize fois. Le retour comme l'aller, à la même hauteur.",
+    "ar": "مرّر مكوكاً متخيلاً من جانب إلى آخر ست عشرة مرة. الإياب كالذهاب، وعلى مستوى واحد."
+   },
+   "learn": {
+    "en": "Both directions of your pass are alike. The pull of the thread, which decides the edge of a cloth, only exists on a loom.",
+    "fr": "Vos deux sens se ressemblent. La tension du fil, qui décide de la lisière, n'existe que sur un métier.",
+    "ar": "اتجاها تمريرتك متشابهان. أما شد الخيط الذي يقرر حافة القماش فلا يوجد إلا على النول."
+   },
+   "hints": [
+    {
+     "en": "Watch the slower side: most hands have one.",
+     "fr": "Surveillez le côté le plus lent : la plupart des mains en ont un.",
+     "ar": "راقب الجانب الأبطأ: لمعظم الأيدي جانب أبطأ."
+    }
+   ],
+   "gesture": {
+    "way": "across",
+    "counts": "pass",
+    "count": 16
+   },
+   "rubric": {
+    "count": 20,
+    "ways": 30,
+    "level": 20,
+    "beat": 15,
+    "reach": 15
+   },
+   "mustPass": [
+    "count",
+    "ways"
+   ],
+   "passScore": 75
+  },
+  {
+   "id": "even-turns",
+   "studio": "loom",
+   "level": "intermediate",
+   "minutes": 2,
+   "title": {
+    "en": "Turning evenly",
+    "fr": "Tourner rond",
+    "ar": "دوران منتظم"
+   },
+   "story": {
+    "en": "Turn your hand in ten circles, as if you turned the wheel that winds a bobbin. One size, one pace.",
+    "fr": "Faites dix tours avec la main, comme si vous tourniez la roue qui remplit une canette. Une seule taille, une seule allure.",
+    "ar": "أدر يدك عشر دورات كأنك تدير العجلة التي تلف الخيط على البكرة. حجم واحد وسرعة واحدة."
+   },
+   "learn": {
+    "en": "Your circles are round and alike. How tight the thread is wound is felt between the fingers: no camera sees it.",
+    "fr": "Vos cercles sont ronds et pareils. Le serrage du fil se sent entre les doigts : aucune caméra ne le voit.",
+    "ar": "دوائرك مستديرة ومتشابهة. أما شدة لف الخيط فتُحس بين الأصابع ولا تراها أي كاميرا."
+   },
+   "hints": [
+    {
+     "en": "Face the camera: seen from the side, a circle is a line.",
+     "fr": "Mettez-vous face à la caméra : vu de côté, un cercle est une ligne.",
+     "ar": "واجه الكاميرا: الدائرة إذا رُئيت من الجانب صارت خطاً."
+    }
+   ],
+   "gesture": {
+    "way": "round",
+    "counts": "turn",
+    "count": 10
+   },
+   "rubric": {
+    "count": 20,
+    "round": 30,
+    "beat": 30,
+    "reach": 20
+   },
+   "mustPass": [
+    "count",
+    "round"
+   ],
+   "passScore": 75
+  },
+  {
+   "id": "one-line",
+   "studio": "woodworking",
+   "level": "beginner",
+   "minutes": 2,
+   "title": {
+    "en": "One line",
+    "fr": "Un seul trait",
+    "ar": "خط واحد"
+   },
+   "story": {
+    "en": "Twenty short strokes on one line, there and back, as if you followed the mark of a saw cut.",
+    "fr": "Vingt passages courts sur une même ligne, aller et retour, comme si vous suiviez un trait de scie.",
+    "ar": "عشرون حركة قصيرة على خط واحد، ذهاباً وإياباً، كأنك تتبع علامة النشر."
+   },
+   "learn": {
+    "en": "You come back to the same line every time. A real saw must also stay upright, and that is checked with a square.",
+    "fr": "Vous revenez chaque fois sur la même ligne. Une vraie scie doit aussi rester d'aplomb, et cela se vérifie à l'équerre.",
+    "ar": "تعود كل مرة إلى الخط نفسه. أما المنشار الحقيقي فيجب أن يبقى قائماً أيضاً، ويُتحقق من ذلك بالزاوية القائمة."
+   },
+   "hints": [
+    {
+     "en": "Choose something straight behind the screen, a shelf or a window, and follow it.",
+     "fr": "Choisissez derrière l'écran quelque chose de droit, une étagère ou une fenêtre, et suivez-le.",
+     "ar": "اختر خلف الشاشة شيئاً مستقيماً، رفاً أو نافذة، واتبعه."
+    }
+   ],
+   "gesture": {
+    "way": "own",
+    "counts": "pass",
+    "count": 20
+   },
+   "rubric": {
+    "count": 20,
+    "place": 35,
+    "straight": 25,
+    "beat": 20
+   },
+   "mustPass": [
+    "count",
+    "place"
+   ],
+   "passScore": 75
+  },
+  {
+   "id": "long-stroke",
+   "studio": "woodworking",
+   "level": "intermediate",
+   "minutes": 2,
+   "title": {
+    "en": "The long stroke",
+    "fr": "Le long coup de rabot",
+    "ar": "الدفعة الطويلة"
+   },
+   "story": {
+    "en": "Push an imaginary plane ten times along one long straight line, and bring it back each time.",
+    "fr": "Poussez dix fois un rabot imaginaire en une longue ligne droite, et ramenez-le à chaque fois.",
+    "ar": "ادفع مسحاجاً متخيلاً عشر مرات في خط طويل مستقيم، وأعده في كل مرة."
+   },
+   "learn": {
+    "en": "Your arm follows a straight line over its whole length. How deep the plane bites is felt in the wood.",
+    "fr": "Votre bras suit une ligne droite sur toute sa longueur. Ce que mord le rabot se sent dans le bois.",
+    "ar": "ذراعك تتبع خطاً مستقيماً على طوله كله. أما عمق ما يقتطعه المسحاج فيُحس في الخشب."
+   },
+   "hints": [
+    {
+     "en": "A hand that turns around the elbow draws an arc. Let the shoulder move too.",
+     "fr": "Une main qui tourne autour du coude trace un arc. Laissez bouger l'épaule aussi.",
+     "ar": "اليد التي تدور حول المرفق ترسم قوساً. دع الكتف تتحرك أيضاً."
+    }
+   ],
+   "gesture": {
+    "way": "own",
+    "counts": "blow",
+    "count": 10,
+    "least": 3.5
+   },
+   "rubric": {
+    "count": 20,
+    "long": 20,
+    "straight": 35,
+    "reach": 25
+   },
+   "mustPass": [
+    "count",
+    "straight"
+   ],
+   "passScore": 75
+  }
+ ]
+}
