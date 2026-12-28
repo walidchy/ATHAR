@@ -5,13 +5,14 @@ from __future__ import annotations
 import re
 
 import pytest
+from patterns import loom as cloths
 from patterns import zellige as panels
 
-from app.services.simulations import book, registry
+from app.services.simulations import book, loom, registry
 from tests.conftest import API, new_account
 from tests.test_courses import keys
 
-RECIPES = {"zellige": panels}
+RECIPES = {"zellige": panels, "loom": cloths}
 MODELS = [(kind, model) for kind in RECIPES for model in book.load(kind)["models"]]
 
 
@@ -40,6 +41,7 @@ def test_every_model_is_named_and_told_in_three_languages(kind):
     data = book.load(kind)
     ids = [model["id"] for model in data["models"]]
     assert len(set(ids)) == len(ids) and all(re.fullmatch(r"[a-z0-9-]{3,60}", name) for name in ids)
+    assert data["cover"] in ids
     # an exercise and a model are kept side by side in an account, by their name alone
     assert not set(ids) & {ch["id"] for ch in registry.ENGINES[kind].load_definition()["challenges"]}
     assert {model["family"] for model in data["models"]} == {family["id"] for family in data["families"]}
@@ -64,11 +66,50 @@ def test_a_visitor_reads_the_book(visitor):
     assert visitor.get(f"{API}/workshops/nowhere/models").status_code == 404
 
 
+def test_the_book_of_cloths_shows_threads_and_not_treadles(visitor):
+    body = visitor.get(f"{API}/workshops/loom/models?lang=fr").json()
+    assert [(f["title"], len(f["models"])) for f in body["families"]] == [
+        ("Deux pédales", 8),
+        ("Diagonales", 8),
+        ("Aller et retour", 8),
+        ("Blocs", 8),
+        ("Lire une étoffe", 4),
+    ]
+    for card in (card for family in body["families"] for card in family["models"]):
+        cloth = card["picture"]
+        assert len(cloth["rows"]) == len(cloth["weft"]) == card["pieces"]
+        assert all(re.fullmatch(r"[01]+", row) and len(row) == len(cloth["warp"]) for row in cloth["rows"])
+        assert all(re.fullmatch(r"#[0-9A-F]{6}", dye) for dye in [*cloth["weft"], *cloth["warp"]])
+    assert not {"threading", "tieup", "target", "draft"} & keys(body)
+
+
+def test_a_cloth_to_read_does_not_say_how_it_was_threaded(visitor):
+    body = visitor.get(f"{API}/workshops/loom?challenge=last-reading").json()
+    model, answer = body["model"], book.models("loom")["last-reading"]["goal"]["draft"]
+    assert not {"target", "draft"} & keys(body)
+    assert model["editable"] is True and model["threading"] == [0, 1, 2, 3] * 5
+    assert model["threading"] != answer["threading"] and model["tieup"] != answer["tieup"]
+
+
+def test_a_cloth_is_judged_by_its_threads_however_the_loom_was_set_up():
+    """The same shafts under other numbers weave the same cloth. The threading of the start does not."""
+    model = book.models("loom")["last-reading"]
+    work = cloths.work(model)
+    moved = {
+        "picks": work["picks"],
+        "threading": [(shaft + 1) % 4 for shaft in work["threading"]],
+        "tieup": [(mask << 1 | mask >> 3) & 0b1111 for mask in work["tieup"]],
+    }
+    assert loom.judge(model, moved)["score"] == 100
+    assert loom.judge(model, {"picks": work["picks"]})["passed"] is False
+
+
 def test_the_list_of_studios_says_how_many_models_each_book_holds(visitor):
     shops = {shop["slug"]: shop["book"] for shop in visitor.get(f"{API}/workshops").json()}
     zellige = shops["zellige"]
     assert (zellige["models"], zellige["made"]) == (48, 0)
     assert [plate["id"].split("-")[0] for plate in zellige["samples"]] == ["square", "octagon", "star", "wheel"]
+    assert (shops["loom"]["models"], len(shops["loom"]["samples"])) == (36, 4)
 
 
 def test_a_model_comes_with_its_picture_and_the_plates_beside_it(visitor):
@@ -118,6 +159,38 @@ def test_a_model_is_judged_kept_and_named_like_any_other_work():
     assert (kept["title"], kept["exercise"]) == ("Four safts", "Square 2")
     # the cross in the middle was laid by the bench: the piece is drawn with it, the work stays the learner's own
     assert kept["state"] == state and [tile["shape"] for tile in kept["given"]["tiles"]] == ["cross"]
+
+
+def test_the_coach_says_what_stands_in_the_way_of_a_cloth_to_read(visitor):
+    """No treadle weaves this cloth while its threads hang from the wrong shafts. After that, the tie-up is next."""
+    model = book.models("loom")["last-reading"]
+    work, start = cloths.work(model), {key: model[key] for key in ("threading", "tieup")}
+
+    def said(**loomed) -> list[tuple[str, str]]:
+        body = {"challenge_id": "last-reading", "state": work | loomed}
+        found = visitor.post(f"{API}/workshops/loom/coach?lang=fr", json=body).json()["findings"]
+        return [(one["key"], one["text"]) for one in found if one["criterion"] == "pattern"]
+
+    [(key, text)] = said(**start)
+    assert key == "loom.pattern.threading" and text.startswith("Ce rentrage ne peut pas tisser ces rangs")
+    [(key, _)] = said(tieup=start["tieup"])
+    assert key == "loom.pattern.tieup"
+    assert said() == []
+    # once the loom is set up, a wrong row is a wrong treadle again
+    moved = [dict(pick, t=(pick["t"] + 1) % 4) if i == 2 else pick for i, pick in enumerate(work["picks"])]
+    assert said(picks=moved) == [
+        ("loom.pattern.rows", "Rangs qui diffèrent du modèle, comptés depuis le premier\xa0: 3.")
+    ]
+
+
+def test_a_kept_cloth_comes_with_the_warp_it_was_woven_on():
+    client, _ = new_account()
+    model = book.models("loom")["checks"]
+    piece = {"workshop": "loom", "challenge_id": "checks", "title": "Checks", "state": cloths.work(model)}
+    assert client.post(f"{API}/projects", json=piece).status_code == 201
+    assert client.get(f"{API}/projects").json()[0]["given"] == {
+        key: model[key] for key in ("threading", "tieup", "warp")
+    }
 
 
 def test_the_book_is_practice_and_proves_nothing():

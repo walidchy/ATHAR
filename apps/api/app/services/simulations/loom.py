@@ -61,6 +61,35 @@ def drawdown(threading: list[int], tieup: list[int], picks: list[dict[str, Any]]
     return [[1 if tieup[p["t"]] >> shaft & 1 else 0 for shaft in threading] for p in picks]
 
 
+def asked(ch: dict[str, Any]) -> dict[str, Any]:
+    """The cloth an exercise asks for, row by row.
+
+    Where the threading is to be found, the loom starts from another one and the cloth keeps its own.
+    """
+    target, draft = ch["goal"]["target"], ch["goal"].get("draft", ch)
+    return {
+        "rows": drawdown(draft["threading"], draft["tieup"], target),
+        "yarns": [pick["y"] for pick in target],
+    }
+
+
+def out_of_reach(rows: list[list[int]], threading: list[int], tieup: list[int]) -> dict[str, list[int]]:
+    """The rows no treadle of this loom can weave, and what stands in the way.
+
+    `threading`: two threads hang from the same shaft and the row wants one up and the other down.
+    `tieup`: the shafts could do it, and no treadle lifts just those.
+    """
+    sheds = drawdown(threading, tieup, [{"t": treadle} for treadle in range(len(tieup))])
+    out: dict[str, list[int]] = {"threading": [], "tieup": []}
+    for r, row in enumerate(rows):
+        if row in sheds:
+            continue
+        shaft_is: dict[int, int] = {}
+        parted = any(shaft_is.setdefault(shaft, cell) != cell for shaft, cell in zip(threading, row, strict=True))
+        out["threading" if parted else "tieup"].append(r)
+    return out
+
+
 def longest_run(line: list[int], value: int) -> int:
     best = run = 0
     for cell in line:
@@ -101,8 +130,7 @@ def judge(ch: dict[str, Any], raw_state: Any, hints_used: int = 0) -> dict[str, 
     woven = len(picks) > 0
 
     if goal.get("target"):
-        target = goal["target"]
-        want = drawdown(ch["threading"], ch["tieup"], target)
+        want, yarns = asked(ch).values()
         cells = right = 0
         wrong_rows: list[int] = []
         for r, row in enumerate(want):
@@ -114,6 +142,8 @@ def judge(ch: dict[str, Any], raw_state: Any, hints_used: int = 0) -> dict[str, 
                 wrong_rows.append(r)
         extra = max(0, len(cloth) - len(want))
         ratio = right / cells if cells else 0.0
+        # a cloth to read starts on a loom that is not set up for it: until it is, no row can be blamed on a treadle
+        blocked = out_of_reach(want, state["threading"], state["tieup"]) if ch.get("editable") else {}
         # half of any random cloth is right by chance, so only what exceeds it counts
         card.add(
             "pattern",
@@ -121,9 +151,10 @@ def judge(ch: dict[str, Any], raw_state: Any, hints_used: int = 0) -> dict[str, 
             wrongRows=wrong_rows[:12],
             extra=extra,
             rows=len(want),
+            **{f"{part}Rows": rows[:12] for part, rows in blocked.items() if rows},
         )
-        yarn_ok = sum(1 for r, p in enumerate(target) if r < len(picks) and picks[r]["y"] == p["y"])
-        card.add("yarn", yarn_ok / len(target), right=yarn_ok, rows=len(target))
+        yarn_ok = sum(1 for r, yarn in enumerate(yarns) if r < len(picks) and picks[r]["y"] == yarn)
+        card.add("yarn", yarn_ok / len(yarns), right=yarn_ok, rows=len(yarns))
     limit = int(goal.get("maxFloat", 3))
     worst = max(report["weftFloat"], report["warpFloat"])
     card.add(

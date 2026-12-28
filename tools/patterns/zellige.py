@@ -285,7 +285,9 @@ def book() -> dict[str, Any]:
     for family, symmetry, rings in read(Path(__file__).with_name("panels.txt")):
         numbers[family] += 1
         models.append(plate(family, numbers[family], symmetry, rings))
-    return {"version": "1.0.0", "families": FAMILIES, "models": models}
+    # the richest panel stands at the door of the book
+    cover = max(models, key=lambda model: model["pieces"])["id"]
+    return {"version": "1.0.0", "cover": cover, "families": FAMILIES, "models": models}
 
 
 def work(model: dict[str, Any]) -> list[dict[str, Any]]:

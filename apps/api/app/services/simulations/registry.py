@@ -22,12 +22,7 @@ def _shown(exercise: dict[str, Any]) -> dict[str, Any]:
         c["goal"] = {k: v for k, v in goal.items() if k != "bestCut"}
     if "target" in goal:
         # the learner is shown the cloth to weave, never the treadles that weave it
-        c["goal"] = {k: v for k, v in goal.items() if k != "target"} | {
-            "cloth": {
-                "rows": loom.drawdown(c["threading"], c["tieup"], goal["target"]),
-                "yarns": [pick["y"] for pick in goal["target"]],
-            }
-        }
+        c["goal"] = {k: v for k, v in goal.items() if k not in ("target", "draft")} | {"cloth": loom.asked(c)}
     return c
 
 
@@ -67,6 +62,14 @@ def _picture(kind: str, model: dict[str, Any]) -> dict[str, Any]:
                 rings.append({"glaze": tile["glaze"], "pieces": []})
             rings[-1]["pieces"].append([tile[key] for key in ("shape", "x", "y", "r")])
         return {"rings": rings}
+    if kind == "loom":
+        dye = {name: yarn["hex"] for name, yarn in loom.load_definition()["yarns"].items()}
+        cloth = loom.asked(model)
+        return {
+            "rows": ["".join(map(str, row)) for row in cloth["rows"]],
+            "weft": [dye[yarn] for yarn in cloth["yarns"]],
+            "warp": [dye[yarn] for yarn in model["warp"]],
+        }
     return {}
 
 
@@ -87,7 +90,7 @@ def given(kind: str | None, work_id: str) -> dict[str, Any]:
     asked = ENGINES[kind].challenge(work_id) or book.models(kind).get(work_id) or {}
     if kind == "zellige":
         return {"tiles": asked.get("fixed", [])}
-    return {key: asked[key] for key in ("threading", "tieup") if key in asked}
+    return {key: asked[key] for key in ("threading", "tieup", "warp") if key in asked}
 
 
 def titles(sim: SimulationDefinition) -> dict[str, dict[str, str] | None]:

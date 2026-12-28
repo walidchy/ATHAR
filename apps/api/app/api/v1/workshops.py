@@ -93,6 +93,7 @@ def models(slug: str, db: Db, lang: Lang, user: MaybeUser):
     craft = db.get(Craft, sim.craft_id)
     return library.workshop_card(sim, lang) | {
         "craft": library.craft_card(craft, library.craft_levels(db)[craft.id], lang) if craft else None,
+        "cover": book.load(sim.kind)["cover"],
         "families": [
             pick_all(family, lang)
             | {

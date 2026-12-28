@@ -110,6 +110,14 @@
     "loom.empty": {
       "text": {"en": "Nothing is woven yet. Press a treadle to throw the first pick.", "fr": "Rien n'est encore tissé. Appuyez sur une pédale pour lancer la première duite.", "ar": "لم يُنسج شيء بعد. اضغط دواسة لتمرير الخيط الأول."}
     },
+    "loom.pattern.threading": {
+      "text": {"en": "This threading cannot weave these rows, whatever the treadle: {rows}.", "fr": "Ce rentrage ne peut pas tisser ces rangs, quelle que soit la pédale : {rows}.", "ar": "هذا التوزيع لا يستطيع نسج هذه الصفوف مهما كانت الدواسة: {rows}."},
+      "fix": {"en": "Two threads of one shaft always rise together. Take a row of the model: threads that never move together belong on different shafts.", "fr": "Deux fils d'un même cadre se lèvent toujours ensemble. Prenez un rang du modèle : des fils qui ne montent pas ensemble vont sur des cadres différents.", "ar": "خيطان على إطار واحد يرتفعان معاً دائماً. خذ صفاً من النموذج: الخيوط التي لا ترتفع معاً تكون على إطارات مختلفة."}
+    },
+    "loom.pattern.tieup": {
+      "text": {"en": "The threading is right for this cloth, but no treadle lifts the shafts these rows need: {rows}.", "fr": "Le rentrage convient à cette étoffe, mais aucune pédale ne lève les cadres qu'il faut à ces rangs : {rows}.", "ar": "التوزيع مناسب لهذا القماش، لكن لا دواسة ترفع الإطارات التي تحتاجها هذه الصفوف: {rows}."},
+      "fix": {"en": "Find the threads that are on top in one of these rows, read which shafts carry them, and tie a treadle to just those shafts.", "fr": "Repérez les fils qui sont dessus dans un de ces rangs, lisez quels cadres les portent, et attachez une pédale à ces cadres-là seulement.", "ar": "حدّد الخيوط التي في الأعلى في أحد هذه الصفوف، واقرأ أي إطارات تحملها، واربط دواسة بهذه الإطارات وحدها."}
+    },
     "loom.pattern.rows": {
       "text": {"en": "Rows that differ from the model, counted from the first: {rows}.", "fr": "Rangs qui diffèrent du modèle, comptés depuis le premier : {rows}.", "ar": "صفوف تخالف النموذج، عدّاً من الأول: {rows}."},
       "fix": {"en": "In the treadling beside the cloth, give that row the treadle it should have had.", "fr": "Dans le pédalage, à côté de l'étoffe, donnez à ce rang la pédale qu'il aurait dû avoir.", "ar": "في ترتيب الدواسات بجانب القماش، أعطِ ذلك الصف الدواسة التي كان يجب استعمالها."}

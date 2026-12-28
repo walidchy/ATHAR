@@ -85,6 +85,9 @@ def _loom(c: dict[str, Any], d: dict[str, Any], verdict: dict[str, Any], lang: L
     cid, woven = c["id"], int(verdict.get("report", {}).get("picks", 0))
     if cid == "pattern":
         out = []
+        for part in ("threading", "tieup"):
+            if blocked := d.get(f"{part}Rows"):
+                return [_say(f"loom.pattern.{part}", lang, rows=", ".join(str(r + 1) for r in blocked))]
         missing = [r for r in d.get("wrongRows", []) if r >= woven]
         wrong = [r + 1 for r in d.get("wrongRows", []) if r < woven]
         if wrong:
