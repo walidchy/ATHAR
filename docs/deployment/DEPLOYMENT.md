@@ -26,6 +26,8 @@ One process, with a disk that is kept:
 docker build -f apps/api/Dockerfile --build-arg WITH_SPEECH=true -t athar-api .
 ```
 
+Without a container, `python -m app.cli serve --host 0.0.0.0` starts it, from `apps/api`. That is not the same as calling `uvicorn`: it keeps quiet connections open, and the web app needs them that way.
+
 | Variable | Value |
 |---|---|
 | `APP_ENV` | `production` |
