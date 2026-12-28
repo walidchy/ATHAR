@@ -421,6 +421,151 @@ export const studio = {
       "one:قطعة واحدة|two:قطعتان|few:{n} قطع|many:{n} قطعة|other:{n} قطعة",
     ),
   },
+  /** The exercises done with the hand itself, in front of a camera or with a pointer. */
+  gesture: {
+    byHand: m("With your hand", "Avec la main", "باليد"),
+    stage: m(
+      "The path the exercise asks for, and the path of your hand.",
+      "Le trajet que demande l'exercice, et celui de votre main.",
+      "المسار الذي يطلبه التمرين، ومسار يدك.",
+    ),
+    camera: m("Use the camera", "Utiliser la caméra", "استعمل الكاميرا"),
+    pointer: m(
+      "Use a mouse, a finger or a pen",
+      "Utiliser une souris, un doigt ou un stylet",
+      "استعمل فأرة أو إصبعاً أو قلماً",
+    ),
+    promise: m(
+      "The camera's picture is read on this device and never leaves it. Only the path of your hand is sent, to be measured, and it is not kept. The first time, the reader has to be fetched: about {n} MB.",
+      "L'image de la caméra est lue sur cet appareil et n'en sort jamais. Seul le trajet de votre main est envoyé, pour être mesuré, et il n'est pas gardé. La première fois, il faut charger le lecteur : environ {n} Mo.",
+      "تُقرأ صورة الكاميرا على هذا الجهاز ولا تغادره أبداً. لا يُرسل إلا مسار يدك ليُقاس، ولا يُحفظ. في المرة الأولى يجب تحميل القارئ: حوالي {n} ميغابايت.",
+    ),
+    asking: m(
+      "Your browser is asking whether this page may use the camera.",
+      "Votre navigateur demande si cette page peut utiliser la caméra.",
+      "يسألك المتصفح هل تسمح لهذه الصفحة باستعمال الكاميرا.",
+    ),
+    fetching: m("Fetching the reader: {part}", "Chargement du lecteur : {part}", "جارٍ تحميل القارئ: {part}"),
+    starting: m(
+      "Starting the reader. The first time, this takes a few seconds…",
+      "Démarrage du lecteur. La première fois, cela prend quelques secondes…",
+      "جارٍ تشغيل القارئ. في المرة الأولى يستغرق ذلك بضع ثوانٍ…",
+    ),
+    on: m("Camera on", "Caméra allumée", "الكاميرا تعمل"),
+    off: m("Turn the camera off", "Éteindre la caméra", "أطفئ الكاميرا"),
+    picture: m("Show the picture", "Montrer l'image", "أظهر الصورة"),
+    sound: m("Hear the four beats", "Entendre les quatre temps", "اسمع الدقات الأربع"),
+    show: m(
+      "Bring your whole hand into the picture, with the light in front of you.",
+      "Amenez toute votre main dans l'image, la lumière devant vous.",
+      "أدخل يدك كلها في الصورة، واجعل الضوء أمامك.",
+    ),
+    closer: m(
+      "Come closer: your hand is small in the picture.",
+      "Approchez-vous : votre main est petite dans l'image.",
+      "اقترب: يدك صغيرة في الصورة.",
+    ),
+    back: m(
+      "Move back a little: this gesture needs room.",
+      "Reculez un peu : ce geste demande de la place.",
+      "ابتعد قليلاً: هذه الحركة تحتاج إلى مساحة.",
+    ),
+    seen: m(
+      "Your hand is seen. Press the button, then bring your hand back here while the beats are counted.",
+      "Votre main est vue. Appuyez sur le bouton, puis ramenez-la ici pendant le décompte.",
+      "يدك ظاهرة. اضغط على الزر، ثم أعد يدك إلى هنا أثناء العدّ.",
+    ),
+    pointerHow: m(
+      "Press the button, then make the gesture inside this frame. A finger or a pen stays on the glass.",
+      "Appuyez sur le bouton, puis faites le geste dans ce cadre. Un doigt ou un stylet reste posé sur l'écran.",
+      "اضغط على الزر، ثم قم بالحركة داخل هذا الإطار. يبقى الإصبع أو القلم على الشاشة.",
+    ),
+    begin: m("Begin", "Commencer", "ابدأ"),
+    again: m("Once more", "Encore une fois", "مرة أخرى"),
+    stop: m("Stop", "Arrêter", "توقف"),
+    ready: m("Get ready", "Préparez-vous", "استعد"),
+    go: m("Go", "Allez-y", "انطلق"),
+    of: m("{n} of {of}", "{n} sur {of}", "{n} من {of}"),
+    frieze: m("The frieze of your gesture", "La frise de votre geste", "إفريز حركتك"),
+    friezeBlow: m(
+      "One tile for each blow: as wide as the time around it, as high as the blow was long. An even hand lays an even frieze.",
+      "Un carreau par coup : large comme le temps qui l'entoure, haut comme le coup était long. Une main régulière pose une frise régulière.",
+      "بلاطة لكل ضربة: عرضها الزمن المحيط بها، وارتفاعها طول الضربة. اليد المنتظمة ترصّ إفريزاً منتظماً.",
+    ),
+    friezePass: m(
+      "One tile for each pass: as wide as the time it took, as high as it was long. There in one glaze, back in the other.",
+      "Un carreau par passage : large comme le temps qu'il a pris, haut comme il était long. L'aller dans un émail, le retour dans l'autre.",
+      "بلاطة لكل تمريرة: عرضها الزمن الذي استغرقته، وارتفاعها طولها. الذهاب بلون والإياب بلون آخر.",
+    ),
+    friezeTurn: m(
+      "One tile for each turn: as wide as the time it took, as high as the circle was wide.",
+      "Un carreau par tour : large comme le temps qu'il a pris, haut comme le cercle était large.",
+      "بلاطة لكل دورة: عرضها الزمن الذي استغرقته، وارتفاعها اتساع الدائرة.",
+    ),
+    pace: m("Each minute: {n}", "Par minute : {n}", "في الدقيقة: {n}"),
+    length: m("Length, in palms: {n}", "Longueur, en paumes : {n}", "الطول بالأكف: {n}"),
+    radius: m("Radius, in palms: {n}", "Rayon, en paumes : {n}", "نصف القطر بالأكف: {n}"),
+    unread: {
+      none: m(
+        "No hand was seen, so nothing was counted. Put the light in front of you rather than behind, and keep the whole hand in the picture.",
+        "Aucune main n'a été vue, donc rien n'a été compté. Mettez la lumière devant vous plutôt que derrière, et gardez toute la main dans l'image.",
+        "لم تظهر أي يد، فلم يُحسب شيء. اجعل الضوء أمامك لا خلفك، وأبقِ يدك كلها في الصورة.",
+      ),
+      still: m(
+        "Nothing moved in the frame, so nothing was counted.",
+        "Rien n'a bougé dans le cadre, donc rien n'a été compté.",
+        "لم يتحرك شيء داخل الإطار، فلم يُحسب شيء.",
+      ),
+      late: m(
+        "This device stopped reading the camera for a moment, so the gesture is not judged. Close what else is running, then start again.",
+        "Cet appareil a cessé un instant de lire la caméra : le geste n'est donc pas jugé. Fermez ce qui tourne à côté, puis recommencez.",
+        "توقّف هذا الجهاز لحظةً عن قراءة الكاميرا، فلا يُحكم على الحركة. أغلق ما يعمل معها ثم ابدأ من جديد.",
+      ),
+    },
+    trouble: {
+      insecure: m(
+        "A browser only gives the camera to a secure address (https), or to the computer ATHAR runs on.",
+        "Un navigateur ne donne la caméra qu'à une adresse sécurisée (https), ou à l'ordinateur où tourne ATHAR.",
+        "لا يمنح المتصفح الكاميرا إلا لعنوان آمن (https) أو للحاسوب الذي يعمل عليه أثر.",
+      ),
+      old: m(
+        "This browser cannot read a hand. A recent version of Chrome, Edge, Firefox or Safari can.",
+        "Ce navigateur ne sait pas lire une main. Une version récente de Chrome, Edge, Firefox ou Safari le peut.",
+        "لا يستطيع هذا المتصفح قراءة اليد. نسخة حديثة من Chrome أو Edge أو Firefox أو Safari تستطيع ذلك.",
+      ),
+      blocked: m(
+        "The camera was refused for this page. To change your mind, allow it beside the address of the page, then try again.",
+        "La caméra a été refusée à cette page. Pour changer d'avis, autorisez-la à côté de l'adresse de la page, puis réessayez.",
+        "رُفضت الكاميرا لهذه الصفحة. إن غيّرت رأيك فاسمح بها بجانب عنوان الصفحة، ثم حاول من جديد.",
+      ),
+      missing: m("No camera was found.", "Aucune caméra n'a été trouvée.", "لم توجد أي كاميرا."),
+      busy: m(
+        "Another program is using the camera. Close it, then try again.",
+        "Un autre programme utilise la caméra. Fermez-le, puis réessayez.",
+        "برنامج آخر يستعمل الكاميرا. أغلقه ثم حاول من جديد.",
+      ),
+      gone: m(
+        "The camera stopped: it was unplugged, or its permission was taken back.",
+        "La caméra s'est arrêtée : elle a été débranchée, ou son autorisation a été retirée.",
+        "توقفت الكاميرا: فُصلت أو سُحب إذنها.",
+      ),
+      reader: m(
+        "The reader could not be fetched, or it stopped. Check the connection, then try again.",
+        "Le lecteur n'a pas pu être chargé, ou il s'est arrêté. Vérifiez la connexion, puis réessayez.",
+        "تعذّر تحميل القارئ أو توقف. تحقّق من الاتصال ثم حاول من جديد.",
+      ),
+      hidden: m(
+        "The camera went off when you left this page.",
+        "La caméra s'est éteinte quand vous avez quitté cette page.",
+        "انطفأت الكاميرا حين غادرت هذه الصفحة.",
+      ),
+      idle: m(
+        "The camera went off: nothing had happened for two minutes.",
+        "La caméra s'est éteinte : rien ne se passait depuis deux minutes.",
+        "انطفأت الكاميرا: لم يحدث شيء منذ دقيقتين.",
+      ),
+    },
+  },
   process: {
     orderTitle: m("Put the gestures back in order", "Remettre les gestes dans l'ordre", "أعد الحركات إلى ترتيبها"),
     orderStory: m(

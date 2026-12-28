@@ -1,4 +1,5 @@
 /** The contract between a studio and its bench: what the API sends, and what a bench is given. */
+import type { Asked } from "@/lib/gesture";
 import type { Picture } from "@/lib/plates";
 import type { CraftCard, WorkshopCard } from "@/lib/types";
 
@@ -14,6 +15,8 @@ export interface StudioChallenge {
   mustPass: string[];
   passScore: number;
   goal?: Record<string, unknown>;
+  /** What is asked of the hand itself, for an exercise done in front of a camera. It has a bench of its own. */
+  gesture?: Asked;
   [key: string]: unknown;
 }
 
@@ -101,7 +104,13 @@ export interface ProjectBrief {
 }
 
 export interface Shop extends WorkshopCard {
-  definition: { version: string; challenges: StudioChallenge[]; [key: string]: unknown };
+  definition: {
+    version: string;
+    challenges: StudioChallenge[];
+    /** what a camera cannot see, for the exercises done with the hand */
+    gesture_limitation?: string;
+    [key: string]: unknown;
+  };
   /** the model of the pattern book its address asked for, with the ones before and after it */
   model: Model | null;
   neighbours: { previous: { id: string; title: string } | null; next: { id: string; title: string } | null } | null;
@@ -132,11 +141,14 @@ export interface BenchProps<S = Record<string, unknown>> {
    * report to draw itself asks with `quiet`: the answer comes back, and the coach's panel stays as it was.
    */
   ask: (state: S, options?: { quiet?: boolean }) => Promise<Reading | null>;
+  /** Checks a state as the studio's own button would, for a bench the learner stands away from. */
+  check: (state: S) => void;
   busy: boolean;
 }
 
 /** The state a challenge starts from, for each kind of bench. */
 export function startState(kind: Shop["kind"], challenge: StudioChallenge): Record<string, unknown> {
+  if (challenge.gesture) return { trace: [] };
   const start = (challenge.start ?? null) as Record<string, unknown> | unknown[] | null;
   if (kind === "zellige") return { tiles: Array.isArray(start) ? start : [] };
   if (kind === "loom") {

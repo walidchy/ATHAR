@@ -12,6 +12,7 @@ import {
   Check,
   ChevronsLeft,
   ChevronsRight,
+  Hand,
   History,
   Lightbulb,
   Maximize2,
@@ -63,6 +64,11 @@ const BENCHES: Record<Shop["kind"], Bench> = {
   woodworking: dynamic(() => import("./WoodBench").then((m) => m.WoodBench), { ssr: false, loading: Waiting }),
   process: dynamic(() => import("./ProcessBench").then((m) => m.ProcessBench), { ssr: false, loading: Waiting }),
 };
+/** The hand itself is at work, whatever the craft. */
+const GestureBench: Bench = dynamic(() => import("./GestureBench").then((m) => m.GestureBench), {
+  ssr: false,
+  loading: Waiting,
+});
 
 /** One exercise as it stands on the bench. */
 interface Work {
@@ -150,7 +156,8 @@ export function Studio({ shop }: { shop: Shop }) {
       written.current[exercise] = as;
       const by = user?.id ?? null;
       writeDraft(shop.slug, exercise, { state, by, sent: null });
-      if (!by) return;
+      // the path of a hand stays in this browser: the account would not keep it
+      if (!by || "trace" in state) return;
       api.put<{ kept_at: string }>(`/workshops/${shop.slug}/draft`, { challenge_id: exercise, state }).then(
         ({ kept_at }) =>
           written.current[exercise] === as && writeDraft(shop.slug, exercise, { state, by, sent: kept_at }),
@@ -277,42 +284,45 @@ export function Studio({ shop }: { shop: Shop }) {
     return () => window.clearTimeout(timer);
   }, [work.now, project, ask]);
 
-  const check = useCallback(async () => {
-    setBusy(true);
-    const mine = era.current;
-    try {
-      const checked = await api.post<Checked>(`/workshops/${shop.slug}/validate`, {
-        challenge_id: id,
-        state: work.now,
-        hints_used: hints,
-      });
-      // the exercise is judged and its star laid even when the learner has gone on to another one meanwhile
-      if (checked.saved) {
-        setSessions((all) => ({
-          ...all,
-          [id]: {
-            state: work.now,
-            best_score: checked.best_score ?? checked.score,
-            passed: Boolean(all[id]?.passed || checked.passed),
-            attempts: checked.attempts ?? 1,
-            hints_used: hints,
-            kept_at: checked.kept_at ?? "",
-          },
-        }));
+  const check = useCallback(
+    async (state: State) => {
+      setBusy(true);
+      const mine = era.current;
+      try {
+        const checked = await api.post<Checked>(`/workshops/${shop.slug}/validate`, {
+          challenge_id: id,
+          state,
+          hints_used: hints,
+        });
+        // the exercise is judged and its star laid even when the learner has gone on to another one meanwhile
+        if (checked.saved) {
+          setSessions((all) => ({
+            ...all,
+            [id]: {
+              state,
+              best_score: checked.best_score ?? checked.score,
+              passed: Boolean(all[id]?.passed || checked.passed),
+              attempts: checked.attempts ?? 1,
+              hints_used: hints,
+              kept_at: checked.kept_at ?? "",
+            },
+          }));
+        }
+        for (const code of checked.earned) toast(t("achievement.earned", { name: tx(`achievement.${code}`, code) }));
+        if (mine !== era.current) return;
+        // a check outranks any reading still on its way
+        asked.current++;
+        setResult(checked);
+        setReading({ ...checked.coach, verdict: checked });
+        setReadOf(JSON.stringify(state));
+      } catch (e) {
+        toast(e instanceof ApiError && e.status === 429 ? t("state.tooMany") : t("state.offline"), "warn");
+      } finally {
+        if (mine === era.current) setBusy(false);
       }
-      for (const code of checked.earned) toast(t("achievement.earned", { name: tx(`achievement.${code}`, code) }));
-      if (mine !== era.current) return;
-      // a check outranks any reading still on its way
-      asked.current++;
-      setResult(checked);
-      setReading({ ...checked.coach, verdict: checked });
-      setReadOf(text);
-    } catch (e) {
-      toast(e instanceof ApiError && e.status === 429 ? t("state.tooMany") : t("state.offline"), "warn");
-    } finally {
-      if (mine === era.current) setBusy(false);
-    }
-  }, [shop.slug, id, work.now, text, hints, setSessions, toast, t, tx]);
+    },
+    [shop.slug, id, hints, setSessions, toast, t, tx],
+  );
 
   const keep = async () => {
     setKeeping((k) => ({ ...k, busy: true }));
@@ -341,7 +351,7 @@ export function Studio({ shop }: { shop: Shop }) {
       const typing = e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
       if (e.key === "Enter") {
         e.preventDefault();
-        void check();
+        void check(work.now);
       } else if (typing) return;
       else if (keyOf(e) === "z" && e.shiftKey) {
         e.preventDefault();
@@ -356,7 +366,7 @@ export function Studio({ shop }: { shop: Shop }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [check, undo, redo]);
+  }, [check, work.now, undo, redo]);
   useEffect(() => {
     const onChange = () => setFull(document.fullscreenElement === root.current);
     document.addEventListener("fullscreenchange", onChange);
@@ -367,7 +377,7 @@ export function Studio({ shop }: { shop: Shop }) {
     else void root.current?.requestFullscreen?.().catch(() => undefined);
   };
 
-  const Bench = BENCHES[shop.kind];
+  const Bench = challenge.gesture ? GestureBench : BENCHES[shop.kind];
   const verdict = reading?.verdict ?? null;
   const stale = Boolean(reading) && readOf !== null && readOf !== text;
   const next = onModel ? undefined : exercises[exercises.findIndex((c) => c.id === id) + 1];
@@ -386,6 +396,7 @@ export function Studio({ shop }: { shop: Shop }) {
     label: title(c),
     level: c.level,
     minutes: c.minutes ?? 0,
+    byHand: Boolean(c.gesture),
     passed: Boolean(sessions[c.id]?.passed),
     tried: Boolean(sessions[c.id]?.attempts),
   }));
@@ -419,6 +430,12 @@ export function Studio({ shop }: { shop: Shop }) {
                 {item.passed && <span className="font-semibold text-fg">{t("studio.passedBefore")}</span>}
                 <span>{tx(`difficulty.${item.level}`, item.level)}</span>
                 {item.minutes ? <span>{t("unit.min", { n: item.minutes })}</span> : null}
+                {item.byHand && (
+                  <span className="flex items-center gap-1">
+                    <Hand size={13} aria-hidden="true" />
+                    {t("studio.gesture.byHand")}
+                  </span>
+                )}
               </span>
             </span>
           )}
@@ -579,6 +596,7 @@ export function Studio({ shop }: { shop: Shop }) {
               set={set}
               reading={reading}
               ask={ask}
+              check={check}
               busy={busy}
             />
           </div>
@@ -599,7 +617,7 @@ export function Studio({ shop }: { shop: Shop }) {
               <span className="sr-only sm:hidden">{t("studio.reset")}</span>
             </button>
             <span className="hidden text-xs text-muted xl:inline">{t("studio.draftKept")}</span>
-            <Button className="btn btn-env ms-auto" onClick={() => void check()} busy={busy} title="Ctrl+Enter">
+            <Button className="btn btn-env ms-auto" onClick={() => void check(work.now)} busy={busy} title="Ctrl+Enter">
               {busy ? t("studio.checking") : t("studio.check")}
             </Button>
           </div>
@@ -933,7 +951,8 @@ export function Studio({ shop }: { shop: Shop }) {
               </div>
             )}
             <p className="border-t border-line pt-5 text-xs text-muted">
-              <span className="font-semibold text-fg">{t("studio.cannot")}.</span> {shop.limitation}
+              <span className="font-semibold text-fg">{t("studio.cannot")}.</span>{" "}
+              {challenge.gesture ? shop.definition.gesture_limitation : shop.limitation}
             </p>
           </div>
         </aside>
