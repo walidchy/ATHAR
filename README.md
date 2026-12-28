@@ -82,6 +82,8 @@ cd apps\api
 ..\..\.venv\Scripts\python -m app.cli fetch-speech-model     # about 150 MB
 ```
 
+For recordings in Arabic, take the next size: `fetch-speech-model --size small`, about 480 MB, and `STT_MODEL=small`. It is slower and mishears far less.
+
 Every other setting has a default. They are listed, with what they do, in [.env.example](.env.example).
 
 ## Find your way
