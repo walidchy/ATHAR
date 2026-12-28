@@ -6,14 +6,21 @@ import { PROJECT } from "@/lib/project";
 import { getI18n } from "@/lib/server";
 
 /** The five levels in the order they are built. What works is listed apart from what does not exist yet. */
-const LEVELS: { id: "keep" | "learn" | "see" | "meet" | "join"; works?: Key[]; comes: Key[] }[] = [
+const LEVELS: {
+  id: "keep" | "learn" | "see" | "meet" | "join";
+  state: "built" | "begun" | "later";
+  works?: Key[];
+  comes: Key[];
+}[] = [
   {
     id: "keep",
+    state: "built",
     works: ["pages.roadmap.keep.atlas", "pages.roadmap.keep.pipeline"],
     comes: ["pages.roadmap.keep.first", "pages.roadmap.keep.interview", "pages.roadmap.keep.languages"],
   },
   {
     id: "learn",
+    state: "built",
     works: [
       "pages.roadmap.learn.lessons",
       "pages.roadmap.learn.studios",
@@ -23,9 +30,14 @@ const LEVELS: { id: "keep" | "learn" | "see" | "meet" | "join"; works?: Key[]; c
     ],
     comes: ["pages.roadmap.learn.benches"],
   },
-  { id: "see", comes: ["pages.roadmap.see.piece", "pages.roadmap.see.films"] },
-  { id: "meet", comes: ["pages.roadmap.meet.people", "pages.roadmap.meet.pay"] },
-  { id: "join", comes: ["pages.roadmap.join.world", "pages.roadmap.join.words"] },
+  {
+    id: "see",
+    state: "begun",
+    works: ["pages.roadmap.see.gestures"],
+    comes: ["pages.roadmap.see.given", "pages.roadmap.see.tool", "pages.roadmap.see.piece", "pages.roadmap.see.films"],
+  },
+  { id: "meet", state: "later", comes: ["pages.roadmap.meet.people", "pages.roadmap.meet.pay"] },
+  { id: "join", state: "later", comes: ["pages.roadmap.join.world", "pages.roadmap.join.words"] },
 ];
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -48,15 +60,18 @@ export default async function RoadmapPage() {
   return (
     <DocPage group="project" path="/roadmap" title={t("pages.roadmap.title")} lead={t("pages.roadmap.lead")}>
       <ol className="plain levels">
-        {LEVELS.map(({ id, works, comes }) => (
-          <li key={id} className="level" data-built={works ? "" : undefined}>
-            {/* glazed once the level is built, only drawn until then */}
+        {LEVELS.map(({ id, state, works, comes }) => (
+          <li key={id} className="level" data-state={state}>
+            {/* glazed once the level is built, its heart laid once it has begun, only drawn until then */}
             <svg viewBox="-6 -6 60 60" aria-hidden="true" className="level-star">
               <polygon points={STAR_POINTS} strokeLinejoin="round" />
+              {state === "begun" && (
+                <polygon points={STAR_POINTS} transform="translate(13 13) scale(0.46)" className="level-heart" />
+              )}
             </svg>
             <div>
               <h2 className="text-2xl">{t(`pages.roadmap.${id}.title`)}</h2>
-              <p className="mt-1 text-sm font-semibold">{t(`pages.roadmap.state.${works ? "built" : "later"}`)}</p>
+              <p className="mt-1 text-sm font-semibold">{t(`pages.roadmap.state.${state}`)}</p>
               <p className="mt-3 text-muted">{t(`pages.roadmap.${id}.lead`)}</p>
               {works && list(t("pages.roadmap.works"), works)}
               {list(t("pages.roadmap.comes"), comes)}

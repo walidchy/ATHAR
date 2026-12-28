@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const BUILT = ["keyboard", "benches", "words", "colour", "motion", "forms", "transcript"] as const;
 const PLACES = ["everywhere", "studio", "zellige", "loom", "player"] as const;
-const GAPS = ["audit", "reader", "bench", "films", "captions", "phone"] as const;
+const GAPS = ["audit", "reader", "bench", "gesture", "films", "captions", "phone"] as const;
 
 /** Every line here was checked on the site itself. One that stops being true has to leave this page. */
 export default async function AccessibilityPage() {

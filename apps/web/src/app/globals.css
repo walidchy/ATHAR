@@ -832,7 +832,7 @@ button.chip[data-off] {
   inset-inline-start: calc(1.125rem - 1px);
   border-inline-start: 2px dashed var(--env-text);
 }
-.level[data-built]:has(+ .level[data-built])::before {
+.level[data-state="built"]:has(+ .level[data-state="built"])::before {
   border-inline-start-style: solid;
 }
 .level-star {
@@ -841,7 +841,8 @@ button.chip[data-off] {
   stroke: var(--env-text);
   stroke-width: 4;
 }
-.level[data-built] .level-star {
+.level[data-state="built"] .level-star,
+.level-heart {
   fill: var(--env-text);
   stroke: none;
 }
