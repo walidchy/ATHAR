@@ -46,6 +46,8 @@ export const KEYS = {
   loom: [
     [DIGITS, "studio.loom.key.press"],
     [["Backspace"], "studio.loom.unpick"],
+    [["R"], "studio.loom.again"],
+    [["B"], "studio.loom.back"],
     [ARROWS, "studio.loom.key.move"],
     [["Space"], "studio.loom.key.cell"],
   ],

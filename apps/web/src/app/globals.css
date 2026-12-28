@@ -1229,7 +1229,8 @@ button.chip[data-off] {
 
 /* ------------------------------------------------------------ the plates of a pattern book */
 /* A panel stands in the circle its compass drew. Its lines are there first, then its rings are glazed from the centre
-   outwards, the way it is made: once when a plate opens a page, and again under the pointer. */
+   outwards. A cloth has its warp first, then it climbs row by row. Each piece is made the way it is made by hand:
+   once when a plate opens a page, and again under the pointer. */
 .plate {
   display: block;
   height: auto;
@@ -1262,16 +1263,30 @@ button.chip[data-off] {
     stroke: currentColor;
   }
 }
+@keyframes weave-rows {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .plate-lay > .plate-ring {
     animation: glaze-ring var(--motion-panel) var(--ease-out) both;
     animation-delay: calc(var(--ring) * 90ms);
+  }
+  .plate-lay .plate-cloth {
+    animation: weave-rows calc(var(--rows) * 30ms) steps(var(--rows)) both;
   }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .plate-door:hover .plate-ring {
     animation: glaze-ring var(--motion-panel) var(--ease-out) both;
     animation-delay: calc(var(--ring) * 90ms);
+  }
+  .plate-door:hover .plate-cloth {
+    animation: weave-rows calc(var(--rows) * 30ms) steps(var(--rows)) both;
   }
 }
 .plate-door {

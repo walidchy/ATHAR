@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
-import { Download, Undo2 } from "lucide-react";
+import { Download, FlipVertical2, Repeat, Undo2 } from "lucide-react";
 import { Button } from "@/components/Button";
 import { BenchKeys } from "@/components/studio/BenchKeys";
 import { Swatches } from "@/components/studio/Swatches";
 import { useT } from "@/i18n/client";
 import type { Key } from "@/i18n/messages";
 import { listOf } from "@/lib/format";
-import { KEYS } from "@/lib/keys";
-import { BED, drawCloth, drawdown, lifted, WARP, type Pick } from "@/lib/loom";
+import { keyOf, KEYS } from "@/lib/keys";
+import { again, BED, clothLines, drawCloth, drawdown, lifted, THREAD, WARP, warpLines, type Pick } from "@/lib/loom";
 import type { BenchProps } from "@/lib/studio";
 
 interface LState {
@@ -24,6 +24,8 @@ interface Model {
 type Yarns = Record<string, { hex: string; names: string }>;
 
 const MOST = 96;
+/** What the loom weaves by itself, where it may. */
+const REPEATS = new Set<Key>(["studio.loom.again", "studio.loom.back"]);
 
 /**
  * One grid of a weaving draft. With `onCell` it can be worked with the pointer or the arrow keys;
@@ -143,17 +145,25 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
   const holder = useRef<HTMLDivElement>(null);
   const rows = useMemo(() => drawdown(threading, tieup, picks), [threading, tieup, picks]);
   const hex = (id: string) => yarns[id]?.hex ?? WARP;
+  const warp = (challenge.warp ?? null) as string[] | null;
+  const warpHex = (thread: number) => (warp ? hex(warp[thread]) : WARP);
 
+  // a cloth of the pattern book is drawn on the loom itself, pale where it is still to weave
+  const drawnOn = "picture" in challenge ? model : null;
+  const aside = drawnOn ? null : model;
   const W = threading.length;
   const T = tieup.length;
-  const R = Math.min(MOST, Math.max(picks.length + 2, model?.rows.length ?? 0, 12));
+  const R = Math.min(
+    MOST,
+    drawnOn ? Math.max(picks.length, drawnOn.rows.length) : Math.max(picks.length + 2, aside?.rows.length ?? 0, 12),
+  );
   // every length below is counted in cells
   const left = 1.8;
   const own = W + 1 + T + 0.6 + 2.6;
   // the model sits beside the cloth, row against row, when there is room; above it, thread against thread, when there is not
-  const beside = Boolean(model) && width - 24 >= (left + W + 2 + own) * 17;
-  const modelRows = model?.rows.length ?? 0;
-  const above = model && !beside ? modelRows + 2.6 : 0;
+  const beside = Boolean(aside) && width - 24 >= (left + W + 2 + own) * 17;
+  const modelRows = aside?.rows.length ?? 0;
+  const above = aside && !beside ? modelRows + 2.6 : 0;
   const clothX = left + (beside ? W + 2 : 0);
   const treadX = clothX + W + 1;
   const yarnX = treadX + T + 0.6;
@@ -173,25 +183,55 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
     return () => watch.disconnect();
   }, []);
 
+  /** Whether a row is not the one its picture shows. Only the picture under the cloth is compared: an exercise says nothing. */
+  const strays = (row: number, pick: Pick, crossings: readonly number[]) => {
+    if (!drawnOn) return false;
+    const asked = drawnOn.rows[row];
+    return !asked || pick.y !== drawnOn.yarns[row] || crossings.some((cell, c) => cell !== asked[c]);
+  };
+
   /* ---------------------------------------------------------------- edits */
-  const weave = (next: Pick[], group?: string) => set({ ...state, picks: next }, group ? { group } : undefined);
+  const weave = (next: Pick[]) => set({ ...state, picks: next });
+  /** Says what a row has become, and whether it leaves the picture. */
+  const tell = (text: string, row: number, pick: Pick) =>
+    setSaid(
+      strays(row, pick, drawdown(threading, tieup, [pick])[0])
+        ? `${text}. ${t("studio.loom.strays", { n: row + 1 })}`
+        : text,
+    );
   const press = (treadle: number) => {
     if (treadle >= T) return;
     if (picks.length >= MOST) return setSaid(t("studio.loom.full"));
-    weave([...picks, { t: treadle, y: yarn }]);
-    setSaid(t("studio.loom.rowOn", { n: picks.length + 1, s: treadle + 1 }));
+    const pick = { t: treadle, y: yarn };
+    weave([...picks, pick]);
+    tell(t("studio.loom.rowOn", { n: picks.length + 1, s: treadle + 1 }), picks.length, pick);
   };
   const unpick = () => picks.length && weave(picks.slice(0, -1));
   const treadle = (col: number, row: number) => {
     if (row === picks.length) return press(col);
     if (row > picks.length) return;
-    weave(picks.map((p, i) => (i === row ? { ...p, t: col } : p)));
-    setSaid(t("studio.loom.rowOn", { n: row + 1, s: col + 1 }));
+    const pick = { ...picks[row], t: col };
+    weave(picks.map((p, i) => (i === row ? pick : p)));
+    tell(t("studio.loom.rowOn", { n: row + 1, s: col + 1 }), row, pick);
   };
   const yarnOf = (row: number, id: string) => `${t("studio.loom.row", { n: row + 1 })}: ${yarns[id]?.names ?? id}`;
   const dye = (row: number) => {
-    weave(picks.map((p, i) => (i === row ? { ...p, y: yarn } : p)));
-    setSaid(yarnOf(row, yarn));
+    const pick = { ...picks[row], y: yarn };
+    weave(picks.map((p, i) => (i === row ? pick : p)));
+    tell(yarnOf(row, yarn), row, pick);
+  };
+  /**
+   * Finding what repeats is reading a cloth, and weaving it again is only patience: the loom does that for a picture
+   * and for a cloth of one's own. On an exercise each row is asked for.
+   */
+  const repeats = Boolean(drawnOn) || challenge.level === "creative";
+  const upTo = Math.min(MOST, drawnOn ? drawnOn.rows.length : picks.length * 2);
+  const canRepeat = repeats && picks.length > 1 && picks.length < upTo;
+  const repeat = (back: boolean) => {
+    if (!canRepeat) return;
+    const next = again(picks, upTo, back);
+    weave(next);
+    setSaid(t("studio.loom.picks", { n: next.length }));
   };
   const thread = (col: number, shaft: number) => {
     set({ ...state, threading: threading.map((s, i) => (i === col ? shaft : s)), tieup });
@@ -206,8 +246,11 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
   /** Heard only while the loom holds the focus: a bare digit must not weave when it was meant for something else. */
   const onKey = (e: ReactKeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (/^[1-8]$/.test(e.key) && Number(e.key) <= T) press(Number(e.key) - 1);
-    else if (e.key === "Backspace") unpick();
+    const key = keyOf(e);
+    if (/^[1-8]$/.test(key) && Number(key) <= T) press(Number(key) - 1);
+    else if (key === "Backspace") unpick();
+    else if (repeats && key === "r") repeat(false);
+    else if (repeats && key === "b") repeat(true);
     else return;
     e.preventDefault();
   };
@@ -224,6 +267,7 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
       ctx,
       rows,
       picks.map((p) => hex(p.y)),
+      warpHex,
       size,
     );
     canvas.toBlob((blob) => {
@@ -244,52 +288,59 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
   const ink = (on: boolean) => (on ? "var(--fg)" : "var(--raise)");
   /** The name of a grid that can be worked, with the keys that work it. */
   const worked = (name: Key, keys: Key) => `${t(name)}. ${t(keys)}`;
-  /** A cloth: lying bars where the weft shows, upright bars where the warp covers it. */
+  const lines = (paths: { d: string; stroke: string }[]) =>
+    paths.map(({ d, stroke }) => <path key={stroke} d={d} stroke={stroke} />);
+  /**
+   * A cloth `n` rows long: lying threads where the weft shows, standing ones where the warp covers it. Above the rows
+   * that are woven, the warp waits for its weft; `pale` is the picture that shows through it.
+   */
   const cloth = (
     x: number,
     y0: number,
     n: number,
     grid: readonly (readonly number[])[],
     colours: readonly string[],
-    bare: boolean,
+    pale?: Model | null,
   ) => {
-    const out: ReactNode[] = [
-      <rect key="bed" x={x} y={y0} width={W} height={n} fill={BED} stroke="var(--line)" strokeWidth={0.04} />,
-    ];
-    for (let r = 0; r < n; r++) {
-      const y = y0 + (n - 1 - r);
-      const row = grid[r];
-      for (let c = 0; c < W; c++) {
-        if (!row) {
-          // the warp still waiting for its weft
-          if (bare)
-            out.push(
-              <rect key={`${r}:${c}`} x={x + c + 0.36} y={y} width={0.28} height={1} fill={WARP} opacity={0.45} />,
-            );
-        } else if (row[c])
-          out.push(<rect key={`${r}:${c}`} x={x + c + 0.14} y={y - 0.02} width={0.72} height={1.04} fill={WARP} />);
-        else
-          out.push(
-            <rect key={`${r}:${c}`} x={x + c - 0.02} y={y + 0.14} width={1.04} height={0.72} fill={colours[r]} />,
-          );
-      }
-    }
-    return out;
+    const bare = n - grid.length;
+    const waiting = pale?.rows.slice(grid.length) ?? [];
+    return (
+      <g transform={`translate(${x} ${y0})`} fill="none">
+        <rect width={W} height={n} fill={BED} stroke="var(--line)" strokeWidth={0.04} />
+        {bare > 0 && (
+          <g strokeWidth={0.28} opacity={warp ? 0.9 : 0.45}>
+            {lines(warpLines(W, bare, warpHex))}
+          </g>
+        )}
+        {waiting.length > 0 && (
+          <g transform={`translate(0 ${bare - waiting.length})`} strokeWidth={THREAD} opacity={0.4}>
+            {lines(clothLines(waiting, pale!.yarns.slice(grid.length).map(hex), warpHex))}
+          </g>
+        )}
+        <g transform={`translate(0 ${bare})`} strokeWidth={THREAD}>
+          {lines(clothLines(grid, colours, warpHex))}
+        </g>
+      </g>
+    );
   };
-  const numbers = (x: number, y0: number, n: number, done: number) =>
-    Array.from({ length: n }, (_, r) => (
-      <text
-        key={r}
-        x={x - 0.35}
-        y={y0 + (n - 1 - r) + 0.72}
-        fontSize={0.62}
-        textAnchor="end"
-        fill="var(--muted)"
-        opacity={r < done ? 1 : 0.45}
-      >
-        {r + 1}
-      </text>
-    ));
+  const numbers = (x: number, y0: number, n: number, done: number, stray?: (row: number) => boolean) =>
+    Array.from({ length: n }, (_, r) => {
+      const off = r < done && stray?.(r);
+      return (
+        <text
+          key={r}
+          x={x - 0.35}
+          y={y0 + (n - 1 - r) + 0.72}
+          fontSize={off ? 0.72 : 0.62}
+          fontWeight={off ? 700 : undefined}
+          textAnchor="end"
+          fill={off ? "var(--warn)" : "var(--muted)"}
+          opacity={r < done ? 1 : 0.45}
+        >
+          {off ? `× ${r + 1}` : r + 1}
+        </text>
+      );
+    });
   const head = (x: number, y: number, text: string) => (
     <text x={x} y={y} fontSize={0.8} fontWeight={600} fill="var(--fg)">
       {text}
@@ -357,6 +408,26 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
             <Undo2 size={15} aria-hidden="true" />
             {t("studio.loom.unpick")}
           </Button>
+          {repeats && (
+            <>
+              <Button
+                className="btn btn-ghost btn-sm justify-start! whitespace-nowrap"
+                onClick={() => repeat(false)}
+                off={!canRepeat}
+              >
+                <Repeat size={15} aria-hidden="true" />
+                {t("studio.loom.again")}
+              </Button>
+              <Button
+                className="btn btn-ghost btn-sm justify-start! whitespace-nowrap"
+                onClick={() => repeat(true)}
+                off={!canRepeat}
+              >
+                <FlipVertical2 size={15} aria-hidden="true" />
+                {t("studio.loom.back")}
+              </Button>
+            </>
+          )}
           <button
             type="button"
             className="btn btn-ghost btn-sm justify-start! whitespace-nowrap"
@@ -373,7 +444,7 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
           <p>{t("studio.loom.tieup")}.</p>
           <p>{t("studio.loom.treadling")}.</p>
           <p>{t("studio.loom.legend")}</p>
-          <BenchKeys rows={KEYS.loom} />
+          <BenchKeys rows={repeats ? KEYS.loom : KEYS.loom.filter(([, does]) => !REPEATS.has(does))} />
         </div>
       </div>
 
@@ -386,6 +457,9 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
         <p className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
           <span className="chip bg-card">{t("studio.loom.picks", { n: picks.length })}</span>
           {!picks.length && <span className="text-muted">{t("studio.loom.empty")}</span>}
+          {drawnOn && picks.length > 0 && picks.length < drawnOn.rows.length && (
+            <span className="text-muted">{t("studio.loom.pale")}</span>
+          )}
           <span className="sr-only" aria-live="polite">
             {said}
           </span>
@@ -397,16 +471,16 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
           className="mx-auto block max-w-none select-none"
           style={{ fontFamily: "inherit", direction: "ltr" }}
         >
-          {model && beside && (
+          {aside && beside && (
             <g role="img" aria-label={t("studio.loom.model")}>
               {head(left, clothY - 0.45, t("studio.loom.model"))}
-              {cloth(left, clothY, R, model.rows, model.yarns.map(hex), false)}
+              {cloth(left, clothY + R - modelRows, modelRows, aside.rows, aside.yarns.map(hex))}
             </g>
           )}
-          {model && !beside && (
+          {aside && !beside && (
             <g role="img" aria-label={t("studio.loom.model")}>
               {head(clothX, 1.05, t("studio.loom.model"))}
-              {cloth(clothX, 1.5, modelRows, model.rows, model.yarns.map(hex), false)}
+              {cloth(clothX, 1.5, modelRows, aside.rows, aside.yarns.map(hex))}
               <g aria-hidden="true">{numbers(clothX, 1.5, modelRows, modelRows)}</g>
             </g>
           )}
@@ -448,10 +522,10 @@ export function LoomBench({ shop, challenge, state, set }: BenchProps<LState>) {
               R,
               rows,
               picks.map((p) => hex(p.y)),
-              true,
+              drawnOn,
             )}
           </g>
-          <g aria-hidden="true">{numbers(clothX, clothY, R, picks.length)}</g>
+          <g aria-hidden="true">{numbers(clothX, clothY, R, picks.length, (r) => strays(r, picks[r], rows[r]))}</g>
           <Draft
             x={treadX}
             y={clothY}

@@ -5,7 +5,7 @@
  * and the yarns ATHAR itself defines are ever drawn, in the numbers a picture needs and no more.
  * What does not fit is left out; a piece with nothing left to draw has no picture.
  */
-import { drawdown } from "@/lib/loom";
+import { drawdown, WARP } from "@/lib/loom";
 import { GLAZES, SHAPES, tilePolygon, type GlazeId, type ShapeId } from "@/lib/zellige/engine";
 
 export const MOST_TILES = 600;
@@ -35,6 +35,8 @@ export interface Given {
   tiles?: unknown;
   threading?: unknown;
   tieup?: unknown;
+  /** the yarn of each warp thread, where they are not all alike */
+  warp?: unknown;
 }
 
 /** A zellige panel as it was kept: each piece in its place, glazed in one of the bench's own colours. */
@@ -76,10 +78,12 @@ export interface LoomRef {
   yarns: Record<string, { hex: string }>;
 }
 
-export interface ClothPicture {
-  threads: number;
-  /** the first pick thrown is the last row: a cloth grows upwards on the loom */
-  rows: { colour: string; up: boolean[] }[];
+export interface KeptCloth {
+  /** from the first pick thrown: 1 where the warp is on top */
+  rows: number[][];
+  /** the colour of every pick, and of every warp thread */
+  weft: string[];
+  warp: string[];
 }
 
 const numbers = (value: unknown, most: number, below: number): number[] | null =>
@@ -91,8 +95,10 @@ const numbers = (value: unknown, most: number, below: number): number[] | null =
  * A cloth as it was kept. Where the weaver chose the threading and the tie-up, they come with the work; elsewhere
  * they are the bench's own.
  */
-export function clothOf(state: unknown, given: Given = {}, loom: LoomRef | undefined): ClothPicture | null {
+export function clothOf(state: unknown, given: Given = {}, loom: LoomRef | undefined): KeptCloth | null {
   if (!loom) return null;
+  const dye = (yarn: unknown) =>
+    own(loom.yarns, yarn) && HEX.test(loom.yarns[yarn].hex) ? loom.yarns[yarn].hex : null;
   const work = state as { picks?: unknown; threading?: unknown; tieup?: unknown } | null;
   const threading = numbers(work?.threading, MOST_THREADS, SHAFTS) ?? numbers(given.threading, MOST_THREADS, SHAFTS);
   const tieup = numbers(work?.tieup, 32, 2 ** SHAFTS) ?? numbers(given.tieup, 32, 2 ** SHAFTS);
@@ -100,16 +106,16 @@ export function clothOf(state: unknown, given: Given = {}, loom: LoomRef | undef
   const picks: { t: number; y: string }[] = [];
   for (const raw of work.picks.slice(0, MOST_PICKS)) {
     const pick = raw as { t?: unknown; y?: unknown } | null;
-    if (!pick || !whole(pick.t, tieup.length) || !own(loom.yarns, pick.y) || !HEX.test(loom.yarns[pick.y].hex))
-      continue;
-    picks.push({ t: pick.t, y: pick.y });
+    const colour = dye(pick?.y);
+    if (pick && whole(pick.t, tieup.length) && colour) picks.push({ t: pick.t, y: colour });
   }
   if (picks.length === 0) return null;
-  const rows = drawdown(threading, tieup, picks).map((row, i) => ({
-    colour: loom.yarns[picks[i].y].hex,
-    up: row.map((cell) => cell === 1),
-  }));
-  return { threads: threading.length, rows: rows.reverse() };
+  const yarns = Array.isArray(given.warp) ? given.warp : [];
+  return {
+    rows: drawdown(threading, tieup, picks),
+    weft: picks.map((pick) => pick.y),
+    warp: threading.map((_, thread) => dye(yarns[thread]) ?? WARP),
+  };
 }
 
 /** What the page keeps of a loom bench as the API describes it. Without its yarns, the bench has no pictures. */

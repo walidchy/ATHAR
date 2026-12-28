@@ -55,6 +55,8 @@ test("a model of the pattern book is made a ring at a time", async ({ browser, b
   await page.getByRole("link", { name: "Open the pattern book" }).first().click();
   await page.getByRole("link", { name: /^Octagon 4/ }).click();
   await expect(coach(page)).toContainText("24 pieces in 3 rings around a point");
+  // a site that already runs may remember an earlier panel
+  await page.getByRole("button", { name: "Start over" }).click();
 
   // the first almond lies there already: the second finds its place beside it, and the other six are its copies
   const laid = (n: number) => expect(page.getByText(`${n} pieces`, { exact: true })).toBeVisible();
@@ -76,6 +78,42 @@ test("a model of the pattern book is made a ring at a time", async ({ browser, b
   await coach(page).getByRole("link", { name: "Pattern book" }).click();
   await expect(page.getByText("Made: 1 of 48")).toBeVisible();
   await expect(page.getByRole("link", { name: /^Octagon 4/ })).toContainText("Made");
+});
+
+test("a cloth of the pattern book is woven over its picture", async ({ browser, baseURL }) => {
+  const page = await person(browser, baseURL!, "learner");
+  await open(page, "/workshops/loom/models");
+  await page.getByRole("link", { name: /^Small lozenges/ }).click();
+  await expect(coach(page)).toContainText("31 rows on 4 treadles, with 1 yarn");
+  await page.getByRole("button", { name: "Start over" }).click();
+  // the count is shown, and after a repeat it is also said
+  const woven = (rows: number) => expect(page.getByText(`${rows} picks woven`).first()).toBeVisible();
+  await woven(0);
+
+  // the wrong yarn, then the wrong treadle: each row is compared with the pale one it covers
+  await page.getByRole("radio", { name: "Saffron" }).click();
+  await page.getByRole("button", { name: /^Treadle 1/ }).focus();
+  await page.keyboard.press("1");
+  await expect(page.getByText("Row 1 leaves the model")).toBeAttached();
+  await page.keyboard.press("Backspace");
+  await page.getByRole("radio", { name: "Walnut brown" }).click();
+  await page.getByRole("button", { name: /^Treadle 1/ }).focus();
+  for (const key of "124") await page.keyboard.press(key);
+  await expect(page.getByText("Row 3 leaves the model")).toBeAttached();
+  await page.keyboard.press("Backspace");
+  for (const key of "34") await page.keyboard.press(key);
+  await expect(page.getByText(/leaves the model/)).toHaveCount(0);
+
+  // there, back again, and the round goes on by itself: the row it begins with is woven once
+  await page.keyboard.press("b");
+  await woven(7);
+  await page.keyboard.press("Backspace");
+  await page.getByRole("button", { name: "Repeat these rows" }).click();
+  await woven(31);
+  await page.getByRole("button", { name: "Check my work" }).click();
+  await expect(coach(page)).toContainText("This piece passes");
+  await coach(page).getByRole("link", { name: "Pattern book" }).click();
+  await expect(page.getByRole("link", { name: /^Small lozenges/ })).toContainText("Made");
 });
 
 test.describe("with the keyboard alone", () => {

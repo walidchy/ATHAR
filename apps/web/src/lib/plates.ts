@@ -1,16 +1,28 @@
 /**
  * What the plate of a pattern book shows: the finished piece, turned into as few paths as it can be drawn with.
  * A book is one page with some fifty of them, so a ring of pieces is one path, in hundredths of an edge.
+ * A cloth is drawn by `clothLines`, as everywhere else.
  */
 import { GLAZES, tilePolygon, type GlazeId, type ShapeId } from "@/lib/zellige/engine";
 
 /** A panel, ring by ring from its centre: each piece is its shape, its place and its turn. */
-export interface Picture {
+export interface PanelPlate {
   rings: { glaze: GlazeId; pieces: [shape: ShapeId, x: number, y: number, turn: number][] }[];
 }
 
+/** A cloth from its first row: a word of 0 and 1 for each one, 1 where the warp is on top, and the colour of every thread. */
+export interface ClothPlate {
+  rows: string[];
+  weft: string[];
+  warp: string[];
+}
+
+export type Picture = PanelPlate | ClothPlate;
+
+export const isCloth = (picture: Picture): picture is ClothPlate => "rows" in picture;
+
 /** Whether a panel is laid around one piece. Otherwise the pieces of its first ring meet at a point. */
-export const hasHeart = (picture: Picture) => picture.rings[0]?.pieces.length === 1;
+export const hasHeart = (picture: Picture) => !isCloth(picture) && picture.rings[0]?.pieces.length === 1;
 
 export interface PlateDrawing {
   /** how far the piece reaches from its centre: the circle a compass draws around it */
@@ -35,7 +47,7 @@ function outline(corners: readonly (readonly [number, number])[]): string {
   return `M${short(first[0])} ${short(first[1])}l${steps.join(" ")}z`;
 }
 
-export function plateDrawing(picture: Picture): PlateDrawing {
+export function plateDrawing(picture: PanelPlate): PlateDrawing {
   let reach = 0;
   const layers = picture.rings.map(({ glaze, pieces }) => ({
     fill: GLAZES[glaze].hex,

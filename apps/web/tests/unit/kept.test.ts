@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { clothOf, loomRef, MOST_PICKS, MOST_TILES, panelOf, type LoomRef } from "@/lib/kept";
+import { WARP } from "@/lib/loom";
 
 const repo = resolve(__dirname, "../../../..");
 const bench = JSON.parse(readFileSync(resolve(repo, "content/simulations/loom.json"), "utf8")) as unknown;
@@ -107,7 +108,7 @@ describe("a panel built around a piece the bench had laid", () => {
 });
 
 describe("clothOf: a kept cloth as a picture", () => {
-  it("weaves an exercise on the bench's own threading and tie-up, the first pick at the bottom", () => {
+  it("weaves an exercise on the bench's own threading and tie-up, from the first pick", () => {
     const cloth = clothOf(
       {
         picks: [
@@ -118,22 +119,30 @@ describe("clothOf: a kept cloth as a picture", () => {
       plain,
       loom,
     )!;
-    expect(cloth.threads).toBe(4);
     expect(cloth.rows).toEqual([
-      { colour: "#EDE4D0", up: [false, true, false, true] }, // thrown last, drawn first
-      { colour: "#A33A28", up: [true, false, true, false] },
+      [1, 0, 1, 0],
+      [0, 1, 0, 1],
     ]);
+    expect(cloth.weft).toEqual(["#A33A28", "#EDE4D0"]);
+  });
+
+  it("shows the warp the bench had put on, and a plain one where it says nothing it can be believed on", () => {
+    const picks = [{ t: 0, y: "ivory" }];
+    const on = (warp: unknown) => clothOf({ picks }, { ...plain, warp }, loom)!.warp;
+    expect(on(["madder", "ivory", "madder", "ivory"])).toEqual(["#A33A28", "#EDE4D0", "#A33A28", "#EDE4D0"]);
+    expect(on(["madder", "toString", "odd"])).toEqual(["#A33A28", WARP, WARP, WARP]);
+    for (const warp of [undefined, "madder", {}, 4]) expect(on(warp)).toEqual(Array(4).fill(WARP));
   });
 
   it("uses the weaver's own threading and tie-up on the open loom", () => {
     const cloth = clothOf({ threading: [0, 0, 1, 1], tieup: [1, 2], picks: [{ t: 0, y: "ivory" }] }, {}, loom)!;
-    expect(cloth.threads).toBe(4);
-    expect(cloth.rows[0].up).toEqual([true, true, false, false]);
+    expect(cloth.warp).toHaveLength(4);
+    expect(cloth.rows[0]).toEqual([1, 1, 0, 0]);
   });
 
   it("falls back to the exercise when the work carries a threading that cannot be one", () => {
     for (const threading of [[0, 99], ["0", "1"], [], [0.5], "0123", Array(200).fill(0)]) {
-      expect(clothOf({ threading, picks: [{ t: 0, y: "ivory" }] }, plain, loom)?.threads).toBe(4);
+      expect(clothOf({ threading, picks: [{ t: 0, y: "ivory" }] }, plain, loom)?.warp).toHaveLength(4);
     }
   });
 
@@ -211,6 +220,7 @@ describe("loomRef: what a page keeps of a loom bench", () => {
       ref,
     )!;
     expect(cloth.rows).toHaveLength(3);
-    expect(cloth.rows.every((row) => row.up.length === cloth.threads)).toBe(true);
+    expect(cloth.weft).toHaveLength(3);
+    expect(cloth.rows.every((row) => row.length === cloth.warp.length)).toBe(true);
   });
 });

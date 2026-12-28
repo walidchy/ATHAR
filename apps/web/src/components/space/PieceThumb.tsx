@@ -1,7 +1,7 @@
 import { BenchDrawing } from "@/components/BenchDrawing";
 import { clothOf, panelOf } from "@/lib/kept";
 import { HOUSE } from "@/lib/learn";
-import { WARP } from "@/lib/loom";
+import { BED, clothLines, THREAD } from "@/lib/loom";
 import type { PieceLooks } from "@/lib/pieces";
 import type { KeptPiece } from "@/lib/space";
 
@@ -46,22 +46,18 @@ export function PieceThumb({
   if (cloth) {
     return (
       <svg
-        viewBox={`0 0 ${cloth.threads} ${cloth.rows.length}`}
+        viewBox={`0 0 ${cloth.warp.length} ${cloth.rows.length}`}
         role="img"
         aria-label={label}
         className={className}
-        style={{ background: "var(--color-ivory)" }}
+        style={{ background: BED }}
         preserveAspectRatio="xMidYMid slice"
       >
-        {cloth.rows.map((row, r) =>
-          row.up.map((up, c) =>
-            up ? (
-              <rect key={`${r}:${c}`} x={c + 0.14} y={r - 0.02} width={0.72} height={1.04} fill={WARP} />
-            ) : (
-              <rect key={`${r}:${c}`} x={c - 0.02} y={r + 0.14} width={1.04} height={0.72} fill={row.colour} />
-            ),
-          ),
-        )}
+        <g fill="none" strokeWidth={THREAD}>
+          {clothLines(cloth.rows, cloth.weft, (thread) => cloth.warp[thread]).map(({ d, stroke }) => (
+            <path key={stroke} d={d} stroke={stroke} />
+          ))}
+        </g>
       </svg>
     );
   }

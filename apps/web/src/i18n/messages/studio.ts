@@ -241,6 +241,15 @@ export const studio = {
       "one:صف واحد منسوج|two:صفّان منسوجان|few:{n} صفوف منسوجة|many:{n} صفاً منسوجاً|other:{n} صف منسوج",
     ),
     row: m("Row {n}", "Rang {n}", "الصف {n}"),
+    rows: m(
+      "one:{n} row|other:{n} rows",
+      "one:{n} rang|other:{n} rangs",
+      "one:صف واحد|two:صفّان|few:{n} صفوف|many:{n} صفاً|other:{n} صف",
+    ),
+    again: m("Repeat these rows", "Répéter ces rangs", "كرّر هذه الصفوف"),
+    back: m("Weave them backwards", "Les reprendre à rebours", "أعدها بالعكس"),
+    pale: m("The pale rows are still to weave.", "Les rangs pâles restent à tisser.", "الصفوف الباهتة لم تُنسج بعد."),
+    strays: m("Row {n} leaves the model.", "Le rang {n} s'écarte du modèle.", "الصف {n} يخرج عن النموذج."),
     threading: m(
       "Threading: which shaft carries each warp thread",
       "Rentrage : quel cadre porte chaque fil de chaîne",

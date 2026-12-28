@@ -11,6 +11,9 @@ import type { PatternBook } from "@/lib/types";
 
 type Props = { params: Promise<{ slug: string }> };
 
+/** What a model of each kind of bench is made of, and counted in. */
+const MADE_OF = { zellige: "studio.zellige.placed", loom: "studio.loom.rows" } as const;
+
 const read = async (slug: string) =>
   serverRead<PatternBook>(`/workshops/${encodeURIComponent(slug)}/models`, { asUser: true });
 
@@ -30,8 +33,7 @@ export default async function PatternBookPage({ params }: Props) {
   const models = book.families.flatMap((family) => family.models);
   const made = models.filter((model) => model.passed).length;
   const next = models.find((model) => !model.passed);
-  // the richest plate of the book stands at its door
-  const cover = models.reduce((most, model) => (model.pieces > most.pieces ? model : most));
+  const cover = models.find((model) => model.id === book.cover) ?? models[0];
 
   return (
     <EnvScope env={env}>
@@ -111,7 +113,7 @@ export default async function PatternBookPage({ params }: Props) {
                       <span className="min-w-0">
                         <span className="plate-name">{model.title}</span>
                         <span className="flex flex-wrap gap-x-3 text-sm text-muted">
-                          <span>{t("studio.zellige.placed", { n: model.pieces })}</span>
+                          <span>{t(MADE_OF[book.kind as keyof typeof MADE_OF], { n: model.pieces })}</span>
                           {model.passed && <span className="font-semibold text-fg">{t("studio.book.done")}</span>}
                         </span>
                       </span>

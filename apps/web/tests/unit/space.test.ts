@@ -366,6 +366,7 @@ describe("what a milestone takes", () => {
 
   it("states the fixed rules, and says nothing of a milestone it does not know", () => {
     expect(markHow("curious", [])).toEqual({ how: "curious" });
+    expect(markHow("ten_plates", [])).toEqual({ how: "ten_plates" });
     expect(markHow("keeper", wall)).toEqual({ how: "keeper" });
     expect(markHow("something_new", wall)).toBeNull();
     expect(markHow("constructor", wall)).toBeNull();

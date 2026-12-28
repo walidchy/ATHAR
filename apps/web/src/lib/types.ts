@@ -146,6 +146,8 @@ export interface BookModel extends OpenExercise {
 
 export interface PatternBook extends WorkshopCard {
   craft: CraftCard | null;
+  /** the plate at the door of the book */
+  cover: string;
   families: { id: string; title: string; note: string; models: BookModel[] }[];
 }
 
