@@ -53,8 +53,19 @@ def plates(kind: str) -> dict[str, dict[str, Any]]:
     return {name: _shown(model) | {"picture": _picture(kind, model)} for name, model in book.models(kind).items()}
 
 
+def _drawn(work: dict[str, Any]) -> dict[str, Any]:
+    """The wood of a piece, for a drawing of it: where its parts stand and how they are cut, without their names."""
+    tone = {kind: part["tone"] for kind, part in work["parts"].items()}
+    keys = ("id", "at", "size", "tenons", "cuts")
+    return {
+        "parts": [
+            {key: slot[key] for key in keys if key in slot} | {"tone": tone[slot["part"]]} for slot in work["slots"]
+        ]
+    }
+
+
 def _picture(kind: str, model: dict[str, Any]) -> dict[str, Any]:
-    """The finished piece as its plate shows it: the pieces of a panel, ring by ring, or the threads of a cloth."""
+    """The finished piece as its plate shows it: the tiles of a panel, ring by ring, the threads of a cloth, or parts."""
     if kind == "zellige":
         rings: list[dict[str, Any]] = []
         for tile in model["drawing"]:
@@ -70,7 +81,7 @@ def _picture(kind: str, model: dict[str, Any]) -> dict[str, Any]:
             "weft": [dye[yarn] for yarn in cloth["yarns"]],
             "warp": [dye[yarn] for yarn in model["warp"]],
         }
-    return {}
+    return _drawn(model["work"])
 
 
 def work(sim: SimulationDefinition, work_id: str) -> dict[str, Any] | None:

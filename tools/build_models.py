@@ -29,12 +29,17 @@ def write(path: Path, data: dict[str, Any]) -> None:
 
 def main() -> None:
     from patterns import loom as cloths
+    from patterns import wood as pieces
     from patterns import zellige as panels
 
-    from app.services.simulations import loom, zellige
+    from app.services.simulations import loom, woodworking, zellige
 
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, recipes, engine in (("zellige", panels, zellige), ("loom", cloths, loom)):
+    for name, recipes, engine in (
+        ("zellige", panels, zellige),
+        ("loom", cloths, loom),
+        ("woodworking", pieces, woodworking),
+    ):
         book = recipes.book()
         write(OUT / f"{name}.json", book)
         for model in book["models"]:

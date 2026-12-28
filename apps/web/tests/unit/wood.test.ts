@@ -17,7 +17,7 @@ import {
   type Slot,
   type Work,
 } from "@/lib/wood";
-import { read, shop, stool, works } from "./joiners";
+import { read, shop, stool, workOf, works } from "./joiners";
 
 const golden = read<{
   cases: { challenge: string; name: string; state: Record<string, unknown>; report: Record<string, unknown> }[];
@@ -85,7 +85,8 @@ describe("the part in hand", () => {
         }
       }
     }
-    expect(turning).toBe(4 * 4);
+    // the legs of the stool, the posts of the chest, and the four legs of the chair
+    expect(turning).toBe(12 * 4);
   });
 
   it("keeps its own size where it does not belong", () => {
@@ -114,11 +115,10 @@ describe("the two benches", () => {
     expect(Math.abs(side[0]) > slab[0] || Math.abs(side[2]) > slab[1]).toBe(true);
   });
 
-  it("stand side by side, or one behind the other when a long piece leaves no room", () => {
+  it("stand side by side, or one behind the other when a beam leaves no room", () => {
     expect(benches(stool).side).toEqual([540, 0, 0]);
-    const long = { ...stool, slots: [{ ...place(stool, "rail-f"), size: [900, 60, 20] as Mm3 }] };
-    expect(benches(long).side[0]).toBe(0);
-    expect(benches(long).side[2]).toBeLessThan(0);
+    expect(benches(workOf("beam")).side[0]).toBe(0);
+    expect(benches(workOf("beam")).side[2]).toBeLessThan(0);
   });
 });
 

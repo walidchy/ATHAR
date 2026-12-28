@@ -5,6 +5,7 @@ import { Offline } from "@/components/Offline";
 import { Plate } from "@/components/Plate";
 import { StarMark } from "@/components/space/StarMark";
 import { Crumbs, EnvPanel, EnvScope } from "@/components/ui";
+import { cx } from "@/lib/format";
 import { HOUSE } from "@/lib/learn";
 import { getI18n, serverRead } from "@/lib/server";
 import type { PatternBook } from "@/lib/types";
@@ -12,7 +13,11 @@ import type { PatternBook } from "@/lib/types";
 type Props = { params: Promise<{ slug: string }> };
 
 /** What a model of each kind of bench is made of, and counted in. */
-const MADE_OF = { zellige: "studio.zellige.placed", loom: "studio.loom.rows" } as const;
+const MADE_OF = {
+  zellige: "studio.zellige.placed",
+  loom: "studio.loom.rows",
+  woodworking: "studio.wood.pieces",
+} as const;
 
 const read = async (slug: string) =>
   serverRead<PatternBook>(`/workshops/${encodeURIComponent(slug)}/models`, { asUser: true });
@@ -34,6 +39,8 @@ export default async function PatternBookPage({ params }: Props) {
   const made = models.filter((model) => model.passed).length;
   const next = models.find((model) => !model.passed);
   const cover = models.find((model) => model.id === book.cover) ?? models[0];
+  // families of three fill the page with three plates in a row, larger than those of a long book
+  const small = Math.max(...book.families.map((family) => family.models.length)) > 3;
 
   return (
     <EnvScope env={env}>
@@ -100,7 +107,12 @@ export default async function PatternBookPage({ params }: Props) {
                 })}
               </p>
             </div>
-            <ul className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 sm:gap-x-10 lg:grid-cols-4 lg:gap-x-12 lg:gap-y-14">
+            <ul
+              className={cx(
+                "mt-10 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 sm:gap-x-10 lg:gap-y-14",
+                small ? "lg:grid-cols-4 lg:gap-x-12" : "lg:gap-x-20",
+              )}
+            >
               {family.models.map((model) => (
                 <li key={model.id}>
                   <Link href={at(model.id)} className="plate-door">

@@ -1,8 +1,9 @@
 /**
  * What the plate of a pattern book shows: the finished piece, turned into as few paths as it can be drawn with.
  * A book is one page with some fifty of them, so a ring of pieces is one path, in hundredths of an edge.
- * A cloth is drawn by `clothLines`, as everywhere else.
+ * A cloth is drawn by `clothLines` and cut wood by `portrait`, as everywhere else.
  */
+import type { Stock } from "@/lib/joinery";
 import { GLAZES, tilePolygon, type GlazeId, type ShapeId } from "@/lib/zellige/engine";
 
 /** A panel, ring by ring from its centre: each piece is its shape, its place and its turn. */
@@ -17,12 +18,15 @@ export interface ClothPlate {
   warp: string[];
 }
 
-export type Picture = PanelPlate | ClothPlate;
+/** A piece of joinery: every part in its place, with its tenons and its cuts. */
+export interface WoodPlate {
+  parts: Stock[];
+}
 
-export const isCloth = (picture: Picture): picture is ClothPlate => "rows" in picture;
+export type Picture = PanelPlate | ClothPlate | WoodPlate;
 
 /** Whether a panel is laid around one piece. Otherwise the pieces of its first ring meet at a point. */
-export const hasHeart = (picture: Picture) => !isCloth(picture) && picture.rings[0]?.pieces.length === 1;
+export const hasHeart = (picture: Picture) => "rings" in picture && picture.rings[0]?.pieces.length === 1;
 
 export interface PlateDrawing {
   /** how far the piece reaches from its centre: the circle a compass draws around it */

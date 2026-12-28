@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { LYING, seen, type Mm3 } from "@/lib/joinery";
 import { open, person, tabTo } from "./hand";
 
 /** The solved exercises the engine itself is tested with. */
@@ -114,6 +115,57 @@ test("a cloth of the pattern book is woven over its picture", async ({ browser, 
   await expect(coach(page)).toContainText("This piece passes");
   await coach(page).getByRole("link", { name: "Pattern book" }).click();
   await expect(page.getByRole("link", { name: /^Small lozenges/ })).toContainText("Made");
+});
+
+test("a door of the pattern book is closed on its panels", async ({ browser, baseURL }) => {
+  const { models } = JSON.parse(readFileSync("../../content/simulations/models/woodworking.json", "utf8")) as {
+    models: { id: string; work: { slots: { id: string; at: Mm3 }[] } }[];
+  };
+  const { slots } = models.find((one) => one.id === "door-two")!.work;
+
+  const page = await person(browser, baseURL!, "learner");
+  await open(page, "/workshops/woodworking/models");
+  await page.getByRole("link", { name: /^Door with two panels/ }).click();
+  await expect(coach(page)).toContainText("7 parts, 14 joints");
+  await page.getByRole("button", { name: "Start over" }).click();
+  const closed = (joints: number) => expect(page.getByText(`${joints} of 14 joints closed`)).toBeVisible();
+  const take = (part: string) => page.getByRole("radio", { name: new RegExp(`^${part}`) }).check({ force: true });
+  const put = async (part: string, ...places: string[]) => {
+    await take(part);
+    for (const place of places) await page.getByRole("button", { name: `Place at: ${place}` }).click();
+  };
+
+  // a frame that is closed leaves no way in for its panels: the bench names what stands in the way
+  await put("Stile", "Left stile");
+  await put("Rail", "Top rail", "Middle rail", "Bottom rail");
+  await put("Stile", "Right stile");
+  await closed(6);
+  await put("Panel", "Top panel");
+  await expect(page.getByRole("alert").filter({ hasText: "Move refused" })).toContainText("Right stile");
+  await closed(6);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await closed(3);
+
+  // the simple view is a drawing, and its places can be pressed
+  await page.getByRole("button", { name: "Simple view" }).click();
+  await take("Panel");
+  const bench = page.getByRole("figure", { name: "Main bench" }).locator("svg");
+  for (const id of ["panel-t", "panel-b"]) {
+    const [x, y] = await bench.evaluate(
+      (svg: SVGSVGElement, [x, y]) => {
+        const { x: left, y: top } = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()!);
+        return [left, top];
+      },
+      [...seen(LYING, slots.find((slot) => slot.id === id)!.at)],
+    );
+    await page.mouse.click(x, y);
+    await closed(id === "panel-t" ? 6 : 9);
+  }
+  await put("Stile", "Right stile");
+  await closed(14);
+  await page.getByRole("button", { name: "Check my work" }).click();
+  await expect(coach(page)).toContainText("This piece passes");
 });
 
 test.describe("with the keyboard alone", () => {

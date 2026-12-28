@@ -9,9 +9,9 @@ import pytest
 from patterns.board import Board, Noun, mid
 from patterns.wood import moves, stool
 
-from app.services.simulations import joinery, woodworking
+from app.services.simulations import book, joinery, woodworking
 
-PIECES = {"stool": woodworking.challenge("stool")}
+PIECES = {"stool": woodworking.challenge("stool"), **book.models("woodworking")}
 
 
 def played(name: str, order: str) -> dict:
@@ -49,11 +49,24 @@ def test_no_two_parts_stand_in_the_same_wood(name):
     "name,order,code,by",
     [
         # what goes between two parts goes in before they are held apart
-        ("stool", "A leg-fl rail-f leg-fr str-f", "no_room", ["leg-fl", "leg-fr"]),
+        ("ladder", "A side-l rung-1 side-r rung-2", "no_room", ["side-l", "side-r"]),
+        ("balustrade", "A rail-b baluster-1 rail-t baluster-2", "no_room", ["rail-b", "rail-t"]),
+        ("door-two", "A stile-l rail-t rail-m stile-r panel-t", "no_room", ["stile-l", "stile-r"]),
+        ("door-four", "A stile-l rail-t rail-m muntin-t", "no_room", ["rail-m", "rail-t"]),
+        ("drawer", "A side-l back side-r front", "no_room", ["side-l", "side-r"]),
+        ("box", "A side-l front back side-r bottom", "no_room", ["side-l", "side-r"]),
+        ("bookcase", "A side-l board-b side-r board-t", "no_room", ["side-l", "side-r"]),
+        ("chair", "A leg-fl str-l leg-fr str-r rail-f str-m", "no_room", ["str-l", "str-r"]),
         # one push follows one line
+        ("balustrade", "A rail-b baluster-1 post-l rail-t", "crossed_tenons", None),
+        ("lattice", "A short-f rail-f long-l", "crossed_tenons", None),
         ("stool", "A leg-bl rail-b leg-fr rail-r leg-br", "crossed_tenons", None),
+        # the joint is free, and something else stands on the way to it
+        ("bookcase", "A side-l board-b board-t side-r back shelf-b", "in_the_way", ["back"]),
+        ("trestle-table", "A stretcher wedge-l post-l", "in_the_way", ["wedge-l"]),
         # what rests on other parts waits for all of them
-        ("stool", "A leg-fl rail-f leg-fr seat", "seat_too_early", ["leg-bl", "leg-br"]),
+        ("chest", "A post-fl low-f post-fr lid", "seat_too_early", ["post-bl", "post-br"]),
+        ("trestle-table", "A post-l bearer-l top", "seat_too_early", ["bearer-r"]),
     ],
 )
 def test_a_part_is_refused_for_the_reason_hands_would_find(name, order, code, by):
@@ -102,7 +115,8 @@ def test_a_piece_whose_parts_all_went_in_is_closed(name):
 
 def test_the_bench_is_told_which_side_a_part_came_from():
     assert played("stool", "A leg-fl rail-f")["way"] == [1, 0, 0]
-    assert played("stool", "A leg-fl")["way"] is None, "the first part is simply put down"
+    assert played("drawer", "A side-l front back side-r bottom")["way"] == [0, 0, -1], "it slides in from behind"
+    assert played("chest", "A post-fl")["way"] is None, "the first part is simply put down"
     assert played("stool", "A leg-fl leg-fr rail-f")["way"] is None, "two loose legs come to the rail, one a side"
 
 
@@ -131,7 +145,7 @@ def test_moves_that_mean_nothing_are_turned_away(ops):
 
 
 def test_the_memory_of_pieces_does_not_grow_for_ever():
-    work = PIECES["stool"]["work"]
+    work = PIECES["ladder"]["work"]
     for _ in range(joinery._MOST_KNOWN + 5):
         joinery.replay(dict(work), [])
     assert len(joinery._KNOWN) <= joinery._MOST_KNOWN
@@ -146,5 +160,5 @@ def test_the_drawing_board_refuses_wood_that_overlaps():
         board.work()
 
 
-def test_the_stool_is_the_one_on_the_drawing_board():
+def test_the_stool_of_the_exercises_is_drawn_like_the_rest():
     assert woodworking.challenge("stool")["work"] == stool()

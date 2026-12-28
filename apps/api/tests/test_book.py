@@ -6,13 +6,14 @@ import re
 
 import pytest
 from patterns import loom as cloths
+from patterns import wood as pieces
 from patterns import zellige as panels
 
 from app.services.simulations import book, loom, registry
 from tests.conftest import API, new_account
 from tests.test_courses import keys
 
-RECIPES = {"zellige": panels, "loom": cloths}
+RECIPES = {"zellige": panels, "loom": cloths, "woodworking": pieces}
 MODELS = [(kind, model) for kind in RECIPES for model in book.load(kind)["models"]]
 
 
@@ -83,6 +84,32 @@ def test_the_book_of_cloths_shows_threads_and_not_treadles(visitor):
     assert not {"threading", "tieup", "target", "draft"} & keys(body)
 
 
+def test_the_book_of_the_joiner_shows_the_wood_and_not_the_order(visitor):
+    body = visitor.get(f"{API}/workshops/woodworking/models?lang=ar").json()
+    assert [(f["title"], [card["id"] for card in f["models"]]) for f in body["families"]] == [
+        ("قضبان وأطر", ["ladder", "balustrade", "lattice"]),
+        ("ألواح حرّة", ["door-two", "door-four", "chest"]),
+        ("علب ورفوف", ["drawer", "box", "bookcase"]),
+        ("صُنعت لتحمل", ["beam", "trestle-table", "chair"]),
+    ]
+    for card in (card for family in body["families"] for card in family["models"]):
+        assert len(card["picture"]["parts"]) == card["pieces"]
+    assert not {"order", "ops", "solution", "turn", "joints"} & keys(body)
+
+
+def test_a_piece_put_together_wrong_says_which_parts_are_in_the_way():
+    """The coach calls the places by their names, in the language of the learner, and so does the mentor afterwards."""
+    client, _ = new_account(language="fr")
+    model = book.models("woodworking")["bookcase"]
+    late = {"ops": pieces.moves(model["work"], "A side-l board-b board-t side-r back shelf-b")}
+    body = {"challenge_id": "bookcase", "state": late}
+    said = client.post(f"{API}/workshops/woodworking/validate?lang=fr", json=body).json()["coach"]["findings"]
+    [refused] = [one["text"] for one in said if one["criterion"] == "clean"]
+    assert refused.replace("\xa0", " ") == "Geste 6 (Tablette du bas) : le passage est déjà fermé (Panneau arrière)."
+    mentor = client.post(f"{API}/tutor/ask?lang=fr", json={"mode": "mistake"}).json()["message"]
+    assert refused in mentor["content"]
+
+
 def test_a_cloth_to_read_does_not_say_how_it_was_threaded(visitor):
     body = visitor.get(f"{API}/workshops/loom?challenge=last-reading").json()
     model, answer = body["model"], book.models("loom")["last-reading"]["goal"]["draft"]
@@ -110,6 +137,7 @@ def test_the_list_of_studios_says_how_many_models_each_book_holds(visitor):
     assert (zellige["models"], zellige["made"]) == (48, 0)
     assert [plate["id"].split("-")[0] for plate in zellige["samples"]] == ["square", "octagon", "star", "wheel"]
     assert (shops["loom"]["models"], len(shops["loom"]["samples"])) == (36, 4)
+    assert (shops["woodworking"]["models"], len(shops["woodworking"]["samples"])) == (12, 4)
 
 
 def test_a_model_comes_with_its_picture_and_the_plates_beside_it(visitor):

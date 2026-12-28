@@ -1229,8 +1229,8 @@ button.chip[data-off] {
 
 /* ------------------------------------------------------------ the plates of a pattern book */
 /* A panel stands in the circle its compass drew. Its lines are there first, then its rings are glazed from the centre
-   outwards. A cloth has its warp first, then it climbs row by row. Each piece is made the way it is made by hand:
-   once when a plate opens a page, and again under the pointer. */
+   outwards. A cloth has its warp first, then it climbs row by row. A piece of joinery takes its parts one after the
+   other. Each piece is made the way it is made by hand: once when a plate opens a page, and again under the pointer. */
 .plate {
   display: block;
   height: auto;
@@ -1280,6 +1280,12 @@ button.chip[data-off] {
     clip-path: inset(0);
   }
 }
+@keyframes fit-part {
+  from {
+    opacity: 0;
+    translate: 0 -40px;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .plate-lay > .plate-ring {
     animation: glaze-ring var(--motion-panel) var(--ease-out) both;
@@ -1287,6 +1293,10 @@ button.chip[data-off] {
   }
   .plate-lay .plate-cloth {
     animation: weave-rows calc(var(--rows) * 30ms) steps(var(--rows)) both;
+  }
+  .plate-lay .wood {
+    animation: fit-part var(--motion-panel) var(--ease-out) both;
+    animation-delay: calc(var(--part) * 60ms);
   }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
@@ -1296,6 +1306,10 @@ button.chip[data-off] {
   }
   .plate-door:hover .plate-cloth {
     animation: weave-rows calc(var(--rows) * 30ms) steps(var(--rows)) both;
+  }
+  .plate-door:hover .wood {
+    animation: fit-part var(--motion-panel) var(--ease-out) both;
+    animation-delay: calc(var(--part) * 60ms);
   }
 }
 .plate-door {

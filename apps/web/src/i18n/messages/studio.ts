@@ -410,6 +410,11 @@ export const studio = {
     shoulders: m("{n} mm between shoulders", "{n} mm entre épaulements", "{n} مم بين الكتفين"),
     onBench: m("{bench}: {parts}", "{bench} : {parts}", "{bench}: {parts}"),
     nothingYet: m("nothing yet", "rien encore", "لا شيء بعد"),
+    pieces: m(
+      "one:{n} part|other:{n} parts",
+      "one:{n} pièce|other:{n} pièces",
+      "one:قطعة واحدة|two:قطعتان|few:{n} قطع|many:{n} قطعة|other:{n} قطعة",
+    ),
   },
   process: {
     orderTitle: m("Put the gestures back in order", "Remettre les gestes dans l'ordre", "أعد الحركات إلى ترتيبها"),

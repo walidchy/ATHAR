@@ -10,6 +10,11 @@ export const shop = read<{ challenges: { id: string; goal: Record<string, number
 );
 export const stool = shop.challenges.find((one) => one.id === "stool")!.work!;
 
-/** Every piece that can be put together. */
-export const works: [name: string, work: Work][] = [["stool", stool]];
+/** Every piece that can be put together: the stool of the workshop, and the pattern book. */
+export const works: [name: string, work: Work][] = [
+  ["stool", stool],
+  ...read<{ models: { id: string; work: Work }[] }>("models/woodworking.json").models.map(
+    ({ id, work }): [string, Work] => [id, work],
+  ),
+];
 export const workOf = (name: string) => works.find(([id]) => id === name)![1];

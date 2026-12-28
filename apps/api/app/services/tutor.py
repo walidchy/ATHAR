@@ -319,11 +319,7 @@ def _mistake(db: Session, user: User, lang: Lang) -> Reply:
             "href": f"/workshops/{sim.slug}?challenge={session.challenge_id}" if sim else None,
         }
         body = say("mistake_shop", lang)
-        challenge = (
-            next((c for c in registry.definition(sim)["challenges"] if c["id"] == session.challenge_id), None)
-            if sim
-            else None
-        )
+        challenge = registry.work(sim, session.challenge_id) if sim else None
         if challenge and verdict.get("criteria"):
             # the engine saw it; the coach only puts it into words
             read = coach.read(sim.kind, challenge, verdict, lang)

@@ -1,15 +1,17 @@
 import type { CSSProperties, ReactNode } from "react";
+import { WoodDrawing } from "@/components/WoodDrawing";
 import { cx } from "@/lib/format";
+import { portrait } from "@/lib/joinery";
 import { BED, clothLines, THREAD, warpLines } from "@/lib/loom";
-import { isCloth, plateDrawing, type ClothPlate, type PanelPlate, type Picture } from "@/lib/plates";
+import { plateDrawing, type ClothPlate, type PanelPlate, type Picture, type WoodPlate } from "@/lib/plates";
 
 const hundredths = (n: number) => Math.round(n * 100) / 100;
 
 /**
  * A plate of a pattern book: the finished piece. A panel stands in the circle its compass drew; a cloth keeps the
- * fringe it leaves the loom with. `laid` is how many rings of a panel are glazed; the others are only drawn.
- * Without a `label` the plate is an ornament beside words that already name it. `lay` makes the piece once, ring after
- * ring or row after row, when it appears.
+ * fringe it leaves the loom with; a piece of joinery stands as it will stand in the house. `laid` is how many rings of a
+ * panel are glazed; the others are only drawn. Without a `label` the plate is an ornament beside words that already name
+ * it. `lay` makes the piece once, ring after ring, row after row or part after part, when it appears.
  */
 export function Plate({
   picture,
@@ -24,7 +26,8 @@ export function Plate({
   lay?: boolean;
   className?: string;
 }) {
-  const [half, drawing] = isCloth(picture) ? cloth(picture) : panel(picture, laid);
+  const [half, drawing] =
+    "rings" in picture ? panel(picture, laid) : "rows" in picture ? cloth(picture) : joinery(picture);
   return (
     <svg
       viewBox={[-half, -half, 2 * half, 2 * half].map(hundredths).join(" ")}
@@ -79,6 +82,17 @@ function cloth({ rows, weft, warp }: ClothPlate): Drawn {
           <path key={stroke} d={d} stroke={stroke} />
         ))}
       </g>
+    </g>,
+  ];
+}
+
+function joinery({ parts }: WoodPlate): Drawn {
+  const { box, strokes } = portrait(parts);
+  const [x, y, width, height] = box;
+  return [
+    (Math.max(width, height) / 2) * 1.02,
+    <g key="wood" transform={`translate(${-(x + width / 2)} ${-(y + height / 2)})`}>
+      <WoodDrawing strokes={strokes} />
     </g>,
   ];
 }

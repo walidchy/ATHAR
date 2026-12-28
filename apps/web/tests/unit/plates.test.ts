@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { hasHeart, isCloth, plateDrawing, type PanelPlate } from "@/lib/plates";
+import { hasHeart, plateDrawing, type PanelPlate } from "@/lib/plates";
 import { SHAPES, validate, type Challenge, type Tile, type Vec } from "@/lib/zellige/engine";
 
 interface Model extends Challenge {
@@ -60,10 +60,9 @@ describe("a plate", () => {
     expect(hasHeart(pictureOf(model("octagon-2")))).toBe(false);
   });
 
-  it("knows a cloth from a panel", () => {
-    const cloth = { rows: ["10", "01"], weft: ["#A33A28", "#EDE4D0"], warp: ["#75685A", "#75685A"] };
-    expect([isCloth(cloth), isCloth(pictureOf(model("star-7")))]).toEqual([true, false]);
-    expect(hasHeart(cloth)).toBe(false);
+  it("finds no centre in a cloth or in a piece of joinery", () => {
+    expect(hasHeart({ rows: ["10", "01"], weft: ["#A33A28", "#EDE4D0"], warp: ["#75685A", "#75685A"] })).toBe(false);
+    expect(hasHeart({ parts: [] })).toBe(false);
   });
 });
 

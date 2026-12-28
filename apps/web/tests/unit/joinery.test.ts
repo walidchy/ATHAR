@@ -191,7 +191,14 @@ function met(parts: readonly Stock[], view: View, [x, y]: readonly [number, numb
 }
 
 describe("a drawing", () => {
-  it.each(pieces)("shows what an eye would see, whole and apart: %s", (name) => {
+  // the cheeks of a dovetail lean, and the line of sight above only knows straight blocks
+  const straight = pieces.filter((name) => !partsOf(name).some(({ tenons }) => tenons?.some(({ flare }) => flare)));
+
+  it("is tried on eleven pieces of straight joints", () => {
+    expect(straight).toHaveLength(11);
+  });
+
+  it.each(straight)("shows what an eye would see, whole and apart: %s", (name) => {
     const whole = partsOf(name);
     const apart = whole.map((part, i) => {
       const by = workOf(name).slots[i].apart;
@@ -293,17 +300,21 @@ describe("a part that is turned, or stood on its end", () => {
     ]);
   });
 
-  it("stands what lies on the bench on its end, and leaves a stool on its legs", () => {
-    const lying = [{ ...rail, tenons: [], cuts: [], size: [460, 30, 800] as Mm3 }];
-    expect([isFlat(lying), isFlat(partsOf("stool")), isFlat([])]).toEqual([true, false, false]);
-    const [x0, y0, z0, x1, y1, z1] = around(stood(lying).map(boxOf));
-    expect([x1 - x0, y1 - y0, z1 - z0]).toEqual([460, 800, 30]);
+  it("stands a door on its lower rail, and leaves a stool on its legs", () => {
+    const door = partsOf("door-four");
+    expect([isFlat(door), isFlat(partsOf("stool")), isFlat([])]).toEqual([true, false, false]);
+    const [x0, y0, z0, x1, y1, z1] = around(stood(door).map(boxOf));
+    expect([x1 - x0, y1 - y0, z1 - z0]).toEqual([540, 900, 30]);
+    const height = (id: string) => stood(door).find((part) => part.id === id)!.at[1];
+    expect(height("rail-t")).toBeGreaterThan(height("rail-b"));
   });
 });
 
 describe("parts that are home", () => {
-  it("lose the tenons that nobody can see", () => {
-    expect(closed(partsOf("stool")).flatMap((part) => part.tenons ?? [])).toEqual([]);
+  it("lose the tenons that nobody can see, and keep those that come through", () => {
+    const tenons = (name: string) => closed(partsOf(name)).flatMap((part) => part.tenons ?? []);
+    expect(tenons("stool")).toEqual([]);
+    expect(tenons("trestle-table").some(({ out }) => out)).toBe(true);
   });
 
   it("keep them all while their neighbour is not there", () => {
