@@ -6,7 +6,7 @@ from functools import lru_cache
 from typing import Any
 
 from app.models.entities import SimulationDefinition
-from app.services.simulations import book, loom, process, woodworking, zellige
+from app.services.simulations import book, joinery, loom, process, woodworking, zellige
 
 MAX_STATE_BYTES = 200_000
 
@@ -53,13 +53,15 @@ def plates(kind: str) -> dict[str, dict[str, Any]]:
     return {name: _shown(model) | {"picture": _picture(kind, model)} for name, model in book.models(kind).items()}
 
 
-def _drawn(work: dict[str, Any]) -> dict[str, Any]:
+def _drawn(work: dict[str, Any], placed: list[str] | None = None) -> dict[str, Any]:
     """The wood of a piece, for a drawing of it: where its parts stand and how they are cut, without their names."""
     tone = {kind: part["tone"] for kind, part in work["parts"].items()}
     keys = ("id", "at", "size", "tenons", "cuts")
     return {
         "parts": [
-            {key: slot[key] for key in keys if key in slot} | {"tone": tone[slot["part"]]} for slot in work["slots"]
+            {key: slot[key] for key in keys if key in slot} | {"tone": tone[slot["part"]]}
+            for slot in work["slots"]
+            if placed is None or slot["id"] in placed
         ]
     }
 
@@ -90,17 +92,23 @@ def work(sim: SimulationDefinition, work_id: str) -> dict[str, Any] | None:
     return exercise or plates(sim.kind).get(work_id)
 
 
-def given(kind: str | None, work_id: str) -> dict[str, Any]:
-    """What the bench had set up before the learner began.
+def given(kind: str | None, work_id: str, state: Any) -> dict[str, Any]:
+    """What a drawing of a kept piece needs from the bench.
 
-    A kept piece holds only what the learner did: drawn without this, a panel would miss the star it is built around,
-    and a cloth its warp.
+    The piece holds only what the learner did: drawn without this, a panel would miss the star it is built around, and a
+    cloth its warp. A piece of joinery is a list of moves: the engine says which parts they put in place.
     """
     if kind not in ENGINES:
         return {}
     asked = ENGINES[kind].challenge(work_id) or book.models(kind).get(work_id) or {}
     if kind == "zellige":
         return {"tiles": asked.get("fixed", [])}
+    if "work" in asked:
+        try:
+            report = joinery.replay(asked["work"], state.get("ops"))
+        except (AttributeError, ValueError):
+            return {}  # the piece was changed since: its moves no longer speak of the same places
+        return _drawn(asked["work"], report["placed"] or report["aside"])
     return {key: asked[key] for key in ("threading", "tieup", "warp") if key in asked}
 
 

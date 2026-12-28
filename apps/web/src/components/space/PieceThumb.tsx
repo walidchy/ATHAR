@@ -1,4 +1,6 @@
 import { BenchDrawing } from "@/components/BenchDrawing";
+import { WoodDrawing } from "@/components/WoodDrawing";
+import { portrait } from "@/lib/joinery";
 import { clothOf, panelOf } from "@/lib/kept";
 import { HOUSE } from "@/lib/learn";
 import { BED, clothLines, THREAD } from "@/lib/loom";
@@ -8,9 +10,10 @@ import type { KeptPiece } from "@/lib/space";
 type Drawable = Pick<KeptPiece, "kind" | "craft_slug" | "workshop" | "state" | "given">;
 
 /**
- * A kept piece as a small drawing: a zellige panel or a cloth. It is drawn from the work itself,
- * through `panelOf` and `clothOf`, which let through nothing ATHAR does not define.
- * For the other pieces (the joinery, a recording's bench) the bench is drawn instead: the page says so in words.
+ * A kept piece as a small drawing. A panel and a cloth are drawn from the work itself, through `panelOf` and `clothOf`,
+ * which let through nothing ATHAR does not define. A piece of joinery is drawn from the parts its engine put in place.
+ * For the others (a measure at the joiner's bench, a recording's bench) the bench is drawn instead: the page says so in
+ * words.
  */
 export function PieceThumb({
   piece,
@@ -61,6 +64,24 @@ export function PieceThumb({
       </svg>
     );
   }
+  const parts = piece.kind === "woodworking" ? (piece.given?.parts ?? []) : [];
+  if (parts.length > 0) {
+    const { box, strokes } = portrait(parts);
+    const [x, y, width, height] = box;
+    const room = Math.max(width, height) * 0.08;
+    return (
+      <svg
+        viewBox={[x - room, y - room, width + 2 * room, height + 2 * room].join(" ")}
+        role="img"
+        aria-label={label}
+        className={className}
+        style={{ background: "var(--color-ivory)" }}
+        preserveAspectRatio="xMidYMid meet"
+      >
+        <WoodDrawing strokes={strokes} />
+      </svg>
+    );
+  }
   const env = looks.crafts[piece.craft_slug ?? ""] ?? HOUSE;
   return (
     <div className={className} style={{ background: env.deep }}>
@@ -70,9 +91,8 @@ export function PieceThumb({
 }
 
 /** Whether the drawing is of the piece itself, and not of the bench it was made on. */
-export const isDrawn = (piece: Drawable, looks: PieceLooks): boolean =>
-  piece.kind === "zellige"
-    ? panelOf(piece.state, piece.given) !== null
-    : piece.kind === "loom"
-      ? clothOf(piece.state, piece.given, looks.looms[piece.workshop]) !== null
-      : false;
+export function isDrawn(piece: Drawable, looks: PieceLooks): boolean {
+  if (piece.kind === "zellige") return panelOf(piece.state, piece.given) !== null;
+  if (piece.kind === "loom") return clothOf(piece.state, piece.given, looks.looms[piece.workshop]) !== null;
+  return piece.kind === "woodworking" && Boolean(piece.given?.parts?.length);
+}

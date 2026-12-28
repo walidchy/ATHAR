@@ -161,7 +161,7 @@ def piece_card(piece: WorkshopProject, names: dict[str, dict[str, Any]], full: b
         "updated_at": aware(piece.updated_at),
     }
     if full:
-        data |= {"state": piece.state, "given": registry.given(bench.get("kind"), piece.challenge_id)}
+        data |= {"state": piece.state, "given": registry.given(bench.get("kind"), piece.challenge_id, piece.state)}
     return data
 
 

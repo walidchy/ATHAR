@@ -221,6 +221,28 @@ def test_a_kept_cloth_comes_with_the_warp_it_was_woven_on():
     }
 
 
+def test_a_kept_piece_of_joinery_comes_with_the_parts_that_went_in():
+    client, _ = new_account()
+    model = book.models("woodworking")["ladder"]
+    piece = {"workshop": "woodworking", "challenge_id": "ladder", "title": "Ladder", "state": pieces.work(model)}
+    assert client.post(f"{API}/projects", json=piece).status_code == 201
+    [kept] = client.get(f"{API}/projects").json()
+    parts = kept["given"]["parts"]
+    assert [part["id"] for part in parts] == [slot["id"] for slot in model["work"]["slots"]]
+    assert all({"at", "size", "tone"} <= set(part) for part in parts)
+
+    # a rung that no longer finds room is not in the picture of an unfinished one
+    begun = {"ops": pieces.moves(model["work"], "A side-l rung-1 side-r rung-2")}
+    assert client.patch(f"{API}/projects/{kept['id']}", json={"state": begun}).status_code == 200
+    [kept] = client.get(f"{API}/projects").json()
+    assert [part["id"] for part in kept["given"]["parts"]] == ["side-l", "side-r", "rung-1"]
+
+
+def test_moves_that_speak_of_other_places_leave_a_piece_without_a_picture():
+    assert registry.given("woodworking", "ladder", {"ops": [{"op": "place", "part": "rung", "slot": "rung-9"}]}) == {}
+    assert registry.given("woodworking", "ladder", None) == {}
+
+
 def test_the_book_is_practice_and_proves_nothing():
     """Plates leave the skills, the wall and the count of exercises as they were; ten of them are a milestone."""
     client, _ = new_account()

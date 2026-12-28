@@ -117,7 +117,7 @@ test("a cloth of the pattern book is woven over its picture", async ({ browser, 
   await expect(page.getByRole("link", { name: /^Small lozenges/ })).toContainText("Made");
 });
 
-test("a door of the pattern book is closed on its panels", async ({ browser, baseURL }) => {
+test("a door of the pattern book is closed on its panels, then kept", async ({ browser, baseURL }) => {
   const { models } = JSON.parse(readFileSync("../../content/simulations/models/woodworking.json", "utf8")) as {
     models: { id: string; work: { slots: { id: string; at: Mm3 }[] } }[];
   };
@@ -166,6 +166,14 @@ test("a door of the pattern book is closed on its panels", async ({ browser, bas
   await closed(14);
   await page.getByRole("button", { name: "Check my work" }).click();
   await expect(coach(page)).toContainText("This piece passes");
+
+  // kept, it is drawn from its own parts
+  await page.getByLabel("Name of the piece").fill("A door for the workshop");
+  await page.getByRole("button", { name: "Keep this piece" }).click();
+  await coach(page).getByRole("link", { name: "My wall" }).click();
+  const kept = page.getByRole("listitem").filter({ hasText: "A door for the workshop" }).first();
+  await expect(kept.getByRole("img", { name: "Drawing of “A door for the workshop”" })).toBeVisible();
+  await expect(kept).not.toContainText("Drawn here: the bench");
 });
 
 test.describe("with the keyboard alone", () => {

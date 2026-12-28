@@ -5,6 +5,7 @@
  * and the yarns ATHAR itself defines are ever drawn, in the numbers a picture needs and no more.
  * What does not fit is left out; a piece with nothing left to draw has no picture.
  */
+import type { Stock } from "@/lib/joinery";
 import { drawdown, WARP } from "@/lib/loom";
 import { GLAZES, SHAPES, tilePolygon, type GlazeId, type ShapeId } from "@/lib/zellige/engine";
 
@@ -30,13 +31,15 @@ export interface PanelPicture {
   tiles: { points: string; fill: string }[];
 }
 
-/** What the bench had set up before the learner began, as the API gives it: it is no part of the work that was kept. */
+/** What a drawing needs from the bench, as the API gives it: it is no part of the work that was kept. */
 export interface Given {
   tiles?: unknown;
   threading?: unknown;
   tieup?: unknown;
   /** the yarn of each warp thread, where they are not all alike */
   warp?: unknown;
+  /** the parts of a piece of joinery that its moves put in place, as the engine found them */
+  parts?: Stock[];
 }
 
 /** A zellige panel as it was kept: each piece in its place, glazed in one of the bench's own colours. */
