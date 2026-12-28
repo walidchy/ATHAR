@@ -6,9 +6,12 @@ const dev = process.env.NODE_ENV !== "production";
 // The browser only ever talks to this origin. Requests to /api/v1 are passed to the API,
 // so the session cookie is first-party and no cross-origin access has to be opened.
 // The one exception is YouTube's player, in its own frame, once somebody has pressed play.
+// 'wasm-unsafe-eval' lets the site run the engine that finds a hand in a picture, and nothing else that is compiled.
+// The camera is for this site only, and the browser still asks. Both hold on every page and not only in the studios:
+// a page reached by a link inside the site keeps the policy of the one it was opened with.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
@@ -63,7 +66,7 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
         ],
       },
     ];

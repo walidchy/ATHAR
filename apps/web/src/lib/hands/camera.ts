@@ -1,0 +1,51 @@
+/** Why the hand cannot be followed, or why it is followed no longer. Each has its words under `studio.gesture.trouble`. */
+export type Trouble =
+  | "insecure" // the page came over an address a browser gives no camera to
+  | "old" // the browser lacks something the reader needs
+  | "blocked" // the learner, or the browser's settings, said no
+  | "missing"
+  | "busy" // another program holds it
+  | "gone" // unplugged, or the permission was taken back
+  | "reader" // the reader could not be fetched, or stopped
+  | "hidden" // the page was left, and the camera does not stay on behind anybody's back
+  | "idle";
+
+export class CameraTrouble extends Error {
+  constructor(readonly trouble: Trouble) {
+    super(trouble);
+  }
+}
+
+/** The smallest program that adds two vectors: the engine is built with them, and older browsers do not know them. */
+const VECTORS = [
+  0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11,
+];
+
+const NAMES: Record<string, Trouble> = {
+  NotAllowedError: "blocked",
+  SecurityError: "blocked",
+  NotFoundError: "missing",
+  OverconstrainedError: "missing",
+  NotReadableError: "busy",
+  AbortError: "busy",
+};
+
+/** Asks for the camera. The browser asks the learner; nothing is seen before the answer. */
+export async function openCamera(): Promise<MediaStream> {
+  if (!window.isSecureContext) throw new CameraTrouble("insecure");
+  const able =
+    typeof navigator.mediaDevices?.getUserMedia === "function" &&
+    typeof OffscreenCanvas === "function" &&
+    typeof WebAssembly === "object" &&
+    WebAssembly.validate(new Uint8Array(VECTORS));
+  if (!able) throw new CameraTrouble("old");
+  try {
+    // small pictures are enough: the reader looks at the hand in a square of 224 pixels
+    return await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
+    });
+  } catch (error) {
+    throw new CameraTrouble(NAMES[error instanceof Error ? error.name : ""] ?? "missing");
+  }
+}
