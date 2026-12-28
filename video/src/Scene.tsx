@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
 import { useFormat } from "./format";
+import { useMirrored } from "./language";
 import { between } from "./motion";
 import { PAINT, points, star } from "./theme";
 
@@ -19,12 +20,14 @@ type Way =
 function Way({ way, children }: { way: Way; children: ReactNode }) {
   const frame = useCurrentFrame();
   const { width, height } = useFormat();
+  const mirrored = useMirrored();
   if (way.by === "edge") {
     const gone = between(frame, 0, 18);
     if (gone >= 1) return <AbsoluteFill>{children}</AbsoluteFill>;
     const band = height * 0.05;
     const reach = gone * (width + height + band);
-    const corner = (far: number) => `polygon(0 0, ${far}px 0, 0 ${far}px)`;
+    const corner = (far: number) =>
+      mirrored ? `polygon(100% 0, calc(100% - ${far}px) 0, 100% ${far}px)` : `polygon(0 0, ${far}px 0, 0 ${far}px)`;
     return (
       <>
         <AbsoluteFill style={{ background: PAINT[way.paint ?? "saffron"], clipPath: corner(reach) }} />

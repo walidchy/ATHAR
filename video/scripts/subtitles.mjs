@@ -14,13 +14,13 @@ function clock(seconds) {
 }
 
 /** Every phrase of the narration, with the moment it comes and the moment it goes, in seconds. */
-export async function phrases() {
-  const { lines } = await read("../sound/script.json");
-  return captions(lines, await read("../public/sound/words.json"));
+export async function phrases(language) {
+  const { lines } = await read(`../sound/script.${language}.json`);
+  return captions(lines, await read(`../public/sound/words.${language}.json`));
 }
 
-export async function subtitles() {
-  const cues = (await phrases()).map(
+export async function subtitles(language) {
+  const cues = (await phrases(language)).map(
     ({ from, to, words }, i) =>
       `${i + 1}\n${clock(from)} --> ${clock(to)}\n${words.map(({ word }) => word).join(" ")}\n`,
   );

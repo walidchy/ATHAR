@@ -2,6 +2,7 @@
 import type { CSSProperties } from "react";
 import { useCurrentFrame } from "remotion";
 import { useFormat } from "./format";
+import { useMirrored } from "./language";
 import { arrive, between, mix } from "./motion";
 import { Plate } from "./Plate";
 import { DISPLAY, PAINT, points, star, TEXT } from "./theme";
@@ -10,9 +11,13 @@ const STAR = points(star(21, 24, 24));
 /** Kufam sits high in its line: cut to its capitals, a name is in the middle of its plate. */
 const TRIMMED = { textBox: "trim-both cap alphabetic" } as CSSProperties;
 
-/** On the tall film a long name takes two lines, as even as its words allow, on a plate no wider than they are. */
+/**
+ * On the tall film a long name takes two lines, as even as its words allow, on a plate no wider than they are. The
+ * Arabic letters of Kufam are the wider ones, so fewer of them fit on one line.
+ */
 function lines(text: string, tall: boolean): string {
-  if (!tall || text.length < 26) return text;
+  const room = /[\u0621-\u064a]/.test(text) ? 22 : 26;
+  if (!tall || text.length < room) return text;
   const off = (at: number) => Math.abs(at - text.length / 2);
   const spaces = [...text.matchAll(/ /g)].map(({ index }) => index);
   const middle = spaces.reduce((best, at) => (off(at) < off(best) ? at : best));
@@ -22,21 +27,24 @@ function lines(text: string, tall: boolean): string {
 export function Callout({ from, to, children, note }: { from: number; to: number; children: string; note?: string }) {
   const frame = useCurrentFrame();
   const { tall } = useFormat();
+  const mirrored = useMirrored();
   if (frame < from || frame >= to) return null;
   const come = arrive(frame, from, 16);
   const leave = between(frame, to - 8, to);
   const size = tall ? 62 : 58;
+  // it is written from the side a line starts on, and wiped away after the last word
+  const [hidden, gone] = [mix(100, 0, come), mix(0, 100, leave)];
   return (
     <div
       style={{
         position: "absolute",
-        left: tall ? 40 : 64,
-        right: tall ? 40 : undefined,
+        insetInlineStart: tall ? 40 : 64,
+        insetInlineEnd: tall ? 40 : undefined,
         top: tall ? 24 : 56,
         height: tall ? 190 : undefined,
         display: "flex",
         alignItems: "center",
-        clipPath: `inset(0 ${mix(100, 0, come)}% 0 ${mix(0, 100, leave)}%)`,
+        clipPath: mirrored ? `inset(0 ${gone}% 0 ${hidden}%)` : `inset(0 ${hidden}% 0 ${gone}%)`,
       }}
     >
       <Plate

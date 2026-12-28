@@ -2,12 +2,13 @@
  * A recording made for the film, so that the road from a recording to a lesson can be shown without borrowing anyone's
  * voice or hands. It says on every frame that it is a demonstration.
  */
-import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { type Language, Spoken, useLanguage, useWords } from "./language";
 import { DISPLAY, FPS, PAINT, PLASTER, points, star, TEXT, TRAVEL } from "./theme";
 
-/** Each gesture is said in a few seconds, then done: the way it goes in a workshop. */
-const SHOTS = [7, 11, 9].map((seconds) => seconds * FPS);
-export const DEMONSTRATION_FRAMES = SHOTS.reduce((sum, one) => sum + one, 0);
+/** Seconds for each gesture: it is said, then done, the way it goes in a workshop. The same words last longer in Arabic. */
+const SHOTS: Record<Language, number[]> = { ar: [7, 13, 11], en: [7, 11, 9] };
+export const demonstrationFrames = (language: Language) => SHOTS[language].reduce((sum, one) => sum + one, 0) * FPS;
 const R = 236;
 const at = { x: 640, y: 385 };
 
@@ -23,6 +24,8 @@ const passed = (frame: number, from: number, to: number) =>
 
 function Shot({ n }: { n: 0 | 1 | 2 }) {
   const frame = useCurrentFrame();
+  const { durationInFrames: length } = useVideoConfig();
+  const { notice, parts } = useWords().demonstration;
   const drawn = (share: number) => ({ pathLength: 1, strokeDasharray: 1, strokeDashoffset: 1 - share });
   return (
     <AbsoluteFill style={{ background: [PLASTER.day, PAINT.ivory, "#e7dcc6"][n] }}>
@@ -43,7 +46,11 @@ function Shot({ n }: { n: 0 | 1 | 2 }) {
         {n === 1 && (
           <>
             <polygon points={points(square(0))} {...PEN} stroke={PAINT.emerald} />
-            <polygon points={points(square(45 * passed(frame, 100, 190)))} {...PEN} stroke={PAINT.saffron} />
+            <polygon
+              points={points(square(45 * passed(frame, 0.3 * length, 0.58 * length)))}
+              {...PEN}
+              stroke={PAINT.saffron}
+            />
           </>
         )}
         {n === 2 && (
@@ -69,28 +76,32 @@ function Shot({ n }: { n: 0 | 1 | 2 }) {
           font: `500 24px ${TEXT}`,
         }}
       >
-        Demonstration recording, drawn and spoken by a computer for the ATHAR film. Not a practitioner.
+        {notice}
       </div>
       {/* at the top: the bottom of the picture belongs to the captions of the player */}
-      <div style={{ position: "absolute", left: 28, top: 92, color: PAINT.char, font: `600 40px ${DISPLAY}` }}>
-        {["The first square", "The second square", "The sixteen sides"][n]}
+      <div
+        style={{ position: "absolute", insetInlineStart: 28, top: 92, color: PAINT.char, font: `600 40px ${DISPLAY}` }}
+      >
+        {parts[n]}
       </div>
     </AbsoluteFill>
   );
 }
 
-export function Demonstration() {
+function Shots() {
+  const language = useLanguage();
   let from = 0;
   return (
     <AbsoluteFill>
       {([0, 1, 2] as const).map((n) => {
         const start = from;
-        from += SHOTS[n];
+        const length = SHOTS[language][n] * FPS;
+        from += length;
         return (
-          <Sequence key={n} from={start} durationInFrames={SHOTS[n]}>
+          <Sequence key={n} from={start} durationInFrames={length}>
             <Shot n={n} />
             <Sequence from={12}>
-              <Audio src={staticFile(`sound/voice/recording-${n + 1}.mp3`)} />
+              <Audio src={staticFile(`sound/voice/${language}/recording-${n + 1}.mp3`)} />
             </Sequence>
           </Sequence>
         );
@@ -98,3 +109,9 @@ export function Demonstration() {
     </AbsoluteFill>
   );
 }
+
+export const Demonstration = ({ language }: { language: Language }) => (
+  <Spoken language={language}>
+    <Shots />
+  </Spoken>
+);

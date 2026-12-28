@@ -5,27 +5,54 @@ import { FPS } from "./camera.mjs";
 import { ask, learn, leave, sendRecording, sendToReview, solved } from "./stage.mjs";
 
 /** The bench alone: the menu of the site and the list of exercises are put away. */
-async function clearBench(page) {
-  await page.getByRole("button", { name: "Full screen" }).click();
-  await page.locator("nav[aria-label='Exercises'] button[aria-expanded=true]").click();
+async function clearBench({ page, names }) {
+  await page.getByRole("button", { name: names.fullScreen }).click();
+  await page.locator(`nav[aria-label="${names.exercises}"] button[aria-expanded=true]`).click();
 }
 
 /* -------------------------------------------------------------- the opening */
 
+/** The middle of the star of each craft on the wall, found as a visitor finds it: where the pointer brings its name. */
+async function starsOf(camera, slugs) {
+  const page = await camera.context.newPage();
+  await page.goto(camera.site, { waitUntil: "networkidle" });
+  const found = await page.locator("main canvas").evaluate(async (wall, wanted) => {
+    const [step, seen] = [16, Object.fromEntries(wanted.map((slug) => [slug, []]))];
+    const { left, top, right, bottom } = wall.getBoundingClientRect();
+    for (let y = top + step; y < bottom; y += step)
+      for (let x = left + step; x < right; x += step) {
+        wall.dispatchEvent(new PointerEvent("pointermove", { clientX: x, clientY: y, pointerType: "mouse" }));
+        await new Promise((done) => setTimeout(done));
+        const name = wall.nextElementSibling?.getAttribute("href")?.split("/").pop();
+        seen[name]?.push([x, y]);
+      }
+    return seen;
+  }, slugs);
+  await page.close();
+  return slugs.map((slug) => {
+    if (!found[slug].length) throw new Error(`the star of ${slug} is not on the wall`);
+    return [0, 1].map((n) => found[slug].reduce((sum, at) => sum + at[n], 0) / found[slug].length);
+  });
+}
+
 export const home = {
   path: "/about",
   theme: "dark",
+  async before(camera) {
+    camera.stars = await starsOf(camera, ["zellige-fes", "cedar-woodwork"]);
+  },
   async play(film) {
     const { page } = film;
     // the wall is seen from its first moment: the page that carries it is opened while the clock is held
-    await page.getByRole("banner").getByRole("link", { name: /ATHAR/ }).click();
+    await page.getByRole("banner").locator("a[href='/']").click();
     await page.locator("main canvas").waitFor();
     film.mark("wall");
     await film.hold(76);
-    await film.glide(828, 206, 46);
+    const [zellige, cedar] = film.stars;
+    await film.glide(...zellige, 46);
     film.mark("zellige");
     await film.hold(34);
-    await film.glide(1107, 611, 40);
+    await film.glide(...cedar, 40);
     film.mark("cedar");
     await film.hold(40);
   },
@@ -35,16 +62,16 @@ export const atlas = {
   path: "/crafts",
   theme: "dark",
   async play(film) {
-    const { page } = film;
+    const { page, names } = film;
     const place = (name) => film.middle(page.getByRole("button", { name }));
     await film.hold(12);
     await film.scrollTo(230, 40);
-    await film.glide(...(await place(/^Fez/)), 26);
+    await film.glide(...(await place(names.places.fez)), 26);
     film.mark("fez");
     await film.hold(26);
-    await film.glide(...(await place(/^Al Hoceima/)), 18);
+    await film.glide(...(await place(names.places.hoceima)), 18);
     await film.hold(18);
-    await film.glide(...(await place(/^Marrakesh/)), 24);
+    await film.glide(...(await place(names.places.marrakesh)), 24);
     await film.hold(30);
   },
 };
@@ -60,9 +87,9 @@ export const wheel = {
     await leave(camera, "zellige", "swirl", { tiles: tiles.filter((tile) => tile.shape === "saft") });
   },
   async play(film) {
-    const { page } = film;
-    await clearBench(page);
-    await page.getByRole("radio", { name: "Green" }).check({ force: true });
+    const { page, names } = film;
+    await clearBench(film);
+    await page.getByRole("radio", { name: names.green }).check({ force: true });
     const almonds = solved("zellige", "swirl").tiles.filter((tile) => tile.shape === "louza");
     // from the numbers of the bench to a point of the screen
     const spot = (x, y) =>
@@ -108,12 +135,12 @@ export const wheel = {
     for (const one of others) await lay(one, { fetch: 5, carry: 6, rest: 1, turn: 2, home: 5 });
     film.mark("closed");
     await film.hold(6);
-    await film.click(page.getByRole("button", { name: "Check my work" }), 18);
+    await film.click(page.getByRole("button", { name: names.check }), 18);
     film.mark("check");
-    await film.until(page.getByText("This piece passes"));
+    await film.until(page.getByText(names.passes));
     await film.hold(70);
     film.mark("reveal");
-    await film.click(page.getByRole("button", { name: "Turn the panel over" }), 18);
+    await film.click(page.getByRole("button", { name: names.turnOver }), 18);
     await film.until(page.locator("canvas"));
     const board = await page.locator("canvas").boundingBox();
     const at = (u, v) => [board.x + board.width * u, board.y + board.height * v];
@@ -190,13 +217,14 @@ export const joinery = {
     await leave(camera, "woodworking", "stool", { ops: solved("woodworking", "stool").ops.slice(0, 3) });
   },
   async play(film) {
-    const { page } = film;
-    await clearBench(page);
+    const { page, names } = film;
+    const { leg, rail, stretcher } = names.parts;
+    await clearBench(film);
     await page.locator("canvas").waitFor();
     await film.settle();
     const box = await page.locator("canvas").boundingBox();
     const filled = { "leg-fl": "A", "rail-f": "A", "str-f": "A" };
-    let hand = "Leg";
+    let hand = leg;
     let on = "A";
     const choose = async (name, frames) => {
       if (hand === name) return;
@@ -208,13 +236,12 @@ export const joinery = {
     };
     const goTo = async (bench, frames) => {
       on = bench;
-      const name = bench === "A" ? "Main bench" : "Side bench";
       await film.click(
-        page.locator("label", { has: page.locator("input[name=bench]") }).filter({ hasText: name }),
+        page.locator("label", { has: page.locator("input[name=bench]") }).filter({ hasText: names.benches[bench] }),
         frames,
       );
     };
-    const turn = (frames) => film.click(page.getByRole("button", { name: "Turn the leg" }), frames);
+    const turn = (frames) => film.click(page.getByRole("button", { name: names.turnLeg }), frames);
     /** The part in hand is brought to its place in the room itself. */
     const put = async (slot, frames, look = 2, after = 3) => {
       await film.glide(...placeOnScreen(box, slot, on, filled), frames);
@@ -235,26 +262,26 @@ export const joinery = {
     await goTo("B", 9);
     await turn(6);
     await put("leg-br", 9);
-    await choose("Rail", 9);
+    await choose(rail, 9);
     await put("rail-b", 9);
-    await choose("Stretcher", 9);
+    await choose(stretcher, 9);
     await put("str-b", 9);
-    await choose("Leg", 9);
+    await choose(leg, 9);
     await turn(5);
     await put("leg-bl", 9);
     await goTo("A", 9);
-    await choose("Rail", 6);
+    await choose(rail, 6);
     await put("rail-l", 9);
     await put("rail-r", 7);
     await film.hold(6);
     film.mark("close");
-    await film.click(page.getByRole("button", { name: "Close the two benches together" }), 14);
+    await film.click(page.getByRole("button", { name: names.join }), 14);
     film.mark("joined");
     await film.hold(40);
     await put("seat", 20, 10, 30);
     film.mark("seat");
     // drawn apart, and round it
-    await film.click(page.getByRole("button", { name: "Exploded view" }), 18);
+    await film.click(page.getByRole("button", { name: names.apart }), 18);
     film.mark("apart");
     await film.hold(20);
     const middle = [box.x + box.width * 0.7, box.y + box.height * 0.78];
@@ -264,17 +291,17 @@ export const joinery = {
     await film.glide(middle[0] - 215, middle[1] + 8, 120, 0);
     await film.up();
     await film.hold(8);
-    await film.click(page.getByRole("button", { name: "Exploded view" }), 18);
+    await film.click(page.getByRole("button", { name: names.apart }), 18);
     film.mark("together");
     await film.hold(40);
-    await film.click(page.getByRole("button", { name: "Cutting list" }), 14);
+    await film.click(page.getByRole("button", { name: names.cuttingList }), 14);
     film.mark("list");
     await film.hold(70);
-    await film.click(page.getByRole("button", { name: "Close", exact: true }), 14);
+    await film.click(page.getByRole("button", { name: names.close, exact: true }), 14);
     await film.hold(6);
-    await film.click(page.getByRole("button", { name: "Check my work" }), 16);
+    await film.click(page.getByRole("button", { name: names.check }), 16);
     film.mark("check");
-    await film.until(page.getByText("This piece passes"));
+    await film.until(page.getByText(names.passes));
     await film.hold(80);
   },
 };
@@ -335,7 +362,7 @@ export const review = {
     camera.lesson = (await ask(camera, "GET", "/review/queue")).courses[0].id;
   },
   async play(film) {
-    const { page } = film;
+    const { page, names } = film;
     const video = page.locator("video");
     await bare(video);
     await seek(video, 24);
@@ -343,10 +370,10 @@ export const review = {
     await film.settle(4);
     film.mark("lesson");
     await film.hold(56);
-    await film.scrollTo(await film.top(page.getByRole("heading", { name: "Questions for the learner" }), 110), 56);
+    await film.scrollTo(await film.top(page.getByRole("heading", { name: names.questions }), 110), 56);
     film.mark("questions");
     await film.hold(50);
-    await film.scrollTo(await film.top(page.getByRole("heading", { name: "Your decision" }), 110), 56);
+    await film.scrollTo(await film.top(page.getByRole("heading", { name: names.decision }), 110), 56);
     film.mark("decision");
     const points = page.getByRole("checkbox");
     for (let i = 0; i < (await points.count()); i++) {
@@ -354,11 +381,11 @@ export const review = {
       film.mark("tick");
       await film.hold(3);
     }
-    const publish = page.getByRole("button", { name: "Publish the lesson" });
+    const publish = page.getByRole("button", { name: names.publish });
     await film.scrollTo(await film.top(publish, 470), 26);
     await film.click(publish, 18);
     film.mark("publish");
-    await film.until(page.getByRole("link", { name: "Open the lesson" }));
+    await film.until(page.getByRole("link", { name: names.openLesson }));
     film.mark("published");
     await film.hold(60);
   },
@@ -371,19 +398,19 @@ export const graph = {
   theme: "light",
   as: "learner",
   async play(film) {
-    const { page } = film;
+    const { page, names } = film;
     const node = (name) => film.middle(page.locator("[data-node]").filter({ hasText: name }));
-    const top = await film.top(page.getByRole("heading", { name: "How this world fits together" }), 96);
+    const top = await film.top(page.getByRole("heading", { name: names.world }), 96);
     await page.evaluate((to) => window.scrollTo({ top: to, behavior: "instant" }), top);
     await film.settle(10);
     await film.hold(16);
-    for (const [name, frames, rest] of [
-      ["One square, turned once", 22, 16],
-      ["Around every point", 14, 14],
-      ["The space between four stars", 26, 24],
-      ["A panel of your own", 26, 30],
+    for (const [n, frames, rest] of [
+      [0, 22, 16],
+      [1, 14, 14],
+      [2, 26, 24],
+      [3, 26, 30],
     ]) {
-      await film.glide(...(await node(name)), frames);
+      await film.glide(...(await node(names.nodes[n])), frames);
       film.mark("tied");
       await film.hold(rest);
     }
@@ -397,13 +424,13 @@ export const mentor = {
   theme: "light",
   as: "learner",
   async play(film) {
-    const { page } = film;
+    const { page, names } = film;
     await film.hold(10);
     await film.click(page.locator("form textarea"), 22);
     film.mark("type");
-    await film.type("Why must a tenon be one third of the rail?");
+    await film.type(names.question);
     await film.hold(8);
-    await film.click(page.getByRole("button", { name: "Ask", exact: true }), 18);
+    await film.click(page.getByRole("button", { name: names.ask, exact: true }), 18);
     film.mark("ask");
     const answer = page.locator("[data-answer]").first();
     await film.until(answer);
@@ -412,7 +439,7 @@ export const mentor = {
     await film.scrollTo(await film.top(answer, 120), 44);
     await film.hold(50);
     film.mark("sources");
-    await film.glide(...(await film.middle(answer.getByRole("link", { name: /Open the passage/ }).first())), 26);
+    await film.glide(...(await film.middle(answer.getByRole("link", { name: names.openPassage }).first())), 26);
     await film.hold(50);
   },
 };

@@ -5,6 +5,7 @@ import { NIGHT } from "@/lib/wall/renderer";
 import { PHRASES } from "../Captions";
 import { FPS, PAINT } from "../theme";
 import { useFormat } from "../format";
+import { type Language, useLanguage } from "../language";
 import { arrive, between, mix, path, type V3 } from "../motion";
 import { Hear } from "../Sound";
 import { draftAround, isMiddle, NIGHT_PLASTER, PITCH, wallAround } from "../wall/fields";
@@ -101,15 +102,16 @@ export const markOnScreen = (width: number, height: number) => {
   return { x, y, radius: RADIUS * unit };
 };
 
-/** The word that names it, in the line that introduces it. */
-const NAMED = PHRASES.find(({ line }) => line === "2a")!.words[1].from * FPS;
+/** The frame at which it is named: the last word of the line that introduces it. */
+const named = (language: Language) => PHRASES[language].find(({ line }) => line === "2a")!.words.at(-1)!.from * FPS;
 
 export function Opening() {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
   const { tall } = useFormat();
+  const language = useLanguage();
   const { x, y, radius } = markOnScreen(width, height);
-  const come = arrive(frame, NAMED - 3, 20);
+  const come = arrive(frame, named(language) - 3, 20);
   return (
     <AbsoluteFill>
       <Wall plaster={NIGHT_PLASTER} lay={lay} at={at} exposures={24} />

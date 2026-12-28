@@ -5,6 +5,7 @@ import { PAGE } from "@/lib/paint";
 import { Captions } from "./Captions";
 import type { Footage } from "./footage";
 import { FormatContext, TALL, useFormat, WIDE } from "./format";
+import { type Language, Spoken } from "./language";
 import { Scene } from "./Scene";
 import { Engine } from "./scenes/Engine";
 import { Future } from "./scenes/Future";
@@ -63,8 +64,12 @@ function Scenes({ footage }: { footage: Footage }) {
   );
 }
 
-export const Trailer = ({ footage, tall }: { footage: Footage; tall: boolean }) => (
-  <FormatContext value={tall ? TALL : WIDE}>
-    <Scenes footage={footage} />
-  </FormatContext>
+export type Film = { footage: Footage; tall: boolean; language: Language };
+
+export const Trailer = ({ footage, tall, language }: Film) => (
+  <Spoken language={language}>
+    <FormatContext value={tall ? TALL : WIDE}>
+      <Scenes footage={footage} />
+    </FormatContext>
+  </Spoken>
 );

@@ -2,35 +2,59 @@
 import type { ReactNode } from "react";
 import { AbsoluteFill, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { PAGE, type Footage, type ShotName } from "./footage";
-import { useFormat } from "./format";
+import { type Format, useFormat } from "./format";
+import { useLanguage, useMirrored } from "./language";
 import { mix, pace, path } from "./motion";
 import { PAINT } from "./theme";
 
-/** Where the camera is at a frame of the clip: the middle of what it sees and how much of the page's width. */
-export interface View {
-  at: number;
+/** A part of the page: its middle, and how much of the page's width is seen. */
+interface Place {
   x: number;
   y: number;
   w: number;
+}
+
+/** Where the camera is at a frame of the clip. The numbers are those of a page read from the left. */
+export interface View extends Place {
+  at: number;
   /** on a phone the same place is framed again when the wide one does not fit */
-  tall?: Partial<Pick<View, "x" | "y" | "w">>;
+  tall?: Partial<Place>;
+  /**
+   * An Arabic page is the others seen in a mirror, and so is the camera. What keeps its own left and right, as a bench
+   * does, is framed again here, in the numbers of the Arabic page.
+   */
+  ar?: Partial<Place> & { tall?: Partial<Place> };
+}
+
+/** The place a view shows in one format and one language, in the numbers of the page that was filmed. */
+function framed({ x, y, w, tall, ar }: View, { tall: narrow, stage }: Format, mirrored: boolean): Place {
+  const own = mirrored ? ar : undefined;
+  const across = (value: number) => (mirrored ? PAGE.width - value : value);
+  const wide = { x: own?.x ?? across(x), y: own?.y ?? y, w: own?.w ?? w };
+  if (!narrow) return wide;
+  return {
+    x: own?.tall?.x ?? own?.x ?? across(tall?.x ?? x),
+    y: own?.tall?.y ?? tall?.y ?? wide.y,
+    // the same height of the page is kept on both, so that nothing gets smaller on the narrower one
+    w: own?.tall?.w ?? tall?.w ?? Math.min((wide.w * (9 / 16) * stage.width) / stage.height, PAGE.width),
+  };
 }
 
 function useCamera(views: readonly View[], frame: number) {
-  const { tall, stage } = useFormat();
+  const format = useFormat();
+  const { stage } = format;
+  const mirrored = useMirrored();
   const shape = stage.width / stage.height;
-  const keys = views.map(({ at, x, y, w, tall: own }) => {
-    // the same height of the page is kept on both, so that nothing gets smaller on the narrower one
-    const width = tall ? (own?.w ?? Math.min(w * (9 / 16) * shape, PAGE.width)) : w;
-    const height = width / shape;
+  const keys = views.map((view) => {
+    const { x, y, w } = framed(view, format, mirrored);
     const hold = (value: number, half: number, size: number) =>
       half * 2 >= size ? size / 2 : Math.max(half, Math.min(size - half, value));
     return {
-      at,
-      x: hold((tall ? own?.x : undefined) ?? x, width / 2, PAGE.width),
-      y: hold((tall ? own?.y : undefined) ?? y, height / 2, PAGE.height),
+      at: view.at,
+      x: hold(x, w / 2, PAGE.width),
+      y: hold(y, w / shape / 2, PAGE.height),
       // widths are compared as distances are: a step from 400 to 800 looks as long as one from 800 to 1600
-      w: Math.log(width),
+      w: Math.log(w),
     };
   });
   const { x, y, w } = keys.length > 1 ? path(keys, frame) : keys[0];
@@ -116,6 +140,7 @@ export function Clip({
 }) {
   const frame = useCurrentFrame();
   const { tall, stage } = useFormat();
+  const language = useLanguage();
   const shot = footage[name];
   const seen = Math.max(0, Math.min(shot.frames - 1, Math.round(pace(cut, frame))));
   const { scale, left, top } = useCamera(views, frame);
@@ -138,7 +163,7 @@ export function Clip({
       <div style={{ position: "absolute", left, top, width: PAGE.width * scale, height: PAGE.height * scale }}>
         <Sequence from={frame} layout="none">
           <OffthreadVideo
-            src={staticFile(`footage/${name}.mp4`)}
+            src={staticFile(`footage/${language}/${name}.mp4`)}
             trimBefore={seen}
             muted
             style={{ position: "absolute", width: "100%", height: "100%" }}

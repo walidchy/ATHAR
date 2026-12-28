@@ -2,11 +2,13 @@
  * Looks at the finished films the way a careful person would before sending them: the right length and size, no black or
  * stuck picture, a sound that is loud enough and never cut off at the top, subtitles that can be read in time.
  *
- *   node scripts/check.mjs                   the films in out/
+ *   node scripts/check.mjs                   the films in out/, in both languages
+ *   node scripts/check.mjs ar                those in Arabic
  */
 import { existsSync } from "node:fs";
 import { open, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { spoken } from "../languages.mjs";
 import { phrases } from "./subtitles.mjs";
 import { ffmpeg, ffprobe, loudness, run } from "./tools.mjs";
 
@@ -80,13 +82,10 @@ async function ceiling(path) {
   return { top, longest };
 }
 
-for (const { name, width, height } of FILMS) {
-  const path = out(`${name}.mp4`);
-  console.log(`${name}.mp4`);
-  if (!existsSync(path)) {
-    report("file", false, "not rendered: npm run render");
-    continue;
-  }
+async function film({ name, width, height }, language) {
+  const path = out(`${name}.${language}.mp4`);
+  console.log(`${name}.${language}.mp4`);
+  if (!existsSync(path)) return report("file", false, "not rendered: npm run render");
   const { answer } = await run(ffprobe(), ["-v", "error", "-show_streams", "-show_format", "-of", "json", path]);
   const { streams, format } = JSON.parse(answer);
   const [picture, sound] = ["video", "audio"].map((kind) => streams.find((stream) => stream.codec_type === kind));
@@ -132,23 +131,30 @@ for (const { name, width, height } of FILMS) {
   console.log(`        ${(size / 1e6).toFixed(1)} MB, ${(Number(format.bit_rate) / 1e6).toFixed(1)} Mb/s`);
 }
 
-console.log("Subtitles");
-const said = await phrases();
-const pace = said.map(({ from, to, words }) => words.map(({ word }) => word).join(" ").length / (to - from));
-report(
-  "inside the film",
-  said.every(({ from, to }) => from >= 0 && to <= SECONDS),
-  `${said.length} phrases`,
-);
-report(
-  "one at a time",
-  said.every(({ to }, i) => i + 1 === said.length || to <= said[i + 1].from),
-  "none over another",
-);
-report(
-  "long enough to read",
-  said.every(({ from, to }) => to - from >= 1),
-  `${Math.min(...said.map(({ from, to }) => to - from)).toFixed(1)} s at least`,
-);
-report("slow enough to read", Math.max(...pace) <= 22, `${Math.max(...pace).toFixed(0)} letters a second at most`);
+async function words(language) {
+  console.log(`Subtitles, ${language}`);
+  const said = await phrases(language);
+  const pace = said.map(({ from, to, words }) => words.map(({ word }) => word).join(" ").length / (to - from));
+  report(
+    "inside the film",
+    said.every(({ from, to }) => from >= 0 && to <= SECONDS),
+    `${said.length} phrases`,
+  );
+  report(
+    "one at a time",
+    said.every(({ to }, i) => i + 1 === said.length || to <= said[i + 1].from),
+    "none over another",
+  );
+  report(
+    "long enough to read",
+    said.every(({ from, to }) => to - from >= 1),
+    `${Math.min(...said.map(({ from, to }) => to - from)).toFixed(1)} s at least`,
+  );
+  report("slow enough to read", Math.max(...pace) <= 22, `${Math.max(...pace).toFixed(0)} letters a second at most`);
+}
+
+for (const language of spoken(process.argv.slice(2)).languages) {
+  for (const one of FILMS) await film(one, language);
+  await words(language);
+}
 process.exitCode = failed ? 1 : 0;

@@ -13,34 +13,37 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { ffmpeg } from "../scripts/tools.mjs";
+import { NAMES } from "./names.mjs";
 
 export const FPS = 30;
 export const VIEW = { width: 1280, height: 720 };
 /** 3200 × 1800: a camera can come 1.6 times closer than the whole page before a pixel is stretched. */
 const DENSITY = 2.5;
-const OUT = fileURLToPath(new URL("../public/footage/", import.meta.url));
+const FOOTAGE = fileURLToPath(new URL("../public/footage/", import.meta.url));
 /** The photographs of a trial, in a folder of their own for each run. */
 const TRIAL = fileURLToPath(
   new URL(`../.work/trials/${new Date().toISOString().slice(0, 19).replace(/\D/g, "")}/`, import.meta.url),
 );
 
+/** What a browser of each country tells a site. */
+const PLACES = { ar: "ar-MA", en: "en-GB" };
+
 /** Starts and ends at rest, like a hand: position, speed and acceleration are all smooth. */
 const settle = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
-export async function openCamera(site, { theme = "light", cookies = [] } = {}) {
+export async function openCamera(site, { theme = "light", language = "en" } = {}) {
   const browser = await chromium.launch({
     // Edge is on every Windows machine; Playwright's own browser serves elsewhere
     ...(process.platform === "win32" ? { channel: "msedge" } : {}),
     args: ["--enable-gpu", "--use-angle=d3d11", "--force-color-profile=srgb", "--font-render-hinting=none"],
   });
-  const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: DENSITY, locale: "en-GB" });
+  const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: DENSITY, locale: PLACES[language] });
   await context.addCookies([
-    { name: "athar_locale", value: "en", url: site },
+    { name: "athar_locale", value: language, url: site },
     { name: "athar_theme", value: theme, url: site },
-    ...cookies,
   ]);
   await context.addInitScript(await readFile(new URL("./clock.js", import.meta.url), "utf8"));
-  return { browser, context, site };
+  return { browser, context, site, language, names: NAMES[language] };
 }
 
 export async function shoot(camera, name, path, play, { settleFor = 1200, preview = 0 } = {}) {
@@ -49,22 +52,26 @@ export async function shoot(camera, name, path, play, { settleFor = 1200, previe
   page.on("pageerror", (error) => troubles.push(String(error)));
   await page.goto(camera.site + path, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
-  // the browser underlines English words in red when its own language is another one
+  // the browser underlines in red the words of a language that is not its own
   await page.evaluate(() => document.documentElement.setAttribute("spellcheck", "false"));
   await page.waitForTimeout(settleFor);
 
-  await mkdir(OUT, { recursive: true });
+  const out = `${FOOTAGE}${camera.language}/`;
+  await mkdir(out, { recursive: true });
   const client = await camera.context.newCDPSession(page);
   // a session photographs at the density it was told itself, not at the one Playwright told the page
   await client.send("Emulation.setDeviceMetricsOverride", { ...VIEW, deviceScaleFactor: DENSITY, mobile: false });
   const track = [];
   const marks = [];
-  const encoder = preview ? null : encode(`${OUT}${name}.mp4`);
+  const encoder = preview ? null : encode(`${out}${name}.mp4`);
   let pointer = { x: 1400, y: 500, down: false };
   let started = Date.now();
 
   const film = {
     page,
+    names: camera.names,
+    /** what the shot looked for before the camera turned */
+    stars: camera.stars,
     get at() {
       return track.length;
     },
@@ -168,10 +175,12 @@ export async function shoot(camera, name, path, play, { settleFor = 1200, previe
   started = Date.now();
   await play(film);
   await encoder?.end();
-  await writeFile(`${preview ? TRIAL : OUT}${name}.json`, JSON.stringify({ frames: track.length, marks, track }));
+  await writeFile(`${preview ? TRIAL : out}${name}.json`, JSON.stringify({ frames: track.length, marks, track }));
   await page.close();
   const each = Math.round((Date.now() - started) / Math.max(track.length, 1));
-  console.log(`${name}: ${track.length} frames, ${(track.length / FPS).toFixed(1)} s, ${each} ms each`);
+  console.log(
+    `${camera.language} ${name}: ${track.length} frames, ${(track.length / FPS).toFixed(1)} s, ${each} ms each`,
+  );
   if (troubles.length) throw new Error(`${name}: the page reported ${troubles.join(" | ")}`);
   return { frames: track.length, marks };
 }

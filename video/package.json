@@ -15,12 +15,13 @@
     "render": "node scripts/render.mjs",
     "check": "node scripts/check.mjs",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write \"{src,capture,scripts,sound}/**/*.{ts,tsx,js,mjs,json}\" \"*.{ts,json}\"",
-    "format:check": "prettier --check \"{src,capture,scripts,sound}/**/*.{ts,tsx,js,mjs,json}\" \"*.{ts,json}\""
+    "format": "prettier --write \"{src,capture,scripts,sound}/**/*.{ts,tsx,js,mjs,json}\" \"*.{ts,mjs,json}\"",
+    "format:check": "prettier --check \"{src,capture,scripts,sound}/**/*.{ts,tsx,js,mjs,json}\" \"*.{ts,mjs,json}\""
   },
   "dependencies": {
     "@fontsource-variable/kufam": "6.0.1",
     "@fontsource/ibm-plex-sans": "6.0.1",
+    "@fontsource/ibm-plex-sans-arabic": "6.0.0",
     "@remotion/cli": "4.0.551",
     "react": "19.3.1",
     "react-dom": "19.3.1",

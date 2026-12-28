@@ -15,10 +15,9 @@ const PEOPLE = {
   artisan: ["artisan@athar.example", "AtharCraft!2026"],
   reviewer: ["reviewer@athar.example", "AtharReview!2026"],
 };
-/** One sign-in a person for the whole film: ATHAR counts them, and is right to. */
-const sessions = new Map();
 
-export async function signIn(context, site, who) {
+/** `sessions` keeps one sign-in a person for the whole film: ATHAR counts them, and is right to. */
+export async function signIn({ context, site }, sessions, who) {
   if (!sessions.has(who)) {
     const [email, password] = PEOPLE[who];
     const entered = context.request
@@ -37,7 +36,7 @@ export async function ask(camera, method, path, data) {
   const answer = await camera.context.request.fetch(`${camera.site}/api/v1${path}`, {
     method,
     data,
-    headers: { origin: camera.site, "accept-language": "en" },
+    headers: { origin: camera.site, "accept-language": camera.language },
   });
   if (!answer.ok()) throw new Error(`${method} ${path}: ${answer.status()} ${(await answer.text()).slice(0, 200)}`);
   return answer.json();
@@ -89,10 +88,11 @@ export async function learn(camera) {
 export async function sendRecording(camera) {
   const page = await camera.context.newPage();
   await page.goto(`${camera.site}/studio/new?craft=zellige-fes`, { waitUntil: "networkidle" });
-  await page.setInputFiles("#file", fileURLToPath(new URL("./demonstration.mp4", import.meta.url)));
-  await page.fill("#title", "The eight-pointed star");
-  await page.fill("#creator", "ATHAR film (demonstration)");
-  await page.selectOption("#language", "en");
+  const { title, creator } = camera.names.recording;
+  await page.setInputFiles("#file", fileURLToPath(new URL(`./demonstration.${camera.language}.mp4`, import.meta.url)));
+  await page.fill("#title", title);
+  await page.fill("#creator", creator);
+  await page.selectOption("#language", camera.language);
   for (const box of ["#consent", "#processing", "#publication"]) await page.check(box);
   await page.locator("section[aria-labelledby=part-file] svg.lucide-check").waitFor({ timeout: 60_000 });
   await page.getByRole("main").locator("form button[type=submit]").click();

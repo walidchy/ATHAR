@@ -2,9 +2,11 @@
 import { Callout } from "../Callout";
 import { Clip, type View } from "../Clip";
 import { type Footage, mark } from "../footage";
+import { useWords } from "../language";
 import { Hear, Marks } from "../Sound";
 
 export function Zellige({ footage }: { footage: Footage }) {
+  const words = useWords().zellige;
   const shot = footage.wheel;
   const m = (name: string, nth = 0) => mark(shot, name, nth);
   const [closed, check, reveal] = [m("closed"), m("check"), m("reveal")];
@@ -21,10 +23,10 @@ export function Zellige({ footage }: { footage: Footage }) {
   const views: View[] = [
     { at: 0, x: 640, y: 360, w: 1280 },
     { at: 46, x: 470, y: 318, w: 860, tall: { x: 440, y: 330, w: 800 } },
-    { at: 96, x: 640, y: 345, w: 640, tall: { x: 620, y: 340, w: 560 } },
+    { at: 96, x: 640, y: 345, w: 640, tall: { x: 620, y: 340, w: 560 }, ar: { x: 728, tall: { x: 708 } } },
     { at: 128, x: 560, y: 325, w: 760, tall: { x: 470, y: 335, w: 840 } },
     { at: 214, x: 540, y: 325, w: 780, tall: { x: 470, y: 335, w: 840 } },
-    { at: 262, x: 880, y: 486, w: 760, tall: { x: 960, y: 440, w: 640 } },
+    { at: 262, x: 900, y: 486, w: 760, tall: { x: 960, y: 440, w: 640 } },
     { at: 304, x: 930, y: 491, w: 700, tall: { x: 980, y: 450, w: 600 } },
     { at: 352, x: 606, y: 322, w: 800, tall: { x: 606, y: 335, w: 700 } },
     { at: 506, x: 596, y: 326, w: 660, tall: { x: 596, y: 326, w: 610 } },
@@ -37,13 +39,13 @@ export function Zellige({ footage }: { footage: Footage }) {
       <Hear at={266} what="pass" loud={0.5} />
       <Hear at={368} what="sheen" loud={0.42} />
       <Callout from={12} to={122}>
-        Turn it until it fits
+        {words.turn}
       </Callout>
       <Callout from={262} to={322}>
-        The engine measures the work
+        {words.measured}
       </Callout>
       <Callout from={356} to={472}>
-        Set face down, then seen
+        {words.seen}
       </Callout>
     </>
   );

@@ -1,8 +1,8 @@
 /** The voice, the music that makes room for it, and the small sounds of what is seen. */
 import { Audio, Sequence, staticFile } from "remotion";
-import script from "../sound/script.json";
-import { PHRASES } from "./Captions";
+import { LINES, PHRASES } from "./Captions";
 import { type Shot } from "./footage";
+import { type Language, useLanguage } from "./language";
 import { mix, pace } from "./motion";
 import { FPS } from "./theme";
 
@@ -54,15 +54,19 @@ export function Marks({
   return heard.map((at, n) => <Hear key={at} at={at} what={sounds[n % sounds.length]} loud={loud} />);
 }
 
+/** The first and the last frame of each line, as it is heard. */
+const spoken = (language: Language) =>
+  LINES[language].map(({ id }) => {
+    const said = PHRASES[language].filter((phrase) => phrase.line === id);
+    return [said[0].words[0].from * FPS, said[said.length - 1].words.slice(-1)[0].to * FPS] as const;
+  });
+const SPOKEN = { ar: spoken("ar"), en: spoken("en") };
+
 /** How far down the music is at a frame of the film: it steps back before a line and returns after it. */
-const LINES = script.lines.map(({ id }) => {
-  const said = PHRASES.filter((phrase) => phrase.line === id);
-  return [said[0].words[0].from * FPS, said[said.length - 1].words.slice(-1)[0].to * FPS] as const;
-});
 const [FULL, BEHIND] = [0.66, 0.18];
-export const musicAt = (frame: number) => {
+export const musicAt = (language: Language, frame: number) => {
   const under = Math.max(
-    ...LINES.map(
+    ...SPOKEN[language].map(
       ([from, to]) =>
         Math.min(1, Math.max(0, (frame - from + 14) / 14)) * Math.min(1, Math.max(0, (to + 26 - frame) / 24)),
     ),
@@ -71,12 +75,13 @@ export const musicAt = (frame: number) => {
 };
 
 export function Soundtrack() {
+  const language = useLanguage();
   return (
     <>
-      <Audio src={staticFile("sound/music.mp3")} volume={musicAt} />
-      {script.lines.map(({ id, at }) => (
+      <Audio src={staticFile("sound/music.mp3")} volume={(frame) => musicAt(language, frame)} />
+      {LINES[language].map(({ id, at }) => (
         <Sequence key={id} from={Math.round(at * FPS)} layout="none">
-          <Audio src={staticFile(`sound/voice/${id}.mp3`)} />
+          <Audio src={staticFile(`sound/voice/${language}/${id}.mp3`)} />
         </Sequence>
       ))}
     </>

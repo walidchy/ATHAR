@@ -2,6 +2,7 @@
 import { Callout } from "../Callout";
 import { Clip } from "../Clip";
 import { type Footage, mark } from "../footage";
+import { useWords } from "../language";
 
 export function Home({ footage }: { footage: Footage }) {
   const zellige = mark(footage.home, "zellige");
@@ -27,6 +28,7 @@ export function Home({ footage }: { footage: Footage }) {
 }
 
 export function Atlas({ footage }: { footage: Footage }) {
+  const words = useWords();
   const fez = mark(footage.atlas, "fez");
   return (
     <>
@@ -48,7 +50,7 @@ export function Atlas({ footage }: { footage: Footage }) {
         ]}
       />
       <Callout from={22} to={104}>
-        46 crafts, and how much of each is safe
+        {words.atlas}
       </Callout>
     </>
   );

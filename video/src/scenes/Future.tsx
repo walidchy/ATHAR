@@ -8,6 +8,7 @@ import { draftLines } from "@/lib/wall/pattern";
 import { DAY } from "@/lib/wall/renderer";
 import { PHRASES } from "../Captions";
 import { useFormat } from "../format";
+import { type Language, useLanguage, useMirrored, useWords } from "../language";
 import { arrive, between, mix, path } from "../motion";
 import { DISPLAY, FPS, PAINT, TEXT } from "../theme";
 import { DAY_PLASTER, inStar, PITCH, touches, wallAround } from "../wall/fields";
@@ -18,7 +19,6 @@ import { Wordmark } from "../Wordmark";
 
 type Cell = readonly [number, number];
 
-const NEXT = ["Computer vision", "Real-time practical coaching", "Artisan ecosystem", "Global knowledge preservation"];
 /** One raw star a beat. */
 const SET = [12, 32, 52, 72];
 /** The labels leave, the pieces come home, the last of them on the last chord. */
@@ -26,8 +26,9 @@ const LEAVE = 164;
 const HOME = 240;
 const MARK = 2.2;
 
-const shape = (tall: boolean) => {
-  const next: Cell[] = tall
+/** The raw stars in the order they are set, which is the order they are read in. */
+const shape = (tall: boolean, mirrored: boolean) => {
+  const cells: Cell[] = tall
     ? [
         [-1, -3],
         [1, -3],
@@ -40,6 +41,7 @@ const shape = (tall: boolean) => {
         [1, -2],
         [3, -2],
       ];
+  const next = cells.map(([i, j]): Cell => [mirrored ? -i : i, j]);
   const [across, up] = tall ? [2, 2] : [3, 1];
   const open = Array.from({ length: (2 * across + 1) * (2 * up + 1) }, (_, k): Cell => [
     (k % (2 * across + 1)) - across,
@@ -58,8 +60,8 @@ const LAST = 1.7;
 /** The raw stars are set long before: their turn is counted from the same clock. */
 const early = (n: number) => 6 + (SET[3] - SET[n]) / FPS;
 
-function field(tall: boolean) {
-  const { next, open } = shape(tall);
+function field(tall: boolean, mirrored: boolean) {
+  const { next, open } = shape(tall, mirrored);
   return wallAround(REACH, (x, y) => {
     const near = 1 - Math.hypot(x, y) / far;
     return LAST * Math.max(0, Math.min(1, near * 0.9 + (hash(x * 2.1, y * 4.7) - 0.5) * 0.35));
@@ -115,7 +117,7 @@ function moment(frame: number, tall: boolean): Moment {
             mesh: name,
             at: [
               x,
-              y + (tall ? 5.6 : 4.55),
+              y + (tall ? 8 : 5),
               (name === "point" ? 0.05 : 0) + (name === "raw" ? 0.07 : 0) + (1 - come) * 5,
             ] as const,
             turn: name === "raw" ? Math.PI : 0,
@@ -127,10 +129,12 @@ function moment(frame: number, tall: boolean): Moment {
 
 function Next({ frame, tall }: { frame: number; tall: boolean }) {
   const { width, height } = useVideoConfig();
+  const mirrored = useMirrored();
+  const words = useWords().next;
   const seen = moment(frame, tall);
   const gone = between(frame, LEAVE, LEAVE + 14);
   if (gone >= 1) return null;
-  const { next } = shape(tall);
+  const { next } = shape(tall, mirrored);
   const title = arrive(frame, 14, 18);
   return (
     <AbsoluteFill style={{ color: PAINT.char, opacity: 1 - gone }}>
@@ -144,8 +148,8 @@ function Next({ frame, tall }: { frame: number; tall: boolean }) {
           translate: `0 ${(1 - title) * 26}px`,
         }}
       >
-        <div style={{ font: `700 ${tall ? 112 : 118}px/1.05 ${DISPLAY}` }}>Coming next</div>
-        <div style={{ marginTop: 14, font: `500 ${tall ? 44 : 42}px/1.3 ${TEXT}` }}>Planned, not built yet</div>
+        <div style={{ font: `700 ${tall ? 112 : 118}px/1.05 ${DISPLAY}` }}>{words.title}</div>
+        <div style={{ marginTop: 14, font: `500 ${tall ? 44 : 42}px/1.3 ${TEXT}` }}>{words.note}</div>
       </div>
       {next.map(([i, j], n) => {
         const { x, y } = onScreen(seen, [i * PITCH, j * PITCH - 2.62, 0], width, height);
@@ -153,7 +157,7 @@ function Next({ frame, tall }: { frame: number; tall: boolean }) {
         const wide = tall ? 480 : 430;
         return (
           <div
-            key={NEXT[n]}
+            key={n}
             style={{
               position: "absolute",
               left: x - wide / 2,
@@ -166,7 +170,7 @@ function Next({ frame, tall }: { frame: number; tall: boolean }) {
               translate: `0 ${(1 - come) * 14}px`,
             }}
           >
-            {NEXT[n]}
+            {words.parts[n]}
           </div>
         );
       })}
@@ -175,15 +179,17 @@ function Next({ frame, tall }: { frame: number; tall: boolean }) {
 }
 
 /** The frames of this scene at which the two halves of the last line are said. */
-const said = (from: number) =>
-  PHRASES.filter(({ line }) => line === "6").map((phrase) => phrase.words[0].from * FPS - from);
+const said = (language: Language, from: number) =>
+  PHRASES[language].filter(({ line }) => line === "6").map((phrase) => phrase.words[0].from * FPS - from);
 
 function EndCard({ frame, tall, from }: { frame: number; tall: boolean; from: number }) {
   const { width, height } = useVideoConfig();
   const seen = moment(frame, tall);
-  const { x, y, unit } = onScreen(seen, [0, tall ? 2.5 : 1.75, 0], width, height);
+  const { x, y, unit } = onScreen(seen, [0, tall ? 4.9 : 2.2, 0], width, height);
   const still = onScreen(moment(236, tall), [0, 0, 0], width, height).unit;
-  const [first, second] = said(from);
+  const language = useLanguage();
+  const words = useWords();
+  const [first, second] = said(language, from);
   const show = (at: number) => {
     const come = arrive(frame, at, 16);
     return { opacity: come, translate: `0 ${(1 - come) * 18}px` };
@@ -220,8 +226,8 @@ function EndCard({ frame, tall, from }: { frame: number; tall: boolean; from: nu
           font: `500 ${tall ? 62 : 50}px/1.3 ${TEXT}`,
         }}
       >
-        <span style={show(first - 2)}>Preserve knowledge.</span>
-        <span style={show(second - 2)}>Empower generations.</span>
+        <span style={show(first - 2)}>{words.mission[0]}</span>
+        <span style={show(second - 2)}>{words.mission[1]}</span>
       </div>
       <div
         style={{
@@ -231,8 +237,9 @@ function EndCard({ frame, tall, from }: { frame: number; tall: boolean; from: nu
           ...show(HOME + 14),
         }}
       >
-        <div style={{ color: soft }}>Created by Walid Chyboub</div>
+        <div style={{ color: soft }}>{words.author}</div>
         <div style={{ fontWeight: 600 }}>walidchyboub.com</div>
+        <div style={{ marginTop: tall ? 22 : 8, fontSize: tall ? 32 : 26, color: soft }}>{words.voice}</div>
       </div>
     </div>
   );
@@ -241,10 +248,11 @@ function EndCard({ frame, tall, from }: { frame: number; tall: boolean; from: nu
 export function Future({ from }: { from: number }) {
   const frame = useCurrentFrame();
   const { tall } = useFormat();
+  const mirrored = useMirrored();
   const lay = (wall: FilmWall) => {
-    wall.lay("wall", field(tall));
+    wall.lay("wall", field(tall, mirrored));
     for (const { name, tile } of mark(MARK)) wall.lay(name, [tile], { joint: 0 });
-    wall.draft(draftLines(shape(tall).drawn));
+    wall.draft(draftLines(shape(tall, mirrored).drawn));
   };
   return (
     <AbsoluteFill>

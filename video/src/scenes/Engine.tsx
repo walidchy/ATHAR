@@ -4,6 +4,7 @@ import { Sequence } from "remotion";
 import { Callout } from "../Callout";
 import { Clip } from "../Clip";
 import { type Footage, mark } from "../footage";
+import { useWords } from "../language";
 import { OVERLAP } from "../Scene";
 import { Hear, Marks } from "../Sound";
 
@@ -17,6 +18,7 @@ const Part = ({ from, to, children }: { from: number; to: number; children: Reac
 );
 
 export function Engine({ footage }: { footage: Footage }) {
+  const words = useWords().engine;
   const { review, graph, mentor, wall } = footage;
   const lesson = [
     [0, 4],
@@ -46,13 +48,27 @@ export function Engine({ footage }: { footage: Footage }) {
             [60, 114],
           ]}
           views={[
-            { at: 0, x: 560, y: 315, w: 1100, tall: { x: 480, y: 330, w: 960 } },
-            { at: 60, x: 510, y: 282, w: 990, tall: { x: 430, y: 310, w: 840 } },
+            {
+              at: 0,
+              x: 560,
+              y: 315,
+              w: 1100,
+              tall: { x: 480, y: 330, w: 960 },
+              ar: { x: 640, w: 1260, tall: { x: 770, w: 960 } },
+            },
+            {
+              at: 60,
+              x: 510,
+              y: 282,
+              w: 990,
+              tall: { x: 430, y: 310, w: 840 },
+              ar: { x: 640, y: 310, w: 1220, tall: { x: 600, w: 860 } },
+            },
           ]}
           pointer={false}
         />
-        <Callout from={10} to={56} note="Demonstration recording, spoken by a computer">
-          Speech becomes text
+        <Callout from={10} to={56} note={words.synthetic}>
+          {words.speech}
         </Callout>
       </Part>
 
@@ -74,10 +90,10 @@ export function Engine({ footage }: { footage: Footage }) {
         <Marks shot={review} cut={lesson} name="tick" sounds={["turn"]} loud={0.5} />
         <Hear at={84} what="published" loud={0.42} />
         <Callout from={4} to={56}>
-          Then a draft lesson, with questions
+          {words.draft}
         </Callout>
         <Callout from={59} to={108}>
-          A reviewer publishes it
+          {words.published}
         </Callout>
       </Part>
 
@@ -91,12 +107,12 @@ export function Engine({ footage }: { footage: Footage }) {
           ]}
           views={[
             { at: 0, x: 640, y: 360, w: 1280, tall: { x: 350, y: 310, w: 700 } },
-            { at: 34, x: 640, y: 338, w: 1256, tall: { x: 390, y: 310, w: 690 } },
-            { at: 80, x: 645, y: 322, w: 1225, tall: { x: 900, y: 310, w: 690 } },
+            { at: 34, x: 640, y: 338, w: 1256, tall: { x: 365, y: 310, w: 690 } },
+            { at: 80, x: 642, y: 322, w: 1240, tall: { x: 900, y: 310, w: 690 } },
           ]}
         />
         <Callout from={6} to={76}>
-          Each lesson leads to a gesture
+          {words.graph}
         </Callout>
       </Part>
 
@@ -113,10 +129,10 @@ export function Engine({ footage }: { footage: Footage }) {
           ]}
         />
         <Callout from={6} to={58}>
-          Ask the mentor
+          {words.ask}
         </Callout>
         <Callout from={70} to={146}>
-          Every answer shows its passage
+          {words.answer}
         </Callout>
       </Part>
 
@@ -135,7 +151,7 @@ export function Engine({ footage }: { footage: Footage }) {
           ]}
         />
         <Callout from={6} to={90}>
-          Every star is something you learned
+          {words.wall}
         </Callout>
       </Part>
     </>

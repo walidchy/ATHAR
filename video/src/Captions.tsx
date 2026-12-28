@@ -1,14 +1,19 @@
 /** What the narrator says, written as it is said: most people see a film in a feed without its sound. */
 import { useCurrentFrame } from "remotion";
-import heard from "../public/sound/words.json";
+import heardInArabic from "../public/sound/words.ar.json";
+import heardInEnglish from "../public/sound/words.en.json";
 import { captions } from "../sound/captions.mjs";
-import script from "../sound/script.json";
+import arabic from "../sound/script.ar.json";
+import english from "../sound/script.en.json";
 import { useFormat } from "./format";
+import { useLanguage } from "./language";
 import { arrive } from "./motion";
 import { Plate } from "./Plate";
 import { FPS, TEXT } from "./theme";
 
-export const PHRASES = captions(script.lines, heard);
+/** The lines of the narration, and what of them is on the screen when. */
+export const LINES = { ar: arabic.lines, en: english.lines };
+export const PHRASES = { ar: captions(LINES.ar, heardInArabic), en: captions(LINES.en, heardInEnglish) };
 
 /** The last line is written large by the scene that carries it. */
 const ELSEWHERE = new Set(["6"]);
@@ -16,8 +21,9 @@ const ELSEWHERE = new Set(["6"]);
 export function Captions() {
   const frame = useCurrentFrame();
   const { tall, height } = useFormat();
+  const language = useLanguage();
   const now = frame / FPS;
-  const phrase = PHRASES.find(({ line, from, to }) => !ELSEWHERE.has(line) && now >= from && now < to);
+  const phrase = PHRASES[language].find(({ line, from, to }) => !ELSEWHERE.has(line) && now >= from && now < to);
   if (!phrase) return null;
   const come = arrive(now * FPS, phrase.from * FPS, 9);
   return (
