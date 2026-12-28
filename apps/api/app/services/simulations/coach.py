@@ -20,10 +20,12 @@ def _texts() -> dict[str, Any]:
     return json.loads((content_root() / "simulations" / "coaching.json").read_text(encoding="utf-8"))
 
 
-def _number(value: Any) -> Any:
+def _number(value: Any, lang: Lang) -> Any:
+    """A number as it is read in a sentence: one decimal at most, after a point in English and a comma elsewhere."""
     if isinstance(value, bool) or not isinstance(value, float):
         return value
-    return int(value) if value == int(value) else round(value, 1)
+    short = f"{value:.1f}".removesuffix(".0")
+    return short if lang == "en" else short.replace(".", ",")
 
 
 class _Blank(dict):
@@ -33,7 +35,7 @@ class _Blank(dict):
 
 def _say(key: str, lang: Lang, **values: Any) -> dict[str, str]:
     entry = _texts()["messages"][key]
-    filled = _Blank({k: _number(v) for k, v in values.items()})
+    filled = _Blank({k: _number(v, lang) for k, v in values.items()})
     out = {"key": key, "text": pick(entry["text"], lang).format_map(filled)}
     if "fix" in entry:
         out["fix"] = pick(entry["fix"], lang).format_map(filled)
@@ -187,8 +189,58 @@ def _process(c: Data, d: Data, asked: Data, verdict: Data, lang: Lang) -> Said:
     return []
 
 
-READERS = {"zellige": _zellige, "loom": _loom, "woodworking": _woodworking, "process": _process}
-EMPTY = {"zellige": "zellige.empty", "loom": "loom.empty"}
+#: Below this part of the time, the hand was lost often enough to say so.
+IN_SIGHT = 0.9
+
+
+def _gesture(c: Data, d: Data, asked: Data, verdict: Data, lang: Lang) -> Said:
+    cid, report = c["id"], verdict.get("report", {})
+    seen = report.get("measure", {})
+
+    def say(name: str, part: float) -> Said:
+        return [_say(f"gesture.{cid}.{name}", lang, percent=round(100 * part))]
+
+    def drift(ends: str, less: str, more: str) -> Said:
+        """What changes from the first movements to the last ones is named; anything else is unevenness."""
+        first, last = seen[ends]
+        change = last / first - 1 if first else 0
+        return say("uneven", d["got"]) if abs(change) <= d["got"] else say(more if change > 0 else less, abs(change))
+
+    if cid == "count":
+        if not d.get("got"):
+            return [_say("gesture.count.none", lang)]
+        out = [_say("gesture.count.short", lang, **d)]
+        if (sight := report.get("seen", 1)) < IN_SIGHT:
+            out.append(_say("gesture.sight", lang, percent=round(100 * (1 - sight))))
+        return out
+    if d.get("got") is None:
+        return []  # too few movements to compare: the count has said it
+    if cid == "beat":
+        return drift("beatEnds", "faster", "slower")
+    if cid == "reach":
+        return drift("lengthEnds", "smaller", "larger")
+    if cid == "tempo":
+        return say("fast" if d["got"] < d["need"] else "slow", abs(d["got"] / d["need"] - 1))
+    if cid == "ways":
+        right, left = seen["there"], seen["back"]
+        return say("left" if left > right else "right", max(left, right) / min(left, right) - 1)
+    if cid == "place":
+        return say("off", d["got"])
+    if cid == "level":
+        return [_say("gesture.level.lean", lang, degrees=round(d["got"]))]
+    if cid == "long":
+        return [_say("gesture.long.short", lang, **d)]
+    return say("flat" if cid == "round" else "arc", d["got"])
+
+
+READERS = {
+    "zellige": _zellige,
+    "loom": _loom,
+    "woodworking": _woodworking,
+    "process": _process,
+    "gesture": _gesture,
+}
+EMPTY = {"zellige": "zellige.empty", "loom": "loom.empty", "gesture": "gesture.empty"}
 
 
 def _empty(kind: str, state: Any) -> bool:
@@ -198,13 +250,15 @@ def _empty(kind: str, state: Any) -> bool:
         return not [t for t in state.get("tiles") or [] if not (isinstance(t, dict) and t.get("fixed"))]
     if kind == "loom":
         return not state.get("picks")
-    return False
+    return kind == "gesture" and not state.get("trace")
 
 
 def read(
     kind: str, challenge: dict[str, Any], verdict: dict[str, Any], lang: Lang, state: Any = None
 ) -> dict[str, Any]:
     """What to tell the learner: a summary, then one finding per line that fell short, most important first."""
+    if "gesture" in challenge:
+        kind = "gesture"  # an exercise done with the hand is read alike in every studio
     names = labels(kind, lang)
     required = set(challenge.get("mustPass", []))
     reader = READERS[kind]
@@ -227,11 +281,12 @@ def read(
                 )
         findings.sort(key=lambda f: (not f["required"], -f["lost"]))
     blocked = not verdict["passed"] and verdict["score"] >= verdict["passScore"]
-    summary = pick(
-        _texts()["summary"]["passed" if verdict["passed"] else "blocked" if blocked else "failed"], lang
-    ).format_map(_Blank({k: _number(v) for k, v in verdict.items() if isinstance(v, (int, float))}))
+    sentences = _texts()["summary"].get(kind, _texts()["summary"])
+    summary = pick(sentences["passed" if verdict["passed"] else "blocked" if blocked else "failed"], lang).format_map(
+        _Blank({k: _number(v, lang) for k, v in verdict.items() if isinstance(v, (int, float))})
+    )
     if verdict.get("hintPenalty"):
         summary += " " + pick(_texts()["summary"]["hints"], lang).format_map(
-            _Blank(hintPenalty=_number(verdict["hintPenalty"]))
+            _Blank(hintPenalty=_number(verdict["hintPenalty"], lang))
         )
     return {"summary": summary, "findings": findings, "labels": names}

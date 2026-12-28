@@ -36,6 +36,18 @@
       "order": {"en": "Order of gestures", "fr": "Ordre des gestes", "ar": "ترتيب الحركات"},
       "ends": {"en": "First and last gesture", "fr": "Premier et dernier geste", "ar": "الحركة الأولى والأخيرة"},
       "tools": {"en": "Tools", "fr": "Outils", "ar": "الأدوات"}
+    },
+    "gesture": {
+      "count": {"en": "Count", "fr": "Nombre", "ar": "العدد"},
+      "beat": {"en": "Even beat", "fr": "Cadence régulière", "ar": "انتظام الإيقاع"},
+      "tempo": {"en": "The pace given", "fr": "Cadence donnée", "ar": "الإيقاع المعطى"},
+      "reach": {"en": "Same size", "fr": "Même ampleur", "ar": "المدى نفسه"},
+      "place": {"en": "Same place", "fr": "Même endroit", "ar": "الموضع نفسه"},
+      "ways": {"en": "Both ways alike", "fr": "Deux sens pareils", "ar": "تشابه الاتجاهين"},
+      "level": {"en": "Level", "fr": "De niveau", "ar": "الاستواء"},
+      "straight": {"en": "Straight", "fr": "Ligne droite", "ar": "الاستقامة"},
+      "round": {"en": "Round", "fr": "Rondeur", "ar": "الاستدارة"},
+      "long": {"en": "Long enough", "fr": "Assez long", "ar": "الطول الكافي"}
     }
   },
   "summary": {
@@ -58,6 +70,11 @@
       "en": "Hints used cost {hintPenalty} points.",
       "fr": "Les indices utilisés coûtent {hintPenalty} points.",
       "ar": "التلميحات المستعملة كلّفت {hintPenalty} نقطة."
+    },
+    "gesture": {
+      "passed": {"en": "This gesture passes: {score} out of 100.", "fr": "Ce geste est validé : {score} sur 100.", "ar": "هذه الحركة ناجحة: {score} من 100."},
+      "failed": {"en": "Not yet: {score} out of 100, and {passScore} are needed.", "fr": "Pas encore : {score} sur 100, il en faut {passScore}.", "ar": "ليس بعد: {score} من 100، والمطلوب {passScore}."},
+      "blocked": {"en": "The score is high enough ({score}), but one requirement of this gesture is not met.", "fr": "Le score suffit ({score}), mais une exigence de ce geste n'est pas remplie.", "ar": "النتيجة كافية ({score})، لكن شرطاً من شروط هذه الحركة لم يتحقق."}
     }
   },
   "messages": {
@@ -250,6 +267,81 @@
     "process.tools.wrong": {
       "text": {"en": "Gestures given their right tool: {right} of {total}.", "fr": "Gestes associés au bon outil : {right} sur {total}.", "ar": "الحركات المقرونة بأداتها الصحيحة: {right} من {total}."},
       "fix": {"en": "The tool is named when the gesture is shown. Watch that chapter again.", "fr": "L'outil est nommé au moment où le geste est montré. Revoyez ce chapitre.", "ar": "تُذكر الأداة حين تُعرض الحركة. أعد مشاهدة ذلك الفصل."}
+    },
+    "gesture.empty": {
+      "text": {"en": "No gesture to look at yet. Begin, and move your hand.", "fr": "Pas encore de geste à regarder. Commencez, et bougez la main.", "ar": "لا حركة للنظر فيها بعد. ابدأ وحرّك يدك."}
+    },
+    "gesture.count.none": {
+      "text": {"en": "The hand was seen, but it hardly moved.", "fr": "La main a été vue, mais elle a à peine bougé.", "ar": "شوهدت اليد لكنها لم تكد تتحرك."},
+      "fix": {"en": "Make a wider movement, at least as long as your palm.", "fr": "Faites un mouvement plus ample, au moins long comme votre paume.", "ar": "وسّع الحركة حتى تبلغ طول راحة يدك على الأقل."}
+    },
+    "gesture.count.short": {
+      "text": {"en": "Counted: {got}. Asked: {need}.", "fr": "Nombre compté : {got}. Nombre demandé : {need}.", "ar": "المعدود: {got}. المطلوب: {need}."},
+      "fix": {"en": "A movement much smaller than the others is not counted.", "fr": "Un mouvement bien plus petit que les autres n'est pas compté.", "ar": "الحركة الأصغر بكثير من غيرها لا تُعدّ."}
+    },
+    "gesture.sight": {
+      "text": {"en": "The hand was out of sight for {percent}% of the time. What it did then is not counted.", "fr": "La main est restée hors de vue {percent} % du temps. Ce qu'elle a fait alors n'est pas compté.", "ar": "غابت اليد عن النظر {percent}٪ من الوقت، وما فعلته حينها لا يُعدّ."},
+      "fix": {"en": "Keep the whole hand in the picture, with light on it.", "fr": "Gardez la main entière dans l'image, bien éclairée.", "ar": "أبقِ اليد كاملة داخل الصورة وفي الضوء."}
+    },
+    "gesture.beat.faster": {
+      "text": {"en": "You speed up: the last ones come {percent}% sooner than the first ones.", "fr": "Vous accélérez : les derniers viennent {percent} % plus vite que les premiers.", "ar": "أنت تُسرع: الحركات الأخيرة أسرع من الأولى بنسبة {percent}٪."},
+      "fix": {"en": "Count out loud, one number for each movement.", "fr": "Comptez à voix haute, un nombre par mouvement.", "ar": "عُدّ بصوت مسموع، رقماً لكل حركة."}
+    },
+    "gesture.beat.slower": {
+      "text": {"en": "You slow down: the last ones take {percent}% longer than the first ones.", "fr": "Vous ralentissez : les derniers prennent {percent} % de temps en plus que les premiers.", "ar": "أنت تُبطئ: الحركات الأخيرة تستغرق وقتاً أطول من الأولى بنسبة {percent}٪."},
+      "fix": {"en": "Count out loud, one number for each movement.", "fr": "Comptez à voix haute, un nombre par mouvement.", "ar": "عُدّ بصوت مسموع، رقماً لكل حركة."}
+    },
+    "gesture.beat.uneven": {
+      "text": {"en": "The beat is uneven: {percent}% away from your own pace, on average.", "fr": "La cadence est irrégulière : {percent} % d'écart avec votre propre allure, en moyenne.", "ar": "الإيقاع غير منتظم: يبتعد عن سرعتك المعتادة بنسبة {percent}٪ في المتوسط."},
+      "fix": {"en": "Count out loud, one number for each movement.", "fr": "Comptez à voix haute, un nombre par mouvement.", "ar": "عُدّ بصوت مسموع، رقماً لكل حركة."}
+    },
+    "gesture.tempo.fast": {
+      "text": {"en": "Your pace is {percent}% faster than the one you were given.", "fr": "Votre cadence est {percent} % plus rapide que celle qui vous a été donnée.", "ar": "إيقاعك أسرع من الإيقاع المعطى بنسبة {percent}٪."},
+      "fix": {"en": "Watch the four beats once more, and begin to move with them.", "fr": "Regardez encore les quatre temps, et commencez à bouger avec eux.", "ar": "شاهد الدقات الأربع مرة أخرى وابدأ التحرك معها."}
+    },
+    "gesture.tempo.slow": {
+      "text": {"en": "Your pace is {percent}% slower than the one you were given.", "fr": "Votre cadence est {percent} % plus lente que celle qui vous a été donnée.", "ar": "إيقاعك أبطأ من الإيقاع المعطى بنسبة {percent}٪."},
+      "fix": {"en": "Watch the four beats once more, and begin to move with them.", "fr": "Regardez encore les quatre temps, et commencez à bouger avec eux.", "ar": "شاهد الدقات الأربع مرة أخرى وابدأ التحرك معها."}
+    },
+    "gesture.reach.smaller": {
+      "text": {"en": "Your movement shrinks: the last ones are {percent}% smaller than the first ones.", "fr": "Votre mouvement rétrécit : les derniers sont {percent} % plus petits que les premiers.", "ar": "حركتك تصغر: الأخيرة أصغر من الأولى بنسبة {percent}٪."},
+      "fix": {"en": "Choose two marks behind the screen, and go from one to the other every time.", "fr": "Choisissez deux repères derrière l'écran, et allez de l'un à l'autre à chaque fois.", "ar": "اختر علامتين خلف الشاشة وانتقل من إحداهما إلى الأخرى في كل مرة."}
+    },
+    "gesture.reach.larger": {
+      "text": {"en": "Your movement grows: the last ones are {percent}% larger than the first ones.", "fr": "Votre mouvement grandit : les derniers sont {percent} % plus grands que les premiers.", "ar": "حركتك تكبر: الأخيرة أكبر من الأولى بنسبة {percent}٪."},
+      "fix": {"en": "Choose two marks behind the screen, and go from one to the other every time.", "fr": "Choisissez deux repères derrière l'écran, et allez de l'un à l'autre à chaque fois.", "ar": "اختر علامتين خلف الشاشة وانتقل من إحداهما إلى الأخرى في كل مرة."}
+    },
+    "gesture.reach.uneven": {
+      "text": {"en": "The size changes from one to the next, by {percent}% on average.", "fr": "L'ampleur change d'un mouvement à l'autre, de {percent} % en moyenne.", "ar": "يتغير المدى من حركة إلى أخرى بنسبة {percent}٪ في المتوسط."},
+      "fix": {"en": "Choose two marks behind the screen, and go from one to the other every time.", "fr": "Choisissez deux repères derrière l'écran, et allez de l'un à l'autre à chaque fois.", "ar": "اختر علامتين خلف الشاشة وانتقل من إحداهما إلى الأخرى في كل مرة."}
+    },
+    "gesture.place.off": {
+      "text": {"en": "The movement does not come back to one place: it misses it by {percent}% of a palm on average.", "fr": "Le mouvement ne revient pas au même endroit : il le manque de {percent} % d'une paume en moyenne.", "ar": "لا تعود الحركة إلى الموضع نفسه: تخطئه في المتوسط بنسبة {percent}٪ من طول الراحة."},
+      "fix": {"en": "Choose a point in front of you, and come back to it every time.", "fr": "Choisissez un point devant vous, et revenez-y à chaque fois.", "ar": "اختر نقطة أمامك وعد إليها في كل مرة."}
+    },
+    "gesture.ways.left": {
+      "text": {"en": "Towards the left you take {percent}% longer than towards the right.", "fr": "Vers la gauche, vous mettez {percent} % de temps en plus que vers la droite.", "ar": "نحو اليسار تستغرق وقتاً أطول مما تستغرقه نحو اليمين بنسبة {percent}٪."},
+      "fix": {"en": "Slow the quicker side down rather than hurrying the other.", "fr": "Ralentissez le côté le plus rapide au lieu de presser l'autre.", "ar": "أبطئ الجانب الأسرع بدل استعجال الآخر."}
+    },
+    "gesture.ways.right": {
+      "text": {"en": "Towards the right you take {percent}% longer than towards the left.", "fr": "Vers la droite, vous mettez {percent} % de temps en plus que vers la gauche.", "ar": "نحو اليمين تستغرق وقتاً أطول مما تستغرقه نحو اليسار بنسبة {percent}٪."},
+      "fix": {"en": "Slow the quicker side down rather than hurrying the other.", "fr": "Ralentissez le côté le plus rapide au lieu de presser l'autre.", "ar": "أبطئ الجانب الأسرع بدل استعجال الآخر."}
+    },
+    "gesture.level.lean": {
+      "text": {"en": "Your pass is not level: it leans by {degrees}°.", "fr": "Votre passage n'est pas de niveau : il penche de {degrees}°.", "ar": "تمريرتك غير مستوية: تميل بمقدار {degrees}°."},
+      "fix": {"en": "Look at the two points where your hand turns back: they belong at the same height.", "fr": "Regardez les deux points où votre main fait demi-tour : ils doivent être à la même hauteur.", "ar": "انظر إلى النقطتين اللتين تعود عندهما يدك: يجب أن تكونا على ارتفاع واحد."}
+    },
+    "gesture.straight.arc": {
+      "text": {"en": "The path bends: it leaves the straight line by {percent}% of its length.", "fr": "Le trajet se courbe : il s'écarte de la ligne droite de {percent} % de sa longueur.", "ar": "المسار ينحني: يبتعد عن الخط المستقيم بنسبة {percent}٪ من طوله."},
+      "fix": {"en": "A hand that turns around the elbow draws an arc. Let the shoulder move too.", "fr": "Une main qui tourne autour du coude trace un arc. Laissez bouger l'épaule aussi.", "ar": "اليد التي تدور حول المرفق ترسم قوساً. دع الكتف تتحرك أيضاً."}
+    },
+    "gesture.round.flat": {
+      "text": {"en": "The circles are not round: their radius changes by {percent}% on the way.", "fr": "Les cercles ne sont pas ronds : leur rayon change de {percent} % en chemin.", "ar": "الدوائر غير مستديرة: يتغير نصف قطرها بنسبة {percent}٪ أثناء الدوران."},
+      "fix": {"en": "Face the camera, and make your circle as high as it is wide.", "fr": "Mettez-vous face à la caméra, et faites un cercle aussi haut que large.", "ar": "واجه الكاميرا واجعل ارتفاع دائرتك مثل عرضها."}
+    },
+    "gesture.long.short": {
+      "text": {"en": "Your stroke is {got} palms long. Asked: {need}.", "fr": "Votre coup mesure {got} paumes. Demandé : {need}.", "ar": "طول دفعتك {got} من طول الراحة. المطلوب: {need}."},
+      "fix": {"en": "Step back from the camera if your hand leaves the picture.", "fr": "Éloignez-vous de la caméra si votre main sort de l'image.", "ar": "ابتعد عن الكاميرا إذا خرجت يدك من الصورة."}
     }
   }
 }
