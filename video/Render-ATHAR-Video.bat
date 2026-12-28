@@ -1,6 +1,6 @@
 @echo off
-rem Renders the trailer of ATHAR into the folder "out", then checks it.
-rem It keeps to this folder. Words after its name are passed on: "Render-ATHAR-Video.bat thumbnail".
+rem Renders the trailer of ATHAR into the folder "out", in Arabic, in English or in both, then checks it.
+rem It keeps to this folder. Words after its name are passed on: "Render-ATHAR-Video.bat ar thumbnail".
 setlocal
 cd /d "%~dp0"
 
@@ -18,14 +18,25 @@ if not exist "node_modules\@remotion\cli" (
   if errorlevel 1 goto failed
 )
 
-echo   Rendering. It takes about 40 minutes, and the computer can be used meanwhile.
-node scripts\render.mjs %*
+set "WORDS=%*"
+set "WHOLE="
+if defined WORDS goto render
+set "WHOLE=1"
+choice /c AEB /m "  Arabic, English or both"
+if errorlevel 1 set "WORDS=ar"
+if errorlevel 2 set "WORDS=en"
+if errorlevel 3 set "WORDS=ar en"
+if not defined WORDS goto failed
+
+:render
+echo   Rendering. A language takes about 40 minutes, and the computer can be used meanwhile.
+node scripts\render.mjs %WORDS%
 if errorlevel 1 goto failed
-if "%~1"=="" node scripts\check.mjs
+if defined WHOLE node scripts\check.mjs %WORDS%
 if errorlevel 1 goto failed
 echo.
 echo   The films are in %~dp0out
-if "%~1"=="" start "" "%~dp0out"
+if defined WHOLE start "" "%~dp0out"
 set "CODE=0"
 goto end
 
