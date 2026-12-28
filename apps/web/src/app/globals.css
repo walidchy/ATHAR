@@ -87,6 +87,8 @@
   --toast-ok: #7dbfa8;
   --toast-warn: #e08a6a;
   --toast-info: var(--color-saffron);
+  /* Dark glazes would sink into a dark page: there the lines between the pieces are the light ones. */
+  --plate-joint: var(--color-joint);
   color-scheme: light;
 }
 
@@ -109,6 +111,7 @@
   --toast-ok: #27594d;
   --toast-warn: #9a3b22;
   --toast-info: var(--color-gold);
+  --plate-joint: #7d6b55;
   color-scheme: dark;
 }
 
@@ -132,6 +135,7 @@
     --toast-ok: #27594d;
     --toast-warn: #9a3b22;
     --toast-info: var(--color-gold);
+    --plate-joint: #7d6b55;
     color-scheme: dark;
   }
 }
@@ -1247,7 +1251,7 @@ button.chip[data-off] {
   stroke-dasharray: 3 4;
 }
 .plate-ring {
-  stroke: var(--color-joint);
+  stroke: var(--plate-joint);
   stroke-linejoin: round;
   transition:
     fill-opacity var(--motion-panel) var(--ease-out),
