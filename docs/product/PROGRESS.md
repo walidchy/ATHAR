@@ -10,7 +10,7 @@ What exists, what was checked and how, and what is still open. To be read first 
 |---|---|
 | Home, the atlas and its 46 crafts | Works. Each craft is at one of four levels: named, sourced, recorded, taught. Today 33 are only named, 10 are sourced, none is recorded and 3 are taught |
 | Courses and lessons | Works. Three courses, fourteen lessons, in English, French and Arabic, with figures to move, questions marked by the server, notes and bookmarks |
-| Benches | Works. Zellige, loom and joinery, seventeen exercises, one engine each in Python and in TypeScript. A fourth kind is cut from a recording |
+| Benches | Works. Zellige, loom and joinery: seventeen exercises, three projects, and a pattern book for each with 48 panels, 36 cloths and 12 pieces of joinery. One engine each, in Python. A fourth kind is cut from a recording |
 | The mentor | Works. Answers from approved passages and shows them. Quotes when no language model is connected |
 | Films | Works. 67 films on YouTube for 42 of the 46 crafts, played by YouTube's own player. An administrator finds more from the application |
 | A learner's space | Works. A wall of stars, a next step, a portfolio that is closed until its owner opens it, an export of everything, the deletion of the account |
@@ -25,9 +25,9 @@ On the last commit before this page was updated, on Windows 11, in Microsoft Edg
 
 | Check | Result |
 |---|---|
-| The tests of the API (`pytest`) | 332 passed |
-| The tests of the web app (`vitest`) | 452 passed |
-| The tests in a browser (`playwright`) | 20 passed. A learner's first lesson, the three benches with the mouse and with the keyboard alone, a recording from its upload to its lesson, every page of the site map on a phone in three languages |
+| The tests of the API (`pytest`) | 504 passed |
+| The tests of the web app (`vitest`) | 565 passed |
+| The tests in a browser (`playwright`) | 23 passed. A learner's first lesson, the three benches with the mouse and with the keyboard alone, a model of each pattern book, a recording from its upload to its lesson, every page of the site map on a phone in three languages |
 | Linters, formatters, types, in both languages | Clean |
 | Every kind of page, every lesson and bench, as the account it belongs to, in eleven combinations of language, theme, width and size of the letters | 792 loads. No control and no field without a name, one title on every page, the first press of Tab leads to the content, nothing moves when the reader asked for less of it |
 | What that walk found | A lesson 19 pixels too wide at 320 pixels, pages that did not fold with letters twice as large on a phone, and a request lost now and then between the web app and the API. All three were repaired, and the pages concerned opened again |
@@ -67,4 +67,5 @@ On the last commit before this page was updated, on Windows 11, in Microsoft Edg
 | Change the answer about training after sending | Consent should be as easy to take back as to give. Today it means withdrawing the recording | A decision on what taking it back means once something has been trained |
 | Move the start of a line by listening, on a drawing of the sound | Typed words get their times by estimate | A few days |
 | A second language for a recorded lesson | Recordings are published in the language they are spoken in | A person who translates, and a place to do it |
+| A loom among the pieces of the joiner's book | The one thing in the atlas that a joiner makes for a weaver | The measures of a real one |
 | Say who stopped a preparation | The bench says "by you or by an administrator". The log knows, the job does not | Small |

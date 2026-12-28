@@ -31,7 +31,8 @@ Still to come:
 Works today:
 
 - Three courses in English, French and Arabic, with figures to move and questions marked by the server.
-- Three benches, one engine each: zellige (cut-tile geometry), the loom (drafts and cloth), joinery (a stool in three dimensions, with a flat view where WebGL is missing). A fourth kind of bench is cut from a recording: putting its gestures back in order.
+- Three benches, one engine each: zellige (cut-tile geometry), the loom (drafts and cloth), joinery (parts put together dry in three dimensions, with a drawing where WebGL is missing). A fourth kind of bench is cut from a recording: putting its gestures back in order.
+- A pattern book for each of the three: 48 panels, 36 cloths and 12 pieces of joinery to make once the exercises are done. They are practice, and count for no skill.
 - A mentor that answers from approved passages only and shows them, with or without a language model.
 - A wall per learner: a star for every lesson passed and every exercise solved, a next step worked out from what has been done, a public page that is off until its owner turns it on.
 

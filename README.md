@@ -15,19 +15,25 @@ When the last person who knows a gesture stops, the gesture is gone. There are 4
 <table>
 <tr>
 <td width="50%"><img src="docs/media/atlas.webp" alt="The atlas of crafts: a map of Morocco with one star for each craft"></td>
-<td width="50%"><img src="docs/media/zellige.webp" alt="The zellige bench: a finished wheel of glazed pieces, and what the engine measured"></td>
+<td width="50%"><img src="docs/media/zellige.webp" alt="The zellige bench: a finished star of forty-nine glazed pieces, beside the drawing it was made from"></td>
 </tr>
 <tr>
 <td><b>Walk through the crafts.</b> Each star shows what is really there: a name, public sources, an approved recording, or lessons and a bench.</td>
-<td><b>Practise.</b> Zellige whose pieces must close without a gap, a loom, a cedar stool in three dimensions. Each bench has its own engine, and says what it measured.</td>
+<td><b>Practise.</b> Zellige whose pieces must close without a gap, a loom with its treadles, joinery in three dimensions. Each bench has its own engine, and says what it measured.</td>
 </tr>
 <tr>
-<td><img src="docs/media/stool.webp" alt="The joinery bench: a stool drawn apart, with its tenons and mortises"></td>
+<td colspan="2"><img src="docs/media/books.webp" alt="A page of each pattern book: stars of zellige, cloths that come from the way the warp is threaded, doors and a chest with framed panels"></td>
+</tr>
+<tr>
+<td colspan="2"><b>Make something.</b> Three pattern books: 48 panels, 36 cloths and 12 pieces of joinery. They were drawn for ATHAR from the rules its exercises teach, and the engine that will judge yours has passed each of them.</td>
+</tr>
+<tr>
+<td><img src="docs/media/joinery.webp" alt="The joinery bench: a chair drawn apart, seventeen parts with their tenons and mortises"></td>
 <td><img src="docs/media/mentor.webp" alt="The mentor answers a question and shows the two passages it used"></td>
 </tr>
 <tr>
-<td><b>Learn.</b> Three courses, fourteen lessons with figures to move and questions marked by the server.</td>
-<td><b>Ask.</b> The mentor answers from approved lessons and recordings, and shows the passage. When they do not say, it says that.</td>
+<td><b>Think in the right order.</b> A tenon needs room to enter and a panel has to be there before its frame closes. A move that cannot be made is refused, with the reason.</td>
+<td><b>Learn, and ask.</b> Three courses, fourteen lessons with figures to move and questions marked by the server. The mentor answers from approved lessons and recordings, and shows the passage. When they do not say, it says that.</td>
 </tr>
 <tr>
 <td><img src="docs/media/recording.webp" alt="A recording beside what is said in it, line by line, and the first of its steps"></td>
@@ -95,13 +101,13 @@ apps/api    FastAPI and SQLAlchemy: accounts, rights, the road of a recording, s
 apps/web    Next.js and React: every page, the benches, the words in three languages
 content     what ATHAR teaches, as files: crafts, lessons, exercises, films, the words of each trade
 video       the trailer, made in code from the running application
-tools       the Windows launcher, and what draws the brand, the map and the exercises
+tools       the Windows launcher, and what draws the brand, the map, the exercises and the pattern books
 docs        how it works, what was measured, rights and privacy, deployment, progress
 ```
 
 ## Five decisions that shape it
 
-**A verdict never comes from a language model.** Each bench has an engine in Python that computes what fits and what does not. The browser runs a TypeScript port of it, so that the hand is answered at once, and the server has the last word. The same 65 recorded cases are run against both, so the two cannot drift apart.
+**A verdict never comes from a language model.** Each bench has an engine in Python that computes what fits and what does not, and the server has the last word. Where the hand has to be answered while it moves, the browser runs the same rule in TypeScript, and 65 recorded cases keep the two from drifting apart.
 
 **Nothing is processed without the right to do so.** Every recording and every source carries a statement of rights. The first stage of the pipeline reads it on the server and stops there when it does not allow the rest. Films published on YouTube are played by YouTube's own player and never copied.
 

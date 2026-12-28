@@ -22,7 +22,8 @@ Rules that are not up for discussion in a pull request:
 
 How the code is kept:
 
-- A rule of a bench is written in Python and in TypeScript, and a case is added to `content/simulations/golden`. Both test suites read it.
+- A rule of a bench is written in Python. When the browser needs it too, to answer the hand while it moves, it is written again in TypeScript, and a case is added to `content/simulations/golden`: both test suites read it.
+- A model of a pattern book is a recipe in `tools/patterns`. `python tools/build_models.py` lets the engine make it, then writes the book.
 - Every word a visitor reads exists in English, French and Arabic. A test finds the ones that do not.
 - Colours come from the tokens in `globals.css` or from `src/lib/paint.ts`. A test refuses the others.
 - Comments say why, not what.
