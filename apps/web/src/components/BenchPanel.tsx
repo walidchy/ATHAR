@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { BenchDrawing } from "@/components/BenchDrawing";
+import { HandPlate } from "@/components/HandPlate";
 import { Said, TongueScope } from "@/components/learn/tongue";
 import { Plate } from "@/components/Plate";
+import { StarMark } from "@/components/space/StarMark";
 import { StarLine, type Step } from "@/components/StarLine";
 import { EnvPanel, EnvScope } from "@/components/ui";
 import { cx } from "@/lib/format";
@@ -42,6 +44,7 @@ export async function BenchPanel({
 }) {
   const { t } = await getI18n();
   const [Title, Subtitle] = small ? (["h3", "h4"] as const) : (["h2", "h3"] as const);
+  const byHand = shop.challenges.filter((exercise) => exercise.gesture);
   return (
     <EnvScope env={env} as="article" className="cut cut-lg">
       <EnvPanel env={env} strength={0.3} className={cx("flex h-full flex-col p-6 sm:p-8", !small && "lg:p-12")}>
@@ -86,10 +89,44 @@ export async function BenchPanel({
         {/* the exercises are named by ATHAR, in the reader's language, even at a bench cut from a recording */}
         <Subtitle className="sr-only">{t("studio.exercises")}</Subtitle>
         <StarLine
-          steps={shop.challenges.map((exercise) => exerciseStep(shop.slug, exercise, t))}
+          steps={shop.challenges
+            .filter((exercise) => !exercise.gesture)
+            .map((exercise) => exerciseStep(shop.slug, exercise, t))}
           doneLabel={t("world.passed")}
           className="mt-8 border-t border-ivory/20 pt-6"
         />
+        {byHand.length > 0 && (
+          <section className="mt-8 grid items-center gap-x-12 gap-y-6 border-t border-ivory/20 pt-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+            <div>
+              <Subtitle className="text-2xl">{t("studio.gesture.title")}</Subtitle>
+              <p className="mt-2 max-w-[42ch] text-ivory/90">{t("studio.gesture.body")}</p>
+            </div>
+            <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+              {byHand.map((exercise) => {
+                const step = exerciseStep(shop.slug, exercise, t);
+                return (
+                  <li key={exercise.id}>
+                    <Link href={step.href} className="plate-door">
+                      <HandPlate asked={exercise.gesture!} env={env} className="block h-40 w-auto max-w-full" />
+                      <span className="mt-2 flex items-start gap-3">
+                        <StarMark state={step.done ? "laid" : step.begun ? "begun" : "pencil"} size={28} />
+                        <span className="min-w-0">
+                          <span className="plate-name">{step.title}</span>
+                          <span className="mt-0.5 flex flex-wrap gap-x-3 text-sm text-ivory/80">
+                            {step.done && <span className="font-semibold">{t("world.passed")}</span>}
+                            {step.notes.map((note) => (
+                              <span key={note}>{note}</span>
+                            ))}
+                          </span>
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
         {shop.book.models > 0 && (
           <section className="mt-8 grid items-center gap-x-12 gap-y-8 border-t border-ivory/20 pt-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
             <div>

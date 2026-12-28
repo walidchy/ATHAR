@@ -423,6 +423,12 @@ export const studio = {
   },
   /** The exercises done with the hand itself, in front of a camera or with a pointer. */
   gesture: {
+    title: m("With your hand alone", "Avec la main seule", "باليد وحدها"),
+    body: m(
+      "Make the gesture in front of your camera: it is read on your device, and no picture leaves it. A mouse or a finger will do as well.",
+      "Faites le geste devant votre caméra : il est lu sur votre appareil, et aucune image n'en sort. Une souris ou un doigt conviennent aussi.",
+      "قم بالحركة أمام الكاميرا: تُقرأ على جهازك ولا تخرج منه أي صورة. وتكفي أيضاً فأرة أو إصبع.",
+    ),
     byHand: m("With your hand", "Avec la main", "باليد"),
     stage: m(
       "The path the exercise asks for, and the path of your hand.",

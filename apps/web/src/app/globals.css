@@ -1290,6 +1290,12 @@ button.chip[data-off] {
     translate: 0 -40px;
   }
 }
+/* one moment of a gesture after the other, the last one laid in tiles */
+@keyframes hand-comes {
+  from {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .plate-lay > .plate-ring {
     animation: glaze-ring var(--motion-panel) var(--ease-out) both;
@@ -1314,6 +1320,10 @@ button.chip[data-off] {
   .plate-door:hover .wood {
     animation: fit-part var(--motion-panel) var(--ease-out) both;
     animation-delay: calc(var(--part) * 60ms);
+  }
+  .plate-door:hover .hand-stage {
+    animation: hand-comes var(--motion-quick) var(--ease-out) both;
+    animation-delay: calc(var(--stage) * 90ms);
   }
 }
 .plate-door {
