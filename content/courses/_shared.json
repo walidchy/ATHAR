@@ -342,9 +342,9 @@
     "ar": "ورشة الوصلات"
    },
    "description": {
-    "en": "Measure, square and assemble a stool in three dimensions. Impossible moves are refused, with the reason.",
-    "fr": "Mesurez, équerrez et montez un tabouret en trois dimensions. Les gestes impossibles sont refusés, avec la raison.",
-    "ar": "قس وقوّم وركّب كرسياً بثلاثة أبعاد. تُرفض الحركات المستحيلة مع بيان السبب."
+    "en": "Measure, square, then put wood together in three dimensions: a stool first, a door, a chest, a chair. Impossible moves are refused, with the reason.",
+    "fr": "Mesurez, équerrez, puis assemblez le bois en trois dimensions : un tabouret d'abord, une porte, un coffre, une chaise. Les gestes impossibles sont refusés, avec la raison.",
+    "ar": "قس وقوّم ثم ركّب الخشب بثلاثة أبعاد: كرسي أولاً، ثم باب وصندوق وكرسي بظهر. تُرفض الحركات المستحيلة مع بيان السبب."
    },
    "limitation": {
     "en": "No blade is ever simulated. Cutting is learned beside a joiner.",

@@ -225,9 +225,14 @@ export const pages = {
         "دروس بالإنجليزية والفرنسية والعربية، بأشكال تُحرَّك وأسئلة يصحّحها الخادم.",
       ),
       studios: m(
-        "Four benches: zellige, the loom, joinery, and a bench cut from a recording. Each verdict comes from rules, not from a model.",
-        "Quatre établis : le zellige, le métier à tisser, la menuiserie, et un établi tiré d'un enregistrement. Chaque verdict vient de règles, pas d'un modèle.",
-        "أربع طاولات: الزليج والنول والنجارة وطاولة مأخوذة من تسجيل. كل حكم يصدر عن قواعد لا عن نموذج.",
+        "Four benches: zellige, the loom, joinery, and a bench cut from a recording. Each verdict comes from rules, not from a language model.",
+        "Quatre établis : le zellige, le métier à tisser, la menuiserie, et un établi tiré d'un enregistrement. Chaque verdict vient de règles, pas d'un modèle de langage.",
+        "أربع طاولات: الزليج والنول والنجارة وطاولة مأخوذة من تسجيل. كل حكم يصدر عن قواعد لا عن نموذج لغوي.",
+      ),
+      books: m(
+        "A pattern book beside each of the first three: panels, cloths and pieces of joinery to make for practice.",
+        "Un cahier de modèles à côté de chacun des trois premiers : des panneaux, des étoffes et des ouvrages de menuiserie à faire pour s'entraîner.",
+        "دفتر نماذج بجانب كل من الثلاث الأولى: ألواح وأقمشة وأعمال نجارة تُنجَز للتدرّب.",
       ),
       mentor: m(
         "The mentor, which answers from approved passages and shows them.",

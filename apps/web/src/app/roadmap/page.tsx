@@ -17,6 +17,7 @@ const LEVELS: { id: "keep" | "learn" | "see" | "meet" | "join"; works?: Key[]; c
     works: [
       "pages.roadmap.learn.lessons",
       "pages.roadmap.learn.studios",
+      "pages.roadmap.learn.books",
       "pages.roadmap.learn.mentor",
       "pages.roadmap.learn.accounts",
     ],
