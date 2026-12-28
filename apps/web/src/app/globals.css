@@ -1257,6 +1257,15 @@ button.chip[data-off] {
   fill-opacity: 0;
   stroke: currentColor;
 }
+.wood,
+.place {
+  vector-effect: non-scaling-stroke;
+}
+.wood {
+  stroke-width: 0.9px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 @keyframes glaze-ring {
   from {
     fill-opacity: 0;

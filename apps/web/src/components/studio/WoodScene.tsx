@@ -1,36 +1,60 @@
 "use client";
 
-import { Edges, OrbitControls } from "@react-three/drei";
+import { Edges, Line, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { apart, meantPlace, quarterTurns, reach, solids, type PartId, type Slot, type StoolDef } from "@/lib/wood";
-import { LIT, REFUSED, ROOM, TIMBER } from "./timber";
+import { solid, type Box, type Mm3, type Stock } from "@/lib/joinery";
+import { LIT, REFUSED, ROOM, TIMBER } from "@/lib/timber";
+import {
+  benches,
+  corners,
+  held,
+  meantPlace,
+  moved,
+  reach,
+  standBack,
+  stocks,
+  type Bench,
+  type Benches,
+  type Slot,
+  type Work,
+} from "@/lib/wood";
 
-/** Distance between the two benches, in millimetres like everything else here. */
-const GAP = 540;
-const SLAB = 450;
-/** Where the camera looks, and the direction it looks from. */
-const AIM: THREE.Vector3Tuple = [GAP / 2, 150, 0];
+/** The direction a piece is seen from, and one that is put together lying down. */
 const FROM = new THREE.Vector3(0.34, 0.4, 0.85).normalize();
+const FROM_ABOVE = new THREE.Vector3(0.2, 1, 0.72).normalize();
+const FIELD = 30;
+/** How far a part is from its place when it starts on its way there. */
+const WAY = 150;
 
 export interface SceneProps {
-  stool: StoolDef;
+  work: Work;
   /** Places the engine reports as filled, on the main bench and on the side bench. */
   onA: readonly string[];
   onB: readonly string[];
-  bench: "A" | "B";
-  part: PartId | null;
+  /** The side the last part came from. */
+  way: Mm3 | null;
+  bench: Bench;
+  part: string | null;
   turn: number;
   exploded: boolean;
   /** The last move the engine refused, shown for a moment where it was tried. */
-  refused: { n: number; slot: string; bench: "A" | "B"; part: PartId; turn: number } | null;
+  refused: { n: number; slot: string; bench: Bench; part: string; turn: number } | null;
+  /** The parts that were in its way. */
+  blamed: readonly string[];
   inspect: string | null;
   night: boolean;
-  labels: { A: string; B: string };
+  labels: Record<Bench, string>;
   onPlace: (slot: string) => void;
   onInspect: (slot: string | null) => void;
 }
+
+const HERE: Mm3 = [0, 0, 0];
+/** Whether things should be where they go at once, without travelling there. */
+const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const shiftOf = (bench: Bench, { side }: Benches): Mm3 => (bench === "B" ? side : HERE);
+const plus = (...all: Mm3[]) => all.reduce<Mm3>((a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], [0, 0, 0]);
 
 /** Long, uneven streaks: enough to read the direction of the grain. */
 function grain(): THREE.CanvasTexture {
@@ -60,7 +84,7 @@ function grain(): THREE.CanvasTexture {
  * A name plate drawn into the scene itself: always facing the viewer, always the same size on screen.
  * It is a texture, not a DOM node, so the scene stays one canvas with nothing floating over it.
  */
-function Plate({ text, at, lit, night }: { text: string; at: THREE.Vector3Tuple; lit: boolean; night: boolean }) {
+function Plate({ text, at, lit, night }: { text: string; at: Mm3; lit: boolean; night: boolean }) {
   const height = useThree((s) => s.size.height);
   const fov = useThree((s) => (s.camera as THREE.PerspectiveCamera).fov);
   const invalidate = useThree((s) => s.invalidate);
@@ -116,7 +140,7 @@ function Plate({ text, at, lit, night }: { text: string; at: THREE.Vector3Tuple;
 }
 
 /** Eases a group towards a position, and keeps asking for frames until it gets there. */
-function useGlide(target: THREE.Vector3Tuple, from?: THREE.Vector3Tuple) {
+function useGlide(target: Mm3, from: Mm3) {
   const ref = useRef<THREE.Group>(null);
   const invalidate = useThree((s) => s.invalidate);
   const started = useRef(false);
@@ -129,9 +153,9 @@ function useGlide(target: THREE.Vector3Tuple, from?: THREE.Vector3Tuple) {
     if (!g) return;
     if (!started.current) {
       started.current = true;
-      g.position.set(...(from ?? target));
+      g.position.set(...from);
     }
-    const k = 1 - Math.exp(-Math.min(dt, 0.05) * 11);
+    const k = still() ? 1 : 1 - Math.exp(-Math.min(dt, 0.05) * 11);
     g.position.x += (tx - g.position.x) * k;
     g.position.y += (ty - g.position.y) * k;
     g.position.z += (tz - g.position.z) * k;
@@ -141,77 +165,92 @@ function useGlide(target: THREE.Vector3Tuple, from?: THREE.Vector3Tuple) {
   return ref;
 }
 
-/** One part, made of its solids. `flat` draws it as a see-through shape (a place, a preview, a refusal). */
+/** One part with its joints cut. `flat` draws it as a see-through shape: a preview, or a refusal. */
 function Timber({
-  kind,
-  stool,
+  stock,
   wood,
   flat,
   edge,
 }: {
-  kind: PartId;
-  stool: StoolDef;
+  stock: Stock;
   wood?: THREE.Texture;
   flat?: { color: string; opacity: number };
   edge?: string;
 }) {
-  const parts = useMemo(() => solids(kind, stool), [kind, stool]);
+  const [geometry, lines] = useMemo(() => {
+    const made = solid(stock);
+    const shape = new THREE.BufferGeometry();
+    shape.setAttribute("position", new THREE.BufferAttribute(made.position, 3));
+    shape.setAttribute("normal", new THREE.BufferAttribute(made.normal, 3));
+    shape.setAttribute("uv", new THREE.BufferAttribute(made.uv, 2));
+    made.groups.forEach(({ start, count }, skin) => shape.addGroup(start, count, skin));
+    const ends = Array.from({ length: made.lines.length / 3 }, (_, i) => made.lines.subarray(3 * i, 3 * i + 3));
+    return [shape, ends.map(([x, y, z]): Mm3 => [x, y, z])] as const;
+  }, [stock]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  // the faces stand back a little, so that the lines on them are whole
+  const behind = { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
   return (
     <>
-      {parts.map((s, i) => (
-        <mesh key={i} position={s.at}>
-          <boxGeometry args={s.size} />
-          {flat ? (
+      <mesh geometry={geometry}>
+        {[TIMBER[stock.tone], TIMBER.end, TIMBER.hollow].map((color, skin) =>
+          flat ? (
             <meshBasicMaterial
+              key={skin}
+              attach={`material-${skin}`}
               color={flat.color}
               transparent
-              opacity={s.tone === "dark" ? Math.min(1, flat.opacity * 3) : flat.opacity}
+              opacity={flat.opacity}
               depthWrite={false}
             />
           ) : (
             <meshStandardMaterial
-              color={s.tone === "dark" ? TIMBER.hollow : s.tone === "end" ? TIMBER.end : TIMBER[kind]}
-              map={s.tone === "wood" ? wood : undefined}
-              roughness={0.82}
+              key={skin}
+              attach={`material-${skin}`}
+              color={color}
+              map={skin === 0 ? wood : null}
+              roughness={skin === 2 ? 0.95 : 0.82}
               metalness={0}
+              {...behind}
             />
-          )}
-          {i === 0 && (
-            <Edges threshold={20} color={edge ?? (flat ? flat.color : TIMBER.edge)} lineWidth={edge ? 2.5 : 1} />
-          )}
-        </mesh>
-      ))}
+          ),
+        )}
+      </mesh>
+      <Line
+        segments
+        points={lines}
+        color={edge ?? flat?.color ?? TIMBER.edge}
+        lineWidth={edge ? 2.5 : 1}
+        raycast={() => null}
+      />
     </>
   );
 }
 
 function Placed({
   slot,
-  bench,
-  stool,
+  stock,
+  shift,
+  way,
   exploded,
   wood,
-  upright,
+  edge,
   selected,
   onInspect,
 }: {
   slot: Slot;
-  bench: "A" | "B";
-  stool: StoolDef;
+  stock: Stock;
+  shift: Mm3;
+  way: Mm3;
   exploded: boolean;
   wood: THREE.Texture;
-  upright: THREE.Texture;
+  edge?: string;
   selected: boolean;
   onInspect: (slot: string | null) => void;
 }) {
-  const off = apart(slot, exploded ? 1 : 0);
-  const base = bench === "B" ? GAP : 0;
-  const target: THREE.Vector3Tuple = [slot.at[0] + off[0] + base, slot.at[1] + off[1], slot.at[2] + off[2]];
-  const ref = useGlide(target, [target[0], target[1] + 150, target[2]]);
-  // the mortise for the stretcher is cut on the face that looks along the front or the back
-  const inner = Math.sign(slot.at[0]) || 1;
-  const stretcher = stool.slots.find((s) => s.part === "stretcher");
-  const cut = stool.parts.stretcher;
+  const target = plus(slot.at, shift, exploded ? slot.apart : HERE);
+  // only the part that has just been placed starts from somewhere else
+  const ref = useGlide(target, plus(target, way.map((v) => v * WAY) as Mm3));
   return (
     <group
       ref={ref}
@@ -222,20 +261,7 @@ function Placed({
         onInspect(selected ? null : slot.id);
       }}
     >
-      <group rotation={[0, (quarterTurns(slot) * Math.PI) / 2, 0]}>
-        <Timber
-          kind={slot.part}
-          stool={stool}
-          wood={slot.part === "leg" ? upright : wood}
-          edge={selected ? LIT : undefined}
-        />
-      </group>
-      {slot.part === "leg" && stretcher && (
-        <mesh position={[-inner * (stool.parts.leg.size[0] / 2 + 0.2), stretcher.at[1] - slot.at[1], 0]}>
-          <boxGeometry args={[1.6, cut.size[1] * 0.66, cut.size[2] / 3 + 1]} />
-          <meshStandardMaterial color={TIMBER.hollow} roughness={0.9} />
-        </mesh>
-      )}
+      <Timber stock={stock} wood={wood} edge={edge} />
     </group>
   );
 }
@@ -253,21 +279,23 @@ function placesUnder({ intersections }: ThreeEvent<PointerEvent | MouseEvent>): 
 /** A place that is still empty. Hovering it shows the part in hand as it would sit there. */
 function Place({
   slot,
-  bench,
-  stool,
+  shift,
+  work,
   part,
   turn,
   onPlace,
 }: {
   slot: Slot;
-  bench: "A" | "B";
-  stool: StoolDef;
-  part: PartId;
+  shift: Mm3;
+  work: Work;
+  part: string;
   turn: number;
   onPlace: (slot: string) => void;
 }) {
   const [over, setOver] = useState(false);
-  const at: THREE.Vector3Tuple = [slot.at[0] + (bench === "B" ? GAP : 0), slot.at[1], slot.at[2]];
+  const hand = useMemo(() => held(work, part, slot, turn), [work, part, slot, turn]);
+  // the places made for the part in hand are the ones to look at
+  const meant = slot.part === part;
   useEffect(
     () => () => {
       document.body.style.cursor = "";
@@ -275,9 +303,8 @@ function Place({
     [],
   );
   return (
-    <group position={at}>
+    <group position={plus(slot.at, shift)}>
       <group
-        rotation={[0, (quarterTurns(slot) * Math.PI) / 2, 0]}
         userData={{ place: slot }}
         onPointerMove={(e: ThreeEvent<PointerEvent>) => {
           setOver(meantPlace(placesUnder(e), part) === slot);
@@ -293,35 +320,18 @@ function Place({
         }}
       >
         <mesh>
-          <boxGeometry args={stool.parts[slot.part].size} />
-          <meshBasicMaterial color={LIT} transparent opacity={over ? 0.06 : 0.1} depthWrite={false} />
-          <Edges color={LIT} lineWidth={over ? 2 : 1} />
+          <boxGeometry args={slot.size} />
+          <meshBasicMaterial color={LIT} transparent opacity={over ? 0.05 : meant ? 0.13 : 0.03} depthWrite={false} />
+          <Edges color={LIT} lineWidth={over ? 2 : 1} transparent opacity={over || meant ? 1 : 0.35} />
         </mesh>
       </group>
-      {over && (
-        // the part in hand, with its own size and its own turn: a misfit can be seen before it is tried
-        <group rotation={[0, (quarterTurns({ ...slot, part }, turn) * Math.PI) / 2, 0]}>
-          <Timber kind={part} stool={stool} flat={{ color: LIT, opacity: 0.3 }} />
-        </group>
-      )}
+      {over && <Timber stock={hand} flat={{ color: LIT, opacity: 0.3 }} />}
     </group>
   );
 }
 
 /** A refused move: the part shows red where it was tried, then is gone. */
-function Refusal({
-  slot,
-  bench,
-  part,
-  turn,
-  stool,
-}: {
-  slot: Slot;
-  bench: "A" | "B";
-  part: PartId;
-  turn: number;
-  stool: StoolDef;
-}) {
+function Refusal({ stock, at }: { stock: Stock; at: Mm3 }) {
   const ref = useRef<THREE.Group>(null);
   const invalidate = useThree((s) => s.invalidate);
   const age = useRef(0);
@@ -334,16 +344,12 @@ function Refusal({
     age.current += Math.min(dt, 0.05);
     const t = age.current;
     g.visible = t < 1.1;
-    g.position.x = slot.at[0] + (bench === "B" ? GAP : 0) + Math.sin(t * 38) * 7 * Math.max(0, 1 - t * 1.6);
+    if (!still()) g.position.x = at[0] + Math.sin(t * 38) * 7 * Math.max(0, 1 - t * 1.6);
     if (t < 1.1) invalidate();
   });
   return (
-    <group
-      ref={ref}
-      position={[slot.at[0] + (bench === "B" ? GAP : 0), slot.at[1], slot.at[2]]}
-      rotation={[0, (quarterTurns({ ...slot, part }, turn) * Math.PI) / 2, 0]}
-    >
-      <Timber kind={part} stool={stool} flat={{ color: REFUSED, opacity: 0.38 }} />
+    <group ref={ref} position={at}>
+      <Timber stock={stock} flat={{ color: REFUSED, opacity: 0.38 }} />
     </group>
   );
 }
@@ -351,10 +357,10 @@ function Refusal({
 type Eye = { target: THREE.Vector3; distance: number };
 
 /**
- * Stands the camera far enough back for both benches to be in view, whatever the shape of the screen. When the stool is
+ * Stands the camera far enough back for both benches to be in view, whatever the shape of the screen. When the piece is
  * drawn apart it comes to the middle of what there is to see, and goes back to where it was afterwards.
  */
-function Fit({ subject }: { subject: { middle: THREE.Vector3Tuple; radius: number } | null }) {
+function Fit({ set, subject }: { set: Benches; subject: { middle: Mm3; radius: number } | null }) {
   const camera = useThree((s) => s.camera as THREE.PerspectiveCamera);
   const width = useThree((s) => s.size.width);
   const height = useThree((s) => s.size.height);
@@ -366,16 +372,20 @@ function Fit({ subject }: { subject: { middle: THREE.Vector3Tuple; radius: numbe
   const aspect = width / Math.max(1, height);
 
   useEffect(() => {
-    const across = ((GAP + SLAB) * 0.93 + SLAB * 0.37) / 2;
-    const distance = Math.max(across / (half * aspect), 430 / half) * 1.1;
-    camera.position.set(AIM[0] + FROM.x * distance, AIM[1] + FROM.y * distance, AIM[2] + FROM.z * distance);
-    controls?.target.set(...AIM);
-    camera.lookAt(...AIM);
+    const [w, d] = set.slab.map((v) => v / 2);
+    // under the front edge there is room for the name of the bench
+    const one: Box = [-w, -90, -d, w, set.height, d];
+    const from = set.low ? FROM_ABOVE : FROM;
+    const aim = aimOf(set);
+    const distance = 1.06 * standBack([one, moved(one, set.side)].flatMap(corners), aim, from.toArray(), half, aspect);
+    camera.position.set(...aim).addScaledVector(from, distance);
+    controls?.target.set(...aim);
+    camera.lookAt(...aim);
     camera.updateProjectionMatrix();
     controls?.update();
     before.current = going.current = null;
     invalidate();
-  }, [camera, half, aspect, controls, invalidate]);
+  }, [camera, half, aspect, controls, set, invalidate]);
 
   useEffect(() => {
     if (!controls) return;
@@ -393,8 +403,7 @@ function Fit({ subject }: { subject: { middle: THREE.Vector3Tuple; radius: numbe
   useFrame((_, dt) => {
     const to = going.current;
     if (!to || !controls) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const k = still ? 1 : 1 - Math.exp(-Math.min(dt, 0.05) * 6);
+    const k = still() ? 1 : 1 - Math.exp(-Math.min(dt, 0.05) * 6);
     // the direction it looks from stays in the hands of the learner
     const from = camera.position.clone().sub(controls.target);
     const far = from.length();
@@ -407,15 +416,20 @@ function Fit({ subject }: { subject: { middle: THREE.Vector3Tuple; radius: numbe
   return null;
 }
 
+/** Where the camera looks: between the two benches, a little above them. */
+const aimOf = ({ side, height }: Benches): Mm3 => [side[0] / 2, height / 3, side[2] / 2];
+
 function Stage({
-  stool,
+  work,
   onA,
   onB,
+  way,
   bench,
   part,
   turn,
   exploded,
   refused,
+  blamed,
   inspect,
   night,
   labels,
@@ -423,32 +437,27 @@ function Stage({
   onInspect,
 }: SceneProps) {
   const wood = useMemo(() => grain(), []);
-  const upright = useMemo(() => {
-    const t = wood.clone();
-    t.center.set(0.5, 0.5);
-    t.rotation = Math.PI / 2;
-    t.needsUpdate = true;
-    return t;
-  }, [wood]);
-  useEffect(
-    () => () => {
-      wood.dispose();
-      upright.dispose();
-    },
-    [wood, upright],
-  );
-  const slots = useMemo(() => new Map(stool.slots.map((s) => [s.id, s])), [stool]);
-  const filled = new Set([...onA, ...onB]);
-  const subject = useMemo(() => {
-    if (!exploded) return null;
-    const on = (bench: readonly string[], shift: number) =>
-      bench.flatMap((id) => {
+  useEffect(() => () => wood.dispose(), [wood]);
+  const set = useMemo(() => benches(work), [work]);
+  const stock = useMemo(() => stocks(work), [work]);
+  const slots = useMemo(() => new Map(work.slots.map((slot) => [slot.id, slot])), [work]);
+  const placed = useMemo(
+    () =>
+      [...onA.map((id) => [id, "A"] as const), ...onB.map((id) => [id, "B"] as const)].flatMap(([id, on]) => {
         const slot = slots.get(id);
-        return slot ? { slot, shift } : [];
-      });
-    return reach([...on(onA, 0), ...on(onB, GAP)], stool);
-  }, [exploded, slots, onA, onB, stool]);
+        return slot ? [{ slot, shift: shiftOf(on, set) }] : [];
+      }),
+    [slots, onA, onB, set],
+  );
+  const filled = new Set(placed.map(({ slot }) => slot.id));
+  const subject = useMemo(() => (exploded ? reach(placed) : null), [exploded, placed]);
+  const tried = useMemo(() => {
+    const slot = refused && slots.get(refused.slot);
+    return slot ? held(work, refused.part, slot, refused.turn) : null;
+  }, [work, slots, refused]);
   const room = night ? ROOM.night : ROOM.day;
+  const size = Math.max(...set.slab);
+  const [w, d] = set.slab;
   return (
     <>
       <ambientLight intensity={night ? 0.75 : 1.25} />
@@ -456,81 +465,54 @@ function Stage({
       <directionalLight position={[500, 1300, 900]} intensity={night ? 1.5 : 2.1} />
       <directionalLight position={[-700, 500, -600]} intensity={0.5} />
       {(["A", "B"] as const).map((id) => (
-        <group key={id} position={[id === "B" ? GAP : 0, 0, 0]}>
+        <group key={id} position={shiftOf(id, set)}>
           <mesh position={[0, -20, 0]}>
-            <boxGeometry args={[SLAB, 40, SLAB]} />
+            <boxGeometry args={[w, 40, d]} />
             <meshStandardMaterial color={room.slab} roughness={0.95} />
             <Edges color={bench === id ? LIT : room.edge} lineWidth={bench === id ? 2.5 : 1} />
           </mesh>
-          <Plate text={labels[id]} at={[-SLAB / 2, -52, SLAB / 2 + 6]} lit={bench === id} night={night} />
+          <Plate text={labels[id]} at={[-w / 2, -52, d / 2 + 6]} lit={bench === id} night={night} />
         </group>
       ))}
-      {onA.map(
-        (id) =>
-          slots.get(id) && (
-            <Placed
-              key={id}
-              slot={slots.get(id)!}
-              bench="A"
-              stool={stool}
-              exploded={exploded}
-              wood={wood}
-              upright={upright}
-              selected={inspect === id}
-              onInspect={onInspect}
-            />
-          ),
-      )}
-      {onB.map(
-        (id) =>
-          slots.get(id) && (
-            <Placed
-              key={id}
-              slot={slots.get(id)!}
-              bench="B"
-              stool={stool}
-              exploded={exploded}
-              wood={wood}
-              upright={upright}
-              selected={inspect === id}
-              onInspect={onInspect}
-            />
-          ),
-      )}
+      {placed.map(({ slot, shift }) => (
+        <Placed
+          key={slot.id}
+          slot={slot}
+          stock={stock.get(slot.id)!}
+          shift={shift}
+          way={way ?? [0, 1, 0]}
+          exploded={exploded}
+          wood={wood}
+          edge={blamed.includes(slot.id) ? REFUSED : inspect === slot.id ? LIT : undefined}
+          selected={inspect === slot.id}
+          onInspect={onInspect}
+        />
+      ))}
       {part &&
         !exploded &&
-        stool.slots
-          .filter((s) => !filled.has(s.id))
-          .map((s) => (
+        work.slots
+          .filter((slot) => !filled.has(slot.id))
+          .map((slot) => (
             <Place
-              key={`${bench}:${s.id}`}
-              slot={s}
-              bench={bench}
-              stool={stool}
+              key={`${bench}:${slot.id}`}
+              slot={slot}
+              shift={shiftOf(bench, set)}
+              work={work}
               part={part}
               turn={turn}
               onPlace={onPlace}
             />
           ))}
-      {refused && slots.get(refused.slot) && (
-        <Refusal
-          key={refused.n}
-          slot={slots.get(refused.slot)!}
-          bench={refused.bench}
-          part={refused.part}
-          turn={refused.turn}
-          stool={stool}
-        />
-      )}
+      {refused && tried && <Refusal key={refused.n} stock={tried} at={plus(tried.at, shiftOf(refused.bench, set))} />}
       <OrbitControls
         makeDefault
-        target={AIM}
+        target={aimOf(set)}
         enablePan={false}
-        minDistance={600}
-        maxDistance={6000}
+        minDistance={1.3 * size}
+        maxDistance={13 * size}
         maxPolarAngle={Math.PI / 2 - 0.04}
       />
-      <Fit subject={subject} />
+      <Fit set={set} subject={subject} />
     </>
   );
 }
@@ -540,12 +522,7 @@ export function WoodScene(props: SceneProps) {
     <Canvas
       frameloop="demand"
       dpr={[1, 1.75]}
-      camera={{
-        position: [AIM[0] + FROM.x * 2600, AIM[1] + FROM.y * 2600, AIM[2] + FROM.z * 2600],
-        fov: 30,
-        near: 20,
-        far: 16000,
-      }}
+      camera={{ position: [900, 1200, 2200], fov: FIELD, near: 20, far: 20000 }}
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
       onPointerMissed={() => props.onInspect(null)}
     >

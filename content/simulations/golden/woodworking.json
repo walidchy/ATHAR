@@ -385,8 +385,8 @@
       "op": "place",
       "part": "leg",
       "slot": "leg-fl",
-      "turn": 0,
-      "bench": "A"
+      "bench": "A",
+      "turn": 0
      },
      {
       "op": "place",
@@ -404,15 +404,15 @@
       "op": "place",
       "part": "leg",
       "slot": "leg-fr",
-      "turn": 1,
-      "bench": "A"
+      "bench": "A",
+      "turn": 1
      },
      {
       "op": "place",
       "part": "leg",
       "slot": "leg-bl",
-      "turn": 3,
-      "bench": "B"
+      "bench": "B",
+      "turn": 3
      },
      {
       "op": "place",
@@ -430,8 +430,8 @@
       "op": "place",
       "part": "leg",
       "slot": "leg-br",
-      "turn": 2,
-      "bench": "B"
+      "bench": "B",
+      "turn": 2
      },
      {
       "op": "place",
@@ -506,7 +506,12 @@
     "aside": [],
     "closedJoints": 16,
     "totalJoints": 16,
-    "faults": []
+    "faults": [],
+    "way": [
+     0,
+     1,
+     0
+    ]
    }
   },
   {
@@ -551,7 +556,8 @@
     "aside": [],
     "closedJoints": 0,
     "totalJoints": 16,
-    "faults": []
+    "faults": [],
+    "way": null
    }
   },
   {
@@ -563,8 +569,8 @@
       "op": "place",
       "part": "leg",
       "slot": "leg-fl",
-      "turn": 0,
-      "bench": "A"
+      "bench": "A",
+      "turn": 0
      },
      {
       "op": "place",
@@ -582,15 +588,15 @@
       "op": "place",
       "part": "leg",
       "slot": "leg-fr",
-      "turn": 1,
-      "bench": "A"
+      "bench": "A",
+      "turn": 1
      },
      {
       "op": "place",
       "part": "leg",
       "slot": "leg-bl",
-      "turn": 3,
-      "bench": "B"
+      "bench": "B",
+      "turn": 3
      },
      {
       "op": "place",
@@ -608,8 +614,8 @@
       "op": "place",
       "part": "leg",
       "slot": "leg-br",
-      "turn": 2,
-      "bench": "B"
+      "bench": "B",
+      "turn": 2
      },
      {
       "op": "close"
@@ -678,9 +684,14 @@
      {
       "move": 9,
       "code": "seat_too_early",
-      "slot": "seat"
+      "slot": "seat",
+      "by": [
+       "leg-bl",
+       "leg-br"
+      ]
      }
-    ]
+    ],
+    "way": null
    }
   },
   {
@@ -692,8 +703,8 @@
       "op": "place",
       "part": "leg",
       "slot": "leg-fl",
-      "turn": 0,
-      "bench": "A"
+      "bench": "A",
+      "turn": 0
      },
      {
       "op": "place",
@@ -711,15 +722,15 @@
       "op": "place",
       "part": "leg",
       "slot": "leg-fr",
-      "turn": 1,
-      "bench": "A"
+      "bench": "A",
+      "turn": 1
      },
      {
       "op": "place",
       "part": "leg",
       "slot": "leg-bl",
-      "turn": 3,
-      "bench": "A"
+      "bench": "A",
+      "turn": 3
      },
      {
       "op": "place",
@@ -737,8 +748,8 @@
       "op": "place",
       "part": "leg",
       "slot": "leg-br",
-      "turn": 2,
-      "bench": "A"
+      "bench": "A",
+      "turn": 2
      },
      {
       "op": "place",
@@ -813,8 +824,17 @@
      {
       "move": 9,
       "code": "no_room",
-      "slot": "rail-r"
+      "slot": "rail-r",
+      "by": [
+       "leg-br",
+       "leg-fr"
+      ]
      }
+    ],
+    "way": [
+     0,
+     1,
+     0
     ]
    }
   },
@@ -827,8 +847,8 @@
       "op": "place",
       "part": "leg",
       "slot": "leg-fl",
-      "turn": 2,
-      "bench": "A"
+      "bench": "A",
+      "turn": 2
      },
      {
       "op": "place",
@@ -846,15 +866,15 @@
       "op": "place",
       "part": "leg",
       "slot": "leg-fr",
-      "turn": 1,
-      "bench": "A"
+      "bench": "A",
+      "turn": 1
      },
      {
       "op": "place",
       "part": "leg",
       "slot": "leg-bl",
-      "turn": 3,
-      "bench": "B"
+      "bench": "B",
+      "turn": 3
      },
      {
       "op": "place",
@@ -872,8 +892,8 @@
       "op": "place",
       "part": "leg",
       "slot": "leg-br",
-      "turn": 2,
-      "bench": "B"
+      "bench": "B",
+      "turn": 2
      },
      {
       "op": "place",
@@ -955,9 +975,13 @@
      {
       "move": 11,
       "code": "seat_too_early",
-      "slot": "seat"
+      "slot": "seat",
+      "by": [
+       "leg-fl"
+      ]
      }
-    ]
+    ],
+    "way": null
    }
   }
  ]

@@ -232,7 +232,7 @@ test.describe("with the keyboard alone", () => {
       await expect(page.locator(":focus")).toHaveCount(1);
     };
     const turn = async () => {
-      await tabTo(page, page.getByRole("button", { name: "Turn the leg" }), "Shift+Tab");
+      await tabTo(page, page.getByRole("button", { name: "Turn the part" }), "Shift+Tab");
       await page.keyboard.press("Enter");
     };
     await put("Front left leg");

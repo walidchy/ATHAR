@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from app.core.config import content_root
-from app.services.simulations import woodworking
+from app.services.simulations import joinery
 from tests.conftest import API, new_account
 from tests.test_workshops import CASES, GOLDEN, state_of
 
@@ -245,9 +245,9 @@ def test_the_coach_explains_the_last_refused_move_however_many_came_before(visit
 
 
 def test_every_way_a_move_can_be_refused_has_words():
-    source = Path(woodworking.__file__).read_text(encoding="utf-8")
-    codes = set(re.findall(r'"code": "(\w+)"', source))
-    assert "crossed_tenons" in codes
+    source = Path(joinery.__file__).read_text(encoding="utf-8")
+    codes = set(re.findall(r'Refused\("(\w+)"', source))
+    assert {"crossed_tenons", "in_the_way"} <= codes
     assert not {f"woodworking.fault.{code}" for code in codes} - set(COACHING["messages"])
 
 

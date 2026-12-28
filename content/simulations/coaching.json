@@ -203,32 +203,36 @@
       "text": {"en": "Parts in place: {placed} of {total}.", "fr": "Pièces en place : {placed} sur {total}.", "ar": "القطع في مكانها: {placed} من {total}."}
     },
     "woodworking.fault.wrong_part": {
-      "text": {"en": "Move {move}: that part does not fit that place.", "fr": "Geste {move} : cette pièce ne va pas à cet endroit.", "ar": "الحركة {move}: هذه القطعة لا تناسب هذا الموضع."}
+      "text": {"en": "Move {move}{place}: that part does not fit that place.", "fr": "Geste {move}{place} : cette pièce ne va pas à cet endroit.", "ar": "الحركة {move}{place}: هذه القطعة لا تناسب هذا الموضع."}
     },
     "woodworking.fault.taken": {
-      "text": {"en": "Move {move}: that place is already filled.", "fr": "Geste {move} : cet emplacement est déjà occupé.", "ar": "الحركة {move}: هذا الموضع مشغول."}
+      "text": {"en": "Move {move}{place}: that place is already filled.", "fr": "Geste {move}{place} : cet emplacement est déjà occupé.", "ar": "الحركة {move}{place}: هذا الموضع مشغول."}
     },
     "woodworking.fault.mortise_outside": {
-      "text": {"en": "Move {move}: the leg is turned with its mortises facing outwards.", "fr": "Geste {move} : le pied est tourné, mortaises vers l'extérieur.", "ar": "الحركة {move}: الرِّجل مدارة ونقورها متجهة إلى الخارج."},
-      "fix": {"en": "Turn the leg until both mortises face the rails they receive.", "fr": "Tournez le pied jusqu'à ce que ses deux mortaises regardent les traverses qu'elles reçoivent.", "ar": "أدر الرِّجل حتى يقابل النقران العارضتين اللتين يستقبلانهما."}
+      "text": {"en": "Move {move}{place}: turned this way, its mortises look away from the rails.", "fr": "Geste {move}{place} : tournée ainsi, la pièce présente ses mortaises du mauvais côté.", "ar": "الحركة {move}{place}: في هذا الاتجاه لا تقابل نقور القطعة عوارضها."},
+      "fix": {"en": "Turn the part until each mortise faces the rail it receives.", "fr": "Tournez la pièce jusqu'à ce que chaque mortaise regarde la traverse qu'elle reçoit.", "ar": "أدر القطعة حتى يقابل كل نقر العارضة التي يستقبلها."}
     },
     "woodworking.fault.crossed_tenons": {
-      "text": {"en": "Move {move}: this would close joints along two directions at once.", "fr": "Geste {move} : cela fermerait des assemblages dans deux directions à la fois.", "ar": "الحركة {move}: هذا سيغلق وصلات في اتجاهين في آن واحد."},
+      "text": {"en": "Move {move}{place}: this would close joints along two directions at once.", "fr": "Geste {move}{place} : cela fermerait des assemblages dans deux directions à la fois.", "ar": "الحركة {move}{place}: هذا سيغلق وصلات في اتجاهين في آن واحد."},
       "fix": {"en": "A tenon enters along one axis only. Close the joints of one direction, then the others.", "fr": "Un tenon n'entre que selon un axe. Fermez les assemblages d'une direction, puis les autres.", "ar": "اللسان يدخل على محور واحد فقط. أغلق وصلات اتجاه واحد ثم الأخرى."}
     },
     "woodworking.fault.no_room": {
-      "text": {"en": "Move {move}: the two legs are already held apart, so this tenon has no room to enter.", "fr": "Geste {move} : les deux pieds sont déjà tenus écartés, ce tenon n'a plus la place d'entrer.", "ar": "الحركة {move}: الرِّجلان مثبتتان على مسافتهما، فلا مجال لدخول هذا اللسان."},
-      "fix": {"en": "A rail goes between its two legs before those legs are joined by anything else.", "fr": "Une traverse se place entre ses deux pieds avant que ceux-ci soient reliés par autre chose.", "ar": "توضع العارضة بين رِجليها قبل أن يربط بينهما شيء آخر."}
+      "text": {"en": "Move {move}{place}: the parts on either side ({by}) are already held apart, so there is no room to enter.", "fr": "Geste {move}{place} : les pièces de part et d'autre ({by}) sont déjà tenues écartées, il n'y a plus la place d'entrer.", "ar": "الحركة {move}{place}: القطع على الجانبين ({by}) مثبتة على مسافتها، فلا مجال للدخول."},
+      "fix": {"en": "What goes between two parts goes in before anything else joins them.", "fr": "Ce qui va entre deux pièces se place avant qu'autre chose les relie.", "ar": "ما يوضع بين قطعتين يوضع قبل أن يربط بينهما شيء آخر."}
+    },
+    "woodworking.fault.in_the_way": {
+      "text": {"en": "Move {move}{place}: the way in is already closed ({by}).", "fr": "Geste {move}{place} : le passage est déjà fermé ({by}).", "ar": "الحركة {move}{place}: المدخل مغلق من قبل ({by})."},
+      "fix": {"en": "Put this in before the part that closes its way.", "fr": "Placez cette pièce avant celle qui ferme son passage.", "ar": "ضع هذه القطعة قبل التي تغلق مدخلها."}
     },
     "woodworking.fault.seat_too_early": {
-      "text": {"en": "Move {move}: the seat rests on four legs. It comes last.", "fr": "Geste {move} : l'assise repose sur quatre pieds. Elle vient en dernier.", "ar": "الحركة {move}: المقعد يستند إلى أربع أرجل. يأتي في الآخر."}
+      "text": {"en": "Move {move}{place}: it rests on other parts, and some are not there yet ({by}). It comes last.", "fr": "Geste {move}{place} : cette pièce repose sur d'autres, et il en manque ({by}). Elle vient en dernier.", "ar": "الحركة {move}{place}: تستند هذه القطعة إلى قطع أخرى، وبعضها ناقص ({by}). تأتي في الآخر."}
     },
     "woodworking.fault.nothing_to_close": {
       "text": {"en": "Move {move}: there is nothing on the second bench to bring over.", "fr": "Geste {move} : il n'y a rien sur le second établi à rapprocher.", "ar": "الحركة {move}: لا شيء على الطاولة الثانية لتقريبه."}
     },
     "woodworking.fault.no_shared_joint": {
       "text": {"en": "Move {move}: the two assemblies have no joint in common yet.", "fr": "Geste {move} : les deux ensembles n'ont encore aucun assemblage en commun.", "ar": "الحركة {move}: لا توجد بعد وصلة مشتركة بين المجموعتين."},
-      "fix": {"en": "Fit the side rails into one of them first.", "fr": "Placez d'abord les traverses de côté dans l'un des deux.", "ar": "ضع العارضتين الجانبيتين في إحداهما أولاً."}
+      "fix": {"en": "Fit what joins them into one of the two first.", "fr": "Placez d'abord dans l'un des deux ce qui les relie.", "ar": "ضع أولاً في إحداهما ما يربط بينهما."}
     },
     "process.order.incomplete": {
       "text": {"en": "Gestures placed: {placed} of {total}. Place them all before checking.", "fr": "Gestes placés : {placed} sur {total}. Placez-les tous avant de vérifier.", "ar": "الحركات الموضوعة: {placed} من {total}. ضعها كلها قبل التحقق."}

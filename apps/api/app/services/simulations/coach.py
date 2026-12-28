@@ -44,10 +44,14 @@ def labels(kind: str, lang: Lang) -> dict[str, str]:
     return {k: pick(v, lang) for k, v in _texts()["labels"].get(kind, {}).items()}
 
 
-# One function per kind: which sentence fits what the engine measured.
+# One function per kind: which sentence fits what the engine measured. `c` is a line of the verdict and `d` what was
+# measured for it, `asked` the exercise itself.
+
+Said = list[dict[str, Any]]
+Data = dict[str, Any]
 
 
-def _zellige(c: dict[str, Any], d: dict[str, Any], verdict: dict[str, Any], lang: Lang) -> list[dict[str, str]]:
+def _zellige(c: Data, d: Data, asked: Data, verdict: Data, lang: Lang) -> Said:
     cid = c["id"]
     if cid == "coverage":
         return [_say("zellige.coverage.gap", lang, percent=round(d.get("covered", 0) * 100))]
@@ -81,7 +85,7 @@ def _zellige(c: dict[str, Any], d: dict[str, Any], verdict: dict[str, Any], lang
     return []
 
 
-def _loom(c: dict[str, Any], d: dict[str, Any], verdict: dict[str, Any], lang: Lang) -> list[dict[str, str]]:
+def _loom(c: Data, d: Data, asked: Data, verdict: Data, lang: Lang) -> Said:
     cid, woven = c["id"], int(verdict.get("report", {}).get("picks", 0))
     if cid == "pattern":
         out = []
@@ -114,7 +118,7 @@ def _loom(c: dict[str, Any], d: dict[str, Any], verdict: dict[str, Any], lang: L
     return []
 
 
-def _woodworking(c: dict[str, Any], d: dict[str, Any], verdict: dict[str, Any], lang: Lang) -> list[dict[str, str]]:
+def _woodworking(c: Data, d: Data, asked: Data, verdict: Data, lang: Lang) -> Said:
     cid = c["id"]
     if cid == "thickness":
         if d.get("got") is None:
@@ -144,14 +148,29 @@ def _woodworking(c: dict[str, Any], d: dict[str, Any], verdict: dict[str, Any], 
         return [_say("woodworking.parts.missing", lang, **d)]
     if cid == "clean":
         # the latest ones: the bench itself explains the move just refused, and the learner is past the first
-        return [
-            _say(f"woodworking.fault.{f['code']}", lang, move=f["move"] + 1) | {"move": f["move"]}
-            for f in verdict.get("report", {}).get("faults", [])[-6:]
-        ]
+        return [_refused(f, asked, lang) for f in verdict.get("report", {}).get("faults", [])[-6:]]
     return []
 
 
-def _process(c: dict[str, Any], d: dict[str, Any], verdict: dict[str, Any], lang: Lang) -> list[dict[str, str]]:
+#: A push between two halves of a chest can be stopped by many parts: the first few are enough to look at.
+MOST_NAMED = 4
+
+
+def _refused(fault: Data, asked: Data, lang: Lang) -> Data:
+    """Why a move could not be made, with the places it speaks of called by their names."""
+    names = {slot["id"]: pick(slot["names"], lang) for slot in asked.get("work", {}).get("slots", [])}
+    blocking = [names.get(name, name) for name in fault.get("by", [])[:MOST_NAMED]]
+    place = names.get(fault.get("slot", ""))
+    return _say(
+        f"woodworking.fault.{fault['code']}",
+        lang,
+        move=fault["move"] + 1,
+        place=f" ({place})" if place else "",
+        by=("، " if lang == "ar" else ", ").join(blocking),
+    ) | {"move": fault["move"]}
+
+
+def _process(c: Data, d: Data, asked: Data, verdict: Data, lang: Lang) -> Said:
     cid = c["id"]
     if cid == "order":
         return [
@@ -196,7 +215,7 @@ def read(
         for c in verdict["criteria"]:
             if c["ok"]:
                 continue
-            for said in reader(c, c.get("data", {}), verdict, lang):
+            for said in reader(c, c.get("data", {}), challenge, verdict, lang):
                 findings.append(
                     {
                         "criterion": c["id"],

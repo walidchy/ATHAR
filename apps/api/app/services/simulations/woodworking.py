@@ -1,7 +1,7 @@
 """Deterministic joinery bench. Lengths in millimetres, angles in degrees.
 
-The stool is checked the way it would fail in a workshop: tenons enter their
-mortises along one axis, so one closing move can only close parallel joints.
+Three exercises are about measuring. Everything that is put together from parts, the stool of the exercises as much as
+a model of the pattern book, carries its own joints under `work` and is judged by `joinery`.
 """
 
 from __future__ import annotations
@@ -12,9 +12,8 @@ from functools import lru_cache
 from typing import Any
 
 from app.core.config import content_root
+from app.services.simulations import joinery
 from app.services.simulations.verdict import Scorecard, round_half_up
-
-MAX_OPS = 60
 
 
 @lru_cache(maxsize=1)
@@ -57,103 +56,6 @@ def _near(value: float | None, want: float, tolerance: float) -> float:
         return 0.0
     error = abs(value - want)
     return 1.0 if error <= tolerance + 1e-9 else max(0.0, 1 - (error - tolerance) / (3 * tolerance))
-
-
-# ------------------------------------------------------------------- assembly
-
-
-def _joints() -> list[dict[str, Any]]:
-    return load_definition()["stool"]["joints"]
-
-
-def replay(ops: Any) -> dict[str, Any]:
-    """Run the assembly move by move and record every move that cannot be made."""
-    stool = load_definition()["stool"]
-    slots = {s["id"]: s for s in stool["slots"]}
-    if not isinstance(ops, list) or len(ops) > MAX_OPS:
-        raise ValueError(f"ops must be a list of at most {MAX_OPS} moves")
-    benches: dict[str, set[str]] = {"A": set(), "B": set()}
-    faults: list[dict[str, Any]] = []
-    closed: set[int] = set()
-
-    def closing(moving: set[str], fixed: set[str]) -> list[int]:
-        return [
-            i
-            for i, j in enumerate(_joints())
-            if i not in closed and ((j["a"] in moving and j["b"] in fixed) or (j["b"] in moving and j["a"] in fixed))
-        ]
-
-    for n, op in enumerate(ops):
-        if not isinstance(op, dict):
-            raise ValueError(f"move {n} is not an object")
-        if op.get("op") == "close":
-            if not benches["A"] or not benches["B"]:
-                faults.append({"move": n, "code": "nothing_to_close"})
-                continue
-            ids = closing(benches["B"], benches["A"])
-            axes = {_joints()[i]["axis"] for i in ids}
-            if not ids:
-                faults.append({"move": n, "code": "no_shared_joint"})
-                continue
-            if len(axes) > 1:
-                faults.append({"move": n, "code": "crossed_tenons", "axes": sorted(axes)})
-                continue
-            closed.update(ids)
-            benches["A"] |= benches["B"]
-            benches["B"] = set()
-            continue
-        slot = slots.get(op.get("slot"))
-        bench = op.get("bench", "A")
-        if slot is None or bench not in benches:
-            raise ValueError(f"move {n} names an unknown place")
-        if op.get("part") != slot["part"]:
-            faults.append({"move": n, "code": "wrong_part", "slot": slot["id"]})
-            continue
-        if slot["id"] in benches["A"] | benches["B"]:
-            faults.append({"move": n, "code": "taken", "slot": slot["id"]})
-            continue
-        turn = op.get("turn", 0)
-        if not isinstance(turn, int) or isinstance(turn, bool):
-            raise ValueError(f"move {n} has an invalid turn")
-        if slot.get("turn") is not None and turn % 4 != slot["turn"]:
-            faults.append({"move": n, "code": "mortise_outside", "slot": slot["id"]})
-            continue
-        ids = closing({slot["id"]}, benches[bench])
-        axes = {_joints()[i]["axis"] for i in ids}
-        if len(axes) > 1:
-            faults.append({"move": n, "code": "crossed_tenons", "slot": slot["id"], "axes": sorted(axes)})
-            continue
-        # a rail between two legs that are already held apart has no room to enter
-        ends = {(_joints()[i]["b"] if _joints()[i]["a"] == slot["id"] else _joints()[i]["a"]) for i in ids}
-        if slot["part"] in ("rail", "stretcher") and len(ends) == 2 and _connected(ends, benches[bench], closed):
-            faults.append({"move": n, "code": "no_room", "slot": slot["id"]})
-            continue
-        if slot["part"] == "seat" and len(ids) < stool["seatNeeds"]:
-            faults.append({"move": n, "code": "seat_too_early", "slot": slot["id"]})
-            continue
-        closed.update(ids)
-        benches[bench].add(slot["id"])
-    return {
-        "placed": sorted(benches["A"]),
-        "aside": sorted(benches["B"]),
-        "closedJoints": len(closed),
-        "totalJoints": len(_joints()),
-        "faults": faults,
-    }
-
-
-def _connected(ends: set[str], group: set[str], closed: set[int]) -> bool:
-    a, b = sorted(ends)
-    seen, queue = {a}, [a]
-    while queue:
-        cur = queue.pop()
-        for i in closed:
-            j = _joints()[i]
-            other = j["b"] if j["a"] == cur else j["a"] if j["b"] == cur else None
-            if other and other in group and other not in seen:
-                seen.add(other)
-                queue.append(other)
-    return b in seen
 
 
 # -------------------------------------------------------------------- scoring
@@ -214,12 +116,17 @@ def judge(ch: dict[str, Any], raw_state: Any, hints_used: int = 0) -> dict[str, 
         # too tight splits the frame, too loose drops the panel out of its groove
         card.add("gap", _near(gap, need, goal["tolerance"]) if cut else 0.0, need=round_half_up(need, 2), got=gap)
         report = {"movement": round_half_up(need, 3)}
-    elif ch["id"] == "stool":
-        report = replay(state.get("ops", []))
-        total = report["totalJoints"]
-        card.add("joints", report["closedJoints"] / total, closed=report["closedJoints"], total=total)
-        slots = len(load_definition()["stool"]["slots"])
-        card.add("parts", len(report["placed"]) / slots, placed=len(report["placed"]), total=slots)
-        moves = len(state.get("ops", []) or [])
-        card.add("clean", max(0.0, 1 - len(report["faults"]) * 0.2) if moves else 0.0, faults=len(report["faults"]))
+    elif "work" in ch:
+        moves = state.get("ops", [])
+        report = joinery.replay(ch["work"], moves)
+        card.add(
+            "joints",
+            report["closedJoints"] / report["totalJoints"],
+            closed=report["closedJoints"],
+            total=report["totalJoints"],
+        )
+        placed, parts = len(report["placed"]), len(ch["work"]["slots"])
+        card.add("parts", placed / parts, placed=placed, total=parts)
+        refused = len(report["faults"])
+        card.add("clean", max(0.0, 1 - refused * 0.2) if moves else 0.0, faults=refused)
     return card.verdict(ch, hints_used, f"woodworking-{load_definition()['version']}", report)

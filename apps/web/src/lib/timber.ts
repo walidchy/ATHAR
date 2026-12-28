@@ -1,12 +1,14 @@
 /**
- * What the joinery studio is made of. These are materials, not interface colours: the drawings and the 3D scene
- * share them, and they stay the same in the light and the dark theme.
+ * What the joinery studio is made of. These are materials, not interface colours: the drawings, the plates and the
+ * 3D scene share them, and they stay the same in the light and the dark theme.
  */
 export const TIMBER = {
   leg: "#b47a45",
   rail: "#c68d52",
   stretcher: "#a86c3a",
   seat: "#d3a066",
+  panel: "#dbb27c",
+  wedge: "#8a5229",
   /** Cut across the fibres, lighter than the faces. */
   end: "#e6c391",
   /** Growth rings, the line around a part, and the inside of a mortise. */

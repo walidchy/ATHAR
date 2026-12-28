@@ -1,258 +1,6 @@
 {
- "version": "1.0.0",
+ "version": "1.1.0",
  "unit": "mm",
- "stool": {
-  "parts": {
-   "leg": {
-    "size": [
-     36,
-     420,
-     36
-    ],
-    "count": 4,
-    "names": {
-     "en": "Leg",
-     "fr": "Pied",
-     "ar": "رِجل"
-    }
-   },
-   "rail": {
-    "size": [
-     224,
-     60,
-     20
-    ],
-    "tenon": 24,
-    "count": 4,
-    "names": {
-     "en": "Rail",
-     "fr": "Traverse",
-     "ar": "عارضة"
-    }
-   },
-   "stretcher": {
-    "size": [
-     224,
-     28,
-     20
-    ],
-    "tenon": 24,
-    "count": 2,
-    "names": {
-     "en": "Stretcher",
-     "fr": "Entretoise",
-     "ar": "دعامة"
-    }
-   },
-   "seat": {
-    "size": [
-     330,
-     28,
-     330
-    ],
-    "count": 1,
-    "names": {
-     "en": "Seat",
-     "fr": "Assise",
-     "ar": "مقعد"
-    }
-   }
-  },
-  "slots": [
-   {
-    "id": "leg-fl",
-    "part": "leg",
-    "turn": 0,
-    "at": [
-     -130,
-     210,
-     130
-    ]
-   },
-   {
-    "id": "leg-fr",
-    "part": "leg",
-    "turn": 1,
-    "at": [
-     130,
-     210,
-     130
-    ]
-   },
-   {
-    "id": "leg-br",
-    "part": "leg",
-    "turn": 2,
-    "at": [
-     130,
-     210,
-     -130
-    ]
-   },
-   {
-    "id": "leg-bl",
-    "part": "leg",
-    "turn": 3,
-    "at": [
-     -130,
-     210,
-     -130
-    ]
-   },
-   {
-    "id": "rail-f",
-    "part": "rail",
-    "axis": "x",
-    "at": [
-     0,
-     382,
-     130
-    ]
-   },
-   {
-    "id": "rail-b",
-    "part": "rail",
-    "axis": "x",
-    "at": [
-     0,
-     382,
-     -130
-    ]
-   },
-   {
-    "id": "rail-l",
-    "part": "rail",
-    "axis": "z",
-    "at": [
-     -130,
-     382,
-     0
-    ]
-   },
-   {
-    "id": "rail-r",
-    "part": "rail",
-    "axis": "z",
-    "at": [
-     130,
-     382,
-     0
-    ]
-   },
-   {
-    "id": "str-f",
-    "part": "stretcher",
-    "axis": "x",
-    "at": [
-     0,
-     140,
-     130
-    ]
-   },
-   {
-    "id": "str-b",
-    "part": "stretcher",
-    "axis": "x",
-    "at": [
-     0,
-     140,
-     -130
-    ]
-   },
-   {
-    "id": "seat",
-    "part": "seat",
-    "at": [
-     0,
-     434,
-     0
-    ]
-   }
-  ],
-  "joints": [
-   {
-    "a": "rail-f",
-    "b": "leg-fl",
-    "axis": "x"
-   },
-   {
-    "a": "rail-f",
-    "b": "leg-fr",
-    "axis": "x"
-   },
-   {
-    "a": "rail-b",
-    "b": "leg-bl",
-    "axis": "x"
-   },
-   {
-    "a": "rail-b",
-    "b": "leg-br",
-    "axis": "x"
-   },
-   {
-    "a": "str-f",
-    "b": "leg-fl",
-    "axis": "x"
-   },
-   {
-    "a": "str-f",
-    "b": "leg-fr",
-    "axis": "x"
-   },
-   {
-    "a": "str-b",
-    "b": "leg-bl",
-    "axis": "x"
-   },
-   {
-    "a": "str-b",
-    "b": "leg-br",
-    "axis": "x"
-   },
-   {
-    "a": "rail-l",
-    "b": "leg-fl",
-    "axis": "z"
-   },
-   {
-    "a": "rail-l",
-    "b": "leg-bl",
-    "axis": "z"
-   },
-   {
-    "a": "rail-r",
-    "b": "leg-fr",
-    "axis": "z"
-   },
-   {
-    "a": "rail-r",
-    "b": "leg-br",
-    "axis": "z"
-   },
-   {
-    "a": "seat",
-    "b": "leg-fl",
-    "axis": "y"
-   },
-   {
-    "a": "seat",
-    "b": "leg-fr",
-    "axis": "y"
-   },
-   {
-    "a": "seat",
-    "b": "leg-bl",
-    "axis": "y"
-   },
-   {
-    "a": "seat",
-    "b": "leg-br",
-    "axis": "y"
-   }
-  ],
-  "seatNeeds": 4
- },
  "challenges": [
   {
    "id": "mark-tenon",
@@ -418,7 +166,7 @@
    "hints": [
     {
      "en": "Build the back pair of legs on the side bench.",
-     "fr": "Montez la paire de pieds arrière sur l'établi d'à côté.",
+     "fr": "Montez la paire de pieds arrière sur l'établi d'appoint.",
      "ar": "ركّب زوج الأرجل الخلفي على الطاولة الجانبية."
     },
     {
@@ -427,6 +175,784 @@
      "ar": "ضع العارضتين الجانبيتين في الإطار الأمامي قبل الإغلاق."
     }
    ],
+   "work": {
+    "parts": {
+     "leg": {
+      "names": {
+       "en": "Leg",
+       "fr": "Pied",
+       "ar": "رِجل"
+      },
+      "tone": "leg",
+      "turns": true,
+      "count": 4,
+      "cut": [
+       420,
+       36,
+       36
+      ]
+     },
+     "rail": {
+      "names": {
+       "en": "Rail",
+       "fr": "Traverse",
+       "ar": "عارضة"
+      },
+      "tone": "rail",
+      "count": 4,
+      "cut": [
+       272,
+       60,
+       20
+      ],
+      "tenon": 24
+     },
+     "stretcher": {
+      "names": {
+       "en": "Stretcher",
+       "fr": "Entretoise",
+       "ar": "دعامة"
+      },
+      "tone": "stretcher",
+      "count": 2,
+      "cut": [
+       272,
+       28,
+       20
+      ],
+      "tenon": 24
+     },
+     "seat": {
+      "names": {
+       "en": "Seat",
+       "fr": "Assise",
+       "ar": "مقعد"
+      },
+      "tone": "seat",
+      "count": 1,
+      "cut": [
+       330,
+       330,
+       28
+      ]
+     }
+    },
+    "slots": [
+     {
+      "id": "leg-fl",
+      "part": "leg",
+      "names": {
+       "en": "Front left leg",
+       "fr": "Pied avant gauche",
+       "ar": "الرِّجل الأمامية اليسرى"
+      },
+      "at": [
+       -130,
+       210,
+       130
+      ],
+      "size": [
+       36,
+       420,
+       36
+      ],
+      "cuts": [
+       {
+        "for": "rail-f",
+        "box": [
+         -6,
+         152.2,
+         -3.33,
+         18,
+         191.8,
+         3.33
+        ]
+       },
+       {
+        "for": "str-f",
+        "box": [
+         -6,
+         -79.24,
+         -3.33,
+         18,
+         -60.76,
+         3.33
+        ]
+       },
+       {
+        "for": "rail-l",
+        "box": [
+         -3.33,
+         152.2,
+         -18,
+         3.33,
+         191.8,
+         6
+        ]
+       },
+       {
+        "for": "seat",
+        "box": [
+         -6,
+         192,
+         -6,
+         6,
+         210,
+         6
+        ]
+       }
+      ],
+      "turn": 0,
+      "apart": [
+       -71.5,
+       0,
+       71.5
+      ]
+     },
+     {
+      "id": "leg-fr",
+      "part": "leg",
+      "names": {
+       "en": "Front right leg",
+       "fr": "Pied avant droit",
+       "ar": "الرِّجل الأمامية اليمنى"
+      },
+      "at": [
+       130,
+       210,
+       130
+      ],
+      "size": [
+       36,
+       420,
+       36
+      ],
+      "cuts": [
+       {
+        "for": "rail-f",
+        "box": [
+         -18,
+         152.2,
+         -3.33,
+         6,
+         191.8,
+         3.33
+        ]
+       },
+       {
+        "for": "str-f",
+        "box": [
+         -18,
+         -79.24,
+         -3.33,
+         6,
+         -60.76,
+         3.33
+        ]
+       },
+       {
+        "for": "rail-r",
+        "box": [
+         -3.33,
+         152.2,
+         -18,
+         3.33,
+         191.8,
+         6
+        ]
+       },
+       {
+        "for": "seat",
+        "box": [
+         -6,
+         192,
+         -6,
+         6,
+         210,
+         6
+        ]
+       }
+      ],
+      "turn": 1,
+      "apart": [
+       71.5,
+       0,
+       71.5
+      ]
+     },
+     {
+      "id": "leg-br",
+      "part": "leg",
+      "names": {
+       "en": "Back right leg",
+       "fr": "Pied arrière droit",
+       "ar": "الرِّجل الخلفية اليمنى"
+      },
+      "at": [
+       130,
+       210,
+       -130
+      ],
+      "size": [
+       36,
+       420,
+       36
+      ],
+      "cuts": [
+       {
+        "for": "rail-b",
+        "box": [
+         -18,
+         152.2,
+         -3.33,
+         6,
+         191.8,
+         3.33
+        ]
+       },
+       {
+        "for": "str-b",
+        "box": [
+         -18,
+         -79.24,
+         -3.33,
+         6,
+         -60.76,
+         3.33
+        ]
+       },
+       {
+        "for": "rail-r",
+        "box": [
+         -3.33,
+         152.2,
+         -6,
+         3.33,
+         191.8,
+         18
+        ]
+       },
+       {
+        "for": "seat",
+        "box": [
+         -6,
+         192,
+         -6,
+         6,
+         210,
+         6
+        ]
+       }
+      ],
+      "turn": 2,
+      "apart": [
+       71.5,
+       0,
+       -71.5
+      ]
+     },
+     {
+      "id": "leg-bl",
+      "part": "leg",
+      "names": {
+       "en": "Back left leg",
+       "fr": "Pied arrière gauche",
+       "ar": "الرِّجل الخلفية اليسرى"
+      },
+      "at": [
+       -130,
+       210,
+       -130
+      ],
+      "size": [
+       36,
+       420,
+       36
+      ],
+      "cuts": [
+       {
+        "for": "rail-b",
+        "box": [
+         -6,
+         152.2,
+         -3.33,
+         18,
+         191.8,
+         3.33
+        ]
+       },
+       {
+        "for": "str-b",
+        "box": [
+         -6,
+         -79.24,
+         -3.33,
+         18,
+         -60.76,
+         3.33
+        ]
+       },
+       {
+        "for": "rail-l",
+        "box": [
+         -3.33,
+         152.2,
+         -6,
+         3.33,
+         191.8,
+         18
+        ]
+       },
+       {
+        "for": "seat",
+        "box": [
+         -6,
+         192,
+         -6,
+         6,
+         210,
+         6
+        ]
+       }
+      ],
+      "turn": 3,
+      "apart": [
+       -71.5,
+       0,
+       -71.5
+      ]
+     },
+     {
+      "id": "rail-f",
+      "part": "rail",
+      "names": {
+       "en": "Front rail",
+       "fr": "Traverse avant",
+       "ar": "العارضة الأمامية"
+      },
+      "at": [
+       0,
+       382,
+       130
+      ],
+      "size": [
+       224,
+       60,
+       20
+      ],
+      "tenons": [
+       {
+        "in": "leg-fl",
+        "box": [
+         -136,
+         -19.8,
+         -3.33,
+         -112,
+         19.8,
+         3.33
+        ]
+       },
+       {
+        "in": "leg-fr",
+        "box": [
+         112,
+         -19.8,
+         -3.33,
+         136,
+         19.8,
+         3.33
+        ]
+       }
+      ],
+      "apart": [
+       0,
+       0,
+       71.5
+      ]
+     },
+     {
+      "id": "rail-b",
+      "part": "rail",
+      "names": {
+       "en": "Back rail",
+       "fr": "Traverse arrière",
+       "ar": "العارضة الخلفية"
+      },
+      "at": [
+       0,
+       382,
+       -130
+      ],
+      "size": [
+       224,
+       60,
+       20
+      ],
+      "tenons": [
+       {
+        "in": "leg-bl",
+        "box": [
+         -136,
+         -19.8,
+         -3.33,
+         -112,
+         19.8,
+         3.33
+        ]
+       },
+       {
+        "in": "leg-br",
+        "box": [
+         112,
+         -19.8,
+         -3.33,
+         136,
+         19.8,
+         3.33
+        ]
+       }
+      ],
+      "apart": [
+       0,
+       0,
+       -71.5
+      ]
+     },
+     {
+      "id": "rail-l",
+      "part": "rail",
+      "names": {
+       "en": "Left rail",
+       "fr": "Traverse gauche",
+       "ar": "العارضة اليسرى"
+      },
+      "at": [
+       -130,
+       382,
+       0
+      ],
+      "size": [
+       20,
+       60,
+       224
+      ],
+      "tenons": [
+       {
+        "in": "leg-fl",
+        "box": [
+         -3.33,
+         -19.8,
+         112,
+         3.33,
+         19.8,
+         136
+        ]
+       },
+       {
+        "in": "leg-bl",
+        "box": [
+         -3.33,
+         -19.8,
+         -136,
+         3.33,
+         19.8,
+         -112
+        ]
+       }
+      ],
+      "apart": [
+       -71.5,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "rail-r",
+      "part": "rail",
+      "names": {
+       "en": "Right rail",
+       "fr": "Traverse droite",
+       "ar": "العارضة اليمنى"
+      },
+      "at": [
+       130,
+       382,
+       0
+      ],
+      "size": [
+       20,
+       60,
+       224
+      ],
+      "tenons": [
+       {
+        "in": "leg-fr",
+        "box": [
+         -3.33,
+         -19.8,
+         112,
+         3.33,
+         19.8,
+         136
+        ]
+       },
+       {
+        "in": "leg-br",
+        "box": [
+         -3.33,
+         -19.8,
+         -136,
+         3.33,
+         19.8,
+         -112
+        ]
+       }
+      ],
+      "apart": [
+       71.5,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "str-f",
+      "part": "stretcher",
+      "names": {
+       "en": "Front stretcher",
+       "fr": "Entretoise avant",
+       "ar": "الدعامة الأمامية"
+      },
+      "at": [
+       0,
+       140,
+       130
+      ],
+      "size": [
+       224,
+       28,
+       20
+      ],
+      "tenons": [
+       {
+        "in": "leg-fl",
+        "box": [
+         -136,
+         -9.24,
+         -3.33,
+         -112,
+         9.24,
+         3.33
+        ]
+       },
+       {
+        "in": "leg-fr",
+        "box": [
+         112,
+         -9.24,
+         -3.33,
+         136,
+         9.24,
+         3.33
+        ]
+       }
+      ],
+      "apart": [
+       0,
+       0,
+       71.5
+      ]
+     },
+     {
+      "id": "str-b",
+      "part": "stretcher",
+      "names": {
+       "en": "Back stretcher",
+       "fr": "Entretoise arrière",
+       "ar": "الدعامة الخلفية"
+      },
+      "at": [
+       0,
+       140,
+       -130
+      ],
+      "size": [
+       224,
+       28,
+       20
+      ],
+      "tenons": [
+       {
+        "in": "leg-bl",
+        "box": [
+         -136,
+         -9.24,
+         -3.33,
+         -112,
+         9.24,
+         3.33
+        ]
+       },
+       {
+        "in": "leg-br",
+        "box": [
+         112,
+         -9.24,
+         -3.33,
+         136,
+         9.24,
+         3.33
+        ]
+       }
+      ],
+      "apart": [
+       0,
+       0,
+       -71.5
+      ]
+     },
+     {
+      "id": "seat",
+      "part": "seat",
+      "names": {
+       "en": "Seat",
+       "fr": "Assise",
+       "ar": "المقعد"
+      },
+      "at": [
+       0,
+       434,
+       0
+      ],
+      "size": [
+       330,
+       28,
+       330
+      ],
+      "tenons": [
+       {
+        "in": "leg-fl",
+        "box": [
+         -136,
+         -32,
+         124,
+         -124,
+         -14,
+         136
+        ],
+        "peg": true
+       },
+       {
+        "in": "leg-fr",
+        "box": [
+         124,
+         -32,
+         124,
+         136,
+         -14,
+         136
+        ],
+        "peg": true
+       },
+       {
+        "in": "leg-bl",
+        "box": [
+         -136,
+         -32,
+         -136,
+         -124,
+         -14,
+         -124
+        ],
+        "peg": true
+       },
+       {
+        "in": "leg-br",
+        "box": [
+         124,
+         -32,
+         -136,
+         136,
+         -14,
+         -124
+        ],
+        "peg": true
+       }
+      ],
+      "rests": true,
+      "apart": [
+       0,
+       120,
+       0
+      ]
+     }
+    ],
+    "joints": [
+     [
+      "rail-f",
+      "leg-fl"
+     ],
+     [
+      "rail-f",
+      "leg-fr"
+     ],
+     [
+      "str-f",
+      "leg-fl"
+     ],
+     [
+      "str-f",
+      "leg-fr"
+     ],
+     [
+      "rail-b",
+      "leg-bl"
+     ],
+     [
+      "rail-b",
+      "leg-br"
+     ],
+     [
+      "str-b",
+      "leg-bl"
+     ],
+     [
+      "str-b",
+      "leg-br"
+     ],
+     [
+      "rail-l",
+      "leg-fl"
+     ],
+     [
+      "rail-l",
+      "leg-bl"
+     ],
+     [
+      "rail-r",
+      "leg-fr"
+     ],
+     [
+      "rail-r",
+      "leg-br"
+     ],
+     [
+      "seat",
+      "leg-fl"
+     ],
+     [
+      "seat",
+      "leg-fr"
+     ],
+     [
+      "seat",
+      "leg-bl"
+     ],
+     [
+      "seat",
+      "leg-br"
+     ]
+    ]
+   },
    "goal": {},
    "rubric": {
     "joints": 50,
@@ -444,8 +970,8 @@
       "op": "place",
       "part": "leg",
       "slot": "leg-fl",
-      "turn": 0,
-      "bench": "A"
+      "bench": "A",
+      "turn": 0
      },
      {
       "op": "place",
@@ -463,15 +989,15 @@
       "op": "place",
       "part": "leg",
       "slot": "leg-fr",
-      "turn": 1,
-      "bench": "A"
+      "bench": "A",
+      "turn": 1
      },
      {
       "op": "place",
       "part": "leg",
       "slot": "leg-bl",
-      "turn": 3,
-      "bench": "B"
+      "bench": "B",
+      "turn": 3
      },
      {
       "op": "place",
@@ -489,8 +1015,8 @@
       "op": "place",
       "part": "leg",
       "slot": "leg-br",
-      "turn": 2,
-      "bench": "B"
+      "bench": "B",
+      "turn": 2
      },
      {
       "op": "place",

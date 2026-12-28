@@ -1,35 +1,32 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { around, boxOf, grainOf, mouths, type Mm3 } from "@/lib/joinery";
 import { startState, type StudioChallenge } from "@/lib/studio";
 import {
-  apart,
+  benches,
+  corners,
   cutList,
+  held,
   meantPlace,
-  mortiseFaces,
+  moved,
   partsLeft,
-  quarterTurns,
   reach,
-  solids,
+  standBack,
+  stocks,
   tapes,
-  type PartId,
-  type StoolDef,
-  type StoolReport,
+  type Report,
+  type Slot,
+  type Work,
 } from "@/lib/wood";
+import { read, shop, stool, works } from "./joiners";
 
-const repo = resolve(__dirname, "../../../..");
-const wood = JSON.parse(readFileSync(resolve(repo, "content/simulations/woodworking.json"), "utf8")) as {
-  stool: StoolDef;
-  challenges: { id: string; goal: Record<string, number> }[];
-};
-const golden = JSON.parse(readFileSync(resolve(repo, "content/simulations/golden/woodworking.json"), "utf8")) as {
+const golden = read<{
   cases: { challenge: string; name: string; state: Record<string, unknown>; report: Record<string, unknown> }[];
-};
-const stool = wood.stool;
-const frame = wood.challenges.find((c) => c.id === "square-frame")!.goal;
+}>("golden/woodworking.json");
+const frame = shop.challenges.find((one) => one.id === "square-frame")!.goal;
+const place = (work: Work, id: string): Slot => work.slots.find((slot) => slot.id === id)!;
 
 describe("the place the pointer means", () => {
-  const [seat, back, leg] = ["seat", "rail-b", "leg-br"].map((id) => stool.slots.find((slot) => slot.id === id)!);
+  const [seat, back, leg] = ["seat", "rail-b", "leg-br"].map((id) => place(stool, id));
 
   it("is the one made for the part in hand, even under the seat", () => {
     expect(meantPlace([seat, back, leg], "rail")).toBe(back);
@@ -72,129 +69,134 @@ describe("two tapes across a frame", () => {
   );
 });
 
-describe("the legs of the stool", () => {
-  it("carry two mortises on neighbouring faces", () => {
-    for (let turn = 0; turn < 4; turn++) {
-      const [[ax, az], [bx, bz]] = mortiseFaces(turn);
-      expect(Math.abs(ax) + Math.abs(az)).toBe(1);
-      expect(Math.abs(bx) + Math.abs(bz)).toBe(1);
-      expect(ax * bx + az * bz).toBe(0);
-    }
-    expect(mortiseFaces(4)).toEqual(mortiseFaces(0));
-    expect(mortiseFaces(-1)).toEqual(mortiseFaces(3));
-  });
-
-  it("are drawn with their mortises facing inwards exactly when the engine accepts the turn", () => {
-    const legs = stool.slots.filter((s) => s.part === "leg");
-    expect(legs).toHaveLength(4);
-    for (const leg of legs) {
-      for (let turn = 0; turn < 4; turn++) {
-        const faces = mortiseFaces(turn);
-        const towardsRailAlongX = faces.some(([dx, dz]) => dx === -Math.sign(leg.at[0]) && dz === 0);
-        const towardsRailAlongZ = faces.some(([dx, dz]) => dz === -Math.sign(leg.at[2]) && dx === 0);
-        // the engine refuses a leg whose turn is not the turn of its place
-        expect(towardsRailAlongX && towardsRailAlongZ, `${leg.id} turned ${turn}`).toBe(turn === leg.turn);
+describe("the part in hand", () => {
+  it("opens its joints towards its neighbours exactly when the engine accepts the turn", () => {
+    let turning = 0;
+    for (const [name, work] of works) {
+      const wood = stocks(work);
+      for (const slot of work.slots.filter((one) => work.parts[one.part].turns)) {
+        const right = mouths(wood.get(slot.id)!).map(String).sort();
+        for (let turn = 0; turn < 4; turn++) {
+          const open = mouths(held(work, slot.part, slot, turn))
+            .map(String)
+            .sort();
+          expect(open.join() === right.join(), `${name}: ${slot.id} turned ${turn}`).toBe(turn === slot.turn);
+          turning += 1;
+        }
       }
     }
+    expect(turning).toBe(4 * 4);
   });
 
-  it("show both mortises as dark marks on the +x and -z faces of an unturned leg", () => {
-    const [body, a, b] = solids("leg", stool);
-    expect(body.tone).toBe("wood");
-    expect([a.tone, b.tone]).toEqual(["dark", "dark"]);
-    expect(a.at[0]).toBeGreaterThan(stool.parts.leg.size[0] / 2);
-    expect(b.at[2]).toBeLessThan(-stool.parts.leg.size[2] / 2);
-    // both sit at the height of the rails
-    const railHeight =
-      stool.slots.find((s) => s.part === "rail")!.at[1] - stool.slots.find((s) => s.part === "leg")!.at[1];
-    expect(a.at[1]).toBe(railHeight);
-    expect(b.at[1]).toBe(railHeight);
+  it("keeps its own size where it does not belong", () => {
+    const seat = place(stool, "seat");
+    const rail = held(stool, "rail", seat);
+    expect(rail.at).toEqual(seat.at);
+    expect(rail.size).toEqual(place(stool, "rail-f").size);
+  });
+
+  it("lies the way of the place it is tried in, when it lies that way somewhere", () => {
+    const [across, along] = [place(stool, "rail-f"), place(stool, "rail-l")];
+    expect([grainOf(across), grainOf(along)]).toEqual([0, 2]);
+    expect(grainOf(held(stool, "rail", place(stool, "str-f")))).toBe(0);
+    expect(held(stool, "rail", along).size).toEqual(along.size);
   });
 });
 
-describe("the other parts", () => {
-  it("give a rail a tenon at each end, one third of its thickness", () => {
-    const [body, left, right] = solids("rail", stool);
-    const { size, tenon } = stool.parts.rail;
-    expect(body.size).toEqual(size);
-    expect(left.size[0]).toBe(tenon);
-    expect(left.size[2]).toBeCloseTo(size[2] / 3, 9);
-    expect(left.at[0]).toBe(size[0] / 2 + tenon! / 2);
-    expect(right.at[0]).toBe(-left.at[0]);
+describe("the two benches", () => {
+  it.each(works)("hold the %s and stand clear of each other", (_, work) => {
+    const { slab, side, height, low } = benches(work);
+    const box = around(work.slots.map(boxOf));
+    expect(slab[0]).toBeGreaterThan(box[3] - box[0]);
+    expect(slab[1]).toBeGreaterThan(box[5] - box[2]);
+    expect(height).toBeCloseTo(box[4] - box[1]);
+    expect(low).toBe(height < 0.3 * Math.max(box[3] - box[0], box[5] - box[2]));
+    expect(Math.abs(side[0]) > slab[0] || Math.abs(side[2]) > slab[1]).toBe(true);
   });
 
-  it("lay a part along the side of the stool with a quarter turn", () => {
-    const along = (id: string) => quarterTurns(stool.slots.find((s) => s.id === id)!);
-    expect(along("rail-f")).toBe(0);
-    expect(along("rail-l")).toBe(1);
-    expect(along("leg-br")).toBe(2);
-    expect(
-      quarterTurns(
-        stool.slots.find((s) => s.id === "leg-fl")!,
-        3,
-      ),
-    ).toBe(3);
+  it("stand side by side, or one behind the other when a long piece leaves no room", () => {
+    expect(benches(stool).side).toEqual([540, 0, 0]);
+    const long = { ...stool, slots: [{ ...place(stool, "rail-f"), size: [900, 60, 20] as Mm3 }] };
+    expect(benches(long).side[0]).toBe(0);
+    expect(benches(long).side[2]).toBeLessThan(0);
+  });
+});
+
+describe("an eye that steps back", () => {
+  const from: Mm3 = [0.48, 0.6, 0.64];
+  const half = Math.tan((16 * Math.PI) / 180);
+  const points = works.flatMap(([, work]) => corners(around(work.slots.map(boxOf))));
+
+  /** How far from the middle of the picture a point falls: 1 is its edge. */
+  const seen = (point: Mm3, aim: Mm3, distance: number, aspect: number) => {
+    const eye = from.map((v, i) => aim[i] + v * distance);
+    const flat = Math.hypot(from[0], from[2]);
+    const right = [from[2] / flat, 0, -from[0] / flat];
+    const up = [from[1] * right[2], from[2] * right[0] - from[0] * right[2], -from[1] * right[0]];
+    const to = point.map((v, i) => v - eye[i]);
+    const [x, y, z] = [right, up, from].map((axis) => axis.reduce((sum, v, i) => sum + v * to[i], 0));
+    return Math.max(Math.abs(x) / (-z * half * aspect), Math.abs(y) / (-z * half));
+  };
+
+  it.each([0.6, 1, 1.9])("sees every corner, and not from further than it has to, in a picture of %s", (aspect) => {
+    const aim: Mm3 = [40, 180, -25];
+    const distance = standBack(points, aim, from, half, aspect);
+    const worst = Math.max(...points.map((point) => seen(point, aim, distance, aspect)));
+    expect(worst).toBeCloseTo(1, 6);
+  });
+});
+
+describe("a piece drawn apart", () => {
+  it.each(works)("is all within reach of its middle: %s", (_, work) => {
+    const shift: Mm3 = [540, 0, 0];
+    const { middle, radius } = reach(work.slots.map((slot) => ({ slot, shift })))!;
+    for (const slot of work.slots)
+      for (const corner of corners(moved(moved(boxOf(slot), slot.apart), shift)))
+        expect(Math.hypot(...corner.map((v, i) => v - middle[i]))).toBeLessThanOrEqual(radius + 1e-6);
   });
 
-  it("are all within reach of the middle of a stool drawn apart", () => {
-    const { middle, radius } = reach(
-      stool.slots.map((slot) => ({ slot, shift: 540 })),
-      stool,
-    )!;
-    expect(middle[0]).toBeCloseTo(540);
-    expect(middle[2]).toBeCloseTo(0);
+  it("has no middle before it has a part", () => {
+    expect(reach([])).toBeNull();
+  });
+
+  it("has every part of the stool going outwards, and its seat up", () => {
     for (const slot of stool.slots) {
-      const off = apart(slot, 1);
-      const [x, y, z] = slot.at.map((v, i) => v + off[i] - middle[i]);
-      expect(Math.hypot(x + 540, y, z)).toBeLessThan(radius);
-    }
-    expect(reach([], stool)).toBeNull();
-  });
-
-  it("stay where they are until the stool is drawn apart, then move outwards", () => {
-    for (const slot of stool.slots) {
-      expect(apart(slot, 0).every((v) => v === 0)).toBe(true);
-      const [dx, dy, dz] = apart(slot, 1);
+      const [dx, dy, dz] = slot.apart;
       if (slot.part === "seat") expect(dy).toBeGreaterThan(0);
       else {
         expect(dy).toBe(0);
-        expect(Math.sign(dx)).toBe(Math.sign(slot.at[0]));
-        expect(Math.sign(dz)).toBe(Math.sign(slot.at[2]));
+        expect([Math.sign(dx), Math.sign(dz)]).toEqual([Math.sign(slot.at[0]), Math.sign(slot.at[2])]);
       }
     }
   });
 });
 
-describe("the cutting list of the stool", () => {
-  const list = cutList(stool);
-  const row = (part: PartId) => list.rows.find((r) => r.part === part)!;
-
-  it("has a row for each kind of part and counts eleven pieces", () => {
-    expect(list.rows.map((r) => r.part)).toEqual(["leg", "rail", "stretcher", "seat"]);
-    expect(list.pieces).toBe(11);
-    expect(list.pieces).toBe(stool.slots.length);
-  });
-
-  it("adds both tenons to the length a joiner has to cut", () => {
-    const { size, tenon } = stool.parts.rail;
-    expect(row("rail").length).toBe(size[0] + 2 * tenon!);
-    expect(row("rail").length - 2 * row("rail").tenon).toBe(size[0]);
-    expect(row("leg").tenon).toBe(0);
-    expect(row("leg").length).toBe(420);
-  });
-
-  it("reads each part as length, width, thickness whatever way it lies", () => {
-    for (const r of list.rows) {
-      expect(r.length).toBeGreaterThanOrEqual(r.width);
-      expect(r.width).toBeGreaterThanOrEqual(r.thick);
+describe("a cutting list", () => {
+  it.each(works)("counts every part of the %s, tenons included", (_, work) => {
+    const { rows, pieces } = cutList(work);
+    expect(pieces).toBe(work.slots.length);
+    for (const row of rows) {
+      expect(row.length).toBeGreaterThanOrEqual(row.width);
+      expect(row.width).toBeGreaterThanOrEqual(row.thick);
+      for (const slot of work.slots.filter((one) => one.part === row.part)) {
+        const tenons = (slot.tenons ?? []).filter(({ peg }) => !peg).map(({ box }) => box);
+        const own = around([boxOf({ at: [0, 0, 0], size: slot.size }), ...tenons]);
+        const measures = [0, 1, 2].map((i) => Math.round(own[i + 3] - own[i])).sort((a, b) => b - a);
+        expect(measures, slot.id).toEqual([row.length, row.width, row.thick]);
+      }
     }
-    expect([row("seat").length, row("seat").width, row("seat").thick]).toEqual([330, 330, 28]);
   });
 
-  it("totals the finished wood", () => {
-    const sum = list.rows.reduce((s, r) => s + r.count * r.length * r.width * r.thick, 0);
-    expect(list.volume).toBe(sum);
-    expect(list.volume / 1e6).toBeCloseTo(6.84, 2);
+  it("has a row for each kind of part of the stool, and its finished wood", () => {
+    const { rows, volume } = cutList(stool);
+    expect(rows.map(({ part, count }) => [part, count])).toEqual([
+      ["leg", 4],
+      ["rail", 4],
+      ["stretcher", 2],
+      ["seat", 1],
+    ]);
+    expect(rows.map(({ tenon }) => tenon)).toEqual([0, 24, 24, 0]);
+    expect(volume / 1e6).toBeCloseTo(6.84, 2);
   });
 });
 
@@ -206,7 +208,7 @@ describe("what is left on the floor", () => {
   it.each(golden.cases.filter((c) => c.challenge === "stool").map((c) => [c.name, c] as const))(
     "follows the engine's report: %s",
     (_, c) => {
-      const report = c.report as unknown as StoolReport;
+      const report = c.report as unknown as Report;
       const filled = [...report.placed, ...report.aside];
       const left = partsLeft(stool, filled);
       expect(Object.values(left).reduce((a, b) => a + b, 0)).toBe(stool.slots.length - filled.length);
@@ -218,7 +220,7 @@ describe("what is left on the floor", () => {
 
 describe("where a joinery exercise starts", () => {
   const start = (id: string) =>
-    startState("woodworking", wood.challenges.find((c) => c.id === id) as unknown as StudioChallenge);
+    startState("woodworking", shop.challenges.find((one) => one.id === id) as unknown as StudioChallenge);
 
   it("starts from a gauge that is wrong, a frame that leans, a panel with no room, an empty bench", () => {
     expect(start("mark-tenon")).toEqual({ near: 3, far: 19 });

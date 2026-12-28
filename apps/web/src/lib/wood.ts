@@ -1,179 +1,178 @@
 /**
- * The shapes and measures a joinery bench draws. Nothing here decides whether an
- * assembly holds: the engine replays the moves and says what it found.
+ * A piece of joinery on the bench: its parts, its places and its measures. Nothing here decides whether an assembly
+ * holds: the engine replays the moves and says what it found.
  */
+import { around, boxOf, grainOf, turned, type Box, type Mm3, type Stock, type Tone } from "@/lib/joinery";
 
-export type PartId = "leg" | "rail" | "stretcher" | "seat";
-export type Axis = "x" | "y" | "z";
-export type Mm3 = [number, number, number];
-
-export interface PartDef {
-  size: Mm3;
-  tenon?: number;
-  count: number;
+export interface PartKind {
   names: string;
-}
-export interface Slot {
-  id: string;
-  part: PartId;
-  turn?: number;
-  axis?: Axis;
-  at: Mm3;
-}
-export interface StoolDef {
-  parts: Record<PartId, PartDef>;
-  slots: Slot[];
-  joints: { a: string; b: string; axis: Axis }[];
-  seatNeeds: number;
+  tone: Tone;
+  count: number;
+  /** Length, width and thickness, with everything that goes into other parts. */
+  cut: Mm3;
+  /** How much of its length goes into other parts at each end, when both ends are alike. */
+  tenon?: number;
+  /** Whether it can be put in the wrong way round, like a leg with mortises on two of its faces. */
+  turns?: boolean;
 }
 
-export type Move = { op: "place"; part: PartId; slot: string; turn?: number; bench: "A" | "B" } | { op: "close" };
+/** One place of the finished piece, and the part that belongs there with all its joints. */
+export interface Slot extends Omit<Stock, "tone"> {
+  part: string;
+  names: string;
+  turn?: number;
+  /** How far it goes when the piece is drawn apart. */
+  apart: Mm3;
+}
+
+export interface Work {
+  parts: Record<string, PartKind>;
+  slots: Slot[];
+  joints: [string, string][];
+}
+
+export type Bench = "A" | "B";
+export type Move = { op: "place"; part: string; slot: string; turn?: number; bench: Bench } | { op: "close" };
 
 /** What the engine reports after replaying the moves. */
-export interface StoolReport {
+export interface Report {
   placed: string[];
   aside: string[];
   closedJoints: number;
   totalJoints: number;
-  faults: { move: number; code: string; slot?: string; axes?: string[] }[];
+  /** `by` names the parts that are in the way. */
+  faults: { move: number; code: string; slot?: string; axes?: string[]; by?: string[] }[];
+  /** The side the last part came from. Nothing when it was laid between two parts, or beside the others. */
+  way: Mm3 | null;
 }
 
-export interface Solid {
-  size: Mm3;
-  at: Mm3;
-  tone: "wood" | "end" | "dark";
-}
-
-const THIRD = 1 / 3;
+/** Every part of a piece in its own place, ready to be drawn. */
+export const stocks = (work: Work): Map<string, Stock> =>
+  new Map(work.slots.map((slot) => [slot.id, { ...slot, tone: work.parts[slot.part].tone }]));
 
 /**
- * The solids one part is made of, in its own frame: a rail lies along x, a leg
- * stands along y with its two mortises on its +x and -z faces (turn 0).
+ * The part in hand as it would sit in a place, with its own size and its own turn: a misfit can be seen before it is
+ * tried.
  */
-export function solids(kind: PartId, stool: StoolDef): Solid[] {
-  const def = stool.parts[kind];
-  const [a, b, c] = def.size;
-  const main: Solid = { size: def.size, at: [0, 0, 0], tone: "wood" };
-  if (kind === "leg") {
-    const rail = stool.parts.rail;
-    const legY = stool.slots.find((s) => s.part === "leg")?.at[1] ?? b / 2;
-    const railY = (stool.slots.find((s) => s.part === "rail")?.at[1] ?? legY) - legY;
-    const tall = rail.size[1] * 0.66;
-    const wide = rail.size[2] * THIRD + 1;
-    return [
-      main,
-      { size: [1.6, tall, wide], at: [a / 2 + 0.2, railY, 0], tone: "dark" },
-      { size: [wide, tall, 1.6], at: [0, railY, -(c / 2 + 0.2)], tone: "dark" },
-    ];
-  }
-  if (kind === "seat") {
-    const legs = stool.slots.filter((s) => s.part === "leg");
-    const pegs: Solid[] = legs.map((leg) => ({
-      size: [12, 18, 12],
-      at: [leg.at[0], -(b / 2 + 9), leg.at[2]],
-      tone: "end",
-    }));
-    return [main, ...pegs];
-  }
-  const tenon = def.tenon ?? 0;
-  if (!tenon) return [main];
-  const cheek: Mm3 = [tenon, b * 0.66, c * THIRD];
-  return [
-    main,
-    { size: cheek, at: [a / 2 + tenon / 2, 0, 0], tone: "end" },
-    { size: cheek, at: [-(a / 2 + tenon / 2), 0, 0], tone: "end" },
-  ];
+export function held(work: Work, part: string, slot: Slot, turn = 0): Stock {
+  const alike = work.slots.filter((one) => one.part === part);
+  const own = slot.part === part ? slot : (alike.find((one) => grainOf(one) === grainOf(slot)) ?? alike[0]);
+  const { tone, turns } = work.parts[part];
+  const stock = { ...own, tone, at: slot.at };
+  return turns ? turned(stock, turn - (own.turn ?? 0)) : stock;
 }
-
-/** Quarter turns about the vertical: how a part sits in its place. */
-export const quarterTurns = (slot: Slot, turn = slot.turn ?? 0): number =>
-  slot.part === "leg" ? turn : slot.axis === "z" ? 1 : 0;
 
 /**
  * The place the pointer means, of those it goes through (nearest first). Places lie one behind another: seen from the
  * front, the back rail is under the seat. The nearest one made for the part in hand wins. Without one it is the nearest
  * of all, and the engine says why the part does not go there.
  */
-export const meantPlace = (under: readonly Slot[], part: PartId): Slot | undefined =>
+export const meantPlace = (under: readonly Slot[], part: string): Slot | undefined =>
   under.find((slot) => slot.part === part) ?? under[0];
 
-/** Where a part goes when the stool is drawn apart, so that every tenon shows. */
-export function apart(slot: Slot, amount: number): Mm3 {
-  if (slot.part === "seat") return [0, 120 * amount, 0];
-  return [slot.at[0] * 0.55 * amount, 0, slot.at[2] * 0.55 * amount];
+// ----------------------------------------------------------------- the benches
+
+export interface Benches {
+  /** Width and depth of each of the two. */
+  slab: [number, number];
+  /** Where the side bench stands, seen from the main one. */
+  side: Mm3;
+  /** How high the finished piece reaches. */
+  height: number;
+  /** A piece that is put together lying down. It is looked at from higher. */
+  low: boolean;
+}
+
+export function benches(work: Work): Benches {
+  const box = around(work.slots.map(boxOf));
+  const [width, height, depth] = [0, 1, 2].map((i) => box[i + 3] - box[i]);
+  const slab: Benches["slab"] = [width + 120, depth + 120];
+  // beside a long beam there is no room: its side bench stands behind
+  const behind = width > 1.6 * depth && height < 0.3 * width;
+  return {
+    slab,
+    side: behind ? [0, 0, -(slab[1] + 90)] : [slab[0] + 90, 0, 0],
+    height,
+    low: height < 0.3 * Math.max(width, depth),
+  };
 }
 
 /**
- * The middle of a stool drawn apart and how far it reaches from there, so that a camera can hold all of it. A part on
- * the side bench stands `shift` further to the right.
+ * How far from `aim` an eye has to stand to see all of these points. It looks at `aim` from the direction `from`, a
+ * vector of length one. `half` is the tangent of half its angle of view, and `aspect` the width of the picture over its
+ * height.
  */
-export function reach(
-  placed: readonly { slot: Slot; shift: number }[],
-  stool: StoolDef,
-): { middle: Mm3; radius: number } | null {
+export function standBack(points: readonly Mm3[], aim: Mm3, from: Mm3, half: number, aspect: number): number {
+  const [fx, fy, fz] = from;
+  const flat = Math.hypot(fx, fz);
+  const right: Mm3 = [fz / flat, 0, -fx / flat];
+  const up: Mm3 = [fy * right[2], fz * right[0] - fx * right[2], -fy * right[0]];
+  const along = (a: Mm3, b: Mm3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  return Math.max(
+    ...points.map((point) => {
+      const to = point.map((v, i) => v - aim[i]) as Mm3;
+      const room = Math.max(Math.abs(along(to, right)) / (half * aspect), Math.abs(along(to, up)) / half);
+      return room + along(to, from);
+    }),
+  );
+}
+
+/** The corners of a block. */
+export const corners = (box: Box): Mm3[] =>
+  [0, 3].flatMap((i) => [1, 4].flatMap((j) => [2, 5].map((k): Mm3 => [box[i], box[j], box[k]])));
+
+/** A block that has been moved. */
+export const moved = (box: Box, by: Mm3): Box => box.map((v, i) => v + by[i % 3]) as Box;
+
+/**
+ * The middle of a piece drawn apart and how far it reaches from there, so that a camera can hold all of it. A part on
+ * the side bench stands `shift` away.
+ */
+export function reach(placed: readonly { slot: Slot; shift: Mm3 }[]): { middle: Mm3; radius: number } | null {
   if (!placed.length) return null;
-  const low = [Infinity, Infinity, Infinity];
-  const high = [-Infinity, -Infinity, -Infinity];
-  for (const { slot, shift } of placed) {
-    const [length, height, depth] = stool.parts[slot.part].size;
-    const size = slot.axis === "z" ? [depth, height, length] : [length, height, depth];
-    const off = apart(slot, 1);
-    off[0] += shift;
-    for (let i = 0; i < 3; i++) {
-      low[i] = Math.min(low[i], slot.at[i] + off[i] - size[i] / 2);
-      high[i] = Math.max(high[i], slot.at[i] + off[i] + size[i] / 2);
-    }
-  }
+  const box = around(placed.map(({ slot, shift }) => moved(moved(boxOf(slot), slot.apart), shift)));
+  const [low, high] = [box.slice(0, 3), box.slice(3)];
   return {
-    middle: [(low[0] + high[0]) / 2, (low[1] + high[1]) / 2, (low[2] + high[2]) / 2],
-    radius: Math.hypot(high[0] - low[0], high[1] - low[1], high[2] - low[2]) / 2,
+    middle: low.map((v, i) => (v + high[i]) / 2) as Mm3,
+    radius: Math.hypot(...low.map((v, i) => high[i] - v)) / 2,
   };
 }
 
-/** The two faces of a leg that carry mortises, as directions seen from above (x to the right, z towards you). */
-export function mortiseFaces(turn: number): [[number, number], [number, number]] {
-  // turn 0: +x and -z; each quarter turn about the vertical sends +x to -z
-  const spin = ([x, z]: [number, number], n: number): [number, number] => {
-    let p: [number, number] = [x, z];
-    for (let i = 0; i < ((n % 4) + 4) % 4; i++) p = [p[1], -p[0]];
-    return p;
-  };
-  return [spin([1, 0], turn), spin([0, -1], turn)];
-}
+// ---------------------------------------------------------------- the measures
 
 export interface CutRow {
-  part: PartId;
+  part: string;
   name: string;
   count: number;
   length: number;
   width: number;
   thick: number;
+  /** At each end. Nothing when the ends are not alike, or when it has none. */
   tenon: number;
 }
 
-/** What to cut for one stool: overall lengths, tenons included. */
-export function cutList(stool: StoolDef): { rows: CutRow[]; volume: number; pieces: number } {
-  const rows = (Object.keys(stool.parts) as PartId[]).map((part) => {
-    const def = stool.parts[part];
-    const [thick, width, long] = [...def.size].sort((p, q) => p - q);
-    const tenon = def.tenon ?? 0;
-    return { part, name: def.names, count: def.count, length: long + 2 * tenon, width, thick, tenon };
+/** What to cut for a piece: overall lengths, tenons included. */
+export function cutList(work: Work): { rows: CutRow[]; volume: number; pieces: number } {
+  const rows = Object.entries(work.parts).map(([part, { names, count, cut, tenon = 0 }]) => {
+    const [length, width, thick] = cut;
+    return { part, name: names, count, length, width, thick, tenon };
   });
   return {
     rows,
-    pieces: rows.reduce((s, r) => s + r.count, 0),
-    volume: rows.reduce((s, r) => s + r.count * r.length * r.width * r.thick, 0),
+    pieces: rows.reduce((sum, row) => sum + row.count, 0),
+    volume: rows.reduce((sum, row) => sum + row.count * row.length * row.width * row.thick, 0),
   };
 }
 
 /** How many of each part are still on the floor, given the places already filled. */
-export function partsLeft(stool: StoolDef, filled: readonly string[]): Record<PartId, number> {
-  const kinds = new Map(stool.slots.map((s) => [s.id, s.part]));
-  const out = {} as Record<PartId, number>;
-  for (const part of Object.keys(stool.parts) as PartId[]) {
-    out[part] = stool.parts[part].count - filled.filter((id) => kinds.get(id) === part).length;
-  }
-  return out;
+export function partsLeft(work: Work, filled: readonly string[]): Record<string, number> {
+  const kinds = new Map(work.slots.map((slot) => [slot.id, slot.part]));
+  return Object.fromEntries(
+    Object.entries(work.parts).map(([part, { count }]) => [
+      part,
+      count - filled.filter((id) => kinds.get(id) === part).length,
+    ]),
+  );
 }
 
 /** What two tapes read across a frame whose top has slipped sideways by `lean`. */

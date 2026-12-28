@@ -16,10 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps" / "api"))
 OUT = ROOT / "content" / "simulations"
 
-
-def L(en: str, fr: str, ar: str) -> dict[str, str]:
-    return {"en": en, "fr": fr, "ar": ar}
-
+from patterns.wood import moves, stool  # noqa: E402
+from patterns.words import L  # noqa: E402
 
 YARNS = {
     "ivory": {"hex": "#EDE4D0", "names": L("Undyed wool", "Laine écrue", "صوف طبيعي")},
@@ -237,63 +235,12 @@ def loom() -> dict:
 
 
 def woodworking() -> dict:
-    slots = [
-        {"id": "leg-fl", "part": "leg", "turn": 0, "at": [-130, 210, 130]},
-        {"id": "leg-fr", "part": "leg", "turn": 1, "at": [130, 210, 130]},
-        {"id": "leg-br", "part": "leg", "turn": 2, "at": [130, 210, -130]},
-        {"id": "leg-bl", "part": "leg", "turn": 3, "at": [-130, 210, -130]},
-        {"id": "rail-f", "part": "rail", "axis": "x", "at": [0, 382, 130]},
-        {"id": "rail-b", "part": "rail", "axis": "x", "at": [0, 382, -130]},
-        {"id": "rail-l", "part": "rail", "axis": "z", "at": [-130, 382, 0]},
-        {"id": "rail-r", "part": "rail", "axis": "z", "at": [130, 382, 0]},
-        {"id": "str-f", "part": "stretcher", "axis": "x", "at": [0, 140, 130]},
-        {"id": "str-b", "part": "stretcher", "axis": "x", "at": [0, 140, -130]},
-        {"id": "seat", "part": "seat", "at": [0, 434, 0]},
-    ]
-    joints = []
-    for rail, a, b, axis in (
-        ("rail-f", "leg-fl", "leg-fr", "x"),
-        ("rail-b", "leg-bl", "leg-br", "x"),
-        ("str-f", "leg-fl", "leg-fr", "x"),
-        ("str-b", "leg-bl", "leg-br", "x"),
-        ("rail-l", "leg-fl", "leg-bl", "z"),
-        ("rail-r", "leg-fr", "leg-br", "z"),
-    ):
-        joints += [{"a": rail, "b": a, "axis": axis}, {"a": rail, "b": b, "axis": axis}]
-    joints += [{"a": "seat", "b": leg, "axis": "y"} for leg in ("leg-fl", "leg-fr", "leg-bl", "leg-br")]
-    good = [
-        {"op": "place", "part": "leg", "slot": "leg-fl", "turn": 0, "bench": "A"},
-        {"op": "place", "part": "rail", "slot": "rail-f", "bench": "A"},
-        {"op": "place", "part": "stretcher", "slot": "str-f", "bench": "A"},
-        {"op": "place", "part": "leg", "slot": "leg-fr", "turn": 1, "bench": "A"},
-        {"op": "place", "part": "leg", "slot": "leg-bl", "turn": 3, "bench": "B"},
-        {"op": "place", "part": "rail", "slot": "rail-b", "bench": "B"},
-        {"op": "place", "part": "stretcher", "slot": "str-b", "bench": "B"},
-        {"op": "place", "part": "leg", "slot": "leg-br", "turn": 2, "bench": "B"},
-        {"op": "place", "part": "rail", "slot": "rail-l", "bench": "A"},
-        {"op": "place", "part": "rail", "slot": "rail-r", "bench": "A"},
-        {"op": "close"},
-        {"op": "place", "part": "seat", "slot": "seat", "bench": "A"},
-    ]
+    work = stool()
+    # two ladders, the sides in one of them, one push, and the seat
+    order = "A leg-fl rail-f str-f leg-fr B leg-bl rail-b str-b leg-br A rail-l rail-r close seat"
     return {
-        "version": "1.0.0",
+        "version": "1.1.0",
         "unit": "mm",
-        "stool": {
-            "parts": {
-                "leg": {"size": [36, 420, 36], "count": 4, "names": L("Leg", "Pied", "رِجل")},
-                "rail": {"size": [224, 60, 20], "tenon": 24, "count": 4, "names": L("Rail", "Traverse", "عارضة")},
-                "stretcher": {
-                    "size": [224, 28, 20],
-                    "tenon": 24,
-                    "count": 2,
-                    "names": L("Stretcher", "Entretoise", "دعامة"),
-                },
-                "seat": {"size": [330, 28, 330], "count": 1, "names": L("Seat", "Assise", "مقعد")},
-            },
-            "slots": slots,
-            "joints": joints,
-            "seatNeeds": 4,
-        },
         "challenges": [
             {
                 "id": "mark-tenon",
@@ -407,7 +354,7 @@ def woodworking() -> dict:
                 "hints": [
                     L(
                         "Build the back pair of legs on the side bench.",
-                        "Montez la paire de pieds arrière sur l'établi d'à côté.",
+                        "Montez la paire de pieds arrière sur l'établi d'appoint.",
                         "ركّب زوج الأرجل الخلفي على الطاولة الجانبية.",
                     ),
                     L(
@@ -416,14 +363,19 @@ def woodworking() -> dict:
                         "ضع العارضتين الجانبيتين في الإطار الأمامي قبل الإغلاق.",
                     ),
                 ],
+                "work": work,
                 "goal": {},
                 "rubric": {"joints": 50, "parts": 20, "clean": 30},
                 "mustPass": ["joints", "parts"],
                 "passScore": 80,
-                "solution": {"ops": good},
+                "solution": {"ops": moves(work, order)},
             },
         ],
     }
+
+
+def write(path: Path, text: str) -> None:
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def golden(module, variants) -> list[dict]:
@@ -449,7 +401,7 @@ def golden(module, variants) -> list[dict]:
 
 if __name__ == "__main__":
     for name, data in (("loom", loom()), ("woodworking", woodworking())):
-        (OUT / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        write(OUT / f"{name}.json", json.dumps(data, ensure_ascii=False, indent=1))
     from app.services.simulations import loom as loom_engine
     from app.services.simulations import woodworking as wood_engine
 
@@ -477,6 +429,6 @@ if __name__ == "__main__":
 
     for name, module, variants in (("loom", loom_engine, loom_variants), ("woodworking", wood_engine, wood_variants)):
         cases = golden(module, variants)
-        (OUT / "golden" / f"{name}.json").write_text(json.dumps({"cases": cases}, indent=1), encoding="utf-8")
+        write(OUT / "golden" / f"{name}.json", json.dumps({"cases": cases}, indent=1))
         for c in cases:
             print(f"{c['challenge']:15} {c['name']:14} score={c['score']:5} passed={c['passed']}")
