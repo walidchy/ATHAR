@@ -10,8 +10,10 @@ import logging
 import math
 import subprocess
 from collections.abc import Callable
+from itertools import pairwise
 from pathlib import Path
 from threading import Lock
+from typing import Any
 
 from app.core.config import get_settings
 
@@ -88,6 +90,10 @@ def _samples(path: Path):
 # what closes a sentence in the scripts the atlas is written in
 SENTENCE_END = (".", "!", "?", "…", "؟", "۔")
 
+# seconds without a word that count as a pause, and how long a sentence may be before its pauses cut it
+PAUSE = 0.6
+LONG = 8.0
+
 # more words in a second than a mouth can say
 TOO_FAST = 8.0
 
@@ -109,7 +115,8 @@ def lines_of(segment) -> list[dict]:
     """A segment of the model cut into its sentences, each timed by its own words.
 
     The model may hand back half a minute of speech as one segment: one caption nobody can read
-    and one line nobody can correct. It is cut wherever a sentence ends.
+    and one line nobody can correct. It is cut wherever a sentence ends. Arabic often comes back without
+    one full stop, and then a long stretch is cut where the speaker paused.
     """
     if made_up(segment):
         return []
@@ -117,17 +124,14 @@ def lines_of(segment) -> list[dict]:
     if not words:
         text = segment.text.strip()
         return [_line(segment.start, segment.end, text, math.exp(segment.avg_logprob))] if text else []
-    sentences: list[list] = [[]]
-    for word in words:
-        sentences[-1].append(word)
-        if word.word.strip().endswith(SENTENCE_END):
-            sentences.append([])
     lines: list[list] = []
-    for sentence in sentences:
-        if lines and len(sentence) < 2:
-            lines[-1].extend(sentence)  # a word alone is no sentence: it stays with what was said before it
-        elif sentence:
-            lines.append(sentence)
+    for sentence in _cut(words, lambda word, _: word.word.strip().endswith(SENTENCE_END)):
+        too_long = sentence[-1].end - sentence[0].start > LONG
+        for part in _cut(sentence, lambda word, after: after.start - word.end >= PAUSE) if too_long else [sentence]:
+            if lines and len(part) < 2:
+                lines[-1].extend(part)  # a word alone is no sentence: it stays with what was said before it
+            else:
+                lines.append(part)
     return [
         _line(
             line[0].start,
@@ -137,6 +141,16 @@ def lines_of(segment) -> list[dict]:
         )
         for line in lines
     ]
+
+
+def _cut(words: list, ends: Callable[[Any, Any], bool]) -> list[list]:
+    """The same words in pieces. `ends` is given a word and the one after it, and says whether a piece ends between."""
+    pieces = [[words[0]]]
+    for word, after in pairwise(words):
+        if ends(word, after):
+            pieces.append([])
+        pieces[-1].append(after)
+    return pieces
 
 
 def _line(start: float, end: float, text: str, confidence: float) -> dict:
@@ -166,7 +180,7 @@ def transcribe(
         _samples(path),
         language=language or None,
         vad_filter=True,
-        vad_parameters={"min_silence_duration_ms": 600},
+        vad_parameters={"min_silence_duration_ms": int(PAUSE * 1000)},
         beam_size=5,
         condition_on_previous_text=False,
         word_timestamps=True,

@@ -93,6 +93,22 @@ def test_the_model_listens_with_nothing_whispered_to_it(monkeypatch):
     assert asked["language"] == "fr" and not {"initial_prompt", "hotwords", "prefix"} & asked.keys()
 
 
+def test_a_long_stretch_without_a_full_stop_is_cut_where_the_speaker_paused():
+    # measured on a recording in Arabic: three gestures, told with a pause between them, came back as one sentence
+    told = "أولا أرسم المربع الأول ثم ضع المربع الثاني على المركز نفسه وأدره أخيرا مر على الأضلاع الستة عشر"
+    starts = [0.1, 1.4, 1.7, 3.9, 7.1, 7.7, 8.0, 8.6, 10.7, 10.9, 11.4, 12.6, 20.4, 21.4, 21.8, 22.0, 22.6, 23.2]
+    ends = [1.4, 1.7, 3.9, 5.6, 7.7, 8.0, 8.6, 10.7, 10.9, 11.4, 12.6, 19.6, 21.4, 21.8, 22.0, 22.6, 23.2, 24.1]
+    words = [(f" {word}", start, end, 0.9) for word, start, end in zip(told.split(), starts, ends, strict=True)]
+    lines = speech.lines_of(_heard(*words))
+    assert [(line["start"], line["end"]) for line in lines] == [(0.1, 5.6), (7.1, 19.6), (20.4, 24.1)]
+    assert " ".join(line["text"] for line in lines) == told
+    # someone who hesitates in the middle of an ordinary sentence has not finished it
+    paused = _heard(
+        (" On", 0.0, 0.3, 0.9), (" prend", 0.3, 0.8, 0.9), (" le", 0.8, 1.0, 0.9), (" ciseau", 2.4, 3.0, 0.9)
+    )
+    assert [line["text"] for line in speech.lines_of(paused)] == ["On prend le ciseau"]
+
+
 def test_arabic_sentences_end_where_arabic_ends_them():
     segment = _heard(
         (" هل", 0.0, 0.3, 0.9), (" نبدأ؟", 0.3, 0.9, 0.9), (" نعم", 1.2, 1.5, 0.9), (" نبدأ.", 1.5, 2.0, 0.9)

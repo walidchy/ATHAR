@@ -14,7 +14,7 @@ A practitioner sends a film, a sound recording or a written account, with a stat
 | `inspect_media` | Opens the file and says what it really is. Its name and declared type are not trusted | Not a film or a sound, or too long |
 | `make_playback` | Makes a copy every browser plays, 720 lines at most | The file cannot be read |
 | `find_scenes` | Finds where the picture changes | |
-| `transcribe` | Writes down what is said, with [faster-whisper](https://github.com/SYSTRAN/faster-whisper) on the processor of the server. Words the model makes up in a silence are dropped | No speech is heard. The words can then be typed by hand |
+| `transcribe` | Writes down what is said, with [faster-whisper](https://github.com/SYSTRAN/faster-whisper) on the processor of the server. Words the model makes up in a silence are dropped. A new line starts after a full stop or, in Arabic that comes back without any, where the speaker paused | No speech is heard. The words can then be typed by hand |
 | `find_steps` | Cuts the words into gestures, finds the tools, materials and measures they name, picks a sharp still for each | |
 | `draft_lesson` | Drafts a lesson, questions, and a bench where the gestures are put back in order | |
 
