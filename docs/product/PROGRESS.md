@@ -53,12 +53,11 @@ On the last commit before this page was updated, on Windows 11, in Microsoft Edg
 - The dependency audit skips one advisory for Pillow, for a function the API does not call. The exception in the workflow goes when Pillow publishes a fix.
 - What is missing on the side of security is listed in [SECURITY.md](../../SECURITY.md).
 
-## Needs Walid
+## Still open
 
-1. **The YouTube key.** It works from the `.env` of one machine, which git ignores. In Google Cloud it should be restricted to "YouTube Data API v3", so that it is worth nothing to anybody who finds it.
+1. **The YouTube key.** It is read from `.env`, which git ignores. Before ATHAR goes online it has to be restricted to "YouTube Data API v3" in Google Cloud, so that it is worth nothing to anybody who finds it.
 2. **Going online.** Where to host it, under which address, and who answers a practitioner who asks for a recording to be taken down. [What the code asks for](../deployment/DEPLOYMENT.md#on-a-server).
 3. **A first recording with a practitioner.** It is the one thing code cannot provide, and the most valuable.
-4. **The old branches.** `redesign/the-wall` can be deleted once `main` has been looked at.
 
 ## Ideas, not built
 
