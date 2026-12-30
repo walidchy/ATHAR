@@ -12,6 +12,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.api.v1 import (
     admin,
+    apprenticeships,
     assessments,
     atlas,
     auth,
@@ -176,6 +177,7 @@ def create_app() -> FastAPI:
         tutor,
         contributions,
         gestures,
+        apprenticeships,
         media,
         review,
         admin,

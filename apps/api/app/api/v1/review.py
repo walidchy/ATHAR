@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, StringConstraints
 from sqlalchemy import select
 
-from app.api.v1 import gestures
+from app.api.v1 import apprenticeships, gestures
 from app.core.clock import aware
 from app.core.deps import Admin, Db, Lang, Reviewer, audit
 from app.core.i18n import pick
@@ -134,6 +134,7 @@ def queue(db: Db, lang: Lang, reviewer: Reviewer):
             for n in nominations
         ],
         "gestures": gestures.waiting(db, lang, reviewer),
+        "openings": apprenticeships.waiting(db, lang, reviewer),
         "decided": _decided(db, lang),
         "checklist": list(REVIEWER_CHECKLIST),
         "families": list(CRAFT_FAMILIES),
