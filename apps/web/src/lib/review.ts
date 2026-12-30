@@ -1,3 +1,4 @@
+import type { WaitingPlace } from "@/lib/beside";
 import type { DraftQuestion, Recording } from "@/lib/contribute";
 import type { WaitingGesture } from "@/lib/give";
 import type { Block } from "@/lib/learn";
@@ -54,6 +55,8 @@ export interface Queue {
   nominations: Nomination[];
   /** what practitioners gave to a bench, and nobody has decided on yet */
   gestures: WaitingGesture[];
+  /** the places nobody has read yet */
+  openings: WaitingPlace[];
   decided: DecidedLesson[];
   checklist: string[];
   families: string[];

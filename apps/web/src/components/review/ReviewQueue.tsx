@@ -5,16 +5,21 @@ import { useState } from "react";
 import { Check, TriangleAlert } from "lucide-react";
 import { GestureCard } from "@/components/review/GestureCard";
 import { NominationCard, type Settled } from "@/components/review/NominationCard";
+import { OpeningCard } from "@/components/review/OpeningCard";
 import { StatusMark } from "@/components/review/StatusMark";
 import { useToast } from "@/components/Providers";
 import { Empty } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { useApi } from "@/lib/api";
-import { formatDate } from "@/lib/format";
+import { placeHref, type OwnPlace } from "@/lib/beside";
+import { apart, formatDate } from "@/lib/format";
 import { benchHref, type GivenGesture } from "@/lib/give";
 import { blockers, type LessonCard, type Queue } from "@/lib/review";
 
-/** What waits for a reviewer: lessons to read, crafts to accept, and the way back to what was decided. */
+/**
+ * What waits for a reviewer: lessons to read, crafts, gestures and places to let in, and the way back to what was
+ * decided.
+ */
 export function ReviewQueue({ initial }: { initial: Queue }) {
   const { t, locale } = useT();
   const toast = useToast();
@@ -24,6 +29,8 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
   const [added, setAdded] = useState<Settled[]>([]);
   /** the gestures let in since the page opened: each keeps the way to its bench */
   const [opened, setOpened] = useState<GivenGesture[]>([]);
+  /** the places put on the list since the page opened: each keeps the way to its page */
+  const [listed, setListed] = useState<OwnPlace[]>([]);
 
   const settled = (done: Settled) => {
     if (done.slug) setAdded((list) => [...list, done]);
@@ -38,6 +45,14 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
     toast(t(done.exercise ? "review.gestures.accepted" : "review.gestures.declined", { title: done.title }));
     void reload();
     document.getElementById("gestures-title")?.focus();
+  };
+
+  const placed = (done: OwnPlace) => {
+    const on = done.status === "approved";
+    if (on) setListed((list) => [...list, done]);
+    toast(t(on ? "review.places.accepted" : "review.places.declined", { name: apart(done.maker) }));
+    void reload();
+    document.getElementById("places-title")?.focus();
   };
 
   const meta = (lesson: LessonCard) => (
@@ -163,6 +178,41 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
                   toast(t("review.gestures.gone"), "warn");
                   void reload();
                   document.getElementById("gestures-title")?.focus();
+                }}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="places-title" id="places" className="mt-12 border-t border-line pt-10">
+        <h2 id="places-title" tabIndex={-1} className="text-2xl">
+          {t("review.places.title")}
+        </h2>
+        <p className="mt-2 max-w-[68ch] text-muted">{t("review.places.lead")}</p>
+        <ul className="mt-4 space-y-1 empty:hidden">
+          {listed.map((done) => (
+            <li key={done.id}>
+              {t("review.places.accepted", { name: apart(done.maker) })}{" "}
+              <Link href={placeHref(done.id)} className="link-text font-semibold">
+                {t("review.places.see")}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {queue.openings.length === 0 ? (
+          <p className="mt-5 text-muted">{t("review.places.empty")}</p>
+        ) : (
+          <ul className="mt-6 space-y-4">
+            {queue.openings.map((place) => (
+              <OpeningCard
+                key={place.id}
+                place={place}
+                onSettled={placed}
+                onGone={() => {
+                  toast(t("review.places.gone"), "warn");
+                  void reload();
+                  document.getElementById("places-title")?.focus();
                 }}
               />
             ))}

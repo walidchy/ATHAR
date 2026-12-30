@@ -166,6 +166,65 @@ export const review = {
       "تقرّر شأنها أو استُعيدت في هذه الأثناء.",
     ),
   },
+  /** The places opened beside a practitioner, which a reviewer reads before anybody else. */
+  places: {
+    title: m("Places beside a practitioner", "Places auprès d'un praticien", "أماكن عند حِرفيّين"),
+    lead: m(
+      "Somebody offers to teach a craft in their workshop. Let a place in when it reads as a real offer to learn: no promise of a job, no money asked before meeting, nothing unsafe. ATHAR cannot check who writes, so read it as a learner's family would.",
+      "Quelqu'un propose d'enseigner un métier dans son atelier. Acceptez une place si elle se lit comme une vraie offre d'apprendre : pas de promesse d'emploi, pas d'argent demandé avant de se rencontrer, rien de dangereux. ATHAR ne peut pas vérifier qui écrit : lisez-la comme le ferait la famille d'un apprenant.",
+      "شخص يعرض تعليم حرفة في ورشته. اقبل المكان إن بدا عرضاً حقيقياً للتعلّم: لا وعد بعمل، ولا مال يُطلب قبل اللقاء، ولا شيء غير آمن. لا يستطيع أثر التحقق ممّن يكتب، فاقرأه كما تقرؤه أسرة متعلّم.",
+    ),
+    empty: m("No place is waiting.", "Aucune place n'est en attente.", "لا مكان ينتظر."),
+    opened: m("Opened on {date}", "Ouverte le {date}", "فُتح في {date}"),
+    contact: m("How its practitioner is reached:", "Pour joindre son praticien :", "للاتصال بصاحب المكان:"),
+    suspended: m(
+      "Taken off the list on {date}, after a report",
+      "Retirée de la liste le {date}, après un signalement",
+      "أُزيل من القائمة في {date} بعد تبليغ",
+    ),
+    sample: m(
+      "Opened from a demonstration account. Learners are told it is a sample.",
+      "Ouverte depuis un compte de démonstration. Les apprenants sont prévenus qu'il s'agit d'un exemple.",
+      "فُتح من حساب تجريبي. يُخبَر المتعلّمون بأنه مثال.",
+    ),
+    own: m(
+      "You opened this one. Someone else has to decide.",
+      "C'est vous qui l'avez ouverte. Quelqu'un d'autre doit décider.",
+      "أنت من فتحه. على شخص آخر أن يقرّر.",
+    ),
+    accept: m("Let it in", "L'accepter", "اقبله"),
+    acceptTitle: m("Put this place on the list?", "Mettre cette place sur la liste ?", "هل تضع هذا المكان في القائمة؟"),
+    acceptBody: m(
+      "Learners can read it and ask for it at once.",
+      "Les apprenants peuvent la lire et la demander aussitôt.",
+      "يستطيع المتعلّمون قراءته وطلبه فوراً.",
+    ),
+    decline: m("Decline", "Refuser", "ارفضه"),
+    declineTitle: m("Decline this place?", "Refuser cette place ?", "هل ترفض هذا المكان؟"),
+    declineBody: m(
+      "It is not shown. The person who opened it reads your note.",
+      "Elle n'est pas affichée. La personne qui l'a ouverte lit votre mot.",
+      "لا يُعرض. يقرأ من فتحه ملاحظتك.",
+    ),
+    note: m("Note for the person who opened it", "Mot pour la personne qui l'a ouverte", "ملاحظة لمن فتحه"),
+    noteHelp: m(
+      "Optional when you let it in. When you decline, say why.",
+      "Facultatif si vous l'acceptez. Si vous refusez, dites pourquoi.",
+      "اختيارية إن قبلته. وإن رفضته فاذكر السبب.",
+    ),
+    accepted: m(
+      "The place of {name} is on the list.",
+      "La place de {name} est sur la liste.",
+      "مكان {name} صار في القائمة.",
+    ),
+    declined: m("The place of {name} was declined.", "La place de {name} a été refusée.", "رُفض مكان {name}."),
+    see: m("Open its page", "Ouvrir sa page", "افتح صفحته"),
+    gone: m(
+      "It was decided, closed or deleted in the meantime.",
+      "Elle a été décidée, fermée ou supprimée entre-temps.",
+      "تقرّر شأنه أو أُغلق أو حُذف في هذه الأثناء.",
+    ),
+  },
   decided: {
     title: m("Decided lately", "Décisions récentes", "ما تقرَّر أخيراً"),
     lead: m(
