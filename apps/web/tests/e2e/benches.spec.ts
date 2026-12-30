@@ -147,6 +147,11 @@ test("a model of the pattern book is made a ring at a time", async ({ browser, b
   await expect(coach(page)).toContainText("24 pieces in 3 rings around a point");
   // a site that already runs may remember an earlier panel
   await page.getByRole("button", { name: "Start over" }).click();
+  // the page says that Undo brings the work back: it says so above the bar, and lies on none of its buttons
+  const said = page.getByText("Undo brings your work back.");
+  await expect(said).toBeVisible();
+  const [note, undo] = [await said.boundingBox(), await page.getByRole("button", { name: "Undo" }).boundingBox()];
+  expect(note!.y + note!.height).toBeLessThanOrEqual(undo!.y);
 
   // the first almond lies there already: the second finds its place beside it, and the other six are its copies
   const laid = (n: number) => expect(page.getByText(`${n} pieces`, { exact: true })).toBeVisible();

@@ -97,14 +97,17 @@ export function Providers({
         <ThemeContext.Provider value={themeValue}>
           <ToastContext.Provider value={toast}>
             <MissingContext.Provider value={missingValue}>{children}</MissingContext.Provider>
+            {/* What the page says for a moment is laid over its lower edge. A page that keeps a bar of buttons
+                along that edge says how tall the bar is, in `--lower-bar`, and it is said above the bar. It asks
+                for nothing, so a press goes through it to what lies under. */}
             <div
-              className="pointer-events-none fixed inset-x-0 bottom-4 z-[80] flex flex-col items-center gap-2 px-4"
+              className="pointer-events-none fixed inset-x-0 bottom-[calc(1rem+var(--lower-bar,0px))] z-[80] flex flex-col items-center gap-2 px-4"
               aria-live="polite"
             >
               {toasts.map((t) => (
                 <div
                   key={t.id}
-                  className="rise pointer-events-auto flex max-w-md gap-2.5 bg-fg px-4 py-2.5 text-sm font-medium text-bg shadow-float"
+                  className="rise flex max-w-md gap-2.5 bg-fg px-4 py-2.5 text-sm font-medium text-bg shadow-float"
                 >
                   <span className="mt-px shrink-0" style={{ color: `var(--toast-${t.tone})` }}>
                     <Sign tone={t.tone} size={18} />

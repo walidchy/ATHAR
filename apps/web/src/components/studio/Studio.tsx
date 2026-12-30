@@ -381,6 +381,20 @@ export function Studio({ shop }: { shop: Shop }) {
     if (document.fullscreenElement) void document.exitFullscreen();
     else void root.current?.requestFullscreen?.().catch(() => undefined);
   };
+  // What the page says for a moment is laid over its lower edge, where the bar of Undo, Start over and the check
+  // runs. The bar says how tall it is, on one row or folded on two, and "Undo brings your work back" is said
+  // above the Undo button, not on it.
+  const lowerBar = useCallback((bar: HTMLDivElement | null) => {
+    if (!bar) return;
+    const tell = () => document.body.style.setProperty("--lower-bar", `${bar.offsetHeight}px`);
+    tell();
+    const watch = new ResizeObserver(tell);
+    watch.observe(bar);
+    return () => {
+      watch.disconnect();
+      document.body.style.removeProperty("--lower-bar");
+    };
+  }, []);
 
   const Bench = challenge.gesture ? GestureBench : BENCHES[shop.kind];
   const verdict = reading?.verdict ?? null;
@@ -610,7 +624,10 @@ export function Studio({ shop }: { shop: Shop }) {
               busy={busy}
             />
           </div>
-          <div className="sticky bottom-0 z-10 flex shrink-0 flex-wrap items-center gap-2 border-t border-line bg-card px-3 py-2.5 lg:static">
+          <div
+            ref={lowerBar}
+            className="sticky bottom-0 z-10 flex shrink-0 flex-wrap items-center gap-2 border-t border-line bg-card px-3 py-2.5 lg:static"
+          >
             <Button className="btn btn-ghost btn-sm" onClick={undo} off={!work.past.length} title="Ctrl+Z">
               <Undo2 size={16} aria-hidden="true" />
               <span className="hidden sm:inline">{t("studio.undo")}</span>
