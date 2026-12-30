@@ -32,6 +32,7 @@ export default async function PrivacyPage() {
       <p>{t("pages.privacy.camera.on")}</p>
       <p>{t("pages.privacy.camera.sent")}</p>
       <p>{t("pages.privacy.camera.bench")}</p>
+      <p>{t("pages.privacy.camera.given")}</p>
 
       <h2 id="films">{t("pages.privacy.films.title")}</h2>
       <p>{t("pages.privacy.films.service")}</p>

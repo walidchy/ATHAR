@@ -274,9 +274,9 @@ export const pages = {
         "اليد على النول وعلى طاولة النجّار، كما على الزليج.",
       ),
       given: m(
-        "A practitioner's own gesture to follow. Until then the exercises have limits of ATHAR's own, and say so.",
-        "Le geste d'un praticien à suivre. D'ici là, les exercices ont des limites fixées par ATHAR, et le disent.",
-        "حركة حِرفيّ تُتّبع. وإلى ذلك الحين، حدود التمارين وضعها أثر بنفسه، وهو يقول ذلك.",
+        "A practitioner can give a gesture of their own: shown to the camera, kept as a path and never as a film, looked at by a reviewer, then followed by learners. None has been given yet, and the six gestures above keep limits of ATHAR's own.",
+        "Un praticien peut donner son propre geste : montré à la caméra, gardé comme un trajet et jamais comme un film, regardé par un relecteur, puis suivi par les apprenants. Aucun n'a encore été donné, et les six gestes ci-dessus gardent des limites fixées par ATHAR.",
+        "يستطيع الحِرفيّ أن يقدّم حركة من حركاته: تُعرض على الكاميرا، وتُحفظ مساراً لا فيلماً، ويراها مراجِع، ثم يتّبعها المتعلّمون. لم تُقدَّم أي حركة بعد، والحركات الست أعلاه تحتفظ بحدود وضعها أثر بنفسه.",
       ),
       tool: m(
         "The tool in the hand, recognised and named.",
@@ -492,6 +492,11 @@ export const pages = {
         "At the zellige bench the camera lets your hand take the pieces and lay them. Nothing about your hand is sent there, not even its path: the server receives the pieces as they lie, exactly as when a mouse laid them.",
         "À l'établi du zellige, la caméra permet à votre main de prendre les pièces et de les poser. Là, rien de votre main n'est envoyé, pas même son trajet : le serveur reçoit les pièces telles qu'elles sont posées, exactement comme lorsqu'une souris les a posées.",
         "على طاولة الزليج، تتيح الكاميرا ليدك أن تأخذ القطع وتضعها. وهناك لا يُرسَل شيء عن يدك، ولا حتى مسارها: يتلقّى الخادم القطع كما وُضعت، تماماً كما لو وضعتها فأرة.",
+      ),
+      given: m(
+        "If you give a gesture of your own under “Contribute”, the path of your hand is kept with your account, with the name you chose to show beside it, or none. A reviewer sees it first, then learners do. You take it back at any moment, and can then delete it. It is in the export of your account, and goes with the account.",
+        "Si vous donnez un geste sous « Contribuer », le trajet de votre main est gardé avec votre compte, avec le nom que vous avez choisi d'afficher à côté, ou sans nom. Un relecteur le voit d'abord, puis les apprenants. Vous le reprenez à tout moment, et pouvez ensuite le supprimer. Il figure dans l'export de votre compte, et disparaît avec le compte.",
+        "إذا قدّمت حركة من حركاتك في «ساهم»، يُحفظ مسار يدك مع حسابك، مع الاسم الذي اخترت عرضه بجانبها أو بلا اسم. يراها مراجِع أولاً ثم المتعلّمون. تستعيدها في أي لحظة، ثم يمكنك حذفها. وهي ضمن تصدير حسابك، وتزول مع الحساب.",
       ),
     },
     films: {

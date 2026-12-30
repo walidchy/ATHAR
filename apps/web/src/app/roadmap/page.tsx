@@ -33,9 +33,8 @@ const LEVELS: {
   {
     id: "see",
     state: "begun",
-    works: ["pages.roadmap.see.gestures", "pages.roadmap.see.hand"],
+    works: ["pages.roadmap.see.gestures", "pages.roadmap.see.given", "pages.roadmap.see.hand"],
     comes: [
-      "pages.roadmap.see.given",
       "pages.roadmap.see.benches",
       "pages.roadmap.see.tool",
       "pages.roadmap.see.piece",
