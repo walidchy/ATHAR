@@ -64,6 +64,7 @@ CRAFT_FAMILIES = (
     "music",
 )
 QUESTION_TYPES = ("single", "multiple", "true_false", "order", "match", "number")
+GESTURE_STATUS = ("submitted", "approved", "declined", "withdrawn")
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -824,6 +825,40 @@ class SimulationDefinition(Base):
     is_published: Mapped[bool] = mapped_column(Boolean, default=True)
     display_order: Mapped[int] = mapped_column(Integer, default=0)
 
+    # the gestures practitioners gave to this bench, once a reviewer has let them in
+    given: Mapped[list[GivenGesture]] = relationship(
+        primaryjoin="and_(GivenGesture.simulation_id == SimulationDefinition.id, GivenGesture.status == 'approved')",
+        order_by="GivenGesture.decided_at",
+        viewonly=True,
+    )
+
+
+class GivenGesture(Base):
+    """A practitioner's own gesture, for learners to follow: where their hand went, in numbers, and no picture."""
+
+    __tablename__ = "given_gestures"
+    __table_args__ = (CheckConstraint(_in("status", GESTURE_STATUS), name="ck_given_gesture_status"),)
+
+    id: Mapped[str] = pk()
+    user_id: Mapped[str] = fk("users.id")  # it leaves with the person who gave it
+    simulation_id: Mapped[str] = fk("simulation_definitions.id")
+    title: Mapped[str] = mapped_column(String(120))
+    note: Mapped[str] = mapped_column(Text, default="")
+    language: Mapped[str] = mapped_column(String(8), default="fr")
+    # the name learners read beside it: empty when the person would rather not be named
+    maker: Mapped[str] = mapped_column(String(160), default="")
+    counts: Mapped[str] = mapped_column(String(8))  # blow | pass | turn
+    trace: Mapped[list[Any]] = json_list()
+    # what the engine read in the trace on the day it came: its strokes and their measure
+    reading: Mapped[dict[str, Any]] = json_dict()
+    status: Mapped[str] = mapped_column(String(24), default="submitted", index=True)
+    review_note: Mapped[str] = mapped_column(Text, default="")
+    # given from a demonstration account: shown as a sample wherever it appears, never as a practitioner's
+    is_sample: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = created()
+    updated_at: Mapped[datetime] = touched()
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
 
 class SimulationSession(Base):
     __tablename__ = "simulation_sessions"
@@ -868,10 +903,10 @@ class ContentReview(Base):
     __table_args__ = (Index("ix_review_subject", "subject_type", "subject_id"),)
 
     id: Mapped[str] = pk()
-    subject_type: Mapped[str] = mapped_column(String(16))  # course | source | nomination
+    subject_type: Mapped[str] = mapped_column(String(16))  # course | source | nomination | gesture
     subject_id: Mapped[str] = mapped_column(String(36))
     reviewer_id: Mapped[str | None] = fk("users.id", ondelete="SET NULL", nullable=True)
-    decision: Mapped[str] = mapped_column(String(24))  # approved | changes_requested | rejected
+    decision: Mapped[str] = mapped_column(String(24))  # approved | changes_requested | rejected | declined
     checklist: Mapped[dict[str, Any]] = json_dict()
     notes: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = created()

@@ -39,13 +39,17 @@ def something(column, allowed: dict[str, str]):
     return {str: "x", bytes: b"x"}.get(column.type.python_type, 1)
 
 
+#: Every revision, oldest first: each file is named after its number.
+REVISIONS = sorted(path.name[:4] for path in (API_ROOT / "migrations/versions").glob("[0-9]*.py"))
+
+
 def one_row_each(engine: Engine) -> dict[str, int]:
-    """A row in every table, tied to the same ids, as raw SQLite takes them: without checking the ties."""
+    """A row in every table that has none, tied to the same ids, as raw SQLite takes them: without checking the ties."""
     tables = MetaData()
     tables.reflect(engine)
     with engine.begin() as db:
         for table in tables.tables.values():
-            if table.name != "alembic_version":
+            if not db.scalar(select(func.count()).select_from(table)):
                 # "status IN ('draft', 'published')": the first of the values a column is limited to
                 checks = [c["sqltext"] for c in inspect(engine).get_check_constraints(table.name)]
                 allowed = dict(re.match(r"(\w+) IN \('(\w+)'", check).groups() for check in checks)
@@ -62,14 +66,21 @@ def rows(engine: Engine) -> dict[str, int]:
 
 def test_every_revision_keeps_every_row_in_both_directions():
     database = f"sqlite:///{(ROOT / 'migrating.db').as_posix()}"
-    alembic(database, "upgrade", "0001")
     engine = create_engine(database)
-    before = one_row_each(engine)
-    assert len(before) > 30 and set(before.values()) == {1}
-    alembic(database, "upgrade", "head")
-    assert rows(engine) == before
-    alembic(database, "downgrade", "0001")
-    assert rows(engine) == before
+    held: dict[str, int] = {}
+    for revision in REVISIONS:
+        alembic(database, "upgrade", revision)
+        # what was kept before this revision is kept after it; a table it adds starts empty, and is filled for the next
+        now = rows(engine)
+        assert {name: now[name] for name in held} == held
+        held = one_row_each(engine)
+        assert set(held.values()) == {1}
+    assert len(held) > 30
+    for revision in reversed(REVISIONS[:-1]):
+        alembic(database, "downgrade", revision)
+        # going back takes away the tables that came later, and nothing from those that stay
+        left = rows(engine)
+        assert left and left == {name: held[name] for name in left}
     engine.dispose()
 
 
