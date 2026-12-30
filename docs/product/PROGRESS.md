@@ -1,6 +1,6 @@
 # Where ATHAR stands
 
-Last updated: 2026-12-28
+Last updated: 2026-12-30
 
 What exists, what was checked and how, and what is still open. To be read first when coming back to the project. What is planned is in the [roadmap](../../ROADMAP.md); how it is built is in [the architecture](../architecture/ARCHITECTURE.md).
 
@@ -11,7 +11,9 @@ What exists, what was checked and how, and what is still open. To be read first 
 | Home, the atlas and its 46 crafts | Works. Each craft is at one of four levels: named, sourced, recorded, taught. Today 33 are only named, 10 are sourced, none is recorded and 3 are taught |
 | Courses and lessons | Works. Three courses, fourteen lessons, in English, French and Arabic, with figures to move, questions marked by the server, notes and bookmarks |
 | Benches | Works. Zellige, loom and joinery: seventeen exercises, three projects, and a pattern book for each with 48 panels, 36 cloths and 12 pieces of joinery. One engine each, in Python. A fourth kind is cut from a recording |
-| Gestures | Works. Two in each studio, to make with an empty hand before a camera, or with a mouse, a finger or a pen. The hand is found on the learner's own device. ATHAR set their limits itself: no practitioner has given one yet |
+| Gestures | Works. Two in each studio, to make with an empty hand before a camera, or with a mouse, a finger or a pen. The hand is found on the learner's own device. ATHAR set their limits itself |
+| A practitioner's own gesture | Works, and none has been given yet. Under "Contribute" a gesture is shown to the camera, read back to its maker, sent with their two statements, and let in or declined by a reviewer. It is then an exercise of its studio that asks for the maker's count, pace and reach. Its maker takes it back and deletes it. What a demonstration account gives is called a sample wherever it is shown |
+| The hand at the zellige bench | Works with a drawn hand; no real hand has tried it. The hand before the camera points, takes a piece between thumb and index, turns it with the wrist and lays it, and presses the buttons the same way. Nothing about the hand is sent. The loom and the joiner's bench are worked with the pointer and the keys only |
 | The mentor | Works. Answers from approved passages and shows them. Quotes when no language model is connected |
 | Films | Works. 67 films on YouTube for 42 of the 46 crafts, played by YouTube's own player. An administrator finds more from the application |
 | A learner's space | Works. A wall of stars, a next step, a portfolio that is closed until its owner opens it, an export of everything, the deletion of the account |
@@ -26,10 +28,11 @@ On the last commit before this page was updated, on Windows 11, in Microsoft Edg
 
 | Check | Result |
 |---|---|
-| The tests of the API (`pytest`) | 561 passed |
-| The tests of the web app (`vitest`) | 625 passed |
-| The tests in a browser (`playwright`) | 25 passed. A learner's first lesson, the three benches with the mouse and with the keyboard alone, a model of each pattern book, a gesture before a false camera and with the mouse, a recording from its upload to its lesson, every page of the site map on a phone in three languages |
+| The tests of the API (`pytest`) | 583 passed |
+| The tests of the web app (`vitest`) | 647 passed |
+| The tests in a browser (`playwright`) | 29 passed, with the graphics card and again without it, as CI reads a hand. A learner's first lesson, the three benches with the mouse and with the keyboard alone, the zellige bench with a drawn hand, a model of each pattern book, a gesture before a false camera and with the mouse, a gesture given, let in, followed and taken back, a recording from its upload to its lesson, every page of the site map on a phone in three languages |
 | The camera, given a film of a drawn hand | Each kind of gesture was done and passed. A reading takes about a tenth of a second here, with the graphics card and without it. When the reader is held up for six seconds the gesture is not judged, and when it stops for good the camera goes off |
+| The hand that takes a piece, drawn at a few thousand known places | With the graphics card, an open hand has thumb and index read 0.86 palms apart in half of the places, and under half a palm in 17 of 1500. A closed one is never read wider than 0.20 upright, and 0.39 leaning on the processor. The rules of the grasp take their thresholds from [these numbers](../../apps/web/src/lib/hands/README.md#what-was-measured) |
 | Linters, formatters, types, in both languages | Clean |
 | Every kind of page, every lesson and bench, as the account it belongs to, in eleven combinations of language, theme, width and size of the letters | 792 loads. No control and no field without a name, one title on every page, the first press of Tab leads to the content, nothing moves when the reader asked for less of it |
 | What that walk found | A lesson 19 pixels too wide at 320 pixels, pages that did not fold with letters twice as large on a phone, and a request lost now and then between the web app and the API. All three were repaired, and the pages concerned opened again |
@@ -45,6 +48,8 @@ On the last commit before this page was updated, on Windows 11, in Microsoft Edg
 |---|---|
 | A recording made on a real phone, of a real voice, in Darija | Sign in as `artisan@athar.example`, open `/studio/new`, send 30 seconds as "Arabic or Darija". The workbench should show a line for each sentence, mark those the model doubted, and cut at least two steps |
 | A real hand before a real camera. The tests film a drawn one | Open `/workshops`, choose "The even blow" under "With your hand alone", press "Use the camera", and strike the air twelve times. The hand on the screen should lie on yours, the count should follow, and the coach should speak of the blows you know were uneven. Try it again in the evening, by the light of a lamp |
+| A real hand at the zellige bench | Open `/workshops/zellige`, press "With your hand", then "Use the camera". Hold your hand open over a piece of the tray, bring thumb and index together, carry the piece over the panel, lean your wrist to turn it, and open your fingers. The piece should follow without trembling and lie where you let go. Try a small hand, a left hand and the light of a lamp: the thresholds were set on a drawn hand |
+| A gesture given by a person who practises the craft | Sign in with an account of your own, open `/contribute?tab=gesture`, show the camera as many blows as the form asks for and send them. Sign in as `reviewer@athar.example`, let it in under "Review", and follow it at the bench. From the account `artisan@athar.example` the same road ends in a sample, and says so |
 | An upload over a slow, real connection | On a phone, send a film of 100 MB, switch to airplane mode for a minute, switch back. The form should say that the connection was lost and go on from where the server has it |
 | A screen reader | The order of the focus, the names and what is announced were checked by script. With NVDA or VoiceOver, walk through `/studio/new` and one exercise of the zellige |
 | Films and sounds heard by a person | The trailer was measured and heard back by a speech model. Nobody has judged its voices and its music by ear |
@@ -54,13 +59,16 @@ On the last commit before this page was updated, on Windows 11, in Microsoft Edg
 - The search built in knows spelling, not meaning. Nearly one question in five that the lessons answer is turned away. [What was measured](../ai/AI_PIPELINE.md#3-what-was-measured).
 - Four crafts have no film: `tataoui`, `horse-bits`, `taouka` and `cherbil-khenifra`. Nothing on YouTube was really about them.
 - The dependency audit skips one advisory for Pillow, for a function the API does not call. The exception in the workflow goes when Pillow publishes a fix.
+- The camera sees an empty hand. No tool is recognised, and nothing is said about a real piece of work.
+- The rules that read a hand at a bench were set on a drawn hand. The reader misreads that drawing in one to three places out of a hundred, so a piece is taken or let go only once two or three pictures agree.
 - What is missing on the side of security is listed in [SECURITY.md](../../SECURITY.md).
 
 ## Still open
 
 1. **The YouTube key.** It is read from `.env`, which git ignores. Before ATHAR goes online it has to be restricted to "YouTube Data API v3" in Google Cloud, so that it is worth nothing to anybody who finds it.
 2. **Going online.** Where to host it, under which address, and who answers a practitioner who asks for a recording to be taken down. [What the code asks for](../deployment/DEPLOYMENT.md#on-a-server).
-3. **A first recording with a practitioner.** It is the one thing code cannot provide, and the most valuable.
+3. **A first recording with a practitioner.** It is the one thing code cannot provide, and the most valuable. The same visit can give the first real gesture: until then the bench has only ATHAR's own limits to offer.
+4. **Recognising the tool in the hand.** It needs pictures of the tools. Either openly licensed photographs are fetched from Wikimedia Commons with a small model that compares pictures on the learner's own device, each photograph with its author and its licence, or the photographs are taken with practitioners. Nothing was fetched without a yes, so nothing is built, and the roadmap says that the tool is not recognised.
 
 ## Ideas, not built
 
@@ -71,4 +79,5 @@ On the last commit before this page was updated, on Windows 11, in Microsoft Edg
 | Move the start of a line by listening, on a drawing of the sound | Typed words get their times by estimate | A few days |
 | A second language for a recorded lesson | Recordings are published in the language they are spoken in | A person who translates, and a place to do it |
 | A loom among the pieces of the joiner's book | The one thing in the atlas that a joiner makes for a weaver | The measures of a real one |
+| The hand at the loom and at the joiner's bench | The zellige is the only bench a hand can work | What throwing a shuttle and pushing a tenon home look like to a camera. The component that reads the hand is ready for any bench |
 | Say who stopped a preparation | The bench says "by you or by an administrator". The log knows, the job does not | Small |
