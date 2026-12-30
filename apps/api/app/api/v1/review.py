@@ -135,6 +135,7 @@ def queue(db: Db, lang: Lang, reviewer: Reviewer):
         ],
         "gestures": gestures.waiting(db, lang, reviewer),
         "openings": apprenticeships.waiting(db, lang, reviewer),
+        "reports": apprenticeships.reported(db, lang, reviewer),
         "decided": _decided(db, lang),
         "checklist": list(REVIEWER_CHECKLIST),
         "families": list(CRAFT_FAMILIES),

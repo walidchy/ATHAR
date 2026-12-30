@@ -30,6 +30,7 @@ from app.models.entities import (
     NotebookEntry,
     Opening,
     PlaceRequest,
+    Report,
     Role,
     SimulationDefinition,
     Source,
@@ -138,8 +139,17 @@ class EntryIn(BaseModel):
     payer: Literal["practitioner", "learner"] | None = None
 
 
+class ReportIn(BaseModel):
+    reason: words(20, 1500)
+
+
 class DecisionIn(BaseModel):
     decision: Literal["approved", "declined"]
+    note: words(0, 3000) = ""
+
+
+class ReportDecisionIn(BaseModel):
+    decision: Literal["dismissed", "upheld"]
     note: words(0, 3000) = ""
 
 
@@ -339,7 +349,7 @@ def open_place(body: OpeningIn, user: CurrentUser, db: Db, lang: Lang, request: 
     held = db.scalar(
         select(func.count())
         .select_from(Opening)
-        .where(Opening.user_id == user.id, Opening.status.in_(("submitted", "approved")))
+        .where(Opening.user_id == user.id, Opening.status.in_(("submitted", "approved", "suspended")))
     )
     if held >= MOST_OPEN:
         raise refuse(409, "Too many places. Close one to open another.", "many")
@@ -651,10 +661,17 @@ def place(opening_id: str, db: Db, lang: Lang, user: MaybeUser):
         if user and not own
         else None
     )
+    told = bool(
+        user
+        and db.scalar(
+            select(Report.id).where(Report.opening_id == row.id, Report.user_id == user.id, Report.status == "open")
+        )
+    )
     return _card(db, row, lang, private=own) | {
         "own": own,
         "works": _works(db, row, lang),
         "request": _request(db, asked, user, lang) if asked else None,
+        "reported": told,
     }
 
 
@@ -662,7 +679,7 @@ def place(opening_id: str, db: Db, lang: Lang, user: MaybeUser):
 def close(opening_id: str, user: CurrentUser, db: Db, lang: Lang, request: Request):
     """No more requests. Those who already learn there go on, and those still waiting are told no."""
     row = _mine(db, user, opening_id)
-    if row.status in ("submitted", "approved"):
+    if row.status in ("submitted", "approved", "suspended"):
         row.status = "closed"
         _answer_no(db, row)
         audit(db, "place.closed", "opening", row.id, user, request)
@@ -681,6 +698,26 @@ def remove(opening_id: str, user: CurrentUser, db: Db, request: Request):
     db.commit()
 
 
+@router.post("/apprenticeships/{opening_id}/reports", status_code=status.HTTP_201_CREATED)
+def report(opening_id: str, body: ReportIn, user: CurrentUser, db: Db, request: Request):
+    limit(request, "place-report", 5, 3600, subject=user.id)
+    row = _place(db, opening_id)
+    asked = db.scalar(select(PlaceRequest.id).where(PlaceRequest.opening_id == row.id, PlaceRequest.user_id == user.id))
+    # whoever can read a place can report it, and so can a learner of a place that has since been closed
+    if row.user_id == user.id or not (asked or _shown(row, db.get(Craft, row.craft_id))):
+        raise HTTPException(404, "Place not found.")
+    if db.scalar(
+        select(Report.id).where(Report.opening_id == row.id, Report.user_id == user.id, Report.status == "open")
+    ):
+        raise refuse(409, "The reviewers already have your report.", "reported")
+    told = Report(opening_id=row.id, user_id=user.id, reason=clean_text(body.reason, 1500))
+    db.add(told)
+    db.flush()
+    audit(db, "place.reported", "opening", row.id, user, request, report=told.id)
+    db.commit()
+    return {"id": told.id}
+
+
 # -------------------------------------------------------------------- review
 
 
@@ -690,8 +727,13 @@ def _own(row: Opening, reviewer: User) -> bool:
 
 
 def waiting(db: Db, lang: str, reviewer: User) -> list[dict[str, Any]]:
-    """The places nobody has read yet, oldest first, with the account each came from."""
-    rows = db.scalars(select(Opening).where(Opening.status == "submitted").order_by(Opening.created_at))
+    """The places a reviewer has to decide on, oldest first, with the account each came from: those nobody has read
+    yet, then those taken off the list after a report, which are put back or refused for good."""
+    rows = [
+        row
+        for state in ("submitted", "suspended")
+        for row in db.scalars(select(Opening).where(Opening.status == state).order_by(Opening.created_at))
+    ]
     return [
         _card(db, row, lang, private=True)
         | {"contributor": db.get(User, row.user_id).full_name, "own": _own(row, reviewer)}
@@ -699,10 +741,33 @@ def waiting(db: Db, lang: str, reviewer: User) -> list[dict[str, Any]]:
     ]
 
 
+def reported(db: Db, lang: str, reviewer: User) -> list[dict[str, Any]]:
+    """What people told the reviewers about a place, oldest first."""
+    rows = db.scalars(select(Report).where(Report.status == "open").order_by(Report.created_at))
+    cards = []
+    for row in rows:
+        opening = db.get(Opening, row.opening_id)
+        teller = db.get(User, row.user_id) if row.user_id else None
+        cards.append(
+            {
+                "id": row.id,
+                "reason": row.reason,
+                "created_at": aware(row.created_at),
+                # an account that was deleted since leaves its report behind, without a name
+                "reporter": teller.full_name if teller else None,
+                "opening": _card(db, opening, lang, private=True),
+                "contributor": db.get(User, opening.user_id).full_name,
+                "own": _own(opening, reviewer),
+            }
+        )
+    return cards
+
+
 @router.post("/review/openings/{opening_id}/decision")
 def decide(opening_id: str, body: DecisionIn, db: Db, lang: Lang, reviewer: Reviewer, request: Request):
     row = db.get(Opening, opening_id)
-    if row is None or row.status != "submitted":
+    # a place taken off the list after a report can be let in again, or refused for good
+    if row is None or row.status not in ("submitted", "suspended"):
         raise HTTPException(404, "Place not found.")
     if _own(row, reviewer):
         raise HTTPException(403, "Someone else has to look at your own place.")
@@ -719,5 +784,22 @@ def decide(opening_id: str, body: DecisionIn, db: Db, lang: Lang, reviewer: Revi
         )
     )
     audit(db, f"place.{body.decision}", "opening", row.id, reviewer, request)
+    db.commit()
+    return _card(db, row, lang, private=True)
+
+
+@router.post("/review/reports/{report_id}/decision")
+def settle(report_id: str, body: ReportDecisionIn, db: Db, lang: Lang, reviewer: Reviewer, request: Request):
+    """A report is put aside, or upheld: the place then leaves the list until a reviewer lets it in again."""
+    told = db.get(Report, report_id)
+    if told is None or told.status != "open":
+        raise HTTPException(404, "Report not found.")
+    row = db.get(Opening, told.opening_id)
+    if _own(row, reviewer):
+        raise HTTPException(403, "Someone else has to look at a report about your own place.")
+    told.status, told.resolution, told.closed_at = body.decision, clean_text(body.note, 3000), utcnow()
+    if body.decision == "upheld" and row.status in ("submitted", "approved"):
+        row.status, row.review_note, row.decided_at = "suspended", told.resolution, utcnow()
+    audit(db, f"report.{body.decision}", "opening", row.id, reviewer, request, report=told.id)
     db.commit()
     return _card(db, row, lang, private=True)

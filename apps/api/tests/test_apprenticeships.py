@@ -551,6 +551,56 @@ def test_a_practitioner_who_leaves_takes_their_places_with_them(together, db, vi
         assert db.scalars(select(model)).all() == []
 
 
+# ------------------------------------------------------------------- reports
+
+
+def test_a_report_reaches_the_reviewers_who_can_take_the_place_off_the_list(place, reviewer, visitor):
+    maker, row = place
+    address = f"{PLACES}/{row['id']}"
+    learner, _ = new_account("Test Learner")
+    assert visitor.post(f"{address}/reports", json={"reason": "x" * 30}).status_code == 401
+    assert learner.post(f"{address}/reports", json={"reason": "Bad."}).status_code == 422
+    assert maker.post(f"{address}/reports", json={"reason": "x" * 30}).status_code == 404
+    reason = "The practitioner asks for money before the first day."
+    told = learner.post(f"{address}/reports", json={"reason": reason})
+    assert told.status_code == 201
+    assert learner.get(address).json()["reported"] is True and visitor.get(address).json()["reported"] is False
+    twice = learner.post(f"{address}/reports", json={"reason": reason})
+    assert twice.status_code == 409 and twice.json()["detail"]["problem"] == "reported"
+
+    queue = reviewer.get(f"{API}/review/queue").json()["reports"]
+    assert [(r["id"], r["reason"], r["reporter"], r["contributor"], r["opening"]["id"]) for r in queue] == [
+        (told.json()["id"], reason, "Test Learner", "Test Maker", row["id"])
+    ]
+    assert (
+        learner.post(f"{API}/review/reports/{told.json()['id']}/decision", json={"decision": "upheld"}).status_code
+        == 403
+    )
+    # put aside: the place stays
+    kept = reviewer.post(f"{API}/review/reports/{told.json()['id']}/decision", json={"decision": "dismissed"})
+    assert kept.json()["status"] == "approved" and reviewer.get(f"{API}/review/queue").json()["reports"] == []
+    assert (
+        reviewer.post(f"{API}/review/reports/{told.json()['id']}/decision", json={"decision": "upheld"}).status_code
+        == 404
+    )
+
+    # upheld: it leaves the list, its maker reads why, and nobody is said yes to meanwhile
+    asked = learner.post(f"{address}/requests", json=wish()).json()
+    second = learner.post(f"{address}/reports", json={"reason": reason}).json()
+    note = "Money is not asked before the work begins."
+    off = reviewer.post(f"{API}/review/reports/{second['id']}/decision", json={"decision": "upheld", "note": note})
+    assert off.json()["status"] == "suspended"
+    assert visitor.get(address).status_code == 404 and visitor.get(PLACES).json()["openings"] == []
+    assert [(o["status"], o["review_note"]) for o in maker.get(f"{PLACES}/mine").json()["openings"]] == [
+        ("suspended", note)
+    ]
+    held = maker.post(f"{PLACES}/requests/{asked['id']}/answer", json={"decision": "accepted"})
+    assert held.status_code == 409 and held.json()["detail"]["problem"] == "closed"
+    # a reviewer can let it in again
+    assert let_in(reviewer, row["id"])["status"] == "approved"
+    assert maker.post(f"{PLACES}/requests/{asked['id']}/answer", json={"decision": "accepted"}).status_code == 200
+
+
 # ---------------------------------------------------------------------- mail
 
 
