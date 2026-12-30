@@ -1,8 +1,10 @@
-/** Where a hand is in a picture, in parts of the picture, and how far it leans, in radians. */
+/** Where a hand is in a picture, in parts of the picture, how far it leans, in radians, and how far it has closed. */
 export interface Pose {
   x: number;
   y: number;
   tilt?: number;
+  /** from 0, an open hand, to 1, when thumb and index meet and the others are curled */
+  pinch?: number;
 }
 
 /**
@@ -19,6 +21,9 @@ export function drawSkin(
 ) {
   const [skin, light, dark] = ["#c98f6b", "#e3b08c", "#8a5638"];
   const between = (a: number, b: number, part: number) => a + (b - a) * part;
+  const closed = pose?.pinch ?? 0;
+  const bent = (open: number[][], shut: number[][]) =>
+    open.map((point, i) => point.map((value, axis) => between(value, shut[i][axis], closed)));
   const limb = (points: number[][], thick: number, thin: number) => {
     const passes: [string, number, number][] = [
       [dark, 1.8, 0],
@@ -58,11 +63,14 @@ export function drawSkin(
   g.beginPath();
   g.roundRect(-34.5, -26.5, 69, 89, 25);
   g.fill();
-  limb([[26, -16], [32, -48], [38, -76]], 15, 12); // prettier-ignore
-  limb([[10, -25], [12, -66], [15, -100]], 18, 14); // prettier-ignore
-  limb([[-8, -27], [-9, -71], [-10, -108]], 19, 15); // prettier-ignore
-  limb([[-26, -20], [-30, -60], [-34, -92]], 18, 14); // prettier-ignore
-  limb([[-22, 36], [-54, 6], [-78, -34]], 25, 17); // prettier-ignore
+  // Closed, the fingers lie folded over the palm and the thumb is on the tip of the index, as a closed hand shows them
+  // to a camera. The reader was tried on other drawings in a few thousand places: fingers drawn short it takes for open
+  // ones now and then, and two tips that meet beside the palm it finds too far apart in about one place out of twenty.
+  limb(bent([[26, -16], [32, -48], [38, -76]], [[26, -16], [28, -30], [26, -4]]), 15, 12); // prettier-ignore
+  limb(bent([[10, -25], [12, -66], [15, -100]], [[10, -25], [11, -40], [9, -8]]), 18, 14); // prettier-ignore
+  limb(bent([[-8, -27], [-9, -71], [-10, -108]], [[-8, -27], [-9, -42], [-9, -10]]), 19, 15); // prettier-ignore
+  limb(bent([[-26, -20], [-29, -46], [-31, -70], [-34, -92]], [[-26, -20], [-28, -37], [-28, -28], [-28, -12]]), 18, 13); // prettier-ignore
+  limb(bent([[-22, 36], [-44, 16], [-62, -8], [-78, -34]], [[-22, 36], [-40, 22], [-43, 5], [-34, -12]]), 25, 16); // prettier-ignore
   // the creases, so that the palm reads as one
   g.strokeStyle = "rgba(110,60,35,.55)";
   g.lineWidth = 1.6;
