@@ -209,7 +209,7 @@ export function LessonNotes({
                   </div>
                 ) : (
                   <>
-                    <p className="whitespace-pre-wrap [overflow-wrap:anywhere]" dir="auto">
+                    <p className="written whitespace-pre-wrap [overflow-wrap:anywhere]" dir="auto">
                       {note.content}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">

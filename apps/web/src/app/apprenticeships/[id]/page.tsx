@@ -97,7 +97,7 @@ export default async function PlaceRoute({ params }: Props) {
               >
                 <p>{t(`beside.place.hidden.${owned.status}`)}</p>
                 {owned.review_note && (
-                  <p className="mt-2 whitespace-pre-line" dir="auto">
+                  <p className="written mt-2 whitespace-pre-line" dir="auto">
                     {t("beside.place.reviewer", { note: owned.review_note })}
                   </p>
                 )}

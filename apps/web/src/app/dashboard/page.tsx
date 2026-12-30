@@ -336,7 +336,7 @@ export default async function DashboardPage() {
                 <ul className="divide-y divide-line border-y border-line">
                   {notes.slice(0, NOTES_SHOWN).map((note) => (
                     <li key={note.id} className="py-4">
-                      <p className="max-w-[70ch] whitespace-pre-line" dir="auto">
+                      <p className="written max-w-[70ch] whitespace-pre-line" dir="auto">
                         {note.content}
                       </p>
                       <p className="mt-1.5 flex flex-wrap items-baseline gap-x-4 text-sm text-muted">

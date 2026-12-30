@@ -760,6 +760,12 @@ button.chip[data-off] {
   max-width: 62ch;
 }
 
+/* What a person wrote keeps its own direction, whatever the page's. One line of it stands where the page begins,
+   under its title, and not at the far end of a wide card; a longer text fills its measure and reads from its side. */
+.written {
+  width: fit-content;
+}
+
 /* The three sizes of a title, each growing with the window: the door of a craft or a course, any other page,
    and a part of a long page. */
 .title-door {

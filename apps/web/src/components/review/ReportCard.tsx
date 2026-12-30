@@ -72,7 +72,7 @@ export function ReportCard({
           ? t("review.reports.told", { date, name: apart(report.reporter) })
           : t("review.reports.nobody", { date })}
       </p>
-      <p className="mt-2 max-w-[68ch] whitespace-pre-line" dir="auto">
+      <p className="written mt-2 max-w-[68ch] whitespace-pre-line" dir="auto">
         {report.reason}
       </p>
 

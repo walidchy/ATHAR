@@ -105,7 +105,7 @@ export function Asking({ place, request: served }: { place: Place; request: Plac
           <span>{t("beside.ask.sentOn", { date: formatDate(request.created_at, locale) })}</span>
         </p>
         {request.answer && (
-          <p className="mt-3 whitespace-pre-line" dir="auto">
+          <p className="written mt-3 whitespace-pre-line" dir="auto">
             {t("beside.ask.answer", { answer: request.answer })}
           </p>
         )}

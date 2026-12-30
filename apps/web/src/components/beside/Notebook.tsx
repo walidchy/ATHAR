@@ -256,7 +256,7 @@ function Line({
         ))}
 
       {entry.text && (
-        <p className="mt-3 max-w-[68ch] whitespace-pre-line" dir="auto">
+        <p className="written mt-3 max-w-[68ch] whitespace-pre-line" dir="auto">
           {entry.text}
         </p>
       )}
@@ -285,7 +285,7 @@ function Line({
                   date: formatDate(each.created_at, locale),
                 })}
               </p>
-              <p className="mt-1 max-w-[66ch] whitespace-pre-line" dir="auto">
+              <p className="written mt-1 max-w-[66ch] whitespace-pre-line" dir="auto">
                 {each.text}
               </p>
               <div className="mt-1 empty:hidden">{taking(each, [])}</div>

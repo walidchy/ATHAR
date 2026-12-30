@@ -72,7 +72,7 @@ export function OpeningCard({
         <div className="mt-4 max-w-[44rem]">
           <Notice tone="warn" title={t("review.places.suspended", { date: formatDate(place.decided_at, locale) })}>
             {place.review_note && (
-              <p className="whitespace-pre-line" dir="auto">
+              <p className="written whitespace-pre-line" dir="auto">
                 {place.review_note}
               </p>
             )}

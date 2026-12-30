@@ -220,7 +220,7 @@ export default async function AdminSystemPage() {
                     {mail.body !== null && (
                       <details className="fold mt-2 text-sm">
                         <summary>{t("admin.system.mail.read")}</summary>
-                        <p dir="auto" className="mt-2 max-w-[68ch] whitespace-pre-wrap break-words">
+                        <p dir="auto" className="written mt-2 max-w-[68ch] whitespace-pre-wrap break-words">
                           {mail.body}
                         </p>
                       </details>

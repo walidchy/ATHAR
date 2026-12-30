@@ -100,11 +100,11 @@ function RequestRow({ request, onAnswered }: { request: PlaceRequest; onAnswered
         <StandingMark standing={REQUEST_SIGN[request.status]} label={t(`beside.ask.status.${request.status}`)} />
       </div>
       <p className="mt-1 text-sm text-muted">{when}</p>
-      <p className="mt-3 max-w-[68ch] whitespace-pre-line" dir="auto">
+      <p className="written mt-3 max-w-[68ch] whitespace-pre-line" dir="auto">
         {request.message}
       </p>
       {request.answer && (
-        <p className="mt-3 max-w-[68ch] whitespace-pre-line text-muted" dir="auto">
+        <p className="written mt-3 max-w-[68ch] whitespace-pre-line text-muted" dir="auto">
           {t("beside.desk.answered", { answer: request.answer })}
         </p>
       )}

@@ -77,7 +77,7 @@ export default async function PortfolioPage({ params }: Props) {
           )}
         </p>
         {data.bio && (
-          <p className="mt-4 whitespace-pre-line text-lg" dir="auto">
+          <p className="written mt-4 whitespace-pre-line text-lg" dir="auto">
             {data.bio}
           </p>
         )}

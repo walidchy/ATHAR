@@ -104,7 +104,7 @@ export function NominationCard({
           })}
         </span>
       </p>
-      <p className="mt-3 max-w-[68ch] whitespace-pre-line" lang={nomination.language} dir="auto">
+      <p className="written mt-3 max-w-[68ch] whitespace-pre-line" lang={nomination.language} dir="auto">
         {nomination.description}
       </p>
       {nomination.evidence_url && (

@@ -267,7 +267,7 @@ export function ReviewDesk({ initial }: { initial: ReviewLesson }) {
                       <p className="font-semibold">
                         {t(`review.desk.history.${past.decision}`, { date: formatDate(past.at, locale) })}
                       </p>
-                      <p className="mt-1 max-w-[62ch] whitespace-pre-line" dir="auto">
+                      <p className="written mt-1 max-w-[62ch] whitespace-pre-line" dir="auto">
                         {past.notes.trim() || <span className="text-muted">{t("review.desk.history.none")}</span>}
                       </p>
                       {ticked.length > 0 && (

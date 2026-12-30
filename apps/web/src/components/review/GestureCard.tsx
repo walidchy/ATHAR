@@ -110,7 +110,7 @@ export function GestureCard({
         </span>
       </p>
       {gesture.note && (
-        <p className="mt-3 max-w-[68ch] whitespace-pre-line" lang={gesture.language} dir="auto">
+        <p className="written mt-3 max-w-[68ch] whitespace-pre-line" lang={gesture.language} dir="auto">
           {gesture.note}
         </p>
       )}

@@ -95,11 +95,11 @@ export default async function NotebookPage({ params }: Props) {
                 <p className="mt-2 text-sm text-muted">
                   {t("beside.book.wrote", { name: apart(book.learner), date: formatDate(book.created_at, locale) })}
                 </p>
-                <p className="mt-3 max-w-[68ch] whitespace-pre-line" dir="auto">
+                <p className="written mt-3 max-w-[68ch] whitespace-pre-line" dir="auto">
                   {book.message}
                 </p>
                 {book.answer && (
-                  <p className="mt-4 max-w-[68ch] whitespace-pre-line" dir="auto">
+                  <p className="written mt-4 max-w-[68ch] whitespace-pre-line" dir="auto">
                     {t("beside.ask.answer", { answer: book.answer })}
                   </p>
                 )}
@@ -169,11 +169,11 @@ export default async function NotebookPage({ params }: Props) {
                 <p className="mt-2 text-sm text-muted">
                   {t("beside.book.wrote", { name: apart(book.learner), date: formatDate(book.created_at, locale) })}
                 </p>
-                <p className="mt-2 whitespace-pre-line text-ui" dir="auto">
+                <p className="written mt-2 whitespace-pre-line text-ui" dir="auto">
                   {book.message}
                 </p>
                 {book.answer && (
-                  <p className="mt-3 whitespace-pre-line text-ui" dir="auto">
+                  <p className="written mt-3 whitespace-pre-line text-ui" dir="auto">
                     {t("beside.ask.answer", { answer: book.answer })}
                   </p>
                 )}

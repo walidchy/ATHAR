@@ -245,7 +245,7 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
                 <p className="mt-1 text-sm text-muted">
                   {t(`record.bench.review.${review.decision}`, { date: formatDate(review.at, locale) })}
                 </p>
-                <p className="mt-3 whitespace-pre-line" dir="auto">
+                <p className="written mt-3 whitespace-pre-line" dir="auto">
                   {review.notes.trim() || t("record.bench.review.none")}
                 </p>
               </div>
