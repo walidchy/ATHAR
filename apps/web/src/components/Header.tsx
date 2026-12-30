@@ -14,6 +14,9 @@ import { rememberLocale } from "@/lib/choices";
 import { signInHref } from "@/lib/door";
 import { cx } from "@/lib/format";
 
+/** The width from which the links stand in a row: the `nav` breakpoint of globals.css, said to the script. */
+const ROW = "(min-width: 70rem)";
+
 /**
  * A button that opens a menu, as the keyboard expects one: the arrows move through it,
  * Home and End jump, Escape closes it and gives the focus back to the button. Choosing an item closes it.
@@ -143,7 +146,7 @@ export function Header() {
   const shutDrawer = () => setDrawerOn(null);
   // the drawer belongs to narrow screens: a window widened past them leaves it behind
   useEffect(() => {
-    const wide = window.matchMedia("(min-width: 64rem)");
+    const wide = window.matchMedia(ROW);
     const shut = () => wide.matches && setDrawerOn(null);
     wide.addEventListener("change", shut);
     return () => wide.removeEventListener("change", shut);
@@ -200,16 +203,16 @@ export function Header() {
         <Link href="/" aria-label={t("nav.home")} className="flex shrink-0 items-center">
           <Logo />
         </Link>
-        <nav aria-label={t("nav.menu")} className="ms-4 hidden items-center gap-1 lg:flex">
+        <nav aria-label={t("nav.menu")} className="ms-4 hidden items-center gap-1 nav:flex">
           {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={active(l.href) ? "page" : undefined}
               className={cx(
-                "relative whitespace-nowrap px-3 py-2 text-ui font-medium hover:text-envtext",
+                "relative whitespace-nowrap px-2 py-2 text-ui font-medium hover:text-envtext xl:px-3",
                 active(l.href) &&
-                  "text-envtext after:absolute after:inset-x-3 after:-bottom-[13px] after:h-[3px] after:bg-envtext",
+                  "text-envtext after:absolute after:inset-x-2 after:-bottom-[13px] after:h-[3px] after:bg-envtext xl:after:inset-x-3",
               )}
             >
               {l.label}
@@ -223,7 +226,7 @@ export function Header() {
               <>
                 <Languages size={18} aria-hidden="true" />
                 {/* between a tablet and a wide screen, the pages need the room */}
-                <span className="hidden sm:inline lg:hidden xl:inline">{LOCALE_NAMES[locale]}</span>
+                <span className="hidden sm:inline nav:hidden xl:inline">{LOCALE_NAMES[locale]}</span>
               </>
             }
           >
@@ -253,7 +256,7 @@ export function Header() {
             <Moon size={18} aria-hidden="true" className="dark:hidden" />
           </button>
           {user ? (
-            <div className="hidden lg:block">
+            <div className="hidden nav:block">
               <Popover
                 label={t("nav.account")}
                 button={
@@ -277,7 +280,7 @@ export function Header() {
               </Popover>
             </div>
           ) : (
-            <div className="hidden items-center gap-2 lg:flex">
+            <div className="hidden items-center gap-2 nav:flex">
               <Link href={signInHref(back)} className="link-name whitespace-nowrap px-3 py-2 text-ui font-semibold">
                 {t("nav.signIn")}
               </Link>
@@ -288,7 +291,7 @@ export function Header() {
           )}
           <button
             type="button"
-            className="tool tool-bare lg:hidden"
+            className="tool tool-bare nav:hidden"
             aria-label={t("nav.menu")}
             aria-haspopup="dialog"
             aria-expanded={drawer}

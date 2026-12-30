@@ -95,6 +95,39 @@ test("a page folds when its letters are twice as large", async ({ browser, baseU
   expect(wrong).toEqual([]);
 });
 
+test("the header lays its links in a row only where they fit", async ({ browser, baseURL }) => {
+  const MENU = { en: "Menu", fr: "Menu", ar: "القائمة" };
+  const wrong: string[] = [];
+  const read = async (locale: Locale) => {
+    const context = await browser.newContext({ baseURL });
+    await context.addCookies([{ name: "athar_locale", value: locale, url: baseURL! }]);
+    const page = await context.newPage();
+    // a small laptop, each side of the width where the row gives way to the drawer, and a wide screen
+    for (const width of [1024, 1119, 1120, 1280]) {
+      await page.setViewportSize({ width, height: 600 });
+      await page.goto("/about");
+      const banner = page.getByRole("banner");
+      const row = banner.getByRole("navigation", { name: MENU[locale], exact: true });
+      const drawer = banner.getByRole("button", { name: MENU[locale], exact: true });
+      const [inRow, inDrawer] = [await row.isVisible(), await drawer.isVisible()];
+      if (inRow !== width >= 1120 || inDrawer === inRow)
+        wrong.push(
+          `${locale} ${width}: the row is ${inRow ? "shown" : "hidden"}, the drawer ${inDrawer ? "offered" : "not offered"}`,
+        );
+      const seen = await page.evaluate(() => ({
+        wider: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        high: document.querySelector("header")!.offsetHeight,
+      }));
+      if (seen.wider > 0) wrong.push(`${locale} ${width}: the page is ${seen.wider} px wider than its window`);
+      // a link pushed onto a second line makes the header taller
+      if (seen.high > 70) wrong.push(`${locale} ${width}: the header is ${seen.high} px high`);
+    }
+    await context.close();
+  };
+  await Promise.all([read("en"), read("fr"), read("ar")]);
+  expect(wrong).toEqual([]);
+});
+
 test("a link to a page introduces that page", async ({ page, request }) => {
   for (const path of ["/", "/crafts/zellige-fes", "/films"]) {
     await page.goto(path);

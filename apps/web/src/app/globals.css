@@ -26,6 +26,9 @@
 }
 
 @theme {
+  /* From here up the header lays its links in a row; below, they are in the drawer. Seven links and the two
+     ways in need this much in French, the longest of the three languages. The header listens for the same width. */
+  --breakpoint-nav: 70rem;
   --font-display: "Kufam Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
   /* The brand, by name. Ivory is also the ink on every dark panel. */
