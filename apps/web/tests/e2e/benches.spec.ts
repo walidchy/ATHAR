@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { LYING, seen, type Mm3 } from "@/lib/joinery";
 import { onBench, open, person, tabTo } from "./hand";
+import { heldUp } from "./held";
 
 /** The solved exercises the engine itself is tested with. */
 const golden = <T>(bench: string, challenge: string) =>
@@ -41,6 +42,95 @@ test("a ring of almonds is closed with the mouse, in full screen", async ({ page
   expect(await page.evaluate(() => getSelection()?.type), "the words on the way are left alone").toBe("None");
   await page.getByRole("button", { name: "Check my work" }).click();
   await expect(coach(page)).toContainText("This piece passes");
+});
+
+test("a panel is mended with a hand before the camera, and nothing of the hand is sent", async ({ page }) => {
+  test.setTimeout(180_000);
+  const { tiles } = golden<{ tiles: { id: string; x: number; y: number }[] }>("zellige", "repair-panel");
+  const place = (id: string) => onBench(page, tiles.find((one) => one.id === id)!); // prettier-ignore
+  const sent: { state: object }[] = [];
+  page.on("request", (one) => one.url().endsWith("/validate") && sent.push(one.postDataJSON()));
+  const hand = await heldUp(page);
+  await open(page, "/workshops/zellige?challenge=repair-panel");
+  await page.getByRole("button", { name: "With your hand", exact: true }).click();
+  expect(await hand.isFilmed(), "nothing is on before it is asked for").toBe(false);
+  await page.getByRole("button", { name: "Use the camera" }).click();
+  await expect(page.getByText("Bring thumb and index together on a piece or a button.")).toBeVisible({
+    timeout: 60_000,
+  });
+
+  // the hole: a piece from the tray, in the glaze it has to have
+  await hand.press(page.getByRole("radio", { name: "Honey" }));
+  await expect(page.getByRole("radio", { name: "Honey" })).toBeChecked();
+  await hand.take(page.getByRole("button", { name: /^Add: Saft/ }));
+  await expect(page.getByText("Lean your hand to turn it. Open your fingers to lay it.")).toBeVisible();
+  await hand.bring(...(await place("x00w")));
+  await hand.open();
+  await expect(page.getByText("8 pieces", { exact: true })).toBeVisible();
+  const overlaps = page.getByText(/^\d+ overlaps?$/);
+  await expect(overlaps, "it lies on none of the others").toHaveText("3 overlaps");
+
+  // the piece that lies the wrong way, over three others: lifted and brought back, it finds its place again
+  await hand.take(page.locator('[data-tile="x00n"]'));
+  await hand.bring(...(await onBench(page, { x: 0, y: 2.6 })));
+  await hand.bring(...(await place("x00n")));
+  await hand.open();
+  await expect(overlaps).toHaveCount(0);
+
+  // the glaze that breaks the order, and the check, are pressed like any button
+  await hand.press(page.locator('[data-tile="k10"]'));
+  await hand.press(page.getByRole("radio", { name: "Green" }));
+  await hand.press(page.getByRole("button", { name: "Check my work" }));
+  await expect(coach(page)).toContainText("This piece passes");
+  expect(sent.map(({ state }) => Object.keys(state))).toEqual([["tiles"]]);
+
+  await page.getByRole("button", { name: "Turn the camera off" }).click();
+  await expect(page.getByText("Camera on")).toBeHidden();
+  expect(await hand.isFilmed()).toBe(false);
+});
+
+test("a hand turns a piece with the wrist where the bench does not, and loses nothing when it goes", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const hand = await heldUp(page);
+  await open(page, "/workshops/zellige?challenge=swirl");
+  await page.getByRole("button", { name: "With your hand", exact: true }).click();
+  await page.getByRole("button", { name: "Use the camera" }).click();
+  const free = page.getByText("Bring thumb and index together on a piece or a button.");
+  await expect(free).toBeVisible({ timeout: 60_000 });
+  const tray = page.getByRole("button", { name: /^Add: Saft/ });
+  const laid = page.locator("[data-tile]");
+  // beside the star, at mid height: a hand that leans there stays whole in the picture
+  const aside = await onBench(page, { x: -4.3, y: 0.4 });
+
+  // an eighth of a turn, and it is laid as it was shown
+  await hand.take(tray);
+  await hand.bring(...aside);
+  const upright = await hand.slant();
+  await hand.turn(true);
+  await hand.open();
+  await expect(laid).toHaveCount(1);
+  await expect(tray).toContainText("7 left");
+  expect(await hand.slant()).toBe((upright + 45) % 180);
+
+  // a hand that leaves the picture leaves the piece where it lay
+  const lies = () => laid.locator("polygon").first().getAttribute("points");
+  const before = await lies();
+  await hand.take(laid);
+  await hand.bring(...(await onBench(page, { x: -3.7, y: 3.6 })));
+  await hand.hide();
+  await expect(page.getByText("Show one whole hand, with the light in front of you.")).toBeVisible();
+  expect(await lies()).toBe(before);
+
+  // and one carried back to the tray is in it again
+  await hand.show();
+  await expect(free).toBeVisible();
+  await hand.take(laid);
+  await hand.over(tray);
+  await hand.open();
+  await expect(laid).toHaveCount(0);
+  await expect(tray).toContainText("8 left");
 });
 
 test("a model of the pattern book is made a ring at a time", async ({ browser, baseURL }) => {

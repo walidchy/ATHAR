@@ -582,6 +582,44 @@ export const studio = {
       ),
     },
   },
+  hand: {
+    point: m(
+      "Hold your open hand over a piece: a line shows which one.",
+      "Tenez la main ouverte sur une pièce : un trait montre laquelle.",
+      "ضع يدك مفتوحة فوق قطعة، فيحيط بها خط يدلّ عليها.",
+    ),
+    take: m(
+      "Bring thumb and index together: you have it. A button is pressed in the same way.",
+      "Joignez le pouce et l'index : vous la tenez. Un bouton se presse de la même façon.",
+      "ضمّ الإبهام والسبابة: القطعة في يدك. والأزرار تُضغط بالطريقة نفسها.",
+    ),
+    turn: m("Lean your hand to turn it.", "Penchez la main pour la tourner.", "أمِل يدك لتدويرها."),
+    lay: m(
+      "Open your fingers to lay it down. Near its neighbour, it falls into place.",
+      "Ouvrez les doigts pour la poser. Près de sa voisine, elle se met en place.",
+      "افتح أصابعك لوضعها. وقرب جارتها تستقر في مكانها.",
+    ),
+    promise: m(
+      "The camera's picture is read on this device and never leaves it, and nothing is sent about your hand. The first time, the reader has to be fetched: about {n} MB.",
+      "L'image de la caméra est lue sur cet appareil et n'en sort jamais, et rien n'est envoyé sur votre main. La première fois, il faut charger le lecteur : environ {n} Mo.",
+      "تُقرأ صورة الكاميرا على هذا الجهاز ولا تغادره أبداً، ولا يُرسل شيء عن يدك. في المرة الأولى يجب تحميل القارئ: حوالي {n} ميغابايت.",
+    ),
+    show: m(
+      "Show one whole hand, with the light in front of you.",
+      "Montrez une main entière, la lumière devant vous.",
+      "أظهر يداً واحدة كاملة، والضوء أمامك.",
+    ),
+    free: m(
+      "Bring thumb and index together on a piece or a button.",
+      "Joignez le pouce et l'index sur une pièce ou un bouton.",
+      "ضمّ الإبهام والسبابة على قطعة أو زر.",
+    ),
+    holds: m(
+      "Lean your hand to turn it. Open your fingers to lay it.",
+      "Penchez la main pour la tourner. Ouvrez les doigts pour la poser.",
+      "أمِل يدك لتدويرها. افتح أصابعك لوضعها.",
+    ),
+  },
   process: {
     orderTitle: m("Put the gestures back in order", "Remettre les gestes dans l'ordre", "أعد الحركات إلى ترتيبها"),
     orderStory: m(

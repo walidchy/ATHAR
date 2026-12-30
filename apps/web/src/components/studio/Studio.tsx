@@ -589,7 +589,7 @@ export function Studio({ shop }: { shop: Shop }) {
         </nav>
 
         {/* ----------------------------------------------------------- workspace */}
-        <section className="flex min-h-0 min-w-0 flex-col">
+        <section data-workspace="" className="flex min-h-0 min-w-0 flex-col">
           <div className="relative lg:min-h-0 lg:flex-1 lg:overflow-hidden">
             <Bench
               key={`${id}:${projectSlug ?? ""}`}

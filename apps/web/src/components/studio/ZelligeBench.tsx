@@ -15,6 +15,7 @@ import {
   Copy,
   Download,
   FlipVertical2,
+  Hand as HandIcon,
   ListChecks,
   Minus,
   Plus,
@@ -26,6 +27,7 @@ import {
 import { Button } from "@/components/Button";
 import { Plate } from "@/components/Plate";
 import { useToast } from "@/components/Providers";
+import { BenchHand, type Handled } from "@/components/studio/BenchHand";
 import { BenchKeys } from "@/components/studio/BenchKeys";
 import { ModelPlate } from "@/components/studio/ModelPlate";
 import { Sheet } from "@/components/studio/Sheet";
@@ -33,6 +35,7 @@ import { Swatches } from "@/components/studio/Swatches";
 import { useT } from "@/i18n/client";
 import { number } from "@/lib/format";
 import { keyOf, KEYS } from "@/lib/keys";
+import { PAINT } from "@/lib/paint";
 import type { BenchProps, Model } from "@/lib/studio";
 import {
   analyse,
@@ -42,6 +45,7 @@ import {
   SHAPES,
   snap,
   tilePolygon,
+  TOL,
   type GlazeId,
   type ShapeId,
   type Snap,
@@ -96,6 +100,8 @@ interface Ghost {
   over: boolean;
   /** still coming from the tray */
   fresh: boolean;
+  /** how far a hand has turned it, in eighths */
+  turned: number;
 }
 
 const JOINT = "var(--color-joint)";
@@ -145,6 +151,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
   };
   const carried = useRef(false);
   const [panel, setPanel] = useState<"list" | "reveal" | "model" | null>(null);
+  const [byHand, setByHand] = useState(false);
   const [edge, setEdge] = useState(3);
   const around = useCallback(
     (tiles: readonly Tile[]): View => {
@@ -355,17 +362,31 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
   };
 
   /* -------------------------------------------------------------- pointer */
-  const follow = (clientX: number, clientY: number) => {
+  /**
+   * `turned` is for a hand, which turns a piece while it carries it: in eighths, clockwise. A hand trembles as well:
+   * a piece that has found its place under one stays in it until the hand has clearly left.
+   */
+  const follow = (clientX: number, clientY: number, turned = 0, byHand = false) => {
     const d = drag.current;
     if (!d) return;
     const [wx, wy] = world(clientX, clientY);
-    if (!d.moved && Math.hypot(wx - d.from[0], wy - d.from[1]) < view.w / 160) return;
+    if (!d.moved && !turned && Math.hypot(wx - d.from[0], wy - d.from[1]) < view.w / 160) return;
     d.moved = true;
     const others = all.filter((o) => o.id !== d.tile.id);
+    const free = { ...d.tile, x: wx + d.dx, y: wy + d.dy, r: (((d.tile.r - turned) % 8) + 8) % 8 };
+    const found = settle(free, others, assist);
+    const was = held.current;
+    const stays =
+      byHand &&
+      !found.snap &&
+      was?.snap &&
+      was.turned === turned &&
+      Math.hypot(free.x - was.tile.x, free.y - was.tile.y) < TOL.snap + view.w / 40;
     setGhost({
-      ...settle({ ...d.tile, x: wx + d.dx, y: wy + d.dy }, others, assist),
+      ...(stays ? { tile: was.tile, snap: was.snap } : found),
       over: inside(clientX, clientY),
       fresh: d.fresh,
+      turned,
     });
   };
   const drop = (clientX: number, clientY: number) => {
@@ -454,6 +475,36 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
+  };
+
+  /** The learner's own hand does what the pointer does, and turns a piece while it carries it. */
+  const handled: Handled = {
+    take: (from, x, y) => {
+      const laid = placed.find((tile) => tile.id === from.getAttribute("data-tile"));
+      const shape = from.getAttribute("data-shape") as ShapeId | null;
+      const [wx, wy] = world(x, y);
+      const tile = laid ?? (shape && canAdd(shape) ? fresh(shape, [wx, wy]) : null);
+      if (!tile) return null;
+      drag.current = { tile, dx: tile.x - wx, dy: tile.y - wy, fresh: !laid, moved: false, from: [wx, wy] };
+      if (laid) setSelected(laid.id);
+      const { radius } = SHAPES[tile.shape];
+      return {
+        points: tilePolygon({ ...tile, x: 0, y: 0 }).map(([a, b]) => [a / radius, -b / radius] as const),
+        fill: GLAZES[tile.glaze].hex,
+      };
+    },
+    carry: (x, y, turned) => {
+      follow(x, y, turned, true);
+      return inside(x, y);
+    },
+    lay: (x, y, turned) => {
+      follow(x, y, turned, true);
+      drop(x, y);
+    },
+    drop: () => {
+      drag.current = null;
+      setGhost(null);
+    },
   };
 
   /* ---------------------------------------------------------------- files */
@@ -552,7 +603,7 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     if (!ghost || (ghost.fresh && !ghost.over)) return null;
     const pts = points(tilePolygon(ghost.tile));
     return (
-      <g pointerEvents="none" aria-hidden="true">
+      <g data-held="" pointerEvents="none" aria-hidden="true">
         <polygon points={pts} fill="black" opacity={0.28} transform="translate(0.07 0.1)" />
         {face(pts, ghost.tile.glaze)}
         {ring(pts)}
@@ -980,7 +1031,32 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
           ) : (
             <p className="truncate text-xs text-muted">{t("studio.zellige.board")}</p>
           )}
+          <button
+            type="button"
+            className="tool ms-auto whitespace-nowrap"
+            onClick={() => {
+              setPanel(null);
+              setByHand(!byHand);
+            }}
+            aria-pressed={byHand}
+            title={t("studio.gesture.byHand")}
+          >
+            <HandIcon size={16} aria-hidden="true" />
+            <span className="hidden @md:inline">{t("studio.gesture.byHand")}</span>
+            <span className="sr-only @md:hidden">{t("studio.gesture.byHand")}</span>
+          </button>
         </div>
+
+        {byHand && (
+          <BenchHand
+            glaze={{
+              one: shop.craft?.environment.accent ?? PAINT.terra,
+              two: shop.craft?.environment.accent2 ?? PAINT.gold,
+            }}
+            handled={handled}
+            onClose={() => setByHand(false)}
+          />
+        )}
       </div>
     </div>
   );

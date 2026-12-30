@@ -716,6 +716,16 @@ button.chip[data-off] {
     transform: none;
   }
 
+  /* What the learner's own hand points at, at a bench: a button, or a piece that lies there. */
+  [data-aimed]:not([data-tile]) {
+    outline: 3px solid var(--env-accent2);
+    outline-offset: 2px;
+  }
+  [data-tile][data-aimed] > polygon:first-of-type {
+    stroke: var(--color-ivory);
+    stroke-width: 0.16;
+  }
+
   /* A colour to pick up: a glaze, a yarn. The one in hand stands in a frame. */
   .swatch {
     display: block;
