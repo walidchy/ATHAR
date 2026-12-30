@@ -444,6 +444,12 @@ export const studio = {
       "قُدّمت من حساب تجريبي لإظهار كيف تُتّبع الحركة. لم يؤدِّها أي حِرفيّ.",
     ),
     did: m("What the hand did", "Ce que la main a fait", "ما فعلته اليد"),
+    counts: {
+      blow: m("A blow", "Un coup", "ضربة"),
+      pass: m("A pass", "Un passage", "تمريرة"),
+      turn: m("A turn", "Un tour", "دورة"),
+    },
+    movements: m("Movements: {n}", "Mouvements : {n}", "الحركات: {n}"),
   },
   /** The exercises done with the hand itself, in front of a camera or with a pointer. */
   gesture: {

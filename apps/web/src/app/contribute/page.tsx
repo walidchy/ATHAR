@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Offline } from "@/components/Offline";
+import { GiveGesture } from "@/components/record/GiveGesture";
 import { NominateForm } from "@/components/record/NominateForm";
 import { Road, type Stage } from "@/components/record/Road";
 import { LevelStar, Notice } from "@/components/ui";
 import { Words } from "@/i18n/Words";
 import type { FormInfo } from "@/lib/contribute";
 import { signInHref } from "@/lib/door";
+import type { GiveForm, GivenGesture } from "@/lib/give";
 import { getI18n, serverApi, serverUser } from "@/lib/server";
 import { LEVELS } from "@/lib/types";
 
@@ -24,20 +26,25 @@ export default async function ContributePage({
 }) {
   const query = await searchParams;
   const naming = one(query.tab) === "name";
+  const giving = one(query.tab) === "gesture";
   const slug = /^[a-z0-9-]{1,80}$/.test(one(query.craft) ?? "") ? (one(query.craft) as string) : null;
-  const [{ t }, form, user, craft] = await Promise.all([
+  const [{ t }, form, user, craft, give] = await Promise.all([
     getI18n(),
     serverApi<FormInfo>("/contributions/form"),
     serverUser(),
     slug ? serverApi<{ slug: string; name: string }>(`/crafts/${slug}`) : null,
+    giving ? serverApi<GiveForm>("/gestures/form") : null,
   ]);
-  if (!form) return <Offline />;
+  if (!form || (giving && !give)) return <Offline />;
+  const given = giving && user ? await serverApi<GivenGesture[]>("/gestures", { asUser: true }) : null;
 
   const about = craft ? `craft=${craft.slug}` : "";
   const target = `/studio/new${about && `?${about}`}`;
+  const tab = (name: string) => `/contribute?${about && `${about}&`}tab=${name}`;
   const tabs = [
-    { href: `/contribute${about && `?${about}`}`, label: t("record.door.record"), on: !naming },
-    { href: `/contribute?${about && `${about}&`}tab=name`, label: t("record.door.name"), on: naming },
+    { href: `/contribute${about && `?${about}`}`, label: t("record.door.record"), on: !naming && !giving },
+    { href: tab("gesture"), label: t("record.door.gesture"), on: giving },
+    { href: tab("name"), label: t("record.door.name"), on: naming },
   ];
   // the star of a craft changes on the day a reviewer opens the lesson, not before
   const stages: Stage[] = [
@@ -66,7 +73,32 @@ export default async function ContributePage({
         </ul>
       </nav>
 
-      {naming ? (
+      {giving && give ? (
+        <div className="mt-8">
+          <p className="max-w-[62ch]">{t("record.give.lead")}</p>
+          {give.workshops.length === 0 ? (
+            <div className="mt-6 max-w-[46rem]">
+              <Notice>{t("record.give.none")}</Notice>
+            </div>
+          ) : user ? (
+            <Words of={["record", "studio"]}>
+              <GiveGesture form={give} name={user.full_name} initial={given ?? []} />
+            </Words>
+          ) : (
+            <>
+              <p className="mt-3 max-w-[62ch] text-muted">{t("record.give.account")}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href={signInHref(tab("gesture"))} className="btn btn-env">
+                  {t("record.give.signIn")}
+                </Link>
+                <Link href={signInHref(tab("gesture"), "register")} className="btn btn-ghost">
+                  {t("record.door.join")}
+                </Link>
+              </div>
+            </>
+          )}
+        </div>
+      ) : naming ? (
         <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_19rem]">
           <div>
             <p className="max-w-[62ch]">

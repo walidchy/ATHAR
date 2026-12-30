@@ -27,6 +27,8 @@ export interface StageProps {
   busy?: boolean;
   /** what becomes of the picture and of the path of the hand, said before the camera is asked for */
   promise: string;
+  /** a pointer is not offered: what is made here has to come from a hand */
+  handOnly?: boolean;
 }
 
 /** What follows the learner. A pointer has no palm: it is given the one of the drawn hand. */
@@ -52,7 +54,7 @@ const APART = 15;
 const SETTLED = 160;
 
 /** Where a gesture is made and followed: by a hand before the camera, or by a pointer that stands for it. */
-export function GestureStage({ asked, glaze, done: last, onDone, busy, promise }: StageProps) {
+export function GestureStage({ asked, glaze, done: last, onDone, busy, promise, handOnly }: StageProps) {
   const { t, locale, dir } = useT();
   const done = useMemo(() => last ?? [], [last]);
   const reading = useMemo(() => report(done, asked), [done, asked]);
@@ -388,7 +390,7 @@ export function GestureStage({ asked, glaze, done: last, onDone, busy, promise }
             {t("studio.gesture.off")}
           </button>
         )}
-        {source === null && (
+        {source === null && !handOnly && (
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => choose("pointer")}>
             <MousePointer2 size={16} aria-hidden="true" />
             {t("studio.gesture.pointer")}

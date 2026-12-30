@@ -5,12 +5,13 @@ export const record = {
   door: {
     title: m("Add what you know to the wall", "Ajoutez ce que vous savez au mur", "أضف ما تعرفه إلى الجدار"),
     lead: m(
-      "ATHAR grows from what people who practise a craft give it. Send a recording and correct the lesson drafted from it. Or name a craft the wall does not have yet.",
-      "ATHAR grandit avec ce que lui donnent celles et ceux qui pratiquent un métier. Envoyez un enregistrement et corrigez la leçon qui en est tirée. Ou nommez un métier que le mur n'a pas encore.",
-      "يكبر أثر بما يعطيه إياه من يمارسون حرفة. أرسل تسجيلاً وصحّح الدرس الذي يُستخرج منه. أو سمِّ حرفة لا يحملها الجدار بعد.",
+      "ATHAR grows from what people who practise a craft give it. Send a recording and correct the lesson drafted from it. Show a gesture to your camera, for learners to follow. Or name a craft the wall does not have yet.",
+      "ATHAR grandit avec ce que lui donnent celles et ceux qui pratiquent un métier. Envoyez un enregistrement et corrigez la leçon qui en est tirée. Montrez un geste à votre caméra, pour que des apprenants le suivent. Ou nommez un métier que le mur n'a pas encore.",
+      "يكبر أثر بما يعطيه إياه من يمارسون حرفة. أرسل تسجيلاً وصحّح الدرس الذي يُستخرج منه. أرِ الكاميرا حركة ليتّبعها المتعلّمون. أو سمِّ حرفة لا يحملها الجدار بعد.",
     ),
-    ways: m("Two ways to contribute", "Deux façons de contribuer", "طريقتان للمساهمة"),
+    ways: m("Three ways to contribute", "Trois façons de contribuer", "ثلاث طرق للمساهمة"),
     record: m("Record a craft", "Enregistrer un métier", "سجّل حرفة"),
+    gesture: m("Give a gesture", "Donner un geste", "قدّم حركة"),
     name: m("Name a craft", "Nommer un métier", "سمِّ حرفة"),
     forCraft: m("About {name}", "À propos de : {name}", "بخصوص: {name}"),
     forCraftBody: m(
@@ -86,6 +87,196 @@ export const record = {
     ),
   },
 
+  /** A practitioner shows a gesture of their own to the camera, for learners to follow. */
+  give: {
+    lead: m(
+      "A gesture you repeat at work, shown to your camera: a blow of the hammer, a pass of the shuttle, a turn of the hand. Learners then follow your count, your pace and your reach. A reviewer looks at it before they do.",
+      "Un geste que vous répétez au travail, montré à votre caméra : un coup de marteau, un passage de navette, un tour de main. Les apprenants suivent ensuite votre nombre, votre cadence et votre amplitude. Un relecteur le regarde avant eux.",
+      "حركة تكرّرها في عملك، تُريها للكاميرا: ضربة مطرقة، تمريرة مكّوك، دورة يد. ثم يتّبع المتعلّمون عددك وإيقاعك ومدى حركتك. يراها مراجِع قبلهم.",
+    ),
+    none: m(
+      "No bench is open to gestures for now.",
+      "Aucun établi n'accueille de geste pour le moment.",
+      "لا توجد طاولة عمل تستقبل الحركات حالياً.",
+    ),
+    account: m(
+      "This needs an account: the gesture stays yours, and that is where you take it back.",
+      "Il faut un compte : le geste reste le vôtre, et c'est là que vous le reprenez.",
+      "يلزم حساب: الحركة تبقى لك، ومن هناك تستعيدها.",
+    ),
+    signIn: m("Sign in to give a gesture", "Se connecter pour donner un geste", "سجّل الدخول لتقديم حركة"),
+    where: m("At which bench", "À quel établi", "عند أي طاولة عمل"),
+    what: m("Which movement", "Quel mouvement", "أي حركة"),
+    countsHelp: {
+      blow: m(
+        "The hand comes down and goes back up, as with a hammer or a chisel.",
+        "La main descend et remonte, comme avec un marteau ou un ciseau.",
+        "تنزل اليد ثم تصعد، كما مع المطرقة أو الإزميل.",
+      ),
+      pass: m(
+        "The hand goes along a line and comes back, as with a shuttle, a plane or a saw.",
+        "La main suit une ligne et revient, comme avec une navette, un rabot ou une scie.",
+        "تسير اليد على خط ثم تعود، كما مع المكّوك أو المسحاج أو المنشار.",
+      ),
+      turn: m(
+        "The hand goes round, as when winding, stirring or polishing.",
+        "La main tourne, comme pour bobiner, remuer ou polir.",
+        "تدور اليد، كما في اللفّ أو التحريك أو الصقل.",
+      ),
+    },
+    times: m("How many times", "Combien de fois", "كم مرة"),
+    show: m("Show it to the camera", "Montrez-le à la caméra", "أرِها للكاميرا"),
+    showHelp: m(
+      "Press “Begin”, then make the movement {n} times, as you do at work. It stops by itself at the last one.",
+      "Appuyez sur « Commencer », puis faites le mouvement {n} fois, comme au travail. Cela s'arrête tout seul au dernier.",
+      "few:اضغط «ابدأ»، ثم قم بالحركة {n} مرات كما تفعل في عملك. يتوقف العدّ وحده عند الأخيرة.|other:اضغط «ابدأ»، ثم قم بالحركة {n} مرة كما تفعل في عملك. يتوقف العدّ وحده عند الأخيرة.",
+    ),
+    promise: m(
+      "The camera's picture is read on this device and never leaves it. What you give is the path of your hand, in numbers. It is kept with your account, shown to learners once a reviewer has let it in, and yours to take back. The first time, the reader has to be fetched: about {n} MB.",
+      "L'image de la caméra est lue sur cet appareil et n'en sort jamais. Ce que vous donnez est le trajet de votre main, en chiffres. Il est gardé avec votre compte, montré aux apprenants une fois qu'un relecteur l'a accepté, et vous pouvez le reprendre. La première fois, il faut charger le lecteur : environ {n} Mo.",
+      "تُقرأ صورة الكاميرا على هذا الجهاز ولا تغادره أبداً. ما تقدّمه هو مسار يدك بالأرقام. يُحفظ مع حسابك، ويُعرض على المتعلّمين بعد أن يقبله مراجِع، ولك أن تستعيده. في المرة الأولى يجب تحميل القارئ: حوالي {n} ميغابايت.",
+    ),
+    read: m("What was read", "Ce qui a été lu", "ما قُرئ"),
+    reading: m("Reading your gesture…", "Lecture de votre geste…", "جارٍ قراءة حركتك…"),
+    waiting: m(
+      "Nothing yet. What is read in your gesture is written here as soon as it ends.",
+      "Rien encore. Ce qui est lu dans votre geste s'écrit ici dès qu'il se termine.",
+      "لا شيء بعد. ما يُقرأ في حركتك يُكتب هنا فور انتهائها.",
+    ),
+    readN: m(
+      "one:{n} movement was read.|other:{n} movements were read.",
+      "one:{n} mouvement a été lu.|other:{n} mouvements ont été lus.",
+      "one:قُرئت حركة واحدة.|two:قُرئت حركتان.|few:قُرئت {n} حركات.|many:قُرئت {n} حركة.|other:قُرئت {n} حركة.",
+    ),
+    asks: m(
+      "Learners will be asked for the same count and the same pace, and for most of your reach.",
+      "Il sera demandé aux apprenants le même nombre et la même cadence, et l'essentiel de votre amplitude.",
+      "سيُطلب من المتعلّمين العدد نفسه والإيقاع نفسه، ومعظم مدى حركتك.",
+    ),
+    lack: {
+      drawn: m(
+        "This was drawn with a pointer. A gesture is given by a hand in front of the camera.",
+        "Ceci a été tracé avec un pointeur. Un geste se donne avec la main, devant la caméra.",
+        "هذه رُسمت بمؤشّر. الحركة تُقدَّم باليد أمام الكاميرا.",
+      ),
+      few: m(
+        "Too few movements were read to show how you repeat one. Make it once more, a little longer.",
+        "Trop peu de mouvements ont été lus pour montrer comment vous le répétez. Refaites-le, un peu plus longtemps.",
+        "قُرئت حركات أقل مما يلزم لإظهار كيف تكرّرها. أعدها مرة أخرى ولمدة أطول قليلاً.",
+      ),
+      sight: m(
+        "Your hand left the picture for too long to be followed. Keep it whole in the frame, with the light in front of you.",
+        "Votre main est sortie de l'image trop longtemps pour être suivie. Gardez-la entière dans le cadre, la lumière devant vous.",
+        "غابت يدك عن الصورة أطول مما يسمح بتتبّعها. أبقِها كلها داخل الإطار، واجعل الضوء أمامك.",
+      ),
+      pace: m(
+        "No steady pace could be read. Make the same movement again and again, without stopping between two.",
+        "Aucune cadence régulière n'a pu être lue. Refaites le même mouvement encore et encore, sans arrêt entre deux.",
+        "لم يُقرأ إيقاع منتظم. كرّر الحركة نفسها مرة بعد مرة دون توقف بين اثنتين.",
+      ),
+    },
+    about: m("Say what it is", "Dites ce que c'est", "قل ما هي"),
+    title: m("Name of the gesture", "Nom du geste", "اسم الحركة"),
+    titleHelp: m(
+      "As you call it at work, in your own language.",
+      "Comme vous l'appelez au travail, dans votre langue.",
+      "كما تسمّيها في عملك، بلغتك.",
+    ),
+    note: m("A word for the learner", "Un mot pour l'apprenant", "كلمة للمتعلّم"),
+    noteHelp: m(
+      "What to watch for, in a sentence or two. Optional.",
+      "Ce à quoi il faut veiller, en une phrase ou deux. Facultatif.",
+      "ما يجب الانتباه إليه، في جملة أو جملتين. اختياري.",
+    ),
+    maker: m("Name shown beside it", "Nom affiché à côté", "الاسم المعروض بجانبها"),
+    makerHelp: m(
+      "Leave it empty to give the gesture without a name.",
+      "Laissez vide pour donner le geste sans nom.",
+      "اتركه فارغاً لتقديم الحركة بلا اسم.",
+    ),
+    own: m(
+      "This is my own hand, making a gesture of my craft.",
+      "C'est ma propre main, qui fait un geste de mon métier.",
+      "هذه يدي أنا، تؤدي حركة من حرفتي.",
+    ),
+    agreed: m(
+      "I agree that learners see it and follow it on ATHAR.",
+      "J'accepte que les apprenants le voient et le suivent sur ATHAR.",
+      "أوافق على أن يراها المتعلّمون ويتّبعوها على أثر.",
+    ),
+    agreedHelp: m(
+      "You can take it back at any time: it leaves the bench at once.",
+      "Vous pouvez le reprendre à tout moment : il quitte l'établi aussitôt.",
+      "يمكنك استعادتها في أي وقت: تغادر طاولة العمل فوراً.",
+    ),
+    send: m("Send to a reviewer", "Envoyer à un relecteur", "أرسلها إلى مراجِع"),
+    error: {
+      title: m("Give the gesture a name.", "Donnez un nom au geste.", "أعطِ الحركة اسماً."),
+      own: m(
+        "Only the hand that made a gesture can give it.",
+        "Seule la main qui a fait un geste peut le donner.",
+        "لا يقدّم الحركة إلا اليد التي أدّتها.",
+      ),
+      agreed: m(
+        "Without your agreement the gesture is not sent.",
+        "Sans votre accord, le geste n'est pas envoyé.",
+        "دون موافقتك لا تُرسل الحركة.",
+      ),
+      refused: m(
+        "The server did not take this gesture. Make it once more, then send it again.",
+        "Le serveur n'a pas accepté ce geste. Refaites-le, puis renvoyez-le.",
+        "لم يقبل الخادم هذه الحركة. أعدها مرة أخرى ثم أرسلها من جديد.",
+      ),
+      full: m(
+        "This account holds as many gestures as it can. Delete one to give another.",
+        "Ce compte garde autant de gestes qu'il le peut. Supprimez-en un pour en donner un autre.",
+        "هذا الحساب يحمل أقصى ما يمكنه من الحركات. احذف واحدة لتقدّم أخرى.",
+      ),
+    },
+    done: m("Received: {title}", "Reçu : {title}", "تم الاستلام: {title}"),
+    doneBody: m(
+      "A reviewer will look at it. Until then no learner sees it. It is listed below, with where it stands.",
+      "Un relecteur va le regarder. D'ici là, aucun apprenant ne le voit. Il figure ci-dessous, avec son état.",
+      "سينظر فيها مراجِع. وإلى ذلك الحين لا يراها أي متعلّم. تجدها أدناه مع حالتها.",
+    ),
+    another: m("Give another", "En donner un autre", "قدّم حركة أخرى"),
+    mine: m("Your gestures", "Vos gestes", "حركاتك"),
+    given: m("Given on {date}", "Donné le {date}", "قُدّمت في {date}"),
+    status: {
+      submitted: m("With a reviewer", "Chez un relecteur", "عند مراجِع"),
+      approved: m("At the bench", "À l'établi", "على طاولة العمل"),
+      declined: m("Not taken", "Non retenu", "لم تُقبل"),
+      withdrawn: m("Taken back", "Repris", "مُستعادة"),
+    },
+    reviewer: m("The reviewer wrote: {note}", "Le relecteur a écrit : {note}", "كتب المراجِع: {note}"),
+    sample: m(
+      "Given from a demonstration account: shown as a sample, never as a practitioner's gesture.",
+      "Donné depuis un compte de démonstration : montré comme un exemple, jamais comme le geste d'un praticien.",
+      "قُدّمت من حساب تجريبي: تُعرض كعيّنة، لا كحركة حِرفيّ أبداً.",
+    ),
+    see: m("See it at the bench", "Le voir à l'établi", "شاهدها على طاولة العمل"),
+    withdraw: m("Take it back", "Le reprendre", "استعدها"),
+    withdrawAsk: m("Take this gesture back?", "Reprendre ce geste ?", "هل تستعيد هذه الحركة؟"),
+    withdrawBody: m(
+      "It leaves the bench at once, and no learner sees it any more. It stays here until you delete it.",
+      "Il quitte l'établi aussitôt, et plus aucun apprenant ne le voit. Il reste ici jusqu'à ce que vous le supprimiez.",
+      "تغادر طاولة العمل فوراً ولا يراها أي متعلّم بعد ذلك. تبقى هنا إلى أن تحذفها.",
+    ),
+    remove: m("Delete", "Supprimer", "احذفها"),
+    removeAsk: m("Delete this gesture?", "Supprimer ce geste ?", "هل تحذف هذه الحركة؟"),
+    removeBody: m(
+      "The path of your hand is erased from ATHAR. This cannot be undone.",
+      "Le trajet de votre main est effacé d'ATHAR. C'est irréversible.",
+      "يُمحى مسار يدك من أثر. لا يمكن التراجع عن ذلك.",
+    ),
+    keep: m("Keep it", "Le garder", "أبقِها"),
+    withdrawn: m(
+      "Taken back. No learner sees it any more.",
+      "Repris. Plus aucun apprenant ne le voit.",
+      "استُعيدت. لا يراها أي متعلّم بعد الآن.",
+    ),
+    removed: m("Deleted.", "Supprimé.", "حُذفت."),
+  },
   name: {
     lead: m(
       "Is a craft missing from the wall? Name it. A reviewer reads every proposal, and an accepted one becomes a star of raw clay that waits for its first recording.",
