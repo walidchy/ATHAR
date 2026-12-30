@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/Button";
 import { Star } from "@/components/Logo";
+import { useTrouble } from "@/components/form";
 import { useToast } from "@/components/Providers";
 import { Sign } from "@/components/Sign";
 import { StarMark } from "@/components/space/StarMark";
@@ -34,7 +35,7 @@ import { Bar, EnvScope } from "@/components/ui";
 import { Waiting } from "@/components/Waiting";
 import { useT } from "@/i18n/client";
 import { keepInAddress, queryOf } from "@/lib/address";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { signInHref } from "@/lib/door";
 import { cx } from "@/lib/format";
@@ -93,6 +94,7 @@ export function Studio({ shop }: { shop: Shop }) {
   const address = useSearchParams();
   const { user } = useAuth();
   const toast = useToast();
+  const trouble = useTrouble();
   const { model, neighbours } = shop;
   const exercises = shop.definition.challenges;
   const challenges = model ? [...exercises, model] : exercises;
@@ -316,12 +318,13 @@ export function Studio({ shop }: { shop: Shop }) {
         setReading({ ...checked.coach, verdict: checked });
         setReadOf(JSON.stringify(state));
       } catch (e) {
-        toast(e instanceof ApiError && e.status === 429 ? t("state.tooMany") : t("state.offline"), "warn");
+        // a piece of work the engine refuses is not a server that cannot be reached
+        toast(trouble(e, { 400: t("studio.unread"), 422: t("studio.unread") }), "warn");
       } finally {
         if (mine === era.current) setBusy(false);
       }
     },
-    [shop.slug, id, hints, setSessions, toast, t, tx],
+    [shop.slug, id, hints, setSessions, toast, trouble, t, tx],
   );
 
   const keep = async () => {

@@ -29,6 +29,11 @@ export const studio = {
   ),
   check: m("Check my work", "Vérifier mon travail", "تحقّق من عملي"),
   checking: m("The engine is checking…", "Le moteur vérifie…", "المحرّك يتحقق…"),
+  unread: m(
+    "The engine could not read this piece of work. Start it over, then ask again.",
+    "Le moteur n'a pas pu lire ce travail. Recommencez-le, puis redemandez.",
+    "تعذّر على المحرّك قراءة هذا العمل. ابدأه من جديد ثم اطلب التحقق مرة أخرى.",
+  ),
   hint: m("Show a hint", "Voir un indice", "أظهر تلميحاً"),
   hintCost: m("Each hint costs points.", "Chaque indice coûte des points.", "كل تلميح يكلّف نقاطاً."),
   hintN: m("Hint {n}", "Indice {n}", "تلميح {n}"),

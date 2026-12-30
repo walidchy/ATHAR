@@ -13,16 +13,19 @@ import { cx } from "@/lib/format";
  */
 export function useTrouble() {
   const { t } = useT();
-  return (error: unknown, on: Partial<Record<number, string>> = {}): string => {
-    if (!(error instanceof ApiError)) return t("state.offline");
-    const own = on[error.status];
-    if (own) return own;
-    if (error.status === 401) return t("state.signInNeeded");
-    if (error.status === 403) return t("state.forbidden");
-    if (error.status === 429) return t("state.tooMany");
-    if (error.status === 0 || error.status >= 500) return t("state.offline");
-    return t("state.failed");
-  };
+  return useCallback(
+    (error: unknown, on: Partial<Record<number, string>> = {}): string => {
+      if (!(error instanceof ApiError)) return t("state.offline");
+      const own = on[error.status];
+      if (own) return own;
+      if (error.status === 401) return t("state.signInNeeded");
+      if (error.status === 403) return t("state.forbidden");
+      if (error.status === 429) return t("state.tooMany");
+      if (error.status === 0 || error.status >= 500) return t("state.offline");
+      return t("state.failed");
+    },
+    [t],
+  );
 }
 
 /** The one place a form says what stopped it. */
