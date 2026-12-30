@@ -22,7 +22,11 @@ from app.models.entities import (
     GivenGesture,
     LearnerNote,
     LessonProgress,
+    NotebookEntry,
+    Opening,
+    PlaceRequest,
     QuizAttempt,
+    Report,
     SimulationSession,
     Source,
     TutorConversation,
@@ -144,6 +148,27 @@ def export_data(user: CurrentUser, db: Db):
         }
         for c in db.scalars(select(TutorConversation).where(TutorConversation.user_id == user.id))
     ]
+    # a notebook is kept by two people: each of them takes all of it, and is told which lines are theirs
+    between = select(PlaceRequest.id).where(
+        (PlaceRequest.user_id == user.id)
+        | PlaceRequest.opening_id.in_(select(Opening.id).where(Opening.user_id == user.id))
+    )
+    notebook = [
+        {
+            "mine": entry.author_id == user.id,
+            "kind": entry.kind,
+            "text": entry.text,
+            "amount": entry.amount / 100 if entry.amount is not None else None,
+            "currency": entry.currency,
+            "paid_on": entry.paid_on,
+            "payer": entry.payer,
+            "confirmed_at": entry.confirmed_at.isoformat() if entry.confirmed_at else None,
+            "created_at": entry.created_at.isoformat(),
+        }
+        for entry in db.scalars(
+            select(NotebookEntry).where(NotebookEntry.request_id.in_(between)).order_by(NotebookEntry.created_at)
+        )
+    ]
     profile = _payload(user) | {"created_at": aware(user.created_at).isoformat()}
     return {
         "format": "athar-export-1",
@@ -154,6 +179,27 @@ def export_data(user: CurrentUser, db: Db):
         "workshops": rows(SimulationSession, "challenge_id", "state", "best_score", "passed", "attempts", "updated_at"),
         "projects": rows(WorkshopProject, "title", "simulation_slug", "state", "score", "created_at"),
         "gestures": rows(GivenGesture, "title", "note", "maker", "counts", "status", "trace", "created_at"),
+        "openings": rows(
+            Opening,
+            "maker",
+            "city",
+            "languages",
+            "teaches",
+            "asks",
+            "rhythm",
+            "places",
+            "pay",
+            "pay_note",
+            "contact",
+            "status",
+            "review_note",
+            "created_at",
+        ),
+        "place_requests": rows(
+            PlaceRequest, "message", "reach", "status", "answer", "created_at", "decided_at", "ended_at"
+        ),
+        "notebook": notebook,
+        "reports": rows(Report, "reason", "status", "created_at"),
         "notes": rows(LearnerNote, "lesson_id", "content", "at_seconds", "created_at"),
         "bookmarks": rows(Bookmark, "item_type", "item_id", "created_at"),
         "achievements": rows(Achievement, "code", "earned_at"),

@@ -539,6 +539,37 @@ def test_a_place_nobody_learned_at_is_deleted_with_its_requests(place, db):
     assert db.scalars(select(PlaceRequest)).all() == [] and db.scalars(select(Opening)).all() == []
 
 
+def test_everything_is_in_the_export_and_leaves_with_the_account(together, db):
+    maker, learner, request = together
+    account = learner.get(f"{API}/auth/me").json()["user"]
+    piece = kept_piece(learner)
+    write(learner, request["id"], kind="piece", piece_id=piece["id"], text="My ring.")
+    write(maker, request["id"], kind="note", text="Bien reçu.")
+    learner.post(f"{PLACES}/{request['opening']['id']}/reports", json={"reason": "A test of the report, nothing more."})
+
+    mine = learner.get(f"{API}/users/me/export").json()
+    assert [(r["status"], r["message"], r["reach"]) for r in mine["place_requests"]] == [
+        ("accepted", wish()["message"], "learner@tests.example")
+    ]
+    assert [(e["kind"], e["mine"], e["text"]) for e in mine["notebook"]] == [
+        ("piece", True, "My ring."),
+        ("note", False, "Bien reçu."),
+    ]
+    assert [r["reason"] for r in mine["reports"]] == ["A test of the report, nothing more."]
+    theirs = maker.get(f"{API}/users/me/export").json()
+    assert [(o["city"], o["contact"], o["status"]) for o in theirs["openings"]] == [
+        ("Fès", "0600 000 000, le matin", "approved")
+    ]
+    assert [e["mine"] for e in theirs["notebook"]] == [False, True] and theirs["place_requests"] == []
+
+    gone = learner.request("DELETE", f"{API}/users/me", json={"password": "a-long-passphrase-42"})
+    assert gone.status_code == 204
+    assert db.scalars(select(PlaceRequest)).all() == [] and db.scalars(select(NotebookEntry)).all() == []
+    # the report stays for the reviewers, without the name of an account that no longer exists
+    assert [r.user_id for r in db.scalars(select(Report))] == [None]
+    assert account["id"] and maker.get(f"{PLACES}/mine").json()["received"] == []
+
+
 def test_a_practitioner_who_leaves_takes_their_places_with_them(together, db, visitor):
     maker, learner, request = together
     write(learner, request["id"], kind="note", text="First day.")
