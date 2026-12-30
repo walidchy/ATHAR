@@ -28,6 +28,7 @@ A film on YouTube is `EMBED_ONLY` and cannot be made anything else. It plays in 
 - They see the words and the steps before anyone else, and correct them.
 - Nothing is published without a reviewer. The reviewer checks among other things that no home address and nobody who did not agree is shown.
 - They can withdraw the recording alone and at once. The files are deleted, the lesson goes offline, and the mentor can no longer quote it.
+- A gesture shown to the camera is kept as the path of the hand and nothing else: no picture of it is ever made. They say that the hand is theirs and that learners may follow it, and choose the name shown beside it, or none. Until a reviewer has let it in, only they and reviewers see it. They take it back alone and at once, and can then delete it. It is in the export of their account, and goes with the account.
 
 ## What is kept about a learner
 
@@ -42,12 +43,13 @@ From their profile a learner can:
 
 ## The camera
 
-Some exercises are done with the hand alone, in front of a camera.
+Some exercises are done with the hand alone, in front of a camera, and the zellige bench can be worked with the hand in place of the mouse.
 
 - The camera goes on when the learner presses the button for it, and the browser asks them once more. It goes off with the page, with the tab, after two minutes in which nothing happened, or when they say so. "Camera on" is written on the picture as long as it is.
 - The picture is read by a program that runs in the browser. It is never recorded, never sent, and gone when the next one comes.
-- What is sent is the path of the hand: for each moment, where its middle was and how large its palm looked. The server measures it and forgets it. The account keeps the measures and the verdict, never the path. It is not used to recognise anybody.
+- What is sent is the path of the hand: for each moment, where its middle was and how large its palm looked. The server measures it and forgets it. The account keeps the measures and the verdict, never the path. It is not used to recognise anybody. The one path that is kept is a gesture its maker chose to give, as said above.
 - The last path stays in the learner's own browser, to be looked at again, until "Start over".
+- At the zellige bench nothing about the hand is sent at all. It moves the pieces as a mouse would, and the server receives the pieces. A browser test mends a panel with a drawn hand and fails if the request for the check holds anything else.
 - The program and its model are files of ATHAR. No other company learns that a hand was read. A browser test does an exercise before a false camera and fails if a request goes elsewhere, or if anything but numbers is sent.
 
 A mouse, a finger or a pen does the same exercises without a camera.

@@ -40,7 +40,7 @@ When the last person who knows a gesture stops, the gesture is gone. There are 4
 <td><img src="docs/media/wall.webp" alt="A learner's wall: one star for each lesson passed and each exercise solved"></td>
 </tr>
 <tr>
-<td><b>Hand something down.</b> Send a film, a sound recording or a written account. ATHAR writes down the words, finds the steps and drafts a lesson with questions. Its author corrects it, a reviewer decides, and the author can take it back at any time.</td>
+<td><b>Hand something down.</b> Send a film, a sound recording or a written account. ATHAR writes down the words, finds the steps and drafts a lesson with questions. Its author corrects it, a reviewer decides, and the author can take it back at any time. A gesture can be handed down too: shown to the camera and let in by a reviewer, it becomes an exercise that learners follow.</td>
 <td><b>See what you know.</b> A wall of your own: one star for every lesson passed and every exercise solved, and a next step worked out from what you have done.</td>
 </tr>
 </table>
@@ -78,8 +78,8 @@ The first start creates the database, loads the content and opens four accounts 
 | Account | Password | Look at |
 |---|---|---|
 | `learner@athar.example` | `AtharLearn!2026` | the lessons, the benches, "My wall" |
-| `artisan@athar.example` | `AtharCraft!2026` | "Contribute": sending a recording and turning it into a lesson |
-| `reviewer@athar.example` | `AtharReview!2026` | "Review": publishing a lesson or sending it back |
+| `artisan@athar.example` | `AtharCraft!2026` | "Contribute": sending a recording and turning it into a lesson, giving a gesture (shown as a sample, because the account is a demonstration) |
+| `reviewer@athar.example` | `AtharReview!2026` | "Review": publishing a lesson or sending it back, letting a gesture in |
 | `admin@athar.example` | `AtharAdmin!2026` | sources and their rights, films, search quality, the log |
 
 To have recordings written down, fetch the speech model once. It runs on the processor of your machine, and nothing is sent anywhere:
@@ -142,7 +142,7 @@ cd ..\api
 - The speech model writes standard Arabic. Darija and Tamazight have to be corrected by hand.
 - The API is one process: the rate limits, the search index and the worker live inside it.
 - Nobody has reviewed it against Moroccan law 09-08 on personal data. That has to happen before it is opened to the public.
-- The camera follows an empty hand and measures how even its gesture is. It sees no tool, no weight and no sound, and the limits it judges by are ATHAR's own until a practitioner gives better ones.
+- The camera follows an empty hand. It measures how even a gesture is, and at the zellige bench it lets that hand lay the pieces. It sees no tool, no weight and no sound. A practitioner can give a gesture for learners to follow, and none has yet: the limits of the six gestures that are there are ATHAR's own.
 - Meeting a practitioner is planned and not started: see the [roadmap](ROADMAP.md).
 
 ## Read more
