@@ -73,6 +73,26 @@ def test_the_door_says_what_this_install_really_does(monkeypatch):
     assert client.get(f"{API}/auth/options").json() == {"mail": True, "model": True, "demo": []}
 
 
+def test_the_door_names_the_roles_a_demo_account_holds_now(admin, reviewer):
+    me = reviewer.get(f"{API}/auth/me").json()["user"]
+
+    def listed() -> list[str]:
+        door = TestClient(app).get(f"{API}/auth/options").json()
+        return next(a["roles"] for a in door["demo"] if a["email"] == me["email"])
+
+    assert listed() == ["reviewer", "learner"]
+    try:
+        # whoever records, gives a gesture or opens a place is a contributor from then on, a demo account too
+        gained = admin.patch(f"{API}/admin/users/{me['id']}", json={"roles": ["reviewer", "artisan"]})
+        assert gained.status_code == 200, gained.text
+        # the role the account was made for stays first: the sign-in page calls the account by that one
+        assert listed() == ["reviewer", "learner", "artisan"]
+    finally:
+        # the account is shared with every other test: it leaves this one as it came
+        back = admin.patch(f"{API}/admin/users/{me['id']}", json={"roles": ["reviewer"]})
+        assert back.json()["roles"] == ["learner", "reviewer"]
+
+
 def test_a_message_that_was_sent_no_longer_holds_its_link(monkeypatch):
     from app.core import mailer
     from app.core.database import SessionLocal

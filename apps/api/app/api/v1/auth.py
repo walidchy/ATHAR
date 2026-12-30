@@ -211,7 +211,7 @@ def me(user: MaybeUser):
 
 
 @router.get("/options")
-def options():
+def options(db: Db):
     """What this install offers at its door, so the pages can say what will really happen.
 
     `mail` tells whether a link can be sent at all. `model` tells whether a language model is
@@ -224,9 +224,19 @@ def options():
     if s.seed_demo_accounts and not s.is_production:
         from app.services.content import DEMO_ACCOUNTS
 
+        # A demo account that recorded, gave a gesture or opened a place is a contributor from then on, and an
+        # administrator can change its roles: the door names the ones it holds now. The role the account was
+        # made for stays first, because the sign-in page calls the account by it.
+        held = {u.email: {r.name for r in u.roles} for u in db.scalars(select(User).where(User.is_demo.is_(True)))}
         demo = [
-            {"email": email, "password": password, "name": name, "roles": list(roles)}
-            for email, password, name, roles in DEMO_ACCOUNTS
+            {
+                "email": email,
+                "password": password,
+                "name": name,
+                "roles": [r for r in made_for if r in held[email]] + sorted(held[email] - set(made_for)),
+            }
+            for email, password, name, made_for in DEMO_ACCOUNTS
+            if email in held
         ]
     return {"mail": bool(s.smtp_host), "model": model_configured(), "demo": demo}
 
