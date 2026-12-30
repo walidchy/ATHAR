@@ -1,4 +1,5 @@
 import type { DraftQuestion, Recording } from "@/lib/contribute";
+import type { WaitingGesture } from "@/lib/give";
 import type { Block } from "@/lib/learn";
 
 /** What a reviewer can answer. Publishing is the only one the server checks before it obeys. */
@@ -51,6 +52,8 @@ export interface Nomination {
 export interface Queue {
   courses: LessonCard[];
   nominations: Nomination[];
+  /** what practitioners gave to a bench, and nobody has decided on yet */
+  gestures: WaitingGesture[];
   decided: DecidedLesson[];
   checklist: string[];
   families: string[];

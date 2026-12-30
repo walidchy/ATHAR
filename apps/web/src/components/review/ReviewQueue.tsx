@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Check, TriangleAlert } from "lucide-react";
+import { GestureCard } from "@/components/review/GestureCard";
 import { NominationCard, type Settled } from "@/components/review/NominationCard";
 import { StatusMark } from "@/components/review/StatusMark";
 import { useToast } from "@/components/Providers";
@@ -10,6 +11,7 @@ import { Empty } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { useApi } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { benchHref, type GivenGesture } from "@/lib/give";
 import { blockers, type LessonCard, type Queue } from "@/lib/review";
 
 /** What waits for a reviewer: lessons to read, crafts to accept, and the way back to what was decided. */
@@ -20,6 +22,8 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
   const queue = data ?? initial;
   /** the crafts put on the wall since the page opened: each keeps the way to its new page */
   const [added, setAdded] = useState<Settled[]>([]);
+  /** the gestures let in since the page opened: each keeps the way to its bench */
+  const [opened, setOpened] = useState<GivenGesture[]>([]);
 
   const settled = (done: Settled) => {
     if (done.slug) setAdded((list) => [...list, done]);
@@ -27,6 +31,13 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
     void reload();
     // the card that held the keyboard is gone: the heading of its list takes it
     document.getElementById("crafts-title")?.focus();
+  };
+
+  const answered = (done: GivenGesture) => {
+    if (done.exercise) setOpened((list) => [...list, done]);
+    toast(t(done.exercise ? "review.gestures.accepted" : "review.gestures.declined", { title: done.title }));
+    void reload();
+    document.getElementById("gestures-title")?.focus();
   };
 
   const meta = (lesson: LessonCard) => (
@@ -117,6 +128,41 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
                   toast(t("review.crafts.gone"), "warn");
                   void reload();
                   document.getElementById("crafts-title")?.focus();
+                }}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="gestures-title" id="gestures" className="mt-12 border-t border-line pt-10">
+        <h2 id="gestures-title" tabIndex={-1} className="text-2xl">
+          {t("review.gestures.title")}
+        </h2>
+        <p className="mt-2 max-w-[68ch] text-muted">{t("review.gestures.lead")}</p>
+        <ul className="mt-4 space-y-1 empty:hidden">
+          {opened.map((done) => (
+            <li key={done.id}>
+              {t("review.gestures.accepted", { title: done.title })}{" "}
+              <Link href={benchHref(done)} className="link-text font-semibold">
+                {t("review.gestures.see")}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {queue.gestures.length === 0 ? (
+          <p className="mt-5 text-muted">{t("review.gestures.empty")}</p>
+        ) : (
+          <ul className="mt-6 space-y-4">
+            {queue.gestures.map((gesture) => (
+              <GestureCard
+                key={gesture.id}
+                gesture={gesture}
+                onSettled={answered}
+                onGone={() => {
+                  toast(t("review.gestures.gone"), "warn");
+                  void reload();
+                  document.getElementById("gestures-title")?.focus();
                 }}
               />
             ))}

@@ -28,7 +28,7 @@ export default async function ReviewPage() {
         <h1 className="title-page">{t("review.title")}</h1>
         <p className="mt-3 max-w-[60ch] text-lg text-muted">{t("review.lead")}</p>
       </header>
-      <Words of={["review"]}>
+      <Words of={["review", "studio"]}>
         <ReviewQueue initial={queue} />
       </Words>
     </div>

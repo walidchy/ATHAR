@@ -109,6 +109,63 @@ export const review = {
       "قرّر شخص آخر في شأن هذه الحرفة في هذه الأثناء.",
     ),
   },
+  /** The gestures practitioners gave, waiting to become exercises at a bench. */
+  gestures: {
+    title: m("Gestures given by practitioners", "Gestes donnés par des praticiens", "حركات قدّمها حِرفيّون"),
+    lead: m(
+      "The path of a hand, to become an exercise at a bench. Let one in when it is a gesture of the craft, made as it is at work. What is drawn here is all that was sent: no picture exists.",
+      "Le trajet d'une main, qui deviendra un exercice à un établi. Acceptez-le s'il s'agit d'un geste du métier, fait comme au travail. Ce qui est dessiné ici est tout ce qui a été envoyé : aucune image n'existe.",
+      "مسار يد سيصير تمريناً على طاولة عمل. اقبله إن كان حركة من الحرفة أُدّيت كما في العمل. ما يُرسم هنا هو كل ما أُرسل: لا توجد أي صورة.",
+    ),
+    empty: m("No gesture is waiting.", "Aucun geste n'est en attente.", "لا حركة تنتظر."),
+    given: m("Given on {date}", "Donné le {date}", "قُدّمت في {date}"),
+    shown: m("Name shown: {name}", "Nom affiché : {name}", "الاسم المعروض: {name}"),
+    unnamed: m("Given without a name", "Donné sans nom", "قُدّمت بلا اسم"),
+    account: m("Account: {name}", "Compte : {name}", "الحساب: {name}"),
+    path: m("The line the hand followed", "La ligne que la main a suivie", "الخط الذي اتّبعته اليد"),
+    sample: m(
+      "Given from a demonstration account. Learners are told it is a sample.",
+      "Donné depuis un compte de démonstration. Les apprenants sont prévenus qu'il s'agit d'un exemple.",
+      "قُدّمت من حساب تجريبي. يُخبَر المتعلّمون بأنها عيّنة.",
+    ),
+    own: m(
+      "You gave this one. Someone else has to decide.",
+      "C'est vous qui l'avez donné. Quelqu'un d'autre doit décider.",
+      "أنت من قدّمها. على شخص آخر أن يقرّر.",
+    ),
+    accept: m("Let it in", "L'accepter", "اقبلها"),
+    acceptTitle: m(
+      "Let this gesture in at the bench?",
+      "Accepter ce geste à l'établi ?",
+      "هل تقبل هذه الحركة على طاولة العمل؟",
+    ),
+    acceptBody: m(
+      "Learners find it at once among the exercises done with the hand.",
+      "Les apprenants le trouvent aussitôt parmi les exercices faits avec la main.",
+      "يجدها المتعلّمون فوراً بين التمارين التي تُؤدّى باليد.",
+    ),
+    decline: m("Decline", "Refuser", "ارفضها"),
+    declineTitle: m("Decline this gesture?", "Refuser ce geste ?", "هل ترفض هذه الحركة؟"),
+    declineBody: m(
+      "It is not shown. The person who gave it reads your note.",
+      "Il n'est pas montré. La personne qui l'a donné lit votre mot.",
+      "لا تُعرض. يقرأ من قدّمها ملاحظتك.",
+    ),
+    note: m("Note for the person who gave it", "Mot pour la personne qui l'a donné", "ملاحظة لمن قدّمها"),
+    noteHelp: m(
+      "Optional when you let it in. When you decline, say why.",
+      "Facultatif si vous l'acceptez. Si vous refusez, dites pourquoi.",
+      "اختيارية إن قبلتها. وإن رفضتها فاذكر السبب.",
+    ),
+    accepted: m("{title} is at the bench.", "{title} est à l'établi.", "{title} صارت على طاولة العمل."),
+    declined: m("{title} was declined.", "{title} a été refusé.", "رُفضت {title}."),
+    see: m("Open it at the bench", "L'ouvrir à l'établi", "افتحها على طاولة العمل"),
+    gone: m(
+      "It was decided or taken back in the meantime.",
+      "Il a été décidé ou repris entre-temps.",
+      "تقرّر شأنها أو استُعيدت في هذه الأثناء.",
+    ),
+  },
   decided: {
     title: m("Decided lately", "Décisions récentes", "ما تقرَّر أخيراً"),
     lead: m(
