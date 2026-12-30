@@ -1,12 +1,12 @@
-"""Learning beside a practitioner: a place is opened, and read by a reviewer before anybody else. Nobody's address
-is shown."""
+"""Learning beside a practitioner: a place is opened and read by a reviewer, asked for, and given or not. Nobody's
+address is shown before a yes."""
 
 import json
 
 import pytest
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 
-from app.models.entities import NotebookEntry, Opening, PlaceRequest, Report
+from app.models.entities import NotebookEntry, Opening, OutboxMessage, PlaceRequest, Report
 from tests.conftest import API, new_account
 
 PLACES = f"{API}/apprenticeships"
@@ -31,6 +31,14 @@ def offer(**more) -> dict:
     } | more
 
 
+def wish(**more) -> dict:
+    return {
+        "message": "I have laid three panels at the bench here and I want to learn to cut the pieces by hand.",
+        "reach": "learner@tests.example",
+        "adult": True,
+    } | more
+
+
 def opened(client, **more) -> dict:
     answer = client.post(PLACES, json=offer(**more))
     assert answer.status_code == 201, answer.text
@@ -39,6 +47,12 @@ def opened(client, **more) -> dict:
 
 def let_in(reviewer, place_id: str) -> dict:
     answer = reviewer.post(f"{API}/review/openings/{place_id}/decision", json={"decision": "approved"})
+    assert answer.status_code == 200, answer.text
+    return answer.json()
+
+
+def read(client, request_id: str) -> dict:
+    answer = client.get(f"{PLACES}/requests/{request_id}")
     assert answer.status_code == 200, answer.text
     return answer.json()
 
@@ -57,6 +71,20 @@ def place(reviewer):
     """A place a practitioner opened and a reviewer let in, with the practitioner."""
     maker, _ = new_account("Test Maker", artisan=True, language="fr")
     return maker, let_in(reviewer, opened(maker)["id"])
+
+
+@pytest.fixture()
+def together(place):
+    """A practitioner and the learner they said yes to, with the request between them."""
+    maker, row = place
+    learner, _ = new_account("Test Learner")
+    asked = learner.post(f"{PLACES}/{row['id']}/requests", json=wish())
+    assert asked.status_code == 201, asked.text
+    yes = maker.post(
+        f"{PLACES}/requests/{asked.json()['id']}/answer", json={"decision": "accepted", "answer": "Venez lundi."}
+    )
+    assert yes.status_code == 200, yes.text
+    return maker, learner, yes.json()
 
 
 # -------------------------------------------------------------------- places
@@ -126,6 +154,7 @@ def test_a_place_is_read_by_a_reviewer_before_anybody_else(visitor, reviewer, le
     address = f"{PLACES}/{row['id']}"
     assert visitor.get(address).status_code == 404 and learner.get(address).status_code == 404
     assert visitor.get(PLACES).json()["openings"] == []
+    assert learner.post(f"{address}/requests", json=wish()).status_code == 404
     assert maker.get(address).json()["own"] is True
 
     waiting = reviewer.get(f"{API}/review/queue").json()["openings"]
@@ -198,3 +227,201 @@ def test_what_a_practitioner_handed_down_is_shown_with_their_place(place, review
         {"title": given["title"], "language": "fr", "workshop": "zellige", "exercise": f"given-{given['id']}"}
     ]
     maker.delete(f"{API}/gestures/{given['id']}")
+
+
+# ------------------------------------------------------------------ requests
+
+
+def test_a_place_is_asked_for_by_an_adult_with_an_account_and_once(place, visitor):
+    maker, row = place
+    address = f"{PLACES}/{row['id']}/requests"
+    assert visitor.post(address, json=wish()).status_code == 401
+    learner, _ = new_account("Test Learner")
+    minor = learner.post(address, json=wish(adult=False))
+    assert minor.status_code == 422 and minor.json()["detail"]["problem"] == "adult"
+    assert learner.post(address, json=wish(message="Please.")).status_code == 422
+    assert learner.post(address, json=wish(reach="")).status_code == 422
+    own = maker.post(address, json=wish())
+    assert own.status_code == 409 and own.json()["detail"]["problem"] == "own"
+
+    asked = learner.post(address, json=wish())
+    assert asked.status_code == 201
+    request = asked.json()
+    assert (request["status"], request["role"], request["learner"]) == ("sent", "learner", "Test Learner")
+    assert request["contact"] is None and request["reach"] == "learner@tests.example"
+    again = learner.post(address, json=wish())
+    assert again.status_code == 409 and again.json()["detail"]["problem"] == "asked"
+    # the place says so to the person who asked, and to nobody else
+    assert learner.get(f"{PLACES}/{row['id']}").json()["request"]["id"] == request["id"]
+    assert visitor.get(f"{PLACES}/{row['id']}").json()["request"] is None
+    assert [r["id"] for r in learner.get(f"{PLACES}/mine").json()["sent"]] == [request["id"]]
+
+
+def test_a_request_taken_back_can_be_written_again(place):
+    maker, row = place
+    learner, _ = new_account("Test Learner")
+    first = learner.post(f"{PLACES}/{row['id']}/requests", json=wish()).json()
+    assert maker.post(f"{PLACES}/requests/{first['id']}/withdraw").status_code == 403
+    assert learner.post(f"{PLACES}/requests/{first['id']}/withdraw").json()["status"] == "withdrawn"
+    # nothing is left to answer
+    late = maker.post(f"{PLACES}/requests/{first['id']}/answer", json={"decision": "accepted"})
+    assert late.status_code == 409 and late.json()["detail"]["problem"] == "settled"
+    words = "This time I say more about what I have already made with my hands, and why zellige."
+    second = learner.post(f"{PLACES}/{row['id']}/requests", json=wish(message=words))
+    assert second.status_code == 201
+    assert (second.json()["id"], second.json()["status"], second.json()["message"]) == (first["id"], "sent", words)
+
+
+def test_each_learns_how_to_reach_the_other_with_the_yes_and_not_before(place, reviewer):
+    maker, row = place
+    learner, _ = new_account("Test Learner")
+    request = learner.post(f"{PLACES}/{row['id']}/requests", json=wish()).json()
+
+    desk = maker.get(f"{PLACES}/mine").json()
+    assert [o["waiting"] for o in desk["openings"]] == [1]
+    received = desk["received"][0]
+    assert (received["id"], received["role"], received["learner"]) == (request["id"], "practitioner", "Test Learner")
+    assert received["message"] == wish()["message"] and received["reach"] is None and received["contact"] is None
+    for client in (maker, learner):
+        seen = read(client, request["id"])
+        assert seen["contact"] is None
+    assert read(maker, request["id"])["reach"] is None
+    # nobody else can tell that it exists: not another learner, not a reviewer
+    other, _ = new_account("Somebody Else")
+    for client in (other, reviewer):
+        assert client.get(f"{PLACES}/requests/{request['id']}").status_code == 404
+        assert (
+            client.post(f"{PLACES}/requests/{request['id']}/answer", json={"decision": "accepted"}).status_code == 404
+        )
+    assert learner.post(f"{PLACES}/requests/{request['id']}/answer", json={"decision": "accepted"}).status_code == 403
+
+    yes = maker.post(
+        f"{PLACES}/requests/{request['id']}/answer", json={"decision": "accepted", "answer": "Venez lundi."}
+    )
+    assert yes.status_code == 200 and yes.json()["status"] == "accepted"
+    for client in (maker, learner):
+        seen = read(client, request["id"])
+        assert (seen["contact"], seen["reach"], seen["answer"]) == (
+            "0600 000 000, le matin",
+            "learner@tests.example",
+            "Venez lundi.",
+        )
+    assert learner.get(f"{PLACES}/{row['id']}").json()["left"] == 1
+    # and still for nobody else
+    assert "0600" not in json.dumps(other.get(f"{PLACES}/{row['id']}").json())
+
+
+def test_a_no_says_why(place):
+    maker, row = place
+    learner, _ = new_account("Test Learner")
+    request = learner.post(f"{PLACES}/{row['id']}/requests", json=wish()).json()
+    no = maker.post(
+        f"{PLACES}/requests/{request['id']}/answer", json={"decision": "declined", "answer": "Pas cette année."}
+    )
+    assert no.json()["status"] == "declined"
+    seen = read(learner, request["id"])
+    assert (seen["status"], seen["answer"], seen["contact"]) == ("declined", "Pas cette année.", None)
+    again = learner.post(f"{PLACES}/{row['id']}/requests", json=wish())
+    assert again.status_code == 409 and again.json()["detail"]["problem"] == "asked"
+
+
+def test_a_place_that_is_full_takes_no_more_requests(reviewer):
+    maker, _ = new_account("Test Maker")
+    row = let_in(reviewer, opened(maker, places=1)["id"])
+    first, _ = new_account("First Learner")
+    second, _ = new_account("Second Learner")
+    third, _ = new_account("Third Learner")
+    one = first.post(f"{PLACES}/{row['id']}/requests", json=wish()).json()
+    two = second.post(f"{PLACES}/{row['id']}/requests", json=wish()).json()
+    assert maker.post(f"{PLACES}/requests/{one['id']}/answer", json={"decision": "accepted"}).status_code == 200
+    late = maker.post(f"{PLACES}/requests/{two['id']}/answer", json={"decision": "accepted"})
+    assert late.status_code == 409 and late.json()["detail"]["problem"] == "full"
+    full = third.post(f"{PLACES}/{row['id']}/requests", json=wish())
+    assert full.status_code == 409 and full.json()["detail"]["problem"] == "full"
+    assert third.get(f"{PLACES}/{row['id']}").json()["left"] == 0
+    # the place is free again when one of the two ends it
+    assert first.post(f"{PLACES}/requests/{one['id']}/end").json()["status"] == "ended"
+    assert maker.post(f"{PLACES}/requests/{two['id']}/answer", json={"decision": "accepted"}).status_code == 200
+
+
+def test_a_learner_waits_for_a_few_answers_at_a_time(reviewer):
+    maker, _ = new_account("Test Maker")
+    other, _ = new_account("Other Maker")
+    rows = [let_in(reviewer, opened(maker, city=f"Ville {n}")["id"]) for n in "abc"]
+    rows += [let_in(reviewer, opened(other, city=f"Ville {n}")["id"]) for n in "def"]
+    learner, _ = new_account("Test Learner")
+    for row in rows[:5]:
+        assert learner.post(f"{PLACES}/{row['id']}/requests", json=wish()).status_code == 201
+    many = learner.post(f"{PLACES}/{rows[5]['id']}/requests", json=wish())
+    assert many.status_code == 409 and many.json()["detail"]["problem"] == "many"
+
+
+# -------------------------------------------------- closing, deleting, leaving
+
+
+def test_closing_a_place_answers_those_who_wait_and_keeps_those_who_learn(together, visitor):
+    maker, learner, request = together
+    place_id = request["opening"]["id"]
+    waiting, _ = new_account("Waiting Learner")
+    asked = waiting.post(f"{PLACES}/{place_id}/requests", json=wish()).json()
+    other, _ = new_account("Somebody Else")
+    assert other.post(f"{PLACES}/{place_id}/close").status_code == 404
+    assert maker.post(f"{PLACES}/{place_id}/close").json()["status"] == "closed"
+    assert visitor.get(PLACES).json()["openings"] == [] and visitor.get(f"{PLACES}/{place_id}").status_code == 404
+    assert read(waiting, asked["id"])["status"] == "declined"
+    # the two who work together go on
+    assert read(learner, request["id"])["status"] == "accepted"
+    # a notebook belongs to two people: the place is not deleted from under it, and its practitioner is told so
+    assert maker.get(f"{PLACES}/{place_id}").json()["shared"] is True
+    stuck = maker.delete(f"{PLACES}/{place_id}")
+    assert stuck.status_code == 409 and stuck.json()["detail"]["problem"] == "shared"
+
+
+def test_a_place_nobody_learned_at_is_deleted_with_its_requests(place, db):
+    maker, row = place
+    learner, _ = new_account("Test Learner")
+    asked = learner.post(f"{PLACES}/{row['id']}/requests", json=wish()).json()
+    other, _ = new_account("Somebody Else")
+    assert other.delete(f"{PLACES}/{row['id']}").status_code == 404
+    assert maker.delete(f"{PLACES}/{row['id']}").status_code == 204
+    assert learner.get(f"{PLACES}/requests/{asked['id']}").status_code == 404
+    assert db.scalars(select(PlaceRequest)).all() == [] and db.scalars(select(Opening)).all() == []
+
+
+def test_a_practitioner_who_leaves_takes_their_places_with_them(together, db, visitor):
+    maker, learner, request = together
+    gone = maker.request("DELETE", f"{API}/users/me", json={"password": "a-long-passphrase-42"})
+    assert gone.status_code == 204
+    assert visitor.get(PLACES).json()["openings"] == []
+    assert learner.get(f"{PLACES}/requests/{request['id']}").status_code == 404
+    assert learner.get(f"{PLACES}/mine").json() == {"openings": [], "received": [], "sent": []}
+    for model in (Opening, PlaceRequest, NotebookEntry):
+        assert db.scalars(select(model)).all() == []
+
+
+# ---------------------------------------------------------------------- mail
+
+
+def test_a_mail_says_that_something_waits_and_nothing_of_what_was_written(place, db):
+    maker, row = place
+    learner, account = new_account("Test Learner", language="ar")
+    before = len(db.scalars(select(OutboxMessage)).all())
+    request = learner.post(f"{PLACES}/{row['id']}/requests", json=wish()).json()
+    maker.post(f"{PLACES}/requests/{request['id']}/answer", json={"decision": "accepted", "answer": "Venez lundi."})
+    asked, answered = db.scalars(select(OutboxMessage).order_by(OutboxMessage.created_at)).all()[before:]
+    # each in the language of the person it goes to
+    assert asked.subject == "Quelqu'un demande une place dans votre atelier"
+    assert asked.body.rstrip().endswith(f"/apprenticeships/{row['id']}")
+    assert answered.to_address == account["email"] and answered.subject == "جواب على طلبك في أثر"
+    assert answered.body.rstrip().endswith(f"/apprenticeships/notebook/{request['id']}")
+    for mail in (asked, answered):
+        for private in ("0600", "tests.example", "three panels", "Venez lundi", "Test Learner", "Maâlem"):
+            assert private not in mail.body and private not in mail.subject
+
+
+def test_a_demonstration_account_gets_no_mail(artisan, reviewer, db):
+    row = let_in(reviewer, opened(artisan)["id"])
+    learner, _ = new_account("Test Learner")
+    before = len(db.scalars(select(OutboxMessage)).all())
+    assert learner.post(f"{PLACES}/{row['id']}/requests", json=wish()).status_code == 201
+    assert len(db.scalars(select(OutboxMessage)).all()) == before

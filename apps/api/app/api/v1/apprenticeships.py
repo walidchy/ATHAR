@@ -1,7 +1,8 @@
-"""Learning beside a practitioner: a place is opened, read by a reviewer, and shown to everybody.
+"""Learning beside a practitioner: a place is opened, asked for, and given or not.
 
 ATHAR introduces two people. It is no party to what they agree, it employs nobody and no money goes through it. A
-reviewer reads a place before anybody else does, and how to reach a practitioner is kept out of what everybody reads.
+reviewer reads a place before anybody else does, and how to reach a practitioner is told to the learners that
+practitioner has said yes to, and to nobody else.
 """
 
 from __future__ import annotations
@@ -14,8 +15,10 @@ from pydantic import BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import func, select
 
 from app.core.clock import aware, utcnow
+from app.core.config import get_settings
 from app.core.deps import CurrentUser, Db, Lang, MaybeUser, Reviewer, audit, limit
 from app.core.i18n import pick
+from app.core.mailer import deliver_later, queue_mail
 from app.core.security import clean_text
 from app.models.entities import (
     ContentReview,
@@ -40,6 +43,8 @@ Pay = Literal["stipend", "none", "fee", "agree"]
 MOST_PLACES = 12
 #: Places one account keeps open or waiting for a reviewer.
 MOST_OPEN = 3
+#: Requests a learner may have waiting for an answer.
+MOST_WAITING = 5
 
 #: A telephone number, a mailbox or a site, in a text everybody reads.
 _CONTACT = re.compile(r"@|https?://|www\.|(?:\d[\s.\-/]?){8,}")
@@ -47,6 +52,28 @@ _CONTACT = re.compile(r"@|https?://|www\.|(?:\d[\s.\-/]?){8,}")
 _DAY = re.compile(r"(^|[^\d/.\-])(?:\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}[/.\-]\d{1,2}[/.\-]\d{1,2})(?![/.\-]?\d)")
 #: What everybody reads of a place. How to reach its practitioner is not among them.
 PUBLIC = ("maker", "city", "teaches", "asks", "rhythm", "pay_note")
+
+MAIL = {
+    "asked": {
+        "en": (
+            "Somebody asks for a place in your workshop",
+            "A learner wrote to you on ATHAR. Read what they say, then answer yes or no:",
+        ),
+        "fr": (
+            "Quelqu'un demande une place dans votre atelier",
+            "Un apprenant vous a écrit sur ATHAR. Lisez sa demande, puis répondez oui ou non :",
+        ),
+        "ar": ("أحدهم يطلب مكاناً في ورشتك", "كتب إليك متعلّم على أثر. اقرأ طلبه ثم أجب بنعم أو لا:"),
+    },
+    "answered": {
+        "en": ("An answer to your request on ATHAR", "The practitioner you wrote to has answered. Read it here:"),
+        "fr": (
+            "Une réponse à votre demande sur ATHAR",
+            "Le praticien à qui vous avez écrit a répondu. Lisez sa réponse ici :",
+        ),
+        "ar": ("جواب على طلبك في أثر", "أجاب الحِرفيّ الذي كتبت إليه. اقرأ جوابه هنا:"),
+    },
+}
 
 
 def words(least: int, most: int):
@@ -76,6 +103,17 @@ class OpeningIn(BaseModel):
         if not self.agreed:
             raise ValueError("A place is shown to everybody only with the agreement of the person who opens it.")
         return self
+
+
+class AskIn(BaseModel):
+    message: words(40, 1500)
+    reach: words(5, 200)
+    adult: bool
+
+
+class AnswerIn(BaseModel):
+    decision: Literal["accepted", "declined"]
+    answer: words(0, 800) = ""
 
 
 class DecisionIn(BaseModel):
@@ -202,6 +240,17 @@ def _works(db: Db, row: Opening, lang: str) -> dict[str, Any]:
     return {"lessons": lessons, "gestures": gestures}
 
 
+def _tell(db: Db, user: User | None, about: str, path: str) -> str | None:
+    """Queue a mail that says something waits, and where. What was written stays on ATHAR."""
+    # a demonstration account has no mailbox behind it
+    if user is None or user.is_demo or not user.is_active:
+        return None
+    lang = user.preferred_language if user.preferred_language in MAIL[about] else "en"
+    subject, body = MAIL[about][lang]
+    link = f"{get_settings().frontend_url.rstrip('/')}{path}"
+    return queue_mail(db, user.email, subject, f"{body}\n\n{link}\n").id
+
+
 @router.get("/apprenticeships/form")
 def form(db: Db, lang: Lang):
     """What a place is made of: the crafts of the atlas, the languages taught in, the ways of paying."""
@@ -235,9 +284,22 @@ def places(db: Db, lang: Lang, craft: str = ""):
 
 @router.get("/apprenticeships/mine")
 def mine(user: CurrentUser, db: Db, lang: Lang):
-    """What this person opened, newest first."""
-    opened = db.scalars(select(Opening).where(Opening.user_id == user.id).order_by(Opening.created_at.desc()))
-    return {"openings": [_card(db, row, lang, private=True) for row in opened]}
+    """What this person opened, what they were asked, and what they asked for themselves."""
+    opened = db.scalars(select(Opening).where(Opening.user_id == user.id).order_by(Opening.created_at.desc())).all()
+    received = db.scalars(
+        select(PlaceRequest)
+        .where(PlaceRequest.opening_id.in_([row.id for row in opened]))
+        .order_by(PlaceRequest.created_at.desc())
+    ).all()
+    sent = db.scalars(
+        select(PlaceRequest).where(PlaceRequest.user_id == user.id).order_by(PlaceRequest.created_at.desc())
+    )
+    waiting = {row.id: sum(1 for r in received if r.opening_id == row.id and r.status == "sent") for row in opened}
+    return {
+        "openings": [_card(db, row, lang, private=True) | {"waiting": waiting[row.id]} for row in opened],
+        "received": [_request(db, row, user, lang) for row in received],
+        "sent": [_request(db, row, user, lang) for row in sent],
+    }
 
 
 @router.post("/apprenticeships", status_code=status.HTTP_201_CREATED)
@@ -284,8 +346,132 @@ def open_place(body: OpeningIn, user: CurrentUser, db: Db, lang: Lang, request: 
     return _card(db, row, lang, private=True)
 
 
+# ------------------------------------------------------------------ requests
+
+
+def _request(db: Db, row: PlaceRequest, viewer: User, lang: str) -> dict[str, Any]:
+    """A request as one of its two people reads it. Each learns how to reach the other once the answer is yes."""
+    opening = db.get(Opening, row.opening_id)
+    asker = row.user_id == viewer.id
+    together = row.status in ("accepted", "ended")
+    return {
+        "id": row.id,
+        "status": row.status,
+        "role": "learner" if asker else "practitioner",
+        "learner": db.get(User, row.user_id).full_name,
+        "message": row.message,
+        "answer": row.answer,
+        "created_at": aware(row.created_at),
+        "decided_at": aware(row.decided_at) if row.decided_at else None,
+        "ended_at": aware(row.ended_at) if row.ended_at else None,
+        "opening": _card(db, opening, lang),
+        # what the asker wrote of themselves is theirs to read again; the practitioner gets it with their yes
+        "reach": row.reach if asker or together else None,
+        "contact": opening.contact if together else None,
+    }
+
+
+def _between(db: Db, user: User, request_id: str) -> tuple[PlaceRequest, Opening]:
+    """A request, for one of the two people it is between. Nobody else learns that it exists."""
+    row = db.get(PlaceRequest, request_id)
+    opening = db.get(Opening, row.opening_id) if row else None
+    if row is None or user.id not in (row.user_id, opening.user_id):
+        raise HTTPException(404, "Request not found.")
+    return row, opening
+
+
+@router.post("/apprenticeships/{opening_id}/requests", status_code=status.HTTP_201_CREATED)
+def ask(opening_id: str, body: AskIn, user: CurrentUser, db: Db, lang: Lang, request: Request):
+    limit(request, "place-ask", 10, 3600, subject=user.id)
+    opening = _place(db, opening_id)
+    if not _shown(opening, db.get(Craft, opening.craft_id)):
+        raise HTTPException(404, "Place not found.")
+    if opening.user_id == user.id:
+        raise refuse(409, "This place is your own.", "own")
+    # ATHAR cannot check an age. It asks, keeps the answer, and tells practitioners that it was only asked
+    if not body.adult:
+        raise refuse(422, "For now a place can only be asked for by an adult.", "adult")
+    row = db.scalar(select(PlaceRequest).where(PlaceRequest.opening_id == opening.id, PlaceRequest.user_id == user.id))
+    if row is not None and row.status != "withdrawn":
+        raise refuse(409, "You have already asked for this place.", "asked")
+    if opening.places - _taken(db, opening.id) <= 0:
+        raise refuse(409, "Every place is taken.", "full")
+    waiting = db.scalar(
+        select(func.count())
+        .select_from(PlaceRequest)
+        .where(PlaceRequest.user_id == user.id, PlaceRequest.status == "sent")
+    )
+    if waiting >= MOST_WAITING:
+        raise refuse(409, "Too many requests are waiting for an answer.", "many")
+    message, reach = clean_text(body.message, 1500), clean_text(body.reach, 200)
+    if row is None:
+        row = PlaceRequest(opening_id=opening.id, user_id=user.id, message=message, reach=reach)
+        db.add(row)
+    else:
+        # taken back, then asked again: the same request, written anew
+        row.message, row.reach, row.status, row.created_at = message, reach, "sent", utcnow()
+    db.flush()
+    audit(db, "place.asked", "place_request", row.id, user, request, adult=True)
+    mail = _tell(db, db.get(User, opening.user_id), "asked", f"/apprenticeships/{opening.id}")
+    db.commit()
+    if mail:
+        deliver_later(mail)
+    return _request(db, row, user, lang)
+
+
+@router.get("/apprenticeships/requests/{request_id}")
+def one_request(request_id: str, user: CurrentUser, db: Db, lang: Lang):
+    """A request, for one of the two people it is between."""
+    row, _ = _between(db, user, request_id)
+    return _request(db, row, user, lang)
+
+
+@router.post("/apprenticeships/requests/{request_id}/answer")
+def answer(request_id: str, body: AnswerIn, user: CurrentUser, db: Db, lang: Lang, request: Request):
+    row, opening = _between(db, user, request_id)
+    if opening.user_id != user.id:
+        raise HTTPException(403, "Only the practitioner answers a request.")
+    if row.status != "sent":
+        raise refuse(409, "This request was already answered or taken back.", "settled")
+    if body.decision == "accepted":
+        if opening.status != "approved":
+            raise refuse(409, "This place is not open.", "closed")
+        if opening.places - _taken(db, opening.id) <= 0:
+            raise refuse(409, "Every place is taken.", "full")
+    row.status, row.answer, row.decided_at = body.decision, clean_text(body.answer, 800), utcnow()
+    audit(db, f"place.{body.decision}", "place_request", row.id, user, request)
+    mail = _tell(db, db.get(User, row.user_id), "answered", f"/apprenticeships/notebook/{row.id}")
+    db.commit()
+    if mail:
+        deliver_later(mail)
+    return _request(db, row, user, lang)
+
+
+@router.post("/apprenticeships/requests/{request_id}/withdraw")
+def withdraw(request_id: str, user: CurrentUser, db: Db, lang: Lang, request: Request):
+    row, _ = _between(db, user, request_id)
+    if row.user_id != user.id:
+        raise HTTPException(403, "Only the person who asked takes a request back.")
+    if row.status == "sent":
+        row.status = "withdrawn"
+        audit(db, "place.withdrawn", "place_request", row.id, user, request)
+        db.commit()
+    return _request(db, row, user, lang)
+
+
+@router.post("/apprenticeships/requests/{request_id}/end")
+def end(request_id: str, user: CurrentUser, db: Db, lang: Lang, request: Request):
+    """Either of the two ends it, and the place is free again."""
+    row, _ = _between(db, user, request_id)
+    if row.status == "accepted":
+        row.status, row.ended_at = "ended", utcnow()
+        audit(db, "place.ended", "place_request", row.id, user, request)
+        db.commit()
+    return _request(db, row, user, lang)
+
+
 # ------------------------------------------------- a place, by its address
-# after the routes above: "form" and "mine" are not places
+# after the routes above: "form", "mine" and "requests" are not places
 
 
 @router.get("/apprenticeships/{opening_id}")
@@ -294,9 +480,15 @@ def place(opening_id: str, db: Db, lang: Lang, user: MaybeUser):
     own = bool(user and row.user_id == user.id)
     if not (own or _staff(user) or _shown(row, db.get(Craft, row.craft_id))):
         raise HTTPException(404, "Place not found.")
+    asked = (
+        db.scalar(select(PlaceRequest).where(PlaceRequest.opening_id == row.id, PlaceRequest.user_id == user.id))
+        if user and not own
+        else None
+    )
     return _card(db, row, lang, private=own) | {
         "own": own,
         "works": _works(db, row, lang),
+        "request": _request(db, asked, user, lang) if asked else None,
     }
 
 
@@ -310,6 +502,17 @@ def close(opening_id: str, user: CurrentUser, db: Db, lang: Lang, request: Reque
         audit(db, "place.closed", "opening", row.id, user, request)
         db.commit()
     return _card(db, row, lang, private=True)
+
+
+@router.delete("/apprenticeships/{opening_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove(opening_id: str, user: CurrentUser, db: Db, request: Request):
+    row = _mine(db, user, opening_id)
+    # a notebook belongs to two people: one of them does not delete it on the way
+    if _shared(db, row.id):
+        raise refuse(409, "Somebody learns or has learned here. Close the place instead.", "shared")
+    audit(db, "place.deleted", "opening", row.id, user, request)
+    db.delete(row)
+    db.commit()
 
 
 # -------------------------------------------------------------------- review
