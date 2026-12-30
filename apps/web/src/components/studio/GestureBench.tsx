@@ -144,10 +144,10 @@ export function GestureBench({ shop, challenge, state, set, check, busy }: Bench
     now.current.hand = null;
     go({ name: "rest" });
   };
-  // the camera may go off by itself: what was being done stops with it
-  const [wasOn, setWasOn] = useState(cameraIs);
-  if (wasOn !== cameraIs) {
-    setWasOn(cameraIs);
+  // the camera may go off by itself, or never come on: what was being done stops with it
+  const [was, setWas] = useState(camera);
+  if (was !== camera) {
+    setWas(camera);
     if (cameraIs === "off" && source === "camera") {
       setSource(null);
       setAct({ name: "rest" });

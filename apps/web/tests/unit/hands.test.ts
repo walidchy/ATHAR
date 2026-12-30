@@ -175,10 +175,15 @@ describe("the reader", () => {
 
 describe("the camera", () => {
   const ask = vi.fn();
+  /** What a browser draws on, with its graphics on or off. */
+  const sheet = (graphics: boolean) =>
+    class {
+      getContext = () => (graphics ? {} : null);
+    };
   beforeEach(() => {
     vi.stubGlobal("window", { isSecureContext: true });
     vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: ask } });
-    vi.stubGlobal("OffscreenCanvas", class {});
+    vi.stubGlobal("OffscreenCanvas", sheet(true));
   });
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -209,6 +214,8 @@ describe("the camera", () => {
   });
 
   it("is not asked for where a browser would refuse, or could not read a hand", async () => {
+    vi.stubGlobal("OffscreenCanvas", sheet(false));
+    expect(await trouble()).toBe("graphics");
     vi.stubGlobal("OffscreenCanvas", undefined);
     expect(await trouble()).toBe("old");
     vi.stubGlobal("window", { isSecureContext: false });

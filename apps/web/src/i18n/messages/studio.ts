@@ -544,6 +544,11 @@ export const studio = {
         "Ce navigateur ne sait pas lire une main. Une version récente de Chrome, Edge, Firefox ou Safari le peut.",
         "لا يستطيع هذا المتصفح قراءة اليد. نسخة حديثة من Chrome أو Edge أو Firefox أو Safari تستطيع ذلك.",
       ),
+      graphics: m(
+        "The reader needs the browser's graphics (WebGL), and they are off or missing here. Nothing was fetched.",
+        "Le lecteur a besoin des graphismes du navigateur (WebGL), et ils sont désactivés ou absents ici. Rien n'a été chargé.",
+        "يحتاج القارئ إلى رسوميات المتصفح (WebGL)، وهي معطّلة أو غير موجودة هنا. لم يُحمَّل شيء.",
+      ),
       blocked: m(
         "The camera was refused for this page. To change your mind, allow it beside the address of the page, then try again.",
         "La caméra a été refusée à cette page. Pour changer d'avis, autorisez-la à côté de l'adresse de la page, puis réessayez.",

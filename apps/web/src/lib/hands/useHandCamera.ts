@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { CameraTrouble, openCamera, type Trouble } from "@/lib/hands/camera";
+import { CameraTrouble, openCamera, unable, type Trouble } from "@/lib/hands/camera";
 import type { Hand } from "@/lib/hands/hand";
 import { openReader, type HandReader } from "@/lib/hands/reader";
 
@@ -145,6 +145,9 @@ export function useHandCamera(onSeen: (seen: Seen) => void): {
     };
     close.current = mine;
     const fail = (trouble: Trouble) => live && stop(trouble);
+    // said before the eleven megabytes of the reader are asked for
+    const cannot = unable();
+    if (cannot) return void fail(cannot);
 
     setState({ name: "asking" });
     const giveUp = new AbortController();

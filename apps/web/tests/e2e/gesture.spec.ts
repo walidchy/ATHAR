@@ -56,6 +56,29 @@ test("a gesture is read in front of the camera, and only its path leaves the pag
   }
 });
 
+test("a browser whose graphics are off is told so before anything is asked for or fetched", async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = OffscreenCanvas.prototype.getContext;
+    OffscreenCanvas.prototype.getContext = function (this: OffscreenCanvas, kind: string, ...more: unknown[]) {
+      return kind === "webgl2" ? null : Reflect.apply(real, this, [kind, ...more]);
+    } as typeof real;
+    navigator.mediaDevices.getUserMedia = () => {
+      document.title = "the camera was asked for";
+      return Promise.reject(new DOMException("", "NotAllowedError"));
+    };
+  });
+  const fetched: string[] = [];
+  page.on("request", (one) => fetched.push(one.url()));
+  await open(page, "/workshops/zellige?challenge=even-blow");
+  const before = fetched.length;
+  await page.getByRole("button", { name: "Use the camera" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "The reader needs the browser's graphics" })).toBeVisible();
+  expect(await page.title()).not.toBe("the camera was asked for");
+  expect(fetched.slice(before).filter((url) => /\.(task|wasm)(\?|$)/.test(url))).toEqual([]);
+  // the same exercise is still there for a mouse
+  await expect(page.getByRole("button", { name: "Use a mouse, a finger or a pen" })).toBeVisible();
+});
+
 test("without a camera the same gesture is made with the mouse", async ({ page }) => {
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("", "NotAllowedError"));

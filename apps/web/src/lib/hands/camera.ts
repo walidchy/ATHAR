@@ -2,6 +2,7 @@
 export type Trouble =
   | "insecure" // the page came over an address a browser gives no camera to
   | "old" // the browser lacks something the reader needs
+  | "graphics" // the browser's graphics are off
   | "blocked" // the learner, or the browser's settings, said no
   | "missing"
   | "busy" // another program holds it
@@ -30,15 +31,23 @@ const NAMES: Record<string, Trouble> = {
   AbortError: "busy",
 };
 
-/** Asks for the camera. The browser asks the learner; nothing is seen before the answer. */
-export async function openCamera(): Promise<MediaStream> {
-  if (!window.isSecureContext) throw new CameraTrouble("insecure");
+/** What stands in the way here, known without asking for the camera or fetching the reader. */
+export function unable(): Trouble | null {
+  if (!window.isSecureContext) return "insecure";
   const able =
     typeof navigator.mediaDevices?.getUserMedia === "function" &&
     typeof OffscreenCanvas === "function" &&
     typeof WebAssembly === "object" &&
     WebAssembly.validate(new Uint8Array(VECTORS));
-  if (!able) throw new CameraTrouble("old");
+  if (!able) return "old";
+  // the reader lays each picture out with the browser's graphics, even when the processor does the reading
+  return new OffscreenCanvas(1, 1).getContext("webgl2") ? null : "graphics";
+}
+
+/** Asks for the camera. The browser asks the learner; nothing is seen before the answer. */
+export async function openCamera(): Promise<MediaStream> {
+  const trouble = unable();
+  if (trouble) throw new CameraTrouble(trouble);
   try {
     // small pictures are enough: the reader looks at the hand in a square of 224 pixels
     return await navigator.mediaDevices.getUserMedia({
