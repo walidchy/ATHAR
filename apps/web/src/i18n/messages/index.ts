@@ -2,6 +2,7 @@ import { LOCALES, pickLocale, type Locale, type Paths, type Picked } from "@/i18
 import { admin } from "./admin";
 import { atlas } from "./atlas";
 import { auth } from "./auth";
+import { beside } from "./beside";
 import { common } from "./common";
 import { figure } from "./figure";
 import { films } from "./films";
@@ -25,6 +26,7 @@ export const MESSAGES = {
   films,
   learn,
   space,
+  beside,
   pages,
   record,
   review,

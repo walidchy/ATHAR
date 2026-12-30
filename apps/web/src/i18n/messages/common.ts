@@ -25,6 +25,7 @@ export const common = {
     workshops: m("Studios", "Ateliers", "الورشات"),
     films: m("Films", "Films", "الأفلام"),
     paths: m("Paths", "Parcours", "المسارات"),
+    beside: m("Apprenticeships", "Apprentissage", "التلمذة"),
     contribute: m("Contribute", "Contribuer", "ساهم"),
     dashboard: m("My wall", "Mon mur", "جداري"),
     tutor: m("Mentor", "Mentor", "المرشد"),
@@ -123,6 +124,7 @@ export const common = {
     ar: m("Arabic", "arabe", "العربية"),
     ary: m("Moroccan Arabic (Darija)", "arabe marocain (darija)", "الدارجة المغربية"),
     zgh: m("Tamazight", "tamazight", "الأمازيغية"),
+    es: m("Spanish", "espagnol", "الإسبانية"),
   },
   difficulty: {
     beginner: m("Beginner", "Débutant", "مبتدئ"),

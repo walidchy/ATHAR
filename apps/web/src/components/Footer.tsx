@@ -14,6 +14,7 @@ export async function Footer() {
         ["/courses", t("nav.courses")],
         ["/workshops", t("nav.workshops")],
         ["/paths", t("nav.paths")],
+        ["/apprenticeships", t("nav.beside")],
         ["/contribute", t("nav.contribute")],
       ],
     },

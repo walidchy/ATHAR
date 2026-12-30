@@ -166,6 +166,7 @@ export function Header() {
     { href: "/courses", label: t("nav.courses") },
     { href: "/workshops", label: t("nav.workshops") },
     { href: "/paths", label: t("nav.paths") },
+    { href: "/apprenticeships", label: t("nav.beside") },
     { href: "/contribute", label: t("nav.contribute") },
   ];
   const mine = user
