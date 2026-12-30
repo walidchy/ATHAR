@@ -27,9 +27,11 @@ import {
 import { Button } from "@/components/Button";
 import { Star } from "@/components/Logo";
 import { useTrouble } from "@/components/form";
+import { Said } from "@/components/learn/tongue";
 import { useToast } from "@/components/Providers";
 import { Sign } from "@/components/Sign";
 import { StarMark } from "@/components/space/StarMark";
+import { GivenBy } from "@/components/studio/GivenBy";
 import { ModelPlate } from "@/components/studio/ModelPlate";
 import { Bar, EnvScope } from "@/components/ui";
 import { Waiting } from "@/components/Waiting";
@@ -400,6 +402,9 @@ export function Studio({ shop }: { shop: Shop }) {
     level: c.level,
     minutes: c.minutes ?? 0,
     byHand: Boolean(c.gesture),
+    /** made from a gesture someone gave: a practitioner's, or a sample from a demonstration account */
+    from: c.given ? (c.given.sample ? ("sampleMark" as const) : ("mark" as const)) : null,
+    language: c.given?.language,
     passed: Boolean(sessions[c.id]?.passed),
     tried: Boolean(sessions[c.id]?.attempts),
   }));
@@ -428,7 +433,9 @@ export function Studio({ shop }: { shop: Shop }) {
           </span>
           {wide && (
             <span className="min-w-0">
-              <span className={cx("block text-sm leading-snug", on && "font-semibold")}>{item.label}</span>
+              <span className={cx("block text-sm leading-snug", on && "font-semibold")}>
+                <Said language={item.language}>{item.label}</Said>
+              </span>
               <span className="flex flex-wrap gap-x-2.5 text-xs text-muted">
                 {item.passed && <span className="font-semibold text-fg">{t("studio.passedBefore")}</span>}
                 <span>{tx(`difficulty.${item.level}`, item.level)}</span>
@@ -436,7 +443,7 @@ export function Studio({ shop }: { shop: Shop }) {
                 {item.byHand && (
                   <span className="flex items-center gap-1">
                     <Hand size={13} aria-hidden="true" />
-                    {t("studio.gesture.byHand")}
+                    {item.from ? t(`studio.given.${item.from}`) : t("studio.gesture.byHand")}
                   </span>
                 )}
               </span>
@@ -641,7 +648,7 @@ export function Studio({ shop }: { shop: Shop }) {
                 <p className="eyebrow">{project ? t("studio.project") : t("studio.brief")}</p>
               )}
               <h2 ref={brief} tabIndex={-1} className="mt-2 text-xl">
-                {project ? project.title : title(challenge)}
+                {project ? project.title : <Said language={challenge.given?.language}>{title(challenge)}</Said>}
               </h2>
               <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
                 <span>{tx(`difficulty.${project?.difficulty ?? challenge.level}`, challenge.level)}</span>
@@ -662,6 +669,8 @@ export function Studio({ shop }: { shop: Shop }) {
                 </Link>
               )}
             </div>
+
+            {challenge.given && challenge.gesture && <GivenBy given={challenge.given} asked={challenge.gesture} />}
 
             {onModel && (
               <div>
@@ -955,7 +964,7 @@ export function Studio({ shop }: { shop: Shop }) {
             )}
             <p className="border-t border-line pt-5 text-xs text-muted">
               <span className="font-semibold text-fg">{t("studio.cannot")}.</span>{" "}
-              {challenge.gesture ? shop.definition.gesture_limitation : shop.limitation}
+              {challenge.limitation ?? (challenge.gesture ? shop.definition.gesture_limitation : shop.limitation)}
             </p>
           </div>
         </aside>

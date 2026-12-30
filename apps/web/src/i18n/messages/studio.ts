@@ -426,6 +426,25 @@ export const studio = {
       "one:قطعة واحدة|two:قطعتان|few:{n} قطع|many:{n} قطعة|other:{n} قطعة",
     ),
   },
+  /** An exercise made from a gesture a practitioner gave: whose it is, and what their hand did. */
+  given: {
+    title: m("A practitioner's gesture", "Le geste d'un praticien", "حركة حِرفيّ"),
+    sampleTitle: m("A sample gesture", "Un geste d'exemple", "حركة عيّنة"),
+    mark: m("From a practitioner", "D'un praticien", "من حِرفيّ"),
+    sampleMark: m("Sample", "Exemple", "عيّنة"),
+    by: m("Given by {name}", "Donné par {name}", "قدّمها {name}"),
+    unnamed: m(
+      "Given by a practitioner who chose not to be named",
+      "Donné par un praticien qui a choisi de ne pas être nommé",
+      "قدّمها حِرفيّ اختار ألا يُذكر اسمه",
+    ),
+    sample: m(
+      "Given from a demonstration account, to show how a gesture is followed. No practitioner made it.",
+      "Donné depuis un compte de démonstration, pour montrer comment un geste se suit. Aucun praticien ne l'a fait.",
+      "قُدّمت من حساب تجريبي لإظهار كيف تُتّبع الحركة. لم يؤدِّها أي حِرفيّ.",
+    ),
+    did: m("What the hand did", "Ce que la main a fait", "ما فعلته اليد"),
+  },
   /** The exercises done with the hand itself, in front of a camera or with a pointer. */
   gesture: {
     title: m("With your hand alone", "Avec la main seule", "باليد وحدها"),

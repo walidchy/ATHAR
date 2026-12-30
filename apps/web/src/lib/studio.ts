@@ -1,7 +1,23 @@
 /** The contract between a studio and its bench: what the API sends, and what a bench is given. */
-import type { Asked } from "@/lib/gesture";
+import type { Asked, Stroke } from "@/lib/gesture";
 import type { Picture } from "@/lib/plates";
 import type { CraftCard, WorkshopCard } from "@/lib/types";
+
+/** The gesture a practitioner gave, behind the exercise made from it. */
+export interface Given {
+  /** the name they chose to show; empty when they would rather not be named */
+  maker: string;
+  /** their own words about it, in the language they wrote them in */
+  note: string;
+  language: string;
+  /** given from a demonstration account, to show how this works: no practitioner made it */
+  sample: boolean;
+  strokes: Stroke[];
+  /** milliseconds from one movement to the next */
+  beat: number;
+  /** how far the hand went, in palms */
+  length: number;
+}
 
 export interface StudioChallenge {
   id: string;
@@ -17,6 +33,10 @@ export interface StudioChallenge {
   goal?: Record<string, unknown>;
   /** What is asked of the hand itself, for an exercise done in front of a camera. It has a bench of its own. */
   gesture?: Asked;
+  /** Whose gesture it follows, when the exercise was made from one a practitioner gave. */
+  given?: Given;
+  /** What this exercise cannot teach, when that is not what its bench says for all of them. */
+  limitation?: string;
   [key: string]: unknown;
 }
 

@@ -16,10 +16,21 @@ export function exerciseStep(bench: string, exercise: OpenExercise, t: Awaited<R
   return {
     href: `/workshops/${bench}?challenge=${encodeURIComponent(id)}`,
     title,
+    language: exercise.given?.language,
     notes: [
       t(`difficulty.${level}` as "difficulty.beginner"),
       ...(minutes > 0 ? [t("unit.min", { n: minutes })] : []),
       ...(best != null && best < 100 ? [t("world.best", { n: best })] : []),
+      // whose gesture it follows; one given from a demonstration account is called a sample
+      ...(exercise.given
+        ? [
+            exercise.given.sample
+              ? t("studio.given.sampleMark")
+              : exercise.given.maker
+                ? t("studio.given.by", { name: exercise.given.maker })
+                : t("studio.given.mark"),
+          ]
+        : []),
     ],
     done: passed,
     begun: attempts > 0,
@@ -111,7 +122,9 @@ export async function BenchPanel({
                       <span className="mt-2 flex items-start gap-3">
                         <StarMark state={step.done ? "laid" : step.begun ? "begun" : "pencil"} size={28} />
                         <span className="min-w-0">
-                          <span className="plate-name">{step.title}</span>
+                          <span className="plate-name">
+                            <Said language={step.language}>{step.title}</Said>
+                          </span>
                           <span className="mt-0.5 flex flex-wrap gap-x-3 text-sm text-ivory/80">
                             {step.done && <span className="font-semibold">{t("world.passed")}</span>}
                             {step.notes.map((note) => (

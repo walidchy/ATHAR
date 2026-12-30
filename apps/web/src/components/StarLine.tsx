@@ -7,6 +7,8 @@ import { rowsOf } from "@/lib/rows";
 export interface Step {
   href: string;
   title: string;
+  /** the language the title was written in, when it has one of its own */
+  language?: string;
   /** what the step is and how long it takes */
   notes: string[];
   done: boolean;
@@ -45,7 +47,7 @@ export function StarLine({
               <StarMark state={step.done ? "laid" : step.begun ? "begun" : "pencil"} />
               <span className="min-w-0">
                 <span className="starline-name">
-                  <Said>{step.title}</Said>
+                  <Said language={step.language}>{step.title}</Said>
                 </span>
                 <span className="mt-1 flex flex-wrap gap-x-3 text-sm text-current/80">
                   {at && <span className="font-semibold">{hereLabel}</span>}

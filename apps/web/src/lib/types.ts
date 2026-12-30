@@ -128,6 +128,8 @@ export interface OpenExercise {
   minutes: number;
   /** what is asked of the hand itself, for an exercise done with nothing else */
   gesture: Asked | null;
+  /** whose gesture it follows, when a practitioner gave it */
+  given: { maker: string; sample: boolean; language: string } | null;
   passed: boolean;
   /** null until it has been tried */
   best_score: number | null;
