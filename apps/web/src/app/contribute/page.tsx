@@ -4,6 +4,7 @@ import { Offline } from "@/components/Offline";
 import { GiveGesture } from "@/components/record/GiveGesture";
 import { NominateForm } from "@/components/record/NominateForm";
 import { Road, type Stage } from "@/components/record/Road";
+import { TabRow } from "@/components/TabRow";
 import { LevelStar, Notice } from "@/components/ui";
 import { Words } from "@/i18n/Words";
 import type { FormInfo } from "@/lib/contribute";
@@ -64,7 +65,7 @@ export default async function ContributePage({
       </header>
 
       <nav aria-label={t("record.door.ways")} className="mt-8">
-        <ul className="tabs">
+        <TabRow at={tabs.find((tab) => tab.on)?.href}>
           {tabs.map((tab) => (
             <li key={tab.href}>
               <Link href={tab.href} className="tab block" aria-current={tab.on ? "page" : undefined} scroll={false}>
@@ -72,7 +73,7 @@ export default async function ContributePage({
               </Link>
             </li>
           ))}
-        </ul>
+        </TabRow>
       </nav>
 
       {giving && give ? (

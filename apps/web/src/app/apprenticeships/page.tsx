@@ -146,7 +146,7 @@ export default async function ApprenticeshipsPage({
             </h2>
             {list.crafts.length > 1 && (
               <nav aria-label={t("beside.list.crafts")} className="mt-5">
-                <TabRow>
+                <TabRow at={tabs.find((tab) => tab.on)?.href}>
                   {tabs.map((tab) => (
                     <li key={tab.href}>
                       <Link

@@ -128,6 +128,40 @@ test("the header lays its links in a row only where they fit", async ({ browser,
   expect(wrong).toEqual([]);
 });
 
+test("the open way to contribute is in sight on a phone, however long the row", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  // in French the four names are twice as wide as the phone
+  await context.addCookies([{ name: "athar_locale", value: "fr", url: baseURL! }]);
+  const page = await context.newPage();
+  const row = page.getByRole("navigation", { name: "Quatre façons de contribuer" }).getByRole("list");
+  /** How far the open tab runs out of its row, in pixels: under one is the rounding of a width. */
+  const cut = () =>
+    row.evaluate((list) => {
+      const box = list.getBoundingClientRect();
+      const at = list.querySelector('[aria-current="page"]')!.getBoundingClientRect();
+      return Math.max(box.left - at.left, at.right - box.right, 0);
+    });
+
+  // opened on the last of them, by a link from elsewhere
+  await open(page, "/contribute?tab=name");
+  await expect(row.getByRole("link", { name: "Nommer un métier" })).toHaveAttribute("aria-current", "page");
+  await expect.poll(cut).toBeLessThan(1);
+
+  // and pressed: the page stays, and the row follows
+  await row.getByRole("link", { name: "Enregistrer un métier" }).click();
+  await expect(page).toHaveURL(/\/contribute$/);
+  await expect.poll(cut).toBeLessThan(1);
+  await row.getByRole("link", { name: "Accueillir un apprenant" }).click();
+  await expect(page).toHaveURL(/tab=teach/);
+  await expect.poll(cut).toBeLessThan(1);
+  await context.close();
+});
+
 test("a link to a page introduces that page", async ({ page, request }) => {
   for (const path of ["/", "/crafts/zellige-fes", "/films"]) {
     await page.goto(path);
