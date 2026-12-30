@@ -202,12 +202,14 @@ def test_a_place_is_read_by_a_reviewer_before_anybody_else(visitor, reviewer, le
     assert visitor.get(address).json()["environment"]["accent"]
 
 
-def test_a_reviewer_who_opens_a_place_waits_for_another_one(reviewer, admin):
-    row = reviewer.post(PLACES, json=offer()).json()
-    assert [w["own"] for w in reviewer.get(f"{API}/review/queue").json()["openings"]] == [True]
-    assert (
-        reviewer.post(f"{API}/review/openings/{row['id']}/decision", json={"decision": "approved"}).status_code == 403
-    )
+def test_a_reviewer_who_opens_a_place_waits_for_another_one(admin):
+    # Opening a place makes its maker a contributor for good. The demonstration reviewer is shared with every
+    # other test, so this one is made for the occasion.
+    second, account = new_account("Test Reviewer")
+    assert admin.patch(f"{API}/admin/users/{account['id']}", json={"roles": ["reviewer"]}).status_code == 200
+    row = second.post(PLACES, json=offer()).json()
+    assert [w["own"] for w in second.get(f"{API}/review/queue").json()["openings"]] == [True]
+    assert second.post(f"{API}/review/openings/{row['id']}/decision", json={"decision": "approved"}).status_code == 403
     assert admin.post(f"{API}/review/openings/{row['id']}/decision", json={"decision": "approved"}).status_code == 200
 
 
