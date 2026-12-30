@@ -7,7 +7,7 @@ from types import ModuleType
 from typing import Any
 
 from app.models.entities import SimulationDefinition
-from app.services.simulations import book, gesture, joinery, loom, process, woodworking, zellige
+from app.services.simulations import book, example, gesture, joinery, loom, process, woodworking, zellige
 
 MAX_STATE_BYTES = 200_000
 
@@ -15,13 +15,18 @@ MAX_STATE_BYTES = 200_000
 ENGINES = {"zellige": zellige, "loom": loom, "woodworking": woodworking}
 
 
-def _asked(kind: str, work_id: str) -> tuple[ModuleType, dict[str, Any]] | None:
+def _by_hand(sim: SimulationDefinition) -> list[dict[str, Any]]:
+    """The exercises of a studio done with the hand: ATHAR's own, then those made from a practitioner's gesture."""
+    return [*gesture.of_studio(sim.kind), *(example.exercise(row) for row in sim.given)]
+
+
+def _asked(sim: SimulationDefinition, work_id: str) -> tuple[ModuleType, dict[str, Any]] | None:
     """What a studio asks for under this name, and the engine that judges it."""
-    by_hand = next((c for c in gesture.of_studio(kind) if c["id"] == work_id), None)
+    by_hand = next((c for c in _by_hand(sim) if c["id"] == work_id), None)
     if by_hand:
         return gesture, by_hand
-    asked = ENGINES[kind].challenge(work_id) or book.models(kind).get(work_id)
-    return (ENGINES[kind], asked) if asked else None
+    asked = ENGINES[sim.kind].challenge(work_id) or book.models(sim.kind).get(work_id)
+    return (ENGINES[sim.kind], asked) if asked else None
 
 
 def _shown(exercise: dict[str, Any]) -> dict[str, Any]:
@@ -36,9 +41,9 @@ def _shown(exercise: dict[str, Any]) -> dict[str, Any]:
     return c
 
 
-def _public(kind: str) -> dict[str, Any]:
+def _public(sim: SimulationDefinition) -> dict[str, Any]:
     """A studio as a learner sees it: the exercises of its bench, then those done with the hand."""
-    data, by_hand = ENGINES[kind].load_definition(), gesture.of_studio(kind)
+    data, by_hand = ENGINES[sim.kind].load_definition(), _by_hand(sim)
     return {
         **data,
         "challenges": [_shown(c) for c in [*data["challenges"], *by_hand]],
@@ -48,7 +53,7 @@ def _public(kind: str) -> dict[str, Any]:
 
 def definition(sim: SimulationDefinition) -> dict[str, Any]:
     if sim.kind in ENGINES:
-        return _public(sim.kind)
+        return _public(sim)
     steps = sim.config.get("steps", [])
     order = process.shuffled([x["id"] for x in steps], sim.id)
     return {
@@ -138,7 +143,7 @@ def validate(sim: SimulationDefinition, work_id: str, state: Any, hints_used: in
         return process.validate(sim.config, work_id, state, hints_used)
     if sim.kind not in ENGINES:
         raise ValueError("unknown workshop kind")
-    found = _asked(sim.kind, work_id)
+    found = _asked(sim, work_id)
     if found is None:
         raise ValueError("unknown exercise")
     engine, asked = found
@@ -149,7 +154,7 @@ def validate(sim: SimulationDefinition, work_id: str, state: Any, hints_used: in
 
 def by_hand(sim: SimulationDefinition, work_id: str) -> bool:
     """Whether the exercise is a gesture: something done and measured, of which no piece is left."""
-    return sim.kind in ENGINES and any(c["id"] == work_id for c in gesture.of_studio(sim.kind))
+    return sim.kind in ENGINES and any(c["id"] == work_id for c in _by_hand(sim))
 
 
 def kept(sim: SimulationDefinition, work_id: str, state: dict[str, Any]) -> dict[str, Any]:

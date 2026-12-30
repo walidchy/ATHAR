@@ -38,6 +38,7 @@ def test_three_studios_are_open(visitor):
         "level": "beginner",
         "minutes": 3,
         "gesture": None,
+        "given": None,
         "passed": False,
         "attempts": 0,
         "best_score": None,
@@ -64,7 +65,7 @@ def test_the_list_of_studios_tells_what_a_learner_tried_and_passed(visitor):
     assert known(visitor) == {} and known(new_account()[0]) == {}, "nobody sees somebody else's work"
     world = client.get(f"{API}/crafts/hand-weaving/world").json()
     here = next(s for s in client.get(f"{API}/workshops").json() if s["slug"] == "loom")
-    kept = ("id", "title", "level", "minutes", "gesture", "passed", "attempts", "best_score")
+    kept = ("id", "title", "level", "minutes", "gesture", "given", "passed", "attempts", "best_score")
     assert [{k: c[k] for k in kept} for c in world["workshops"][0]["challenges"]] == here["challenges"]
 
 

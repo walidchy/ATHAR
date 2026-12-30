@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, StringConstraints
 from sqlalchemy import select
 
+from app.api.v1 import gestures
 from app.core.clock import aware
 from app.core.deps import Admin, Db, Lang, Reviewer, audit
 from app.core.i18n import pick
@@ -111,7 +112,7 @@ def _decided(db: Db, lang: str, limit: int = 10) -> list[dict]:
 
 
 @router.get("/queue")
-def queue(db: Db, lang: Lang, _: Reviewer):
+def queue(db: Db, lang: Lang, reviewer: Reviewer):
     waiting = db.scalars(select(Course).where(Course.status == "review_required").order_by(Course.updated_at))
     nominations = db.scalars(
         select(CraftNomination).where(CraftNomination.status == "pending").order_by(CraftNomination.created_at)
@@ -132,6 +133,7 @@ def queue(db: Db, lang: Lang, _: Reviewer):
             }
             for n in nominations
         ],
+        "gestures": gestures.waiting(db, lang, reviewer),
         "decided": _decided(db, lang),
         "checklist": list(REVIEWER_CHECKLIST),
         "families": list(CRAFT_FAMILIES),
