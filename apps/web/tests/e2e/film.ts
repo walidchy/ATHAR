@@ -28,9 +28,13 @@ export async function filmOf(browser: Browser, pose: (ms: number) => Pose | null
   return file;
 }
 
-/** What makes Chromium take a film for its camera, and say yes when a page asks for it. */
+/**
+ * What makes Chromium take a film for its camera, and say yes when a page asks for it. The browser that watches the
+ * film is started by the test itself: it gets what the others were given, such as a run without a graphics card.
+ */
 export const filmed = (file: string) => [
   "--use-fake-ui-for-media-stream",
   "--use-fake-device-for-media-stream",
   `--use-file-for-fake-video-capture=${file}`,
+  ...(process.env.E2E_ARGS?.split(" ") ?? []),
 ];

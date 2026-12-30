@@ -5,7 +5,8 @@ import { defineConfig } from "@playwright/test";
 /**
  * The tests that open ATHAR in a browser. They start their own API, on an empty database, and the site as
  * it was last built (`npm run build`) in front of it. With E2E_SITE they use a site that already runs;
- * with E2E_CHANNEL (`msedge`, `chrome`) a browser of this computer instead of Playwright's own.
+ * with E2E_CHANNEL (`msedge`, `chrome`) a browser of this computer instead of Playwright's own; with
+ * E2E_ARGS more arguments for it, such as `--disable-gpu` to read a hand as a machine without a graphics card does.
  */
 const running = process.env.E2E_SITE;
 const web = Number(process.env.E2E_WEB_PORT ?? 3010);
@@ -22,7 +23,13 @@ export default defineConfig({
   // the tests share one database and the API's own limits on signing in and signing up
   workers: 1,
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
-  use: { baseURL: site, channel: process.env.E2E_CHANNEL, locale: "en-GB", trace: "retain-on-failure" },
+  use: {
+    baseURL: site,
+    channel: process.env.E2E_CHANNEL,
+    launchOptions: { args: process.env.E2E_ARGS?.split(" ") ?? [] },
+    locale: "en-GB",
+    trace: "retain-on-failure",
+  },
   webServer: running
     ? undefined
     : [

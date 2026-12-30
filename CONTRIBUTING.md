@@ -43,3 +43,10 @@ cd ..\api
 ..\..\.venv\Scripts\python -m ruff format --check --config pyproject.toml . ..\..\tools ..\..\video\sound
 ..\..\.venv\Scripts\python -m pytest
 ```
+
+The browser tests read a drawn hand with the graphics card when the computer has one. CI has none, and reads it on the processor, more slowly. To run them as CI does:
+
+```powershell
+$env:E2E_ARGS="--disable-gpu"
+npm run e2e
+```
