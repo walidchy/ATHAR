@@ -42,6 +42,9 @@ test("a ring of almonds is closed with the mouse, in full screen", async ({ page
   expect(await page.evaluate(() => getSelection()?.type), "the words on the way are left alone").toBe("None");
   await page.getByRole("button", { name: "Check my work" }).click();
   await expect(coach(page)).toContainText("This piece passes");
+  // a browser draws only what is inside the part that fills the screen: what the bench says is said in there
+  await page.getByRole("button", { name: "Start over" }).click();
+  await expect(page.locator(":fullscreen").getByText("Undo brings your work back.")).toBeVisible();
 });
 
 test("a panel is mended with a hand before the camera, and nothing of the hand is sent", async ({ page }) => {

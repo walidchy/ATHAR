@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import { Sign, type Tone } from "@/components/Sign";
 import { I18nProvider } from "@/i18n/client";
 import type { Locale } from "@/i18n";
@@ -27,6 +28,16 @@ interface Toast {
 }
 const ToastContext = createContext<(text: string, tone?: Tone) => void>(() => undefined);
 export const useToast = () => useContext(ToastContext);
+
+/** The part of the page that fills the screen, when one does. A film, or a frame from elsewhere, holds nothing of the page. */
+const fullNow = () => {
+  const full = document.fullscreenElement;
+  return full instanceof HTMLMediaElement || full instanceof HTMLIFrameElement ? null : full;
+};
+function watchFull(changed: () => void) {
+  document.addEventListener("fullscreenchange", changed);
+  return () => document.removeEventListener("fullscreenchange", changed);
+}
 
 const ThemeContext = createContext<{ theme: Theme; setTheme: (t: Theme) => void }>({
   theme: "light",
@@ -91,31 +102,38 @@ export function Providers({
   const [missing, setMissing] = useState(false);
   const missingValue = useMemo(() => ({ missing, setMissing }), [missing]);
 
+  // What the page says for a moment is laid over its lower edge. A page that keeps a bar of buttons along that
+  // edge says how tall the bar is, in `--lower-bar`, and it is said above the bar. It asks for nothing, so a
+  // press goes through it to what lies under.
+  const said = (
+    <div
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(1rem+var(--lower-bar,0px))] z-[80] flex flex-col items-center gap-2 px-4"
+      aria-live="polite"
+    >
+      {toasts.map((t) => (
+        <div
+          key={t.id}
+          className="rise flex max-w-md gap-2.5 bg-fg px-4 py-2.5 text-sm font-medium text-bg shadow-float"
+        >
+          <span className="mt-px shrink-0" style={{ color: `var(--toast-${t.tone})` }}>
+            <Sign tone={t.tone} size={18} />
+          </span>
+          {t.text}
+        </div>
+      ))}
+    </div>
+  );
+  // A browser draws nothing outside the part that fills the screen. A bench in full screen takes what is said
+  // in with it: a star earned there is not earned in silence.
+  const full = useSyncExternalStore(watchFull, fullNow, () => null);
+
   return (
     <I18nProvider locale={locale} messages={messages}>
       <AuthProvider initial={user}>
         <ThemeContext.Provider value={themeValue}>
           <ToastContext.Provider value={toast}>
             <MissingContext.Provider value={missingValue}>{children}</MissingContext.Provider>
-            {/* What the page says for a moment is laid over its lower edge. A page that keeps a bar of buttons
-                along that edge says how tall the bar is, in `--lower-bar`, and it is said above the bar. It asks
-                for nothing, so a press goes through it to what lies under. */}
-            <div
-              className="pointer-events-none fixed inset-x-0 bottom-[calc(1rem+var(--lower-bar,0px))] z-[80] flex flex-col items-center gap-2 px-4"
-              aria-live="polite"
-            >
-              {toasts.map((t) => (
-                <div
-                  key={t.id}
-                  className="rise flex max-w-md gap-2.5 bg-fg px-4 py-2.5 text-sm font-medium text-bg shadow-float"
-                >
-                  <span className="mt-px shrink-0" style={{ color: `var(--toast-${t.tone})` }}>
-                    <Sign tone={t.tone} size={18} />
-                  </span>
-                  {t.text}
-                </div>
-              ))}
-            </div>
+            {full ? createPortal(said, full) : said}
           </ToastContext.Provider>
         </ThemeContext.Provider>
       </AuthProvider>
