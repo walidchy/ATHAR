@@ -1,15 +1,22 @@
-"""Learning beside a practitioner: a place is opened and read by a reviewer, asked for, and given or not. Nobody's
-address is shown before a yes."""
+"""Learning beside a practitioner: a place is opened and read by a reviewer, asked for, given, and followed in a
+notebook that only its two people read. No money goes through ATHAR, and nobody's address is shown."""
 
 import json
+from datetime import timedelta
 
 import pytest
 from sqlalchemy import delete, select
 
+from app.core.clock import utcnow
+from app.core.config import content_root
 from app.models.entities import NotebookEntry, Opening, OutboxMessage, PlaceRequest, Report
 from tests.conftest import API, new_account
 
+ZELLIGE = json.loads((content_root() / "simulations/golden/zellige.json").read_text(encoding="utf-8"))["cases"]
 PLACES = f"{API}/apprenticeships"
+#: A payment is written down for a day not long past: days counted from today, so that the tests do not age.
+TODAY = utcnow().date()
+LAST_WEEK = (TODAY - timedelta(days=7)).isoformat()
 
 
 def offer(**more) -> dict:
@@ -51,10 +58,24 @@ def let_in(reviewer, place_id: str) -> dict:
     return answer.json()
 
 
+def write(client, request_id: str, **entry):
+    return client.post(f"{PLACES}/requests/{request_id}/entries", json=entry)
+
+
 def read(client, request_id: str) -> dict:
     answer = client.get(f"{PLACES}/requests/{request_id}")
     assert answer.status_code == 200, answer.text
     return answer.json()
+
+
+def kept_piece(client) -> dict:
+    good = next(c for c in ZELLIGE if c["challenge"] == "almond-ring" and c["passed"])
+    made = client.post(
+        f"{API}/projects",
+        json={"workshop": "zellige", "challenge_id": "almond-ring", "title": "Ring", "state": {"tiles": good["tiles"]}},
+    )
+    assert made.status_code == 201, made.text
+    return made.json()
 
 
 @pytest.fixture(autouse=True)
@@ -96,7 +117,7 @@ def test_nobody_is_listed_until_somebody_opens_a_place(visitor):
     assert {"zellige-fes", "zellige-tetouan"} <= {craft["slug"] for craft in told["crafts"]}
     assert all(craft["name"] for craft in told["crafts"])
     assert told["languages"][:2] == ["ary", "zgh"] and told["pays"] == ["stipend", "none", "fee", "agree"]
-    assert told["most_places"] == 12
+    assert told["currencies"][0] == "MAD" and told["most_places"] == 12
 
 
 def test_a_place_needs_an_account_and_the_word_of_the_person_who_teaches(visitor):
@@ -284,7 +305,7 @@ def test_each_learns_how_to_reach_the_other_with_the_yes_and_not_before(place, r
     assert received["message"] == wish()["message"] and received["reach"] is None and received["contact"] is None
     for client in (maker, learner):
         seen = read(client, request["id"])
-        assert seen["contact"] is None
+        assert seen["contact"] is None and seen["entries"] == [] and seen["pieces"] == []
     assert read(maker, request["id"])["reach"] is None
     # nobody else can tell that it exists: not another learner, not a reviewer
     other, _ = new_account("Somebody Else")
@@ -311,7 +332,7 @@ def test_each_learns_how_to_reach_the_other_with_the_yes_and_not_before(place, r
     assert "0600" not in json.dumps(other.get(f"{PLACES}/{row['id']}").json())
 
 
-def test_a_no_says_why(place):
+def test_a_no_says_why_and_opens_no_notebook(place):
     maker, row = place
     learner, _ = new_account("Test Learner")
     request = learner.post(f"{PLACES}/{row['id']}/requests", json=wish()).json()
@@ -321,6 +342,8 @@ def test_a_no_says_why(place):
     assert no.json()["status"] == "declined"
     seen = read(learner, request["id"])
     assert (seen["status"], seen["answer"], seen["contact"]) == ("declined", "Pas cette année.", None)
+    closed = write(learner, request["id"], kind="note", text="Hello?")
+    assert closed.status_code == 409 and closed.json()["detail"]["problem"] == "closed"
     again = learner.post(f"{PLACES}/{row['id']}/requests", json=wish())
     assert again.status_code == 409 and again.json()["detail"]["problem"] == "asked"
 
@@ -356,6 +379,133 @@ def test_a_learner_waits_for_a_few_answers_at_a_time(reviewer):
     assert many.status_code == 409 and many.json()["detail"]["problem"] == "many"
 
 
+# ------------------------------------------------------------------ notebook
+
+
+def test_the_two_of_them_write_in_a_notebook_nobody_else_reads(together, reviewer):
+    maker, learner, request = together
+    assert write(learner, request["id"], kind="note", text="   ").status_code == 422
+    first = write(learner, request["id"], kind="note", text="First day: I swept, and I watched the cutting.")
+    assert first.status_code == 201
+    assert (first.json()["by"], first.json()["mine"], first.json()["kind"]) == ("learner", True, "note")
+    second = write(maker, request["id"], kind="note", text="Demain, la taille des carrés.")
+    assert (second.json()["by"], second.json()["mine"]) == ("practitioner", True)
+    for client, mine in ((maker, [False, True]), (learner, [True, False])):
+        seen = read(client, request["id"])["entries"]
+        assert [e["text"] for e in seen] == [first.json()["text"], second.json()["text"]]
+        assert [e["mine"] for e in seen] == mine
+    other, _ = new_account("Somebody Else")
+    for client in (other, reviewer):
+        assert client.get(f"{PLACES}/requests/{request['id']}").status_code == 404
+        assert write(client, request["id"], kind="note", text="Hello").status_code == 404
+        assert client.delete(f"{PLACES}/entries/{first.json()['id']}").status_code == 404
+    # a line is taken out by the person who wrote it
+    assert maker.delete(f"{PLACES}/entries/{first.json()['id']}").status_code == 403
+    assert learner.delete(f"{PLACES}/entries/{first.json()['id']}").status_code == 204
+    assert [e["by"] for e in read(maker, request["id"])["entries"]] == ["practitioner"]
+
+
+def test_a_learner_shows_a_piece_they_kept_and_the_practitioner_writes_under_it(together):
+    maker, learner, request = together
+    piece = kept_piece(learner)
+    assert read(learner, request["id"])["pieces"] == [{"id": piece["id"], "title": "Ring"}]
+    assert read(maker, request["id"])["pieces"] == []
+    # a piece is shown by its maker: not by the practitioner, and never somebody else's
+    theirs = kept_piece(maker)
+    assert write(maker, request["id"], kind="piece", piece_id=theirs["id"]).status_code == 404
+    assert write(learner, request["id"], kind="piece", piece_id=theirs["id"]).status_code == 404
+    assert write(learner, request["id"], kind="piece").status_code == 404
+
+    shown = write(learner, request["id"], kind="piece", piece_id=piece["id"], text="The centre is too tight, I think.")
+    assert shown.status_code == 201
+    card = shown.json()["piece"]
+    # the work itself goes with it, private as it is
+    assert (card["title"], card["workshop"], card["is_public"]) == ("Ring", "zellige", False)
+    assert card["state"]["tiles"] and card["bench"] == "Zellige Studio"
+
+    assert write(maker, request["id"], kind="remark", text="Bien.").status_code == 404
+    assert write(maker, request["id"], kind="remark", parent_id=shown.json()["id"]).status_code == 422
+    remark = write(maker, request["id"], kind="remark", parent_id=shown.json()["id"], text="Les amandes d'abord.")
+    assert remark.status_code == 201 and remark.json()["parent"] == shown.json()["id"]
+    seen = read(maker, request["id"])["entries"]
+    assert [(e["kind"], e["by"]) for e in seen] == [("piece", "learner"), ("remark", "practitioner")]
+    assert seen[0]["piece"]["state"]["tiles"]
+    # what the other wrote under it stays: the piece is not taken out from above it
+    stuck = learner.delete(f"{PLACES}/entries/{shown.json()['id']}")
+    assert stuck.status_code == 409 and stuck.json()["detail"]["problem"] == "answered"
+    # the piece is its maker's: deleted, the line stays without it
+    assert learner.delete(f"{API}/projects/{piece['id']}").status_code == 204
+    left = read(maker, request["id"])["entries"]
+    assert [(e["kind"], e["piece"]) for e in left] == [("piece", None), ("remark", None)]
+
+
+def test_a_payment_is_what_one_says_and_the_other_confirms(together):
+    maker, learner, request = together
+    paid = {"kind": "payment", "amount": 500, "currency": "MAD", "paid_on": LAST_WEEK, "payer": "practitioner"}
+    for wrong in (
+        {"amount": None},
+        {"amount": 0},
+        {"amount": -5},
+        {"amount": 10.005},
+        {"currency": "BTC"},
+        {"currency": None},
+        {"paid_on": None},
+        {"paid_on": (TODAY + timedelta(days=3)).isoformat()},
+        {"paid_on": (TODAY - timedelta(days=366 * 3 + 1)).isoformat()},
+        {"paid_on": "last week"},
+        {"payer": "athar"},
+        {"payer": None},
+    ):
+        assert write(maker, request["id"], **(paid | wrong)).status_code == 422, wrong
+    said = write(maker, request["id"], **paid, text="Première semaine")
+    assert said.status_code == 201
+    entry = said.json()
+    assert (entry["amount"], entry["currency"], entry["paid_on"], entry["payer"], entry["confirmed_at"]) == (
+        500,
+        "MAD",
+        LAST_WEEK,
+        "practitioner",
+        None,
+    )
+    assert read(learner, request["id"])["paid"] == [
+        {"currency": "MAD", "payer": "practitioner", "agreed": 0, "said": 500}
+    ]
+    # the person who wrote it does not confirm it
+    assert maker.post(f"{PLACES}/entries/{entry['id']}/confirm").status_code == 403
+    other, _ = new_account("Somebody Else")
+    assert other.post(f"{PLACES}/entries/{entry['id']}/confirm").status_code == 404
+    done = learner.post(f"{PLACES}/entries/{entry['id']}/confirm")
+    assert done.status_code == 200 and done.json()["confirmed_at"]
+    assert write(learner, request["id"], **(paid | {"amount": 120.5, "payer": "learner"})).status_code == 201
+    assert read(maker, request["id"])["paid"] == [
+        {"currency": "MAD", "payer": "learner", "agreed": 0, "said": 120.5},
+        {"currency": "MAD", "payer": "practitioner", "agreed": 500, "said": 0},
+    ]
+    # what both agreed on is not taken out by one of them; a note is not a payment
+    stuck = maker.delete(f"{PLACES}/entries/{entry['id']}")
+    assert stuck.status_code == 409 and stuck.json()["detail"]["problem"] == "agreed"
+    note = write(maker, request["id"], kind="note", text="Bonne semaine.").json()
+    assert learner.post(f"{PLACES}/entries/{note['id']}/confirm").status_code == 404
+
+
+def test_either_of_them_ends_it_and_the_notebook_stays_to_be_read(together):
+    maker, learner, request = together
+    write(learner, request["id"], kind="note", text="Last day.")
+    paid = write(
+        maker, request["id"], kind="payment", amount=300, currency="MAD", paid_on=LAST_WEEK, payer="practitioner"
+    ).json()
+    ended = learner.post(f"{PLACES}/requests/{request['id']}/end")
+    assert ended.status_code == 200 and ended.json()["status"] == "ended" and ended.json()["ended_at"]
+    for client in (maker, learner):
+        seen = read(client, request["id"])
+        assert seen["status"] == "ended" and len(seen["entries"]) == 2 and seen["contact"]
+        closed = write(client, request["id"], kind="note", text="One more thing.")
+        assert closed.status_code == 409 and closed.json()["detail"]["problem"] == "closed"
+    # a last payment can still be confirmed
+    assert learner.post(f"{PLACES}/entries/{paid['id']}/confirm").json()["confirmed_at"]
+    assert maker.get(f"{PLACES}/{request['opening']['id']}").json()["left"] == 2
+
+
 # -------------------------------------------------- closing, deleting, leaving
 
 
@@ -371,6 +521,7 @@ def test_closing_a_place_answers_those_who_wait_and_keeps_those_who_learn(togeth
     assert read(waiting, asked["id"])["status"] == "declined"
     # the two who work together go on
     assert read(learner, request["id"])["status"] == "accepted"
+    assert write(learner, request["id"], kind="note", text="Still here.").status_code == 201
     # a notebook belongs to two people: the place is not deleted from under it, and its practitioner is told so
     assert maker.get(f"{PLACES}/{place_id}").json()["shared"] is True
     stuck = maker.delete(f"{PLACES}/{place_id}")
@@ -390,6 +541,7 @@ def test_a_place_nobody_learned_at_is_deleted_with_its_requests(place, db):
 
 def test_a_practitioner_who_leaves_takes_their_places_with_them(together, db, visitor):
     maker, learner, request = together
+    write(learner, request["id"], kind="note", text="First day.")
     gone = maker.request("DELETE", f"{API}/users/me", json={"password": "a-long-passphrase-42"})
     assert gone.status_code == 204
     assert visitor.get(PLACES).json()["openings"] == []

@@ -1,13 +1,16 @@
-"""Learning beside a practitioner: a place is opened, asked for, and given or not.
+"""Learning beside a practitioner: a place is opened, asked for, given, and followed in a notebook.
 
-ATHAR introduces two people. It is no party to what they agree, it employs nobody and no money goes through it. A
-reviewer reads a place before anybody else does, and how to reach a practitioner is told to the learners that
-practitioner has said yes to, and to nobody else.
+ATHAR introduces two people and keeps what they write to each other. It is no party to what they agree, it employs
+nobody and no money goes through it: a payment in a notebook is something one of them says happened, and the other
+confirms. A reviewer reads a place before anybody else does, and how to reach a practitioner is told to the learners
+that practitioner has said yes to, and to nobody else.
 """
 
 from __future__ import annotations
 
 import re
+from datetime import date, timedelta
+from decimal import Decimal
 from typing import Annotated, Any, Literal, get_args
 
 from fastapi import APIRouter, HTTPException, Request, status
@@ -24,14 +27,17 @@ from app.models.entities import (
     ContentReview,
     Craft,
     GivenGesture,
+    NotebookEntry,
     Opening,
     PlaceRequest,
     Role,
     SimulationDefinition,
     Source,
     User,
+    WorkshopProject,
 )
 from app.services import library
+from app.services.learning import benches, piece_card
 from app.services.simulations import example
 
 router = APIRouter(tags=["Apprenticeships"])
@@ -39,12 +45,17 @@ router = APIRouter(tags=["Apprenticeships"])
 #: The languages a workshop is taught in: Darija and Tamazight first, as in most of them.
 Spoken = Literal["ary", "zgh", "ar", "fr", "en", "es"]
 Pay = Literal["stipend", "none", "fee", "agree"]
+Currency = Literal["MAD", "EUR", "USD"]
 #: A workshop is not a school: a practitioner follows a few learners at a time.
 MOST_PLACES = 12
 #: Places one account keeps open or waiting for a reviewer.
 MOST_OPEN = 3
 #: Requests a learner may have waiting for an answer.
 MOST_WAITING = 5
+#: A notebook is kept by two people over months, not filled by a program.
+MOST_ENTRIES = 600
+#: How far back a payment may be written down.
+OLDEST_PAYMENT = timedelta(days=366 * 3)
 
 #: A telephone number, a mailbox or a site, in a text everybody reads.
 _CONTACT = re.compile(r"@|https?://|www\.|(?:\d[\s.\-/]?){8,}")
@@ -114,6 +125,17 @@ class AskIn(BaseModel):
 class AnswerIn(BaseModel):
     decision: Literal["accepted", "declined"]
     answer: words(0, 800) = ""
+
+
+class EntryIn(BaseModel):
+    kind: Literal["note", "piece", "remark", "payment"]
+    text: words(0, 1500) = ""
+    piece_id: str | None = None
+    parent_id: str | None = None
+    amount: Decimal | None = Field(default=None, gt=0, le=1_000_000, decimal_places=2)
+    currency: Currency | None = None
+    paid_on: date | None = None
+    payer: Literal["practitioner", "learner"] | None = None
 
 
 class DecisionIn(BaseModel):
@@ -259,6 +281,7 @@ def form(db: Db, lang: Lang):
         "crafts": [{"slug": craft.slug, "name": pick(craft.name, lang)} for craft in crafts],
         "languages": list(get_args(Spoken)),
         "pays": list(get_args(Pay)),
+        "currencies": list(get_args(Currency)),
         "most_places": MOST_PLACES,
     }
 
@@ -420,10 +443,33 @@ def ask(opening_id: str, body: AskIn, user: CurrentUser, db: Db, lang: Lang, req
 
 
 @router.get("/apprenticeships/requests/{request_id}")
-def one_request(request_id: str, user: CurrentUser, db: Db, lang: Lang):
-    """A request, for one of the two people it is between."""
+def notebook(request_id: str, user: CurrentUser, db: Db, lang: Lang):
+    """A request with, once the answer was yes, the notebook its two people keep."""
     row, _ = _between(db, user, request_id)
-    return _request(db, row, user, lang)
+    together = row.status in ("accepted", "ended")
+    entries = (
+        db.scalars(
+            select(NotebookEntry).where(NotebookEntry.request_id == row.id).order_by(NotebookEntry.created_at)
+        ).all()
+        if together
+        else []
+    )
+    names = benches(db, lang) if any(entry.piece_id for entry in entries) else {}
+    return _request(db, row, user, lang) | {
+        "entries": [_entry(db, entry, row, user, names) for entry in entries],
+        "paid": _paid(entries),
+        # the learner's kept pieces, to choose one to show
+        "pieces": [
+            {"id": piece.id, "title": piece.title}
+            for piece in db.scalars(
+                select(WorkshopProject)
+                .where(WorkshopProject.user_id == user.id)
+                .order_by(WorkshopProject.created_at.desc())
+            )
+        ]
+        if together and row.user_id == user.id
+        else [],
+    }
 
 
 @router.post("/apprenticeships/requests/{request_id}/answer")
@@ -461,7 +507,7 @@ def withdraw(request_id: str, user: CurrentUser, db: Db, lang: Lang, request: Re
 
 @router.post("/apprenticeships/requests/{request_id}/end")
 def end(request_id: str, user: CurrentUser, db: Db, lang: Lang, request: Request):
-    """Either of the two ends it, and the place is free again."""
+    """Either of the two ends it. The notebook stays, to be read, and the place is free again."""
     row, _ = _between(db, user, request_id)
     if row.status == "accepted":
         row.status, row.ended_at = "ended", utcnow()
@@ -470,8 +516,128 @@ def end(request_id: str, user: CurrentUser, db: Db, lang: Lang, request: Request
     return _request(db, row, user, lang)
 
 
+# ------------------------------------------------------------------ notebook
+
+
+def _entry(
+    db: Db, row: NotebookEntry, between: PlaceRequest, viewer: User, names: dict[str, dict[str, Any]]
+) -> dict[str, Any]:
+    piece = db.get(WorkshopProject, row.piece_id) if row.piece_id else None
+    return {
+        "id": row.id,
+        "kind": row.kind,
+        "by": "learner" if row.author_id == between.user_id else "practitioner",
+        "mine": row.author_id == viewer.id,
+        "text": row.text,
+        "parent": row.parent_id,
+        # the work itself, so that the practitioner sees it without the learner making it public
+        "piece": piece_card(piece, names, full=True) if piece else None,
+        "amount": row.amount / 100 if row.amount is not None else None,
+        "currency": row.currency,
+        "paid_on": row.paid_on,
+        "payer": row.payer,
+        "confirmed_at": aware(row.confirmed_at) if row.confirmed_at else None,
+        "created_at": aware(row.created_at),
+    }
+
+
+def _paid(entries: list[NotebookEntry]) -> list[dict[str, Any]]:
+    """What the two of them say was paid, by whom and in which money: what both agree on, and what only one said."""
+    sums: dict[tuple[str, str], dict[str, int]] = {}
+    for entry in entries:
+        if entry.kind == "payment":
+            held = sums.setdefault((entry.currency, entry.payer), {"agreed": 0, "said": 0})
+            held["agreed" if entry.confirmed_at else "said"] += entry.amount
+    return [
+        {"currency": currency, "payer": payer, "agreed": held["agreed"] / 100, "said": held["said"] / 100}
+        for (currency, payer), held in sorted(sums.items())
+    ]
+
+
+@router.post("/apprenticeships/requests/{request_id}/entries", status_code=status.HTTP_201_CREATED)
+def write(request_id: str, body: EntryIn, user: CurrentUser, db: Db, lang: Lang, request: Request):
+    limit(request, "notebook-write", 60, 3600, subject=user.id)
+    row, _ = _between(db, user, request_id)
+    if row.status != "accepted":
+        raise refuse(409, "This notebook is closed.", "closed")
+    count = db.scalar(select(func.count()).select_from(NotebookEntry).where(NotebookEntry.request_id == row.id))
+    if count >= MOST_ENTRIES:
+        raise refuse(409, "This notebook is full.", "many")
+    learner = row.user_id == user.id
+    entry = NotebookEntry(request_id=row.id, author_id=user.id, kind=body.kind, text=clean_text(body.text, 1500))
+    if body.kind in ("note", "remark") and not entry.text:
+        raise HTTPException(422, "There is nothing written.")
+    if body.kind == "piece":
+        piece = db.get(WorkshopProject, body.piece_id) if body.piece_id else None
+        # a piece is shown by the person who made it, and by nobody else
+        if not learner or piece is None or piece.user_id != user.id:
+            raise HTTPException(404, "Piece not found.")
+        entry.piece_id = piece.id
+    if body.kind == "remark":
+        parent = db.get(NotebookEntry, body.parent_id) if body.parent_id else None
+        if parent is None or parent.request_id != row.id or parent.kind != "piece":
+            raise HTTPException(404, "Piece not found.")
+        entry.parent_id = parent.id
+    if body.kind == "payment":
+        if body.amount is None or body.currency is None or body.paid_on is None or body.payer is None:
+            raise HTTPException(422, "A payment says how much, in which money, on which day and by whom.")
+        today = utcnow().date()
+        # a day ahead, for the person who writes from further east than the server
+        if not today - OLDEST_PAYMENT <= body.paid_on <= today + timedelta(days=1):
+            raise refuse(422, "That day cannot be right.", "day")
+        entry.amount, entry.currency = int(body.amount * 100), body.currency
+        entry.paid_on, entry.payer = body.paid_on.isoformat(), body.payer
+    db.add(entry)
+    db.flush()
+    audit(db, f"notebook.{body.kind}", "notebook_entry", entry.id, user, request)
+    db.commit()
+    return _entry(db, entry, row, user, benches(db, lang) if entry.piece_id else {})
+
+
+def _line(db: Db, user: User, entry_id: str) -> tuple[NotebookEntry, PlaceRequest]:
+    entry = db.get(NotebookEntry, entry_id)
+    if entry is None:
+        raise HTTPException(404, "Entry not found.")
+    row, _ = _between(db, user, entry.request_id)
+    return entry, row
+
+
+@router.post("/apprenticeships/entries/{entry_id}/confirm")
+def confirm(entry_id: str, user: CurrentUser, db: Db, lang: Lang, request: Request):
+    """The other person says that the payment written down did happen."""
+    entry, row = _line(db, user, entry_id)
+    if entry.kind != "payment":
+        raise HTTPException(404, "Entry not found.")
+    if entry.author_id == user.id:
+        raise HTTPException(403, "A payment is confirmed by the other person.")
+    if entry.confirmed_at is None:
+        entry.confirmed_at = utcnow()
+        audit(db, "notebook.confirmed", "notebook_entry", entry.id, user, request)
+        db.commit()
+    return _entry(db, entry, row, user, {})
+
+
+@router.delete("/apprenticeships/entries/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
+def erase(entry_id: str, user: CurrentUser, db: Db, request: Request):
+    entry, _ = _line(db, user, entry_id)
+    if entry.author_id != user.id:
+        raise HTTPException(403, "Only the person who wrote a line takes it out.")
+    if entry.confirmed_at is not None:
+        raise refuse(409, "Both of you have agreed on this payment.", "agreed")
+    answered = db.scalar(
+        select(func.count())
+        .select_from(NotebookEntry)
+        .where(NotebookEntry.parent_id == entry.id, NotebookEntry.author_id != user.id)
+    )
+    if answered:
+        raise refuse(409, "The other person has written under this piece.", "answered")
+    audit(db, "notebook.erased", "notebook_entry", entry.id, user, request)
+    db.delete(entry)
+    db.commit()
+
+
 # ------------------------------------------------- a place, by its address
-# after the routes above: "form", "mine" and "requests" are not places
+# after the routes above: "form", "mine", "requests" and "entries" are not places
 
 
 @router.get("/apprenticeships/{opening_id}")
