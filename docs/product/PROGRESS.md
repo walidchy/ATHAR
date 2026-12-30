@@ -20,7 +20,7 @@ What exists, what was checked and how, and what is still open. To be read first 
 | Films | Works. 67 films on YouTube for 42 of the 46 crafts, played by YouTube's own player. An administrator finds more from the application |
 | A learner's space | Works. A wall of stars, a next step, a portfolio that is closed until its owner opens it, an export of everything, the deletion of the account |
 | The road of a recording | Works. Upload that survives a cut connection, statement of rights, words, steps, draft lesson, review, publication, withdrawal |
-| Review and administration | Works. The queue, which also holds the places that wait and the reports about a place, and the desk; accounts, sources and rights, catalogue, search quality, preparations, the installation, the log |
+| Review and administration | Works. The queue, which also holds the places that wait and the reports about a place and begins with a line that counts what waits in each of its five lists, and the desk; accounts, sources and rights, catalogue, search quality, preparations, the installation, the log |
 | Pages about the project and its rules | Written in three languages. Nobody has reviewed the ones about privacy and terms as legal texts |
 | The trailer | In Moroccan Arabic, a later cut of 1:11, and in English, 1:16. [`video/`](../../video/README.md) holds the code of the film they come from |
 
@@ -30,7 +30,7 @@ On the last commit before this page was updated, on Windows 11, in Microsoft Edg
 
 | Check | Result |
 |---|---|
-| The tests of the API (`pytest`) | 608 passed. One more is skipped here: it needs the speech model on the computer |
+| The tests of the API (`pytest`) | 609 passed, in one process as CI runs them, on SQLite and again on PostgreSQL 18. One more is skipped here: it needs the speech model on the computer |
 | The tests of the web app (`vitest`) | 693 passed |
 | The tests in a browser (`playwright`) | 33 passed. The 20 that read a hand, stand at a bench or follow a place passed again without the graphics card, as CI runs them. A learner's first lesson, the three benches with the mouse and with the keyboard alone, the zellige bench with a drawn hand, a model of each pattern book, a gesture before a false camera and with the mouse, a gesture given, let in, followed and taken back, a recording from its upload to its lesson, a place from its opening to the end of its notebook, a report that takes a place off the list, the header's links at four widths, the ways to contribute on a phone, every page of the site map on a phone in three languages |
 | The camera, given a film of a drawn hand | Each kind of gesture was done and passed. A reading takes about a tenth of a second here, with the graphics card and without it. When the reader is held up for six seconds the gesture is not judged, and when it stops for good the camera goes off |
@@ -40,6 +40,10 @@ On the last commit before this page was updated, on Windows 11, in Microsoft Edg
 | What that walk found | A lesson 19 pixels too wide at 320 pixels, pages that did not fold with letters twice as large on a phone, and a request lost now and then between the web app and the API. All three were repaired, and the pages concerned opened again |
 | A place and its notebook, as a visitor, a learner, a practitioner and a reviewer: in English, French and Arabic, on a desktop and on a phone, and in the dark theme in Arabic | Fifteen screens each time. No error in the console, and no page wider than its window |
 | What that walk found | A telephone number drawn with its groups in reverse inside Arabic words. A header whose seven links did not fit a 1024 pixel window in French. A fourth way to contribute out of sight on a phone. Telephone numbers in the tests that somebody could own. All four were repaired, and the screens looked at again |
+| What the first run of CI on the fourth level found | The API's tests had only been run here in four parts at once, to go faster. In one process one of them failed: a test opened a place from the demonstration reviewer, which is a contributor from then on, and the test of the sign-in page, run after it, read a role that the page did not list. The test now makes its own reviewer, the sign-in page lists the roles a demonstration account holds now, and the suite is run here in one process |
+| A gesture given, at the states met less often, with a drawn hand before a false camera: too few movements, a hand that leaves the picture, no steady pace, a hand that goes for good, a camera that stalls, an account that is full, a gesture the server does not take, a decline with a note, a reviewer's own gesture | Sixteen screens, in English. Each said what had happened and what to do next |
+| What that walk found | What was said of a gesture that lacked something stayed on the page while the next one was made, under a notice about that next one. At a bench, what the page says for a moment lay for four seconds on the bar of Undo, Start over and the check, and took the presses meant for them: two buttons on a wide screen, all four at 1024 pixels and on a phone. In full screen it was not drawn at all, so a star earned there was earned in silence. All three were repaired, and a browser test holds each |
+| What a bench says for a moment, measured in windows from 320 to 1440 pixels wide, on the three benches, in three languages, and in full screen | It stands above the bar, on one row or folded on two, lies on none of its buttons, and lets a press through. A page without such a bar says it at its lower edge, as before |
 | 768 requests that leave as a connection is being closed | All answered. Seventeen were lost before the repair |
 | The first film of the trailer, in each language | Length, sizes, loudness, no black and no frozen picture, 18 subtitles that can be read in time. Over the music, a speech model heard 60 of the 63 Moroccan words as written, and 65 of the 66 English ones. The later Moroccan cut did not go through these checks |
 | The packages of the web app and of the trailer (`npm audit`) | No known vulnerability |
@@ -68,6 +72,7 @@ On the last commit before this page was updated, on Windows 11, in Microsoft Edg
 - The camera sees an empty hand. No tool is recognised, and nothing is said about a real piece of work.
 - The rules that read a hand at a bench were set on a drawn hand. The reader misreads that drawing in one to three places out of a hundred, so a piece is taken or let go only once two or three pictures agree.
 - ATHAR cannot check who opens a place, nor the age a learner states. A reviewer reads every place before it is listed, and a learner can report one.
+- What a bench says for a moment stands above its bar of buttons, where it covers the line under the bench and the edge of "With your hand" for four seconds. A press goes through it.
 - Below 1120 pixels the links of the header are in the drawer. Seven of them and the two ways in do not fit a narrower row in French.
 - What is missing on the side of security is listed in [SECURITY.md](../../SECURITY.md).
 
@@ -91,6 +96,5 @@ On the last commit before this page was updated, on Windows 11, in Microsoft Edg
 | A second language for a recorded lesson | Recordings are published in the language they are spoken in | A person who translates, and a place to do it |
 | A loom among the pieces of the joiner's book | The one thing in the atlas that a joiner makes for a weaver | The measures of a real one |
 | The hand at the loom and at the joiner's bench | The zellige is the only bench a hand can work | What throwing a shuttle and pushing a tenon home look like to a camera. The component that reads the hand is ready for any bench |
-| A short row of links with their counts at the top of the review queue | The queue has five sections now, and the last ones are far down the page | Small |
 | The places of a town on the map of the atlas | A learner looks for a workshop near them before they look for a craft | Enough real places for a map to mean something |
 | Say who stopped a preparation | The bench says "by you or by an administrator". The log knows, the job does not | Small |
