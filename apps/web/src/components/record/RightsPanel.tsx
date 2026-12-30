@@ -5,7 +5,7 @@ import { Confirm, Problem, useTrouble } from "@/components/form";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
 import type { Allowable, Recording } from "@/lib/contribute";
-import { formatDate, ltr } from "@/lib/format";
+import { apart, formatDate, ltr } from "@/lib/format";
 
 /**
  * What the holder of the rights allowed. What they held back when sending, they can allow once
@@ -74,7 +74,7 @@ export function RightsPanel({
         {t(rights.is_yours ? "record.bench.rights.title" : "record.bench.rights.titleOther")}
       </h2>
       <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-muted">
-        <span>{t("record.bench.rights.holder", { name: rights.holder_name })}</span>
+        <span>{t("record.bench.rights.holder", { name: apart(rights.holder_name) })}</span>
         <span>{t("record.bench.rights.stated", { date: formatDate(rights.declared_at, locale) })}</span>
         <span>{t("record.bench.rights.licence", { license: ltr(rights.license) })}</span>
       </p>

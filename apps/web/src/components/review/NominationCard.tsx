@@ -5,7 +5,7 @@ import { Confirm, Field, Problem, useAsking, useTrouble } from "@/components/for
 import { Notice } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
-import { formatDate } from "@/lib/format";
+import { apart, formatDate } from "@/lib/format";
 import { isWebAddress, NOTE_MAX, shownAddress, type Nomination } from "@/lib/review";
 
 export interface Settled {
@@ -136,7 +136,7 @@ export function NominationCard({
           <Confirm
             id={`${id}-accept`}
             tone="calm"
-            title={t("review.crafts.acceptTitle", { name: nomination.name })}
+            title={t("review.crafts.acceptTitle", { name: apart(nomination.name) })}
             yes={t("review.crafts.accept")}
             no={t("review.crafts.cancel")}
             busy={busy}
@@ -173,7 +173,7 @@ export function NominationCard({
         ) : asking === "decline" ? (
           <Confirm
             id={`${id}-decline`}
-            title={t("review.crafts.declineTitle", { name: nomination.name })}
+            title={t("review.crafts.declineTitle", { name: apart(nomination.name) })}
             body={t("review.crafts.declineBody")}
             yes={t("review.crafts.decline")}
             no={t("review.crafts.cancel")}

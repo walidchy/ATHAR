@@ -8,7 +8,7 @@ import { Empty, Meter } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { useApi } from "@/lib/api";
 import { isMoving, standingOf, type RecordingSummary } from "@/lib/contribute";
-import { clock, formatDate } from "@/lib/format";
+import { apart, clock, formatDate } from "@/lib/format";
 
 const KIND = { video: Film, audio: Mic, transcript: ScrollText } as const;
 /** how often the list asks the server again while something is being prepared */
@@ -71,7 +71,7 @@ export function RecordingList({ initial }: { initial: RecordingSummary[] }) {
                 <StandingMark standing={standing} label={t(`record.standing.${standing}`)} />
               </div>
               <p className="mt-1 flex flex-wrap gap-x-4 text-sm text-muted">
-                <span>{t("record.list.by", { name: recording.creator })}</span>
+                <span>{t("record.list.by", { name: apart(recording.creator) })}</span>
                 <span>
                   {t(`record.kind.${recording.kind}`)}
                   {recording.duration_seconds > 0 && (

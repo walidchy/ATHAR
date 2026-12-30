@@ -6,7 +6,7 @@ import { GestureFrieze } from "@/components/studio/GestureFrieze";
 import { Notice } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
-import { formatDate, number } from "@/lib/format";
+import { apart, formatDate, number } from "@/lib/format";
 import { WAY, type GivenGesture, type WaitingGesture } from "@/lib/give";
 import { NOTE_MAX } from "@/lib/review";
 
@@ -104,9 +104,9 @@ export function GestureCard({
       <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
         <span>{gesture.workshop_title}</span>
         <span>{t(`studio.given.counts.${gesture.counts}`)}</span>
-        <span>{t("review.gestures.account", { name: gesture.contributor })}</span>
+        <span>{t("review.gestures.account", { name: apart(gesture.contributor) })}</span>
         <span>
-          {gesture.maker ? t("review.gestures.shown", { name: gesture.maker }) : t("review.gestures.unnamed")}
+          {gesture.maker ? t("review.gestures.shown", { name: apart(gesture.maker) }) : t("review.gestures.unnamed")}
         </span>
       </p>
       {gesture.note && (

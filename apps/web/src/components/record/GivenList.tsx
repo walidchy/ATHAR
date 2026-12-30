@@ -8,7 +8,7 @@ import { StandingMark } from "@/components/record/StandingMark";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
 import type { Standing } from "@/lib/contribute";
-import { formatDate, number } from "@/lib/format";
+import { apart, formatDate, number } from "@/lib/format";
 import { benchHref, type GestureStatus, type GivenGesture } from "@/lib/give";
 import { tongue } from "@/lib/learn";
 
@@ -78,9 +78,7 @@ function GivenRow({ gesture, onChanged }: { gesture: GivenGesture; onChanged: ()
         <span>{t("record.give.given", { date: formatDate(gesture.created_at, locale) })}</span>
       </p>
       {gesture.review_note && (
-        <p className="mt-2 max-w-[62ch]" dir="auto">
-          {t("record.give.reviewer", { note: gesture.review_note })}
-        </p>
+        <p className="mt-2 max-w-[62ch]">{t("record.give.reviewer", { note: apart(gesture.review_note) })}</p>
       )}
       {gesture.is_sample && <p className="mt-2 max-w-[62ch] text-sm text-muted">{t("record.give.sample")}</p>}
 

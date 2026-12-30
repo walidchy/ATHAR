@@ -28,7 +28,7 @@ import {
   type FormInfo,
   type Recording,
 } from "@/lib/contribute";
-import { clock, cx, formatDate } from "@/lib/format";
+import { apart, clock, cx, formatDate } from "@/lib/format";
 
 /** how often the page asks the server again while the recording is being prepared */
 const EVERY = 2000;
@@ -176,7 +176,7 @@ export function Workbench({ initial, terms }: { initial: Recording; terms: FormI
             ) : (
               <span className="font-semibold text-fg">{craft}</span>
             ))}
-          <span>{t("record.list.by", { name: recording.creator })}</span>
+          <span>{t("record.list.by", { name: apart(recording.creator) })}</span>
           <span>
             {t(`record.kind.${recording.kind}`)}
             {recording.duration_seconds > 0 && (

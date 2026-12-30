@@ -2,7 +2,7 @@
 
 import { GestureFrieze } from "@/components/studio/GestureFrieze";
 import { useT } from "@/i18n/client";
-import { number } from "@/lib/format";
+import { apart, number } from "@/lib/format";
 import type { Asked } from "@/lib/gesture";
 import { tongue } from "@/lib/learn";
 import type { Given } from "@/lib/studio";
@@ -22,7 +22,7 @@ export function GivenBy({ given, asked }: { given: Given; asked: Asked }) {
         {/* a sample without a name has no practitioner behind it who chose anything */}
         {(given.maker || !given.sample) && (
           <p className="mt-1.5 text-sm text-muted">
-            {given.maker ? t("studio.given.by", { name: given.maker }) : t("studio.given.unnamed")}
+            {given.maker ? t("studio.given.by", { name: apart(given.maker) }) : t("studio.given.unnamed")}
           </p>
         )}
         {given.sample && <p className="mt-1.5 text-sm">{t("studio.given.sample")}</p>}

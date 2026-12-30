@@ -93,7 +93,8 @@ test("a gesture shown to the camera is an exercise once a reviewer has let it in
     await giver.locator("#give-own").check();
     await giver.locator("#give-agreed").check();
     await send.click();
-    await expect(giver.getByRole("heading", { name: `Received: ${title}` })).toBeVisible();
+    // the title keeps its own direction inside the sentence, whatever language either is written in
+    await expect(giver.getByRole("heading", { name: `Received: \u2068${title}\u2069` })).toBeVisible();
     await expect(giver.locator("video")).toHaveCount(0); // the camera went with the form
     const mine = giver.getByRole("listitem").filter({ hasText: title });
     await expect(mine).toContainText("With a reviewer");

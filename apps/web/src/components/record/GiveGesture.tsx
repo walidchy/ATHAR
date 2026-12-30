@@ -9,6 +9,7 @@ import { GestureStage } from "@/components/studio/GestureStage";
 import { envVars } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api, useApi } from "@/lib/api";
+import { apart } from "@/lib/format";
 import type { Asked, Point } from "@/lib/gesture";
 import {
   COUNTS,
@@ -122,7 +123,7 @@ export function GiveGesture({ form, name, initial }: { form: GiveForm; name: str
     <div className="mt-8">
       {received !== null ? (
         <Outcome className="panel max-w-[46rem] p-6">
-          <h2 className="text-2xl">{t("record.give.done", { title: received })}</h2>
+          <h2 className="text-2xl">{t("record.give.done", { title: apart(received) })}</h2>
           <p className="mt-2 text-muted">{t("record.give.doneBody")}</p>
           <button
             type="button"

@@ -18,7 +18,7 @@ import { StatusMark } from "@/components/review/StatusMark";
 import { Notice } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
-import { clock, cx, formatDate } from "@/lib/format";
+import { apart, clock, cx, formatDate } from "@/lib/format";
 import { useServed } from "@/lib/fresh";
 import type { ReviewLesson } from "@/lib/review";
 
@@ -80,8 +80,8 @@ export function ReviewDesk({ initial }: { initial: ReviewLesson }) {
           ) : (
             <span className="font-semibold text-fg">{lesson.craft}</span>
           )}
-          {lesson.contributor && <span>{t("review.by", { name: lesson.contributor })}</span>}
-          {recording && <span>{t("review.desk.with", { name: recording.creator })}</span>}
+          {lesson.contributor && <span>{t("review.by", { name: apart(lesson.contributor) })}</span>}
+          {recording && <span>{t("review.desk.with", { name: apart(recording.creator) })}</span>}
           <span>
             {t(`review.kind.${lesson.kind ?? "none"}`)}
             {recording && recording.duration_seconds > 0 && (

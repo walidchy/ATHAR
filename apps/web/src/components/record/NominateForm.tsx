@@ -8,6 +8,7 @@ import { LevelStar } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api, ApiError } from "@/lib/api";
 import { checkNomination, NOMINATION, type NominationDraft, type NominationProblem } from "@/lib/contribute";
+import { apart } from "@/lib/format";
 
 const RELATIONS = ["practitioner", "family", "witness", "research"] as const;
 const BLANK: NominationDraft = { name: "", place: "", description: "", relation: "witness", evidence_url: "" };
@@ -73,7 +74,7 @@ export function NominateForm() {
       <Outcome className="panel mt-6 flex gap-4 p-6">
         <LevelStar level="named" size={40} className="mt-1" />
         <div>
-          <h2 className="text-2xl">{t("record.name.done", { name: received })}</h2>
+          <h2 className="text-2xl">{t("record.name.done", { name: apart(received) })}</h2>
           <p className="mt-2 text-muted">{t("record.name.doneBody")}</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <button

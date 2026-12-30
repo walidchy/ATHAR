@@ -34,7 +34,7 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
 
   const settled = (done: Settled) => {
     if (done.slug) setAdded((list) => [...list, done]);
-    toast(t(done.slug ? "review.crafts.accepted" : "review.crafts.declined", { name: done.name }));
+    toast(t(done.slug ? "review.crafts.accepted" : "review.crafts.declined", { name: apart(done.name) }));
     void reload();
     // the card that held the keyboard is gone: the heading of its list takes it
     document.getElementById("crafts-title")?.focus();
@@ -42,7 +42,7 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
 
   const answered = (done: GivenGesture) => {
     if (done.exercise) setOpened((list) => [...list, done]);
-    toast(t(done.exercise ? "review.gestures.accepted" : "review.gestures.declined", { title: done.title }));
+    toast(t(done.exercise ? "review.gestures.accepted" : "review.gestures.declined", { title: apart(done.title) }));
     void reload();
     document.getElementById("gestures-title")?.focus();
   };
@@ -58,7 +58,7 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
   const meta = (lesson: LessonCard) => (
     <>
       <span>{lesson.craft}</span>
-      {lesson.contributor && <span>{t("review.by", { name: lesson.contributor })}</span>}
+      {lesson.contributor && <span>{t("review.by", { name: apart(lesson.contributor) })}</span>}
       <span>{t(`review.kind.${lesson.kind ?? "none"}`)}</span>
     </>
   );
@@ -150,7 +150,7 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
         <ul className="mt-4 space-y-1 empty:hidden">
           {added.map((done) => (
             <li key={done.id}>
-              {t("review.crafts.accepted", { name: done.name })}{" "}
+              {t("review.crafts.accepted", { name: apart(done.name) })}{" "}
               <Link href={`/crafts/${done.slug}`} className="link-text font-semibold">
                 {t("review.crafts.see")}
               </Link>
@@ -186,7 +186,7 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
         <ul className="mt-4 space-y-1 empty:hidden">
           {opened.map((done) => (
             <li key={done.id}>
-              {t("review.gestures.accepted", { title: done.title })}{" "}
+              {t("review.gestures.accepted", { title: apart(done.title) })}{" "}
               <Link href={benchHref(done)} className="link-text font-semibold">
                 {t("review.gestures.see")}
               </Link>

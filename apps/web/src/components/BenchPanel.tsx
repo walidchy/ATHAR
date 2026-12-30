@@ -6,7 +6,7 @@ import { Plate } from "@/components/Plate";
 import { StarMark } from "@/components/space/StarMark";
 import { StarLine, type Step } from "@/components/StarLine";
 import { EnvPanel, EnvScope } from "@/components/ui";
-import { cx } from "@/lib/format";
+import { apart, cx } from "@/lib/format";
 import { getI18n } from "@/lib/server";
 import type { Environment, OpenExercise, OpenWorkshop } from "@/lib/types";
 
@@ -27,7 +27,7 @@ export function exerciseStep(bench: string, exercise: OpenExercise, t: Awaited<R
             exercise.given.sample
               ? t("studio.given.sampleMark")
               : exercise.given.maker
-                ? t("studio.given.by", { name: exercise.given.maker })
+                ? t("studio.given.by", { name: apart(exercise.given.maker) })
                 : t("studio.given.mark"),
           ]
         : []),
