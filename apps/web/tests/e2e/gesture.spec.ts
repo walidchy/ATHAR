@@ -56,6 +56,93 @@ test("a gesture is read in front of the camera, and only its path leaves the pag
   }
 });
 
+test("a gesture shown to the camera is an exercise once a reviewer has let it in", async ({ browser, baseURL }) => {
+  test.setTimeout(240_000);
+  /** its own name: a site that already runs may hold the one of an earlier run */
+  const title = `The blow that splits the tile ${Date.now()}`;
+  // a blow comes down and goes back up in a little over two seconds: a reader without a graphics card sees each one
+  const film = await filmOf(browser, (ms) => ({ x: 0.5, y: 0.4 + 0.3 * pass(ms, 2400) }), 2400);
+  const watched = await chromium.launch({ channel: process.env.E2E_CHANNEL, args: filmed(film) });
+  try {
+    const giver = await person(watched, baseURL!, "artisan");
+    const went: { url: string; body: string | null }[] = [];
+    giver.on("request", (one) => went.push({ url: one.url(), body: one.postData() }));
+    await open(giver, "/contribute?tab=gesture");
+    await giver.locator("#give-times").selectOption("10");
+    // a gesture is given by a hand: nothing stands in for it here
+    await expect(giver.getByRole("button", { name: "Use a mouse, a finger or a pen" })).toHaveCount(0);
+    await giver.getByRole("button", { name: "Use the camera" }).click();
+    await expect(giver.getByText("Your hand is seen.")).toBeVisible({ timeout: 60_000 });
+    await giver.getByRole("button", { name: /^(Begin|Once more)$/ }).click();
+    // the tenth blow ends it, and the server says what it read before anything is asked about it
+    await expect(giver.getByText("10 movements were read.")).toBeVisible({ timeout: 90_000 });
+
+    await giver.locator("#give-title").fill(title);
+    await giver.locator("#give-note").fill("Let the hammer fall by its own weight.");
+    const send = giver.getByRole("button", { name: "Send to a reviewer" });
+    await send.click();
+    await expect(giver.locator("#give-own")).toBeFocused(); // nothing leaves without its maker's word
+    await giver.locator("#give-own").check();
+    await giver.locator("#give-agreed").check();
+    await send.click();
+    await expect(giver.getByRole("heading", { name: `Received: ${title}` })).toBeVisible();
+    await expect(giver.locator("video")).toHaveCount(0); // the camera went with the form
+    const mine = giver.getByRole("listitem").filter({ hasText: title });
+    await expect(mine).toContainText("With a reviewer");
+
+    // what left the page: the path, in numbers, to this site and nowhere else
+    const site = new URL(baseURL!).origin;
+    expect(went.filter(({ url }) => !url.startsWith(site) && !url.startsWith("blob:"))).toEqual([]);
+    const sent = went.flatMap(({ url, body }) =>
+      body && /\/gestures(\/read)?$/.test(new URL(url).pathname) ? [JSON.parse(body)] : [],
+    );
+    expect(sent.length).toBe(2);
+    for (const { trace } of sent)
+      for (const point of trace) expect(point.map((value: unknown) => typeof value)).toEqual(Array(4).fill("number"));
+
+    // nobody finds it at the bench before a second person has looked at it
+    const reviewer = await person(browser, baseURL!, "reviewer");
+    await open(reviewer, "/workshops/zellige");
+    await expect(reviewer.getByText(title)).toHaveCount(0);
+    await open(reviewer, "/review");
+    const card = reviewer.getByRole("listitem").filter({ hasText: title });
+    await expect(card.getByRole("img", { name: "The line the hand followed" })).toBeVisible();
+    await expect(card).toContainText("Movements: 10");
+    await expect(card).toContainText("Learners are told it is a sample."); // the account is a demonstration
+    await card.getByRole("button", { name: "Let it in" }).click();
+    const asked = card.getByRole("group", { name: "Let this gesture in at the bench?" });
+    await expect(asked.getByRole("button", { name: "Cancel" })).toBeFocused();
+    await asked.getByRole("button", { name: "Let it in" }).click();
+    await expect(reviewer.locator("#gestures-title")).toBeFocused();
+
+    // it is an exercise among the others, and says whose it is
+    await reviewer.getByRole("link", { name: "Open it at the bench" }).click();
+    await expect(reviewer.getByRole("heading", { name: title })).toBeVisible();
+    await expect(coach(reviewer)).toContainText("A sample gesture");
+    await expect(coach(reviewer)).toContainText("Let the hammer fall by its own weight.");
+    await expect(coach(reviewer)).toContainText("No practitioner made it.");
+    await expect(coach(reviewer).getByRole("img", { name: "10 of 10" })).toBeVisible();
+
+    // its maker takes it back alone, and it leaves the bench with that
+    await open(giver, "/contribute?tab=gesture");
+    await expect(mine).toContainText("At the bench");
+    await mine.getByRole("button", { name: "Take it back" }).click();
+    await mine
+      .getByRole("group", { name: "Take this gesture back?" })
+      .getByRole("button", { name: "Take it back" })
+      .click();
+    await expect(mine).toContainText("Taken back");
+    await open(reviewer, "/workshops/zellige");
+    await expect(reviewer.getByText(title)).toHaveCount(0);
+    await mine.getByRole("button", { name: "Delete" }).click();
+    await mine.getByRole("group", { name: "Delete this gesture?" }).getByRole("button", { name: "Delete" }).click();
+    await expect(mine).toHaveCount(0);
+  } finally {
+    await watched.close();
+    rmSync(dirname(film), { recursive: true });
+  }
+});
+
 test("a browser whose graphics are off is told so before anything is asked for or fetched", async ({ page }) => {
   await page.addInitScript(() => {
     const real = OffscreenCanvas.prototype.getContext;
