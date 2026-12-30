@@ -254,6 +254,22 @@ export const world = {
     "Chaque exercice est lié à la leçon qui l'enseigne. Chaque projet demande ce qui vient avant lui.",
     "كل تمرين مرتبط بالدرس الذي يعلّمه. وكل مشروع يطلب ما يسبقه.",
   ),
+  beside: m("Learn it beside a practitioner", "L'apprendre auprès d'un praticien", "تعلّمها عند حِرفيّ"),
+  besideBody: m(
+    "Workshops where this craft passes from hand to hand. You read what is taught and on what terms, and you ask for a place.",
+    "Des ateliers où ce métier passe de main en main. Vous lisez ce qui est enseigné et à quelles conditions, puis vous demandez une place.",
+    "ورشات تنتقل فيها هذه الحرفة من يد إلى يد. تقرأ ما يُعلَّم وبأي شروط، ثم تطلب مكاناً.",
+  ),
+  besideAll: m(
+    "How it works, and every place in this craft",
+    "Comment cela se passe, et toutes les places de ce métier",
+    "كيف يجري ذلك، وكل أماكن هذه الحرفة",
+  ),
+  besideOpen: m(
+    "Or take a learner beside you",
+    "Ou accueillez un apprenant auprès de vous",
+    "أو استقبل متعلّماً إلى جانبك",
+  ),
   help: m("Do you practise this craft?", "Vous pratiquez ce métier ?", "هل تمارس هذه الحرفة؟"),
   helpBody: m(
     "Record one gesture. A reviewer checks it with you, and it becomes a lesson that carries your name.",

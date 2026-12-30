@@ -27,6 +27,7 @@ export default async function ContributePage({
   const query = await searchParams;
   const naming = one(query.tab) === "name";
   const giving = one(query.tab) === "gesture";
+  const teaching = one(query.tab) === "teach";
   const slug = /^[a-z0-9-]{1,80}$/.test(one(query.craft) ?? "") ? (one(query.craft) as string) : null;
   const [{ t }, form, user, craft, give] = await Promise.all([
     getI18n(),
@@ -42,8 +43,9 @@ export default async function ContributePage({
   const target = `/studio/new${about && `?${about}`}`;
   const tab = (name: string) => `/contribute?${about && `${about}&`}tab=${name}`;
   const tabs = [
-    { href: `/contribute${about && `?${about}`}`, label: t("record.door.record"), on: !naming && !giving },
+    { href: `/contribute${about && `?${about}`}`, label: t("record.door.record"), on: !naming && !giving && !teaching },
     { href: tab("gesture"), label: t("record.door.gesture"), on: giving },
+    { href: tab("teach"), label: t("record.door.teach"), on: teaching },
     { href: tab("name"), label: t("record.door.name"), on: naming },
   ];
   // the star of a craft changes on the day a reviewer opens the lesson, not before
@@ -97,6 +99,23 @@ export default async function ContributePage({
               </div>
             </>
           )}
+        </div>
+      ) : teaching ? (
+        <div className="mt-8 max-w-[62ch]">
+          <p>{t("record.teach.lead")}</p>
+          <ul className="mt-5 list-disc space-y-1.5 ps-5 text-muted">
+            <li>{t("record.teach.says")}</li>
+            <li>{t("record.teach.reviewed")}</li>
+            <li>{t("record.teach.reach")}</li>
+          </ul>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href={`/apprenticeships/open${about && `?${about}`}`} className="btn btn-env">
+              {t("beside.list.open")}
+            </Link>
+            <Link href={`/apprenticeships${about && `?${about}`}`} className="btn btn-ghost">
+              {t("record.teach.see")}
+            </Link>
+          </div>
         </div>
       ) : naming ? (
         <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_19rem]">

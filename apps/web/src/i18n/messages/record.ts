@@ -5,13 +5,14 @@ export const record = {
   door: {
     title: m("Add what you know to the wall", "Ajoutez ce que vous savez au mur", "أضف ما تعرفه إلى الجدار"),
     lead: m(
-      "ATHAR grows from what people who practise a craft give it. Send a recording and correct the lesson drafted from it. Show a gesture to your camera, for learners to follow. Or name a craft the wall does not have yet.",
-      "ATHAR grandit avec ce que lui donnent celles et ceux qui pratiquent un métier. Envoyez un enregistrement et corrigez la leçon qui en est tirée. Montrez un geste à votre caméra, pour que des apprenants le suivent. Ou nommez un métier que le mur n'a pas encore.",
-      "يكبر أثر بما يعطيه إياه من يمارسون حرفة. أرسل تسجيلاً وصحّح الدرس الذي يُستخرج منه. أرِ الكاميرا حركة ليتّبعها المتعلّمون. أو سمِّ حرفة لا يحملها الجدار بعد.",
+      "ATHAR grows from what people who practise a craft give it. Send a recording and correct the lesson drafted from it. Show a gesture to your camera, for learners to follow. Take a learner beside you. Or name a craft the wall does not have yet.",
+      "ATHAR grandit avec ce que lui donnent celles et ceux qui pratiquent un métier. Envoyez un enregistrement et corrigez la leçon qui en est tirée. Montrez un geste à votre caméra, pour que des apprenants le suivent. Accueillez un apprenant auprès de vous. Ou nommez un métier que le mur n'a pas encore.",
+      "يكبر أثر بما يعطيه إياه من يمارسون حرفة. أرسل تسجيلاً وصحّح الدرس الذي يُستخرج منه. أرِ الكاميرا حركة ليتّبعها المتعلّمون. استقبل متعلّماً إلى جانبك. أو سمِّ حرفة لا يحملها الجدار بعد.",
     ),
-    ways: m("Three ways to contribute", "Trois façons de contribuer", "ثلاث طرق للمساهمة"),
+    ways: m("Four ways to contribute", "Quatre façons de contribuer", "أربع طرق للمساهمة"),
     record: m("Record a craft", "Enregistrer un métier", "سجّل حرفة"),
     gesture: m("Give a gesture", "Donner un geste", "قدّم حركة"),
+    teach: m("Take a learner", "Accueillir un apprenant", "استقبل متعلّماً"),
     name: m("Name a craft", "Nommer un métier", "سمِّ حرفة"),
     forCraft: m("About {name}", "À propos de : {name}", "بخصوص: {name}"),
     forCraftBody: m(
@@ -88,6 +89,30 @@ export const record = {
   },
 
   /** A practitioner shows a gesture of their own to the camera, for learners to follow. */
+  /** Taking a learner into one's workshop: what it means here, before the form that opens a place. */
+  teach: {
+    lead: m(
+      "A recording keeps what you say and show. A learner beside you receives what no recording holds: the weight of the tool, what the matter answers, the eye that corrects. Open a place in your workshop, and say on what terms.",
+      "Un enregistrement garde ce que vous dites et montrez. Un apprenant auprès de vous reçoit ce qu'aucun enregistrement ne contient : le poids de l'outil, la réponse de la matière, l'œil qui corrige. Ouvrez une place dans votre atelier, et dites à quelles conditions.",
+      "التسجيل يحفظ ما تقوله وتُريه. والمتعلّم إلى جانبك ينال ما لا يحمله أي تسجيل: ثقل الأداة، وما تجيب به المادة، والعين التي تصحّح. افتح مكاناً في ورشتك، وقل بأي شروط.",
+    ),
+    says: m(
+      "You say what you teach, when, to how many learners at a time, and whether money changes hands.",
+      "Vous dites ce que vous enseignez, quand, à combien d'apprenants à la fois, et si de l'argent change de mains.",
+      "تقول ما تعلّمه ومتى ولكم متعلّماً في آنٍ واحد، وهل ينتقل مال بين الطرفين.",
+    ),
+    reviewed: m(
+      "A reviewer reads the place before any learner does.",
+      "Un relecteur lit la place avant tout apprenant.",
+      "يقرأ مراجِع المكان قبل أي متعلّم.",
+    ),
+    reach: m(
+      "How to reach you is told only to the learners you say yes to.",
+      "Le moyen de vous joindre n'est donné qu'aux apprenants à qui vous dites oui.",
+      "طريقة الاتصال بك لا تُعطى إلا للمتعلّمين الذين تقول لهم نعم.",
+    ),
+    see: m("See the places open now", "Voir les places ouvertes", "عرض الأماكن المفتوحة الآن"),
+  },
   give: {
     lead: m(
       "A gesture you repeat at work, shown to your camera: a blow of the hammer, a pass of the shuttle, a turn of the hand. Learners then follow your count, your pace and your reach. A reviewer looks at it before they do.",

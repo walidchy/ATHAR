@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Offline } from "@/components/Offline";
 import { WorldPage } from "@/components/world/WorldPage";
 import { Words } from "@/i18n/Words";
-import { serverRead } from "@/lib/server";
+import type { PlaceList } from "@/lib/beside";
+import { serverApi, serverRead } from "@/lib/server";
 import type { World } from "@/lib/types";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -16,12 +17,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CraftPage({ params }: Props) {
-  const { data, status } = await read((await params).slug);
+  const { slug } = await params;
+  // the places open in this craft are read at the same time: without them the page still stands
+  const [{ data, status }, places] = await Promise.all([
+    read(slug),
+    serverApi<PlaceList>(`/apprenticeships?craft=${encodeURIComponent(slug)}`),
+  ]);
   if (status === 404) notFound();
   if (!data) return <Offline />;
   return (
     <Words of={["films"]}>
-      <WorldPage world={data} />
+      <WorldPage world={data} places={places?.openings ?? []} />
     </Words>
   );
 }

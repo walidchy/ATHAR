@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Mic } from "lucide-react";
 import { AskSources } from "@/components/AskSources";
 import { EnvScope } from "@/components/ui";
+import { BesideHere } from "@/components/world/BesideHere";
 import { Door } from "@/components/world/Door";
 import { Known } from "@/components/world/Known";
 import { LearningSteps } from "@/components/world/LearningSteps";
@@ -10,6 +11,7 @@ import { Recorded } from "@/components/world/Recorded";
 import { Lessons, Paths, Projects, Skills, Studios } from "@/components/world/TaughtHere";
 import { WorldMap } from "@/components/world/WorldMap";
 import { WorldCard } from "@/components/WorldCard";
+import type { Place } from "@/lib/beside";
 import { getI18n } from "@/lib/server";
 import { LEVELS, type World } from "@/lib/types";
 import { mapOf } from "@/lib/world";
@@ -18,7 +20,7 @@ import { mapOf } from "@/lib/world";
  * A craft's own place: someone at work in it, what is known, what can be learned and tried here. The parts follow the
  * ten steps named under the door, from seeing to doing.
  */
-export async function WorldPage({ world }: { world: World }) {
+export async function WorldPage({ world, places }: { world: World; places: readonly Place[] }) {
   const { t } = await getI18n();
   const taught = world.level === "taught";
   const map = mapOf(world);
@@ -38,6 +40,7 @@ export async function WorldPage({ world }: { world: World }) {
       <Projects world={world} />
       <Skills world={world} />
       <Recorded world={world} />
+      <BesideHere world={world} places={places} />
       {map.edges.length > 0 && (
         <div className="hidden md:block">
           <Section id="map" title={t("world.mapTitle")} body={t("world.mapBody")}>
@@ -91,10 +94,15 @@ export async function WorldPage({ world }: { world: World }) {
               <h2 className="text-2xl">{t("world.help")}</h2>
               <p className="mt-2 text-ivory/80">{t("world.helpBody")}</p>
             </div>
-            <Link href={`/contribute?craft=${world.slug}`} className="btn btn-gold">
-              <Mic size={17} aria-hidden="true" />
-              {t("world.closed.record")}
-            </Link>
+            <div className="flex flex-col items-start gap-3">
+              <Link href={`/contribute?craft=${world.slug}`} className="btn btn-gold">
+                <Mic size={17} aria-hidden="true" />
+                {t("world.closed.record")}
+              </Link>
+              <Link href={`/apprenticeships/open?craft=${world.slug}`} className="link text-ivory/85">
+                {t("world.besideOpen")}
+              </Link>
+            </div>
           </div>
         </section>
       )}
