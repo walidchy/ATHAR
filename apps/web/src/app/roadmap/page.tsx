@@ -41,7 +41,18 @@ const LEVELS: {
       "pages.roadmap.see.films",
     ],
   },
-  { id: "meet", state: "later", comes: ["pages.roadmap.meet.people", "pages.roadmap.meet.pay"] },
+  {
+    id: "meet",
+    state: "begun",
+    works: ["pages.roadmap.meet.places", "pages.roadmap.meet.notebook"],
+    comes: [
+      "pages.roadmap.meet.real",
+      "pages.roadmap.meet.pay",
+      "pages.roadmap.meet.law",
+      "pages.roadmap.meet.young",
+      "pages.roadmap.meet.far",
+    ],
+  },
   { id: "join", state: "later", comes: ["pages.roadmap.join.world", "pages.roadmap.join.words"] },
 ];
 

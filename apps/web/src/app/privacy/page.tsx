@@ -34,6 +34,12 @@ export default async function PrivacyPage() {
       <p>{t("pages.privacy.camera.bench")}</p>
       <p>{t("pages.privacy.camera.given")}</p>
 
+      <h2 id="beside">{t("pages.privacy.beside.title")}</h2>
+      <p>{t("pages.privacy.beside.place")}</p>
+      <p>{t("pages.privacy.beside.request")}</p>
+      <p>{t("pages.privacy.beside.notebook")}</p>
+      <p>{t("pages.privacy.beside.report")}</p>
+
       <h2 id="films">{t("pages.privacy.films.title")}</h2>
       <p>{t("pages.privacy.films.service")}</p>
       <p>{t("pages.privacy.films.play")}</p>

@@ -169,9 +169,9 @@ export const pages = {
   roadmap: {
     title: m("Roadmap", "Feuille de route", "خارطة الطريق"),
     lead: m(
-      "Five levels, each resting on the one before. The first two are built and working, and the third has begun. Nothing of the last two exists yet.",
-      "Cinq niveaux, chacun posé sur le précédent. Les deux premiers sont construits et en service, et le troisième est commencé. Rien des deux derniers n'existe encore.",
-      "خمسة مستويات، يقوم كل منها على ما قبله. الأولان مبنيّان ويعملان، والثالث بدأ، ولا شيء من الأخيرين موجود بعد.",
+      "Five levels, each resting on the one before. The first two are built and working. The third and the fourth have begun. Nothing of the last exists yet.",
+      "Cinq niveaux, chacun posé sur le précédent. Les deux premiers sont construits et en service. Le troisième et le quatrième sont commencés. Rien du dernier n'existe encore.",
+      "خمسة مستويات، يقوم كل منها على ما قبله. الأولان مبنيّان ويعملان. الثالث والرابع بدآ. ولا شيء من الأخير موجود بعد.",
     ),
     state: {
       built: m("Built and working", "Construit et en service", "مبنيّ ويعمل"),
@@ -301,15 +301,40 @@ export const pages = {
         "Après l'écran, l'atelier : auprès de quelqu'un, pour une juste rémunération.",
         "بعد الشاشة تأتي الورشة: إلى جانب إنسان، وبأجر منصف.",
       ),
-      people: m(
-        "A way for a learner to find a workshop that takes apprentices.",
-        "Un moyen pour un apprenant de trouver un atelier qui prend des apprentis.",
-        "وسيلة يجد بها المتعلّم ورشة تستقبل المتعلّمين.",
+      places: m(
+        "A practitioner opens a place in their workshop and says on what terms. A reviewer reads it before learners do, a learner asks for it, and the practitioner answers yes or no.",
+        "Un praticien ouvre une place dans son atelier et dit à quelles conditions. Un relecteur la lit avant les apprenants, un apprenant la demande, et le praticien répond par oui ou par non.",
+        "يفتح حِرفيّ مكاناً في ورشته ويقول بأي شروط. يقرؤه مراجِع قبل المتعلّمين، ويطلبه متعلّم، ويجيب الحِرفيّ بنعم أو لا.",
+      ),
+      notebook: m(
+        "A notebook the two of them keep: notes, pieces the learner made at a bench with the practitioner's remarks under them, and the sums they say were paid from hand to hand, each confirmed by the other.",
+        "Un carnet que tous deux tiennent : des notes, des pièces faites à l'établi par l'apprenant avec les remarques du praticien dessous, et les sommes qu'ils disent avoir été payées de la main à la main, chacune confirmée par l'autre.",
+        "دفتر يكتبه الاثنان معاً: ملاحظات، وقطع صنعها المتعلّم عند طاولة العمل وتحتها ملاحظات الحِرفيّ، والمبالغ التي يقولان إنها دُفعت يداً بيد، وكلٌّ منها يؤكّده الآخر.",
+      ),
+      real: m(
+        "A first place opened by a person who practises a craft. Until then the list is empty, or holds samples opened from a demonstration account, which say so.",
+        "Une première place ouverte par une personne qui pratique un métier. D'ici là, la liste est vide, ou contient des exemples ouverts depuis un compte de démonstration, qui le disent.",
+        "أول مكان يفتحه شخص يمارس حرفة. وإلى ذلك الحين تبقى القائمة فارغة، أو فيها أمثلة فُتحت من حساب تجريبي وتقول ذلك.",
       ),
       pay: m(
-        "Practitioners who agree to teach, and a way to pay them for what they pass on.",
-        "Des praticiens qui acceptent d'enseigner, et un moyen de les payer pour ce qu'ils transmettent.",
-        "حِرفيّون يقبلون التعليم، ووسيلة لدفع أجرهم عمّا ينقلونه.",
+        "A way to pay practitioners through ATHAR for what they pass on. Today no money goes through it.",
+        "Un moyen de payer les praticiens par ATHAR pour ce qu'ils transmettent. Aujourd'hui, aucun argent ne passe par lui.",
+        "وسيلة لدفع أجر الحِرفيّين عبر أثر عمّا ينقلونه. اليوم لا يمرّ عبره أي مال.",
+      ),
+      law: m(
+        "A written agreement for the two, and these pages read by a lawyer against Moroccan law on apprenticeship.",
+        "Un accord écrit pour les deux, et ces pages relues par un juriste au regard du droit marocain de l'apprentissage.",
+        "اتفاق مكتوب للطرفين، ومراجعة قانونيّ لهذه الصفحات وفق القانون المغربي للتدرّج المهني.",
+      ),
+      young: m(
+        "Places for learners under 18, once it is settled what protects them. For now a place is asked for by an adult.",
+        "Des places pour les apprenants de moins de 18 ans, une fois établi ce qui les protège. Pour l'instant, une place est demandée par un adulte.",
+        "أماكن للمتعلّمين دون 18 سنة، بعد تحديد ما يحميهم. حالياً لا يطلب المكان إلا راشد.",
+      ),
+      far: m(
+        "A practitioner who follows a learner from afar, for those who live far from any workshop.",
+        "Un suivi à distance par un praticien, pour celles et ceux qui vivent loin de tout atelier.",
+        "متابعة عن بُعد من حِرفيّ، لمن يعيشون بعيداً عن أي ورشة.",
       ),
     },
     join: {
@@ -458,9 +483,9 @@ export const pages = {
         "التسجيلات التي ترسلها مع تصريح الحقوق الذي قدّمته.",
       ),
       mail: m(
-        "Messages sent to you, to confirm your address or reset your password: the address, the subject and the date. The text of a message is erased once it is sent.",
-        "Les messages qui vous sont envoyés, pour confirmer votre adresse ou réinitialiser votre mot de passe : l'adresse, l'objet et la date. Le texte d'un message est effacé une fois envoyé.",
-        "الرسائل المرسلة إليك لتأكيد عنوانك أو استعادة كلمة مرورك: العنوان والموضوع والتاريخ. ويُمحى نص الرسالة بعد إرسالها.",
+        "Messages sent to you, to confirm your address, to reset your password, or to say that a request for a place or its answer waits for you: the address, the subject and the date. The text of a message is erased once it is sent.",
+        "Les messages qui vous sont envoyés, pour confirmer votre adresse, réinitialiser votre mot de passe, ou vous dire qu'une demande de place ou sa réponse vous attend : l'adresse, l'objet et la date. Le texte d'un message est effacé une fois envoyé.",
+        "الرسائل المرسلة إليك لتأكيد عنوانك، أو استعادة كلمة مرورك، أو إخبارك بأن طلب مكان أو جوابه ينتظرك: العنوان والموضوع والتاريخ. ويُمحى نص الرسالة بعد إرسالها.",
       ),
       safety: m(
         "For safety: the devices signed in to your account, as each browser names itself, and a log of sensitive actions with the network address they came from.",
@@ -497,6 +522,29 @@ export const pages = {
         "If you give a gesture of your own under “Contribute”, the path of your hand is kept with your account, with the name you chose to show beside it, or none. A reviewer sees it first, then learners do. You take it back at any moment, and can then delete it. It is in the export of your account, and goes with the account.",
         "Si vous donnez un geste sous « Contribuer », le trajet de votre main est gardé avec votre compte, avec le nom que vous avez choisi d'afficher à côté, ou sans nom. Un relecteur le voit d'abord, puis les apprenants. Vous le reprenez à tout moment, et pouvez ensuite le supprimer. Il figure dans l'export de votre compte, et disparaît avec le compte.",
         "إذا قدّمت حركة من حركاتك في «ساهم»، يُحفظ مسار يدك مع حسابك، مع الاسم الذي اخترت عرضه بجانبها أو بلا اسم. يراها مراجِع أولاً ثم المتعلّمون. تستعيدها في أي لحظة، ثم يمكنك حذفها. وهي ضمن تصدير حسابك، وتزول مع الحساب.",
+      ),
+    },
+    beside: {
+      title: m("Learning beside a practitioner", "Apprendre auprès d'un praticien", "التعلّم عند حِرفيّ"),
+      place: m(
+        "A place you open is kept with your account: the name you chose to show, the town, what you teach and on what terms. Once a reviewer has let it in, everybody reads it, except how to reach you. That is read by the reviewers, and by the learners you have said yes to.",
+        "Une place que vous ouvrez est gardée avec votre compte : le nom que vous avez choisi d'afficher, la ville, ce que vous enseignez et à quelles conditions. Une fois acceptée par un relecteur, tout le monde la lit, sauf le moyen de vous joindre. Celui-ci est lu par les relecteurs, et par les apprenants à qui vous avez dit oui.",
+        "المكان الذي تفتحه يُحفظ مع حسابك: الاسم الذي اخترت عرضه، والمدينة، وما تعلّمه وبأي شروط. بعد أن يقبله مراجِع يقرؤه الجميع، ما عدا طريقة الاتصال بك. هذه يقرؤها المراجعون، والمتعلّمون الذين قلت لهم نعم.",
+      ),
+      request: m(
+        "A request you send is read, with your name, by the practitioner it is sent to. How to reach you is shown to that person once they have said yes, and not before. You state that you are 18 or older: ATHAR cannot check it, and keeps your answer.",
+        "Une demande que vous envoyez est lue, avec votre nom, par le praticien à qui elle est adressée. Le moyen de vous joindre n'est montré à cette personne qu'une fois qu'elle a dit oui. Vous déclarez avoir 18 ans ou plus : ATHAR ne peut pas le vérifier, et garde votre réponse.",
+        "الطلب الذي ترسله يقرؤه، مع اسمك، الحِرفيّ الموجَّه إليه. طريقة الاتصال بك لا تُعرض على هذا الشخص إلا بعد أن يقول نعم. تصرّح بأن عمرك 18 سنة أو أكثر: لا يستطيع أثر التحقق من ذلك، ويحتفظ بجوابك.",
+      ),
+      notebook: m(
+        "A notebook is read by the two people who keep it: no page shows it to anybody else, reviewers included. It holds your notes, the pieces you chose to show, and the sums the two of you wrote down. No money goes through ATHAR, and it keeps no card or bank detail. If either of you deletes their account, the notebook is erased with it.",
+        "Un carnet est lu par les deux personnes qui le tiennent : aucune page ne le montre à quelqu'un d'autre, relecteurs compris. Il contient vos notes, les pièces que vous avez choisi de montrer, et les sommes que vous avez notées tous les deux. Aucun argent ne passe par ATHAR, qui ne garde aucune donnée de carte ou de banque. Si l'un de vous deux supprime son compte, le carnet est effacé avec lui.",
+        "الدفتر يقرؤه الشخصان اللذان يكتبانه: لا تعرضه أي صفحة على غيرهما، ولا على المراجعين. فيه ملاحظاتك، والقطع التي اخترت عرضها، والمبالغ التي دوّنتماها. لا يمرّ أي مال عبر أثر، ولا يحتفظ بأي معطيات بطاقة أو حساب بنكي. إذا حذف أحدكما حسابه مُحي الدفتر معه.",
+      ),
+      report: m(
+        "A report you send about a place is read by the reviewers, with your name. The practitioner is not told who wrote it.",
+        "Un signalement que vous envoyez au sujet d'une place est lu par les relecteurs, avec votre nom. Le praticien ne sait pas qui l'a écrit.",
+        "التبليغ الذي ترسله عن مكان يقرؤه المراجعون مع اسمك. ولا يُخبَر الحِرفيّ بمن كتبه.",
       ),
     },
     films: {
