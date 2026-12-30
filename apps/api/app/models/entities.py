@@ -65,6 +65,11 @@ CRAFT_FAMILIES = (
 )
 QUESTION_TYPES = ("single", "multiple", "true_false", "order", "match", "number")
 GESTURE_STATUS = ("submitted", "approved", "declined", "withdrawn")
+OPENING_STATUS = ("submitted", "approved", "declined", "closed", "suspended")
+PLACE_STATUS = ("sent", "accepted", "declined", "withdrawn", "ended")
+PAY = ("stipend", "none", "fee", "agree")
+ENTRY_KINDS = ("note", "piece", "remark", "payment")
+REPORT_STATUS = ("open", "dismissed", "upheld")
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -895,6 +900,108 @@ class WorkshopProject(Base):
     updated_at: Mapped[datetime] = touched()
 
 
+# ============================================ learning beside a practitioner
+
+
+class Opening(Base):
+    """A practitioner takes learners into their workshop: what is taught there, in which town, on which terms."""
+
+    __tablename__ = "openings"
+    __table_args__ = (
+        CheckConstraint(_in("status", OPENING_STATUS), name="ck_opening_status"),
+        CheckConstraint(_in("pay", PAY), name="ck_opening_pay"),
+    )
+
+    id: Mapped[str] = pk()
+    user_id: Mapped[str] = fk("users.id")  # it leaves with the person who opened it
+    craft_id: Mapped[str] = fk("crafts.id")
+    maker: Mapped[str] = mapped_column(String(160))
+    # a town, never a street: where the workshop stands is for the practitioner to say, to whom they choose
+    city: Mapped[str] = mapped_column(String(80))
+    languages: Mapped[list[Any]] = json_list()
+    teaches: Mapped[str] = mapped_column(Text)
+    asks: Mapped[str] = mapped_column(Text, default="")
+    rhythm: Mapped[str] = mapped_column(String(200))
+    places: Mapped[int] = mapped_column(Integer, default=1)
+    # stipend: the learner is paid | none: nobody pays | fee: the learner pays | agree: to be agreed between them
+    pay: Mapped[str] = mapped_column(String(16), default="agree")
+    pay_note: Mapped[str] = mapped_column(String(300), default="")
+    # read by a reviewer, and by a learner once the practitioner has said yes to them. By nobody else
+    contact: Mapped[str] = mapped_column(String(200))
+    language: Mapped[str] = mapped_column(String(8), default="fr")
+    status: Mapped[str] = mapped_column(String(16), default="submitted", index=True)
+    review_note: Mapped[str] = mapped_column(Text, default="")
+    # opened from a demonstration account: shown as a sample wherever it appears, never as a practitioner's
+    is_sample: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = created()
+    updated_at: Mapped[datetime] = touched()
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class PlaceRequest(Base):
+    """A learner asks for a place. Once the practitioner has said yes, the two of them keep a notebook."""
+
+    __tablename__ = "place_requests"
+    __table_args__ = (
+        UniqueConstraint("opening_id", "user_id", name="uq_place_request"),
+        CheckConstraint(_in("status", PLACE_STATUS), name="ck_place_request_status"),
+    )
+
+    id: Mapped[str] = pk()
+    opening_id: Mapped[str] = fk("openings.id")
+    user_id: Mapped[str] = fk("users.id")
+    message: Mapped[str] = mapped_column(Text)
+    # how the practitioner reaches the learner: told with the yes, not before
+    reach: Mapped[str] = mapped_column(String(200))
+    status: Mapped[str] = mapped_column(String(16), default="sent", index=True)
+    answer: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = created()
+    updated_at: Mapped[datetime] = touched()
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class NotebookEntry(Base):
+    """A line of the notebook a practitioner and their learner keep together: a note, a piece shown, a remark under
+    it, or a sum one of them says was paid. ATHAR pays nobody: a payment is what both of them say happened."""
+
+    __tablename__ = "notebook_entries"
+    __table_args__ = (CheckConstraint(_in("kind", ENTRY_KINDS), name="ck_notebook_entry_kind"),)
+
+    id: Mapped[str] = pk()
+    request_id: Mapped[str] = fk("place_requests.id")
+    author_id: Mapped[str] = fk("users.id")
+    kind: Mapped[str] = mapped_column(String(16))
+    text: Mapped[str] = mapped_column(Text, default="")
+    # the piece stays its maker's: when they delete it, the line stays without it
+    piece_id: Mapped[str | None] = fk("workshop_projects.id", ondelete="SET NULL", nullable=True)
+    # a remark stands under the piece it is about
+    parent_id: Mapped[str | None] = fk("notebook_entries.id", nullable=True)
+    amount: Mapped[int | None] = mapped_column(Integer, nullable=True)  # in hundredths of the currency
+    currency: Mapped[str | None] = mapped_column(String(3), nullable=True)
+    paid_on: Mapped[str | None] = mapped_column(String(10), nullable=True)  # a day, as 2026-12-29
+    payer: Mapped[str | None] = mapped_column(String(16), nullable=True)  # practitioner | learner
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = created()
+
+
+class Report(Base):
+    """Somebody tells the reviewers that a place should not be on the list."""
+
+    __tablename__ = "reports"
+    __table_args__ = (CheckConstraint(_in("status", REPORT_STATUS), name="ck_report_status"),)
+
+    id: Mapped[str] = pk()
+    opening_id: Mapped[str] = fk("openings.id")
+    # a report outlives the account it came from: what it says may still matter
+    user_id: Mapped[str | None] = fk("users.id", ondelete="SET NULL", nullable=True)
+    reason: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(16), default="open", index=True)
+    resolution: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = created()
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 # ================================================================ governance
 
 
@@ -903,7 +1010,7 @@ class ContentReview(Base):
     __table_args__ = (Index("ix_review_subject", "subject_type", "subject_id"),)
 
     id: Mapped[str] = pk()
-    subject_type: Mapped[str] = mapped_column(String(16))  # course | source | nomination | gesture
+    subject_type: Mapped[str] = mapped_column(String(16))  # course | source | nomination | gesture | opening
     subject_id: Mapped[str] = mapped_column(String(36))
     reviewer_id: Mapped[str | None] = fk("users.id", ondelete="SET NULL", nullable=True)
     decision: Mapped[str] = mapped_column(String(24))  # approved | changes_requested | rejected | declined
