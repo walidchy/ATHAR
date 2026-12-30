@@ -3,10 +3,19 @@ import { m } from "@/i18n";
 export const review = {
   title: m("Review", "Relecture", "المراجعة"),
   lead: m(
-    "A second person reads every lesson against its recording before a learner sees it.",
-    "Une deuxième personne relit chaque leçon en regard de son enregistrement avant qu'un apprenant la voie.",
-    "شخص ثانٍ يقرأ كل درس مقابل تسجيله قبل أن يراه أي متعلّم.",
+    "A second person reads everything before a learner sees it: a lesson against its recording, a craft, a gesture, a place.",
+    "Une deuxième personne relit tout avant qu'un apprenant le voie : une leçon en regard de son enregistrement, un métier, un geste, une place.",
+    "شخص ثانٍ يقرأ كل شيء قبل أن يراه أي متعلّم: الدرس مقابل تسجيله، والحِرفة، والحركة، والمكان.",
   ),
+  // the queue holds five lists, one under the other: these lead to each, and say how many wait in it
+  jump: {
+    label: m("What waits", "Ce qui attend", "ما ينتظر"),
+    lessons: m("Lessons", "Leçons", "الدروس"),
+    crafts: m("Crafts", "Métiers", "الحِرف"),
+    gestures: m("Gestures", "Gestes", "الحركات"),
+    places: m("Places", "Places", "الأماكن"),
+    reports: m("Reports", "Signalements", "التبليغات"),
+  },
   noEntry: {
     title: m("This page is for reviewers", "Cette page est réservée aux relecteurs", "هذه الصفحة للمراجِعين"),
     body: m(

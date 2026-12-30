@@ -77,6 +77,12 @@ test("a place is opened, let in, asked for, and followed in a notebook to its en
 
   const reviewer = await person(browser, baseURL!, "reviewer");
   await open(reviewer, "/review");
+  // the queue is five lists long: its first line says that a place waits, and leads to it
+  await reviewer
+    .getByRole("navigation", { name: "What waits" })
+    .getByRole("link", { name: /^Places [1-9]/ })
+    .click();
+  await expect(reviewer.locator("#places-title")).toBeFocused();
   const waiting = reviewer.getByRole("listitem").filter({ hasText: maker });
   await expect(waiting).toContainText(CONTACT); // a reviewer reads how the practitioner is reached
   await expect(waiting).toContainText("Learners are told it is a sample."); // the account is a demonstration

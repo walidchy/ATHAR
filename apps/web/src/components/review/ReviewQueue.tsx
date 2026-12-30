@@ -9,17 +9,16 @@ import { OpeningCard } from "@/components/review/OpeningCard";
 import { ReportCard } from "@/components/review/ReportCard";
 import { StatusMark } from "@/components/review/StatusMark";
 import { useToast } from "@/components/Providers";
-import { Empty } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { useApi } from "@/lib/api";
 import { placeHref, type OwnPlace } from "@/lib/beside";
-import { apart, formatDate } from "@/lib/format";
+import { apart, cx, formatDate, number } from "@/lib/format";
 import { benchHref, type GivenGesture } from "@/lib/give";
 import { blockers, type LessonCard, type Queue } from "@/lib/review";
 
 /**
  * What waits for a reviewer: lessons to read, crafts, gestures and places to let in, reports to settle, and the way
- * back to what was decided.
+ * back to what was decided. A row of links at the top says how many wait in each list, and leads there.
  */
 export function ReviewQueue({ initial }: { initial: Queue }) {
   const { t, locale } = useT();
@@ -64,16 +63,44 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
     </>
   );
 
+  // each leads to the heading of its list, which takes the keyboard as it does after a decision
+  const lists = [
+    { to: "waiting-title", name: t("review.jump.lessons"), n: queue.courses.length },
+    { to: "crafts-title", name: t("review.jump.crafts"), n: queue.nominations.length },
+    { to: "gestures-title", name: t("review.jump.gestures"), n: queue.gestures.length },
+    { to: "places-title", name: t("review.jump.places"), n: queue.openings.length },
+    { to: "reports-title", name: t("review.jump.reports"), n: queue.reports.length },
+  ];
+
   return (
     <>
+      <nav aria-label={t("review.jump.label")} className="mt-8">
+        <ul className="flex flex-wrap gap-x-7 gap-y-3">
+          {lists.map((list) => (
+            <li key={list.to}>
+              <a href={`#${list.to}`} className="group inline-flex items-center gap-2">
+                <span
+                  className={cx("underline-offset-4 group-hover:underline", list.n ? "font-semibold" : "text-muted")}
+                >
+                  {list.name}
+                </span>{" "}
+                <span className={cx("chip tabular-nums", list.n ? "chip-on" : "text-muted")}>
+                  {number(list.n, locale)}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
       <section aria-labelledby="waiting-title" className="pt-10">
-        <h2 id="waiting-title" className="text-2xl">
+        <h2 id="waiting-title" tabIndex={-1} className="text-2xl">
           {t("review.waiting.title")}
         </h2>
         {queue.courses.length === 0 ? (
-          <div className="mt-5">
-            <Empty title={t("review.waiting.empty")} body={t("review.waiting.emptyBody")} />
-          </div>
+          <p className="mt-5 text-muted">
+            {t("review.waiting.empty")} {t("review.waiting.emptyBody")}
+          </p>
         ) : (
           <>
             <p className="mt-2 text-muted">{t("review.waiting.count", { n: queue.courses.length })}</p>
