@@ -37,6 +37,16 @@ export async function person(browser: Browser, site: string, account?: keyof typ
   return page;
 }
 
+/** Where a place of the zellige bench is on the screen. */
+export const onBench = (page: Page, { x, y }: { x: number; y: number }) =>
+  page.getByRole("group", { name: /^The bench/ }).evaluate(
+    (svg: SVGSVGElement, [x, y]) => {
+      const at = new DOMPoint(x, -y).matrixTransform(svg.getScreenCTM()!);
+      return [at.x, at.y] as const;
+    },
+    [x, y],
+  );
+
 /** Presses Tab until the focus is on `target`, as someone without a mouse would. */
 export async function tabTo(page: Page, target: Locator, key: "Tab" | "Shift+Tab" = "Tab", most = 120) {
   await expect(target).toBeVisible();

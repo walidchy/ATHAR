@@ -376,6 +376,10 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
     if (!d || !d.moved || !g) return;
     if (d.fresh) {
       if (inside(clientX, clientY)) take(g.tile);
+    } else if (document.elementFromPoint(clientX, clientY)?.closest("[data-tray]")) {
+      // carried back to where it came from
+      commit(placed.filter((tile) => tile.id !== g.tile.id));
+      setSelected(null);
     } else if (g.tile.x !== d.tile.x || g.tile.y !== d.tile.y || g.tile.r !== d.tile.r) {
       commit(placed.map((tile) => (tile.id === g.tile.id ? g.tile : tile)));
     }
@@ -585,7 +589,10 @@ export function ZelligeBench({ shop, challenge, state, set }: BenchProps<ZState>
   return (
     <div className="relative grid lg:absolute lg:inset-0 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:grid-rows-1">
       {/* ------------------------------------------------------------- tray */}
-      <div className="order-2 flex gap-4 overflow-x-auto border-t border-line bg-card p-3 lg:order-1 lg:flex-col lg:gap-5 lg:overflow-y-auto lg:overflow-x-visible lg:border-e lg:border-t-0">
+      <div
+        data-tray=""
+        className="order-2 flex gap-4 overflow-x-auto border-t border-line bg-card p-3 lg:order-1 lg:flex-col lg:gap-5 lg:overflow-y-auto lg:overflow-x-visible lg:border-e lg:border-t-0"
+      >
         <div className="shrink-0">
           <p className="eyebrow mb-2">{t("studio.zellige.tray")}</p>
           {/* a piece is carried from here with the mouse held: the words on the way must not be selected */}

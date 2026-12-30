@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { LYING, seen, type Mm3 } from "@/lib/joinery";
-import { open, person, tabTo } from "./hand";
+import { onBench, open, person, tabTo } from "./hand";
 
 /** The solved exercises the engine itself is tested with. */
 const golden = <T>(bench: string, challenge: string) =>
@@ -15,19 +15,11 @@ const coach = (page: Page) => page.getByRole("complementary", { name: "Coach" })
 
 /** Carries a piece from the tray with the mouse, and lets go a little off its place: the bench finds the exact one. */
 async function carry(page: Page, shape: RegExp, { x, y }: { x: number; y: number }) {
-  const bench = page.getByRole("group", { name: /^The bench/ });
-  const [left, top] = await bench.evaluate(
-    (svg: SVGSVGElement, [x, y]) => {
-      const { x: left, y: top } = new DOMPoint(x, -y).matrixTransform(svg.getScreenCTM()!);
-      return [left, top];
-    },
-    [x * 1.04, y * 1.04],
-  );
   await page.getByRole("button", { name: shape }).hover();
   await page.mouse.down();
-  await page.mouse.move(left, top, { steps: 6 });
+  await page.mouse.move(...(await onBench(page, { x: x * 1.04, y: y * 1.04 })), { steps: 6 });
   await page.mouse.up();
-  await expect(bench.locator("[data-tile]:focus"), "the piece just laid can be turned with R").toHaveCount(1);
+  await expect(page.locator("[data-tile]:focus"), "the piece just laid can be turned with R").toHaveCount(1);
 }
 
 test("a ring of almonds is closed with the mouse, in full screen", async ({ page }) => {
@@ -37,6 +29,13 @@ test("a ring of almonds is closed with the mouse, in full screen", async ({ page
   // finding the place of each piece is the exercise: the bench does not lay the others
   await carry(page, /^Add/, tiles[0]);
   await expect(page.getByRole("button", { name: "Repeat around the centre" })).toHaveCount(0);
+  // a piece carried back to the others is one of them again
+  await page.mouse.move(...(await onBench(page, tiles[0])));
+  await page.mouse.down();
+  await page.getByRole("button", { name: /^Add/ }).hover();
+  await page.mouse.up();
+  await expect(page.locator("[data-tile]")).toHaveCount(0);
+  await carry(page, /^Add/, tiles[0]);
   for (const tile of tiles.slice(1)) await carry(page, /^Add/, tile);
   // a page in full screen lets the words of a button be selected, unless it says otherwise
   expect(await page.evaluate(() => getSelection()?.type), "the words on the way are left alone").toBe("None");
