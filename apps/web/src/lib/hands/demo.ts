@@ -30,6 +30,31 @@ const OPEN: readonly Spot[] = [
   [0.6, -0.85],
 ];
 
+/** The same hand holding a small thing between thumb and index. The wrist and the roots of the fingers stay. */
+const HOLDING: readonly Spot[] = [
+  [0, 0.62],
+  [-0.27, 0.42],
+  [-0.47, 0.14],
+  [-0.59, -0.16],
+  [-0.55, -0.45],
+  [-0.25, -0.31],
+  [-0.37, -0.73],
+  [-0.54, -0.76],
+  [-0.6, -0.55],
+  [0, -0.37],
+  [0, -0.79],
+  [0, -1.01],
+  [-0.01, -1.18],
+  [0.21, -0.31],
+  [0.25, -0.7],
+  [0.26, -0.9],
+  [0.27, -1.05],
+  [0.4, -0.17],
+  [0.48, -0.44],
+  [0.52, -0.6],
+  [0.56, -0.73],
+];
+
 export interface Place {
   x: number;
   y: number;
@@ -37,9 +62,14 @@ export interface Place {
   tilt: number;
 }
 
-export function drawnHand({ x, y, tilt }: Place, palm = DRAWN): Hand {
+/** `pinch` goes from 0, an open hand, to 1, when thumb and index meet. */
+export function drawnHand({ x, y, tilt }: Place, palm = DRAWN, pinch = 0): Hand {
   const [cos, sin] = [Math.cos(tilt) * palm, Math.sin(tilt) * palm];
-  return { spots: OPEN.map(([a, b]): Spot => [x + a * cos - b * sin, y + a * sin + b * cos]), palm };
+  const spots = OPEN.map(([a, b], i): Spot => {
+    const [u, v] = [a + (HOLDING[i][0] - a) * pinch, b + (HOLDING[i][1] - b) * pinch];
+    return [x + u * cos - v * sin, y + u * sin + v * cos];
+  });
+  return { spots, palm };
 }
 
 const TOP = 0.36;
