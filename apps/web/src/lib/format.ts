@@ -76,6 +76,16 @@ export function dollars(value: number, locale: Locale): string {
   }).format(value);
 }
 
+/** A sum in the money it was paid in, written as the reader's language writes it. */
+export function money(value: number, currency: string, locale: Locale): string {
+  return new Intl.NumberFormat(TAG[locale], {
+    style: "currency",
+    currency,
+    currencyDisplay: "narrowSymbol",
+    numberingSystem: "latn",
+  }).format(value);
+}
+
 /**
  * A code or a figure that reads left to right whatever the sentence around it: after Arabic
  * letters "2026-12" is otherwise drawn as "12-2026".
