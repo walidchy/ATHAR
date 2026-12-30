@@ -43,6 +43,14 @@ When the last person who knows a gesture stops, the gesture is gone. There are 4
 <td><b>Hand something down.</b> Send a film, a sound recording or a written account. ATHAR writes down the words, finds the steps and drafts a lesson with questions. Its author corrects it, a reviewer decides, and the author can take it back at any time. A gesture can be handed down too: shown to the camera and let in by a reviewer, it becomes an exercise that learners follow.</td>
 <td><b>See what you know.</b> A wall of your own: one star for every lesson passed and every exercise solved, and a next step worked out from what you have done.</td>
 </tr>
+<tr>
+<td><img src="docs/media/place.webp" alt="A place beside a practitioner, marked as a sample: what is learned there, what is asked of the learner, when, and a panel to ask for it"></td>
+<td><img src="docs/media/notebook.webp" alt="The notebook of a learner and a practitioner: a note, a woven piece with the practitioner's remark under it, and how the two reach each other"></td>
+</tr>
+<tr>
+<td><b>Go to a workshop.</b> A practitioner opens a place and says what is taught, when, and whether money changes hands. A reviewer reads it first, a learner asks for it, and the practitioner answers. The place in the picture is a sample from a demonstration account: no practitioner has opened one yet.</td>
+<td><b>Keep a notebook together.</b> Notes, pieces made at a bench with the practitioner's remarks under them, and the sums the two say were paid from hand to hand, each confirmed by the other. Nobody else reads it, and no money goes through ATHAR.</td>
+</tr>
 </table>
 
 In English, French and Arabic, with the whole page turned round for Arabic. By day and by night, on a phone or a wide screen, with a mouse, a finger or the keyboard alone.
@@ -77,9 +85,9 @@ The first start creates the database, loads the content and opens four accounts 
 
 | Account | Password | Look at |
 |---|---|---|
-| `learner@athar.example` | `AtharLearn!2026` | the lessons, the benches, "My wall" |
-| `artisan@athar.example` | `AtharCraft!2026` | "Contribute": sending a recording and turning it into a lesson, giving a gesture (shown as a sample, because the account is a demonstration) |
-| `reviewer@athar.example` | `AtharReview!2026` | "Review": publishing a lesson or sending it back, letting a gesture in |
+| `learner@athar.example` | `AtharLearn!2026` | the lessons, the benches, "My wall", asking for a place under "Apprenticeships" |
+| `artisan@athar.example` | `AtharCraft!2026` | "Contribute": sending a recording and turning it into a lesson, giving a gesture, opening a place for a learner (both shown as samples, because the account is a demonstration) |
+| `reviewer@athar.example` | `AtharReview!2026` | "Review": publishing a lesson or sending it back, letting a gesture in, reading a place before learners do |
 | `admin@athar.example` | `AtharAdmin!2026` | sources and their rights, films, search quality, the log |
 
 To have recordings written down, fetch the speech model once. It runs on the processor of your machine, and nothing is sent anywhere:
@@ -97,7 +105,8 @@ Every other setting has a default. They are listed, with what they do, in [.env.
 ## Find your way
 
 ```text
-apps/api    FastAPI and SQLAlchemy: accounts, rights, the road of a recording, search, the mentor, the engines
+apps/api    FastAPI and SQLAlchemy: accounts, rights, the road of a recording, search, the mentor, the engines,
+            places beside a practitioner
 apps/web    Next.js and React: every page, the benches, the words in three languages
 content     what ATHAR teaches, as files: crafts, lessons, exercises, films, the words of each trade
 video       the trailer, made in code from the running application
@@ -143,7 +152,7 @@ cd ..\api
 - The API is one process: the rate limits, the search index and the worker live inside it.
 - Nobody has reviewed it against Moroccan law 09-08 on personal data. That has to happen before it is opened to the public.
 - The camera follows an empty hand. It measures how even a gesture is, and at the zellige bench it lets that hand lay the pieces. It sees no tool, no weight and no sound. A practitioner can give a gesture for learners to follow, and none has yet: the limits of the six gestures that are there are ATHAR's own.
-- Meeting a practitioner is planned and not started: see the [roadmap](ROADMAP.md).
+- A practitioner can open a place in their workshop and a learner can ask for it, and none has yet. ATHAR introduces the two and stops there: no money goes through it, it writes no contract, it can ask for an age but not check it, and no lawyer has read these pages against Moroccan law on apprenticeship. What is missing is in the [roadmap](ROADMAP.md#4-bring-masters-and-learners-together).
 
 ## Read more
 

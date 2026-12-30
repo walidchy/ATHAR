@@ -1,13 +1,13 @@
 # Roadmap
 
-ATHAR grows by levels, each resting on the one before. The first two are built and working, and the third has begun. Nothing of the last two exists yet, and the site says so on its [roadmap page](https://github.com/walidchy/ATHAR/blob/main/apps/web/src/app/roadmap/page.tsx).
+ATHAR grows by levels, each resting on the one before. The first two are built and working, and the third and the fourth have begun. Nothing of the last one exists yet, and the site says so on its [roadmap page](https://github.com/walidchy/ATHAR/blob/main/apps/web/src/app/roadmap/page.tsx).
 
 | Level | What it is | State |
 |---|---|---|
 | 1. Keep what is known | Collect what a craft knows, put it in order, say where every sentence comes from | Built. The tools work; the recordings of practitioners are still to be made |
 | 2. Learn by doing | Lessons, a mentor that shows its sources, benches where the hand is corrected at once | Built |
 | 3. See the hands | A camera that knows the tool, follows the hands and says what a master would correct | Begun. A gesture is measured, a practitioner can give one of their own, and the zellige is laid with the hand itself; the tool is not recognised yet |
-| 4. Bring masters and learners together | Finding a workshop, being taught by a practitioner, paying them for it | Not started |
+| 4. Bring masters and learners together | Finding a workshop, being taught by a practitioner, paying them for it | Begun. A practitioner opens a place in their workshop, a learner asks for it, and the two keep a notebook. No practitioner has opened one yet, and no money goes through ATHAR |
 | 5. Join other countries | The same wall for the crafts of the world, in the languages of those who practise them | Not started |
 
 ## 1. Keep what is known
@@ -60,7 +60,25 @@ Still to come:
 
 ## 4. Bring masters and learners together
 
-A way for a learner to find a workshop that takes apprentices, and for a practitioner to be paid for what they pass on. It needs people who agree to it, contracts, and a legal review of Moroccan law 09-08 on personal data, which has not been done.
+After the screen, the workshop: a learner beside a person who practises the craft, on terms both of them have read.
+
+Works today:
+
+- A practitioner opens a place in their workshop, from "Contribute" or from the page of their craft. They say what is taught, what is asked of the learner, when and for how long, in which languages, and whether money changes hands and in which direction. A reviewer reads the place before any learner does.
+- A learner asks for a place with a few words about themselves, and the practitioner answers yes or no. Each learns how to reach the other with that yes, and not before.
+- The two of them then keep a notebook: notes, pieces the learner made at a bench with the practitioner's remarks under them, and the sums they say were paid from hand to hand, each confirmed by the other. Nobody else reads it, reviewers included. It is in the export of each one's data, and is erased with either account.
+- A learner who meets a problem reports the place in a sentence. A reviewer sets the report aside or takes the place off the list.
+- ATHAR introduces two people and stops there. It is no party to what they agree, it employs nobody, and no money goes through it.
+
+No practitioner has opened a place yet. The list is empty, or holds samples opened from a demonstration account, which say so.
+
+Still to come:
+
+- **A first place opened by a person who practises a craft.** Like the first recording, it is not something code can provide.
+- A way to pay practitioners through ATHAR for what they pass on.
+- A written agreement for the two, and these pages read by a lawyer against Moroccan law on apprenticeship and law 09-08 on personal data. Neither has been done.
+- Places for learners under 18, once it is settled what protects them. For now a place is asked for by an adult, and ATHAR can only ask: it has no way to check an age.
+- A practitioner who follows a learner from afar, for those who live far from any workshop.
 
 ## 5. Join other countries
 

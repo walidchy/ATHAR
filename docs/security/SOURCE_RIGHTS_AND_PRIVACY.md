@@ -41,6 +41,17 @@ From their profile a learner can:
 - refuse that a language model reads their questions, where one is connected;
 - open a public page of their work, which is closed until they do.
 
+## A place beside a practitioner
+
+A practitioner can open a place in their workshop, and a learner can ask for it. ATHAR introduces the two and keeps what they write to each other. It is no party to what they agree.
+
+- A place is kept with the account that opened it: the name its maker chose to show, the town, what is taught and on what terms. Once a reviewer has let it in, everybody reads it, except how to reach its maker. That is read by the reviewers, and by the learners the maker said yes to. The form refuses a telephone number or an address written into a field that everybody reads.
+- A request is read, with the learner's name, by the practitioner it is sent to and by nobody else. How to reach the learner is shown to that person with their yes, and not before. The learner states that they are 18 or older. ATHAR cannot check it, keeps the answer, and tells practitioners that it was only asked.
+- A notebook is read by the two people who keep it. To anybody else, reviewers and administrators included, the API answers that it does not exist. It holds notes, the pieces the learner chose to show, and the sums the two wrote down. No money goes through ATHAR, and it keeps no card or bank detail.
+- A report about a place is read by the reviewers, with the name of who sent it. The practitioner is not told who wrote it.
+- A mail says that something waits, with a link, and nothing of what was written. A demonstration account is sent none.
+- Places, requests, notebooks and reports are in the export of the account that wrote them. Deleting an account erases its places, its requests and the notebooks it took part in, the other person's lines included. A report it sent stays with the reviewers, without a name. While somebody learns or has learned at a place, its maker can close it but not delete it: the notebook belongs to two people.
+
 ## The camera
 
 Some exercises are done with the hand alone, in front of a camera, and the zellige bench can be worked with the hand in place of the mouse.
@@ -56,7 +67,7 @@ A mouse, a finger or a pen does the same exercises without a camera.
 
 ## Moroccan law 09-08
 
-The rules above were written with law 09-08 in mind. No lawyer has reviewed them, no declaration has been made to the CNDP, and ATHAR does not claim to comply. That has to happen before it is opened to the public.
+The rules above were written with law 09-08 in mind. No lawyer has reviewed them, no declaration has been made to the CNDP, and ATHAR does not claim to comply. Nor has anybody read the pages about learning beside a practitioner against Moroccan law on apprenticeship. Both have to happen before it is opened to the public.
 
 ## What the benches do not teach
 

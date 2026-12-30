@@ -48,13 +48,14 @@ The browser only ever talks to the web app, which passes `/api/v1` on to the API
 | `app/models/entities.py` | Every table. The schema changes through Alembic (`apps/api/migrations`) and is brought up to date at start |
 | `app/core` | Settings, sessions, passwords, rate limits, mail, languages |
 
-The tables fall into six groups:
+The tables fall into seven groups:
 
 - **People**: users, roles, sessions, one-time tokens, the outbox of mail.
 - **Crafts**: crafts, nominations, skills, knowledge entities and the relations between them.
 - **Recordings**: sources, declarations of rights, media files, uploads in progress, transcripts and their segments, steps, jobs and their stages.
 - **Teaching**: courses, modules, lessons, the numbered versions learners read, paths, quizzes and questions, the benches and the gestures practitioners gave them.
 - **Learning**: enrolments, progress, attempts, evidence of a skill, bookmarks, notes, work on the benches.
+- **Apprenticeships**: the places practitioners open, the requests for them, the lines of the notebooks two people keep, and the reports of a place.
 - **Running it**: reviews, the log, what a language model cost, platform settings.
 
 ## The web app
@@ -62,7 +63,7 @@ The tables fall into six groups:
 | Where | What it holds |
 |---|---|
 | `src/app` | One folder for each address. Pages are rendered on the server with the visitor's session and language |
-| `src/components` | Grouped by place: `atlas`, `world`, `learn`, `studio`, `record`, `review`, `space`, `admin` |
+| `src/components` | Grouped by place: `atlas`, `world`, `learn`, `studio`, `record`, `beside`, `review`, `space`, `admin` |
 | `src/lib` | What can be tested without a browser: the engines in TypeScript, the geometry of the wall, addresses, forms, uploads |
 | `src/i18n` | The words, in English, French and Arabic side by side. A page receives only the ones it needs |
 | `src/app/globals.css` | The tokens: colours, type, spacing, corners, both themes. A test forbids a colour written anywhere else |
@@ -85,6 +86,8 @@ The tables fall into six groups:
 
 **A hand at the bench is a pointer, not a judge.** At the zellige bench the points of the hand are turned into what a mouse does, in the page: taking a piece, turning it, laying it, pressing a button. The rules for that are a function of the looks at the hand and nothing else (`src/lib/hands/grasp.ts`), so they are tested without a browser, and one component (`BenchHand`) gives them to whatever bench stands around it. The engine never learns how a piece was laid. The cost is that the rules are set on a drawn hand: a picture is misread now and then, so a piece is held or let go only once two or three pictures agree, and a real hand may want other thresholds.
 
+**ATHAR introduces two people, and stops there.** A practitioner opens a place (`openings`), a reviewer reads it before it is listed, a learner asks for it (`place_requests`) and the practitioner answers. Each learns how to reach the other with the yes and not before. Until then the way to reach a practitioner is sent to its owner and to the reviewers who read the place, and the form refuses a telephone number written into a field that everybody reads. The notebook the two then keep (`notebook_entries`) is answered to those two accounts only, and to a reviewer or an administrator the API says that it does not exist. A payment in it is a line one of them wrote and the other confirmed. No money goes through ATHAR, so none is ever shown as checked. The cost is that ATHAR cannot settle a disagreement between them: after a report a reviewer can take a place off the list, and nothing more.
+
 **Learners read a snapshot.** Publishing copies a course into a numbered version. Drafts can be edited in peace, a version can be taken offline and put back, and what learners did on it is kept.
 
 **Content as files.** Crafts, lessons and exercises are JSON under version control, so a correction is a diff with an author. What people send through the application lives in the database.
@@ -104,3 +107,5 @@ The tables fall into six groups:
 | Somebody takes a score for a proof of skill | The benches say what they measured and what they did not, on the verdict itself |
 | Text in a recording tries to give the mentor orders | It is passed as numbered passages. The answer is checked against them, and nothing it contains is run |
 | A practitioner changes their mind | They withdraw the recording themselves: the lesson, the passages in the search and the files go with it |
+| A place beside a practitioner is not what it says: money asked before the first day, a promise of work | A reviewer reads every place before a learner does. A learner reports it in a sentence, and a reviewer takes it off the list. Under its terms about money every place says that ATHAR checks nothing of them |
+| A telephone number is gathered by somebody who only looks | It is told to the learners its owner said yes to, and to nobody before. An account waits for five answers at most |
