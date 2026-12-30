@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("pages.accessibility.title"), description: t("pages.accessibility.lead") };
 }
 
-const BUILT = ["keyboard", "benches", "words", "colour", "motion", "forms", "transcript"] as const;
+const BUILT = ["keyboard", "benches", "hand", "words", "colour", "motion", "forms", "transcript"] as const;
 const PLACES = ["everywhere", "studio", "zellige", "loom", "player"] as const;
 const GAPS = ["audit", "reader", "bench", "gesture", "films", "captions", "phone"] as const;
 

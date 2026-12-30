@@ -33,8 +33,14 @@ const LEVELS: {
   {
     id: "see",
     state: "begun",
-    works: ["pages.roadmap.see.gestures"],
-    comes: ["pages.roadmap.see.given", "pages.roadmap.see.tool", "pages.roadmap.see.piece", "pages.roadmap.see.films"],
+    works: ["pages.roadmap.see.gestures", "pages.roadmap.see.hand"],
+    comes: [
+      "pages.roadmap.see.given",
+      "pages.roadmap.see.benches",
+      "pages.roadmap.see.tool",
+      "pages.roadmap.see.piece",
+      "pages.roadmap.see.films",
+    ],
   },
   { id: "meet", state: "later", comes: ["pages.roadmap.meet.people", "pages.roadmap.meet.pay"] },
   { id: "join", state: "later", comes: ["pages.roadmap.join.world", "pages.roadmap.join.words"] },

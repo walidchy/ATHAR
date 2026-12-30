@@ -263,6 +263,16 @@ export const pages = {
         "Six gestes à faire devant la caméra, ou à la souris : des coups, des passages, des tours. L'établi mesure leur régularité, et aucune image ne quitte l'appareil.",
         "ست حركات تُؤدّى أمام الكاميرا أو بالفأرة: ضربات وتمريرات ودورات. تقيس الطاولة انتظامها، ولا تغادر أي صورة الجهاز.",
       ),
+      hand: m(
+        "At the zellige bench, a hand before the camera takes the pieces, carries them, turns them and lays them. Nothing about the hand is sent.",
+        "À l'établi du zellige, une main devant la caméra prend les pièces, les porte, les tourne et les pose. Rien de la main n'est envoyé.",
+        "على طاولة الزليج، تأخذ يدٌ أمام الكاميرا القطع وتحملها وتديرها وتضعها. ولا يُرسَل شيء عن اليد.",
+      ),
+      benches: m(
+        "The hand at the loom and at the joiner's bench, as at the zellige.",
+        "La main au métier à tisser et à l'établi du menuisier, comme au zellige.",
+        "اليد على النول وعلى طاولة النجّار، كما على الزليج.",
+      ),
       given: m(
         "A practitioner's own gesture to follow. Until then the exercises have limits of ATHAR's own, and say so.",
         "Le geste d'un praticien à suivre. D'ici là, les exercices ont des limites fixées par ATHAR, et le disent.",
@@ -469,14 +479,19 @@ export const pages = {
     camera: {
       title: m("The camera", "La caméra", "الكاميرا"),
       on: m(
-        "Some exercises are done with the hand, before a camera. It goes on when you press the button for it and your browser has asked you, and it goes off with the page. A mouse or a finger does the same exercises without it.",
-        "Certains exercices se font avec la main, devant une caméra. Elle s'allume quand vous appuyez sur son bouton et que votre navigateur vous a demandé votre accord, et elle s'éteint avec la page. Une souris ou un doigt font les mêmes exercices sans elle.",
-        "بعض التمارين تُؤدّى باليد أمام كاميرا. تُشغَّل حين تضغط على زرّها ويطلب متصفحك موافقتك، وتنطفئ مع الصفحة. وتكفي فأرة أو إصبع لأداء التمارين نفسها من دونها.",
+        "Some exercises are done with the hand, before a camera. It goes on when you press the button for it and your browser has asked you. It goes off with the page, and by itself after two minutes in which nothing was done with it. A mouse or a finger does the same exercises without it.",
+        "Certains exercices se font avec la main, devant une caméra. Elle s'allume quand vous appuyez sur son bouton et que votre navigateur vous a demandé votre accord. Elle s'éteint avec la page, et d'elle-même après deux minutes sans que rien n'ait été fait avec elle. Une souris ou un doigt font les mêmes exercices sans elle.",
+        "بعض التمارين تُؤدّى باليد أمام كاميرا. تُشغَّل حين تضغط على زرّها ويطلب متصفحك موافقتك. وتنطفئ مع الصفحة، ومن تلقاء نفسها بعد دقيقتين لم يُفعَل بها فيهما شيء. وتكفي فأرة أو إصبع لأداء التمارين نفسها من دونها.",
       ),
       sent: m(
-        "Its picture is read on your own device: it is not recorded and not sent. What is sent is the path of your hand, in numbers: where its middle was at each moment, and how large it looked. The server measures the path and forgets it; your account keeps the measures and the result. The last path stays in this browser until you start the exercise over.",
-        "Son image est lue sur votre propre appareil : elle n'est ni enregistrée ni envoyée. Ce qui est envoyé, c'est le trajet de votre main, en nombres : où se trouvait son milieu à chaque instant, et quelle taille elle avait à l'image. Le serveur mesure le trajet et l'oublie ; votre compte garde les mesures et le résultat. Le dernier trajet reste dans ce navigateur jusqu'à ce que vous repreniez l'exercice à zéro.",
-        "تُقرأ صورتها على جهازك أنت: لا تُسجَّل ولا تُرسَل. ما يُرسَل هو مسار يدك بالأرقام: أين كان وسطها في كل لحظة، وكم بدا حجمها. يقيس الخادم المسار ثم ينساه، ويحتفظ حسابك بالقياسات والنتيجة. ويبقى آخر مسار في هذا المتصفح إلى أن تبدأ التمرين من جديد.",
+        "Its picture is read on your own device: it is not recorded and not sent. Where a gesture is measured, what is sent is the path of your hand, in numbers: where its middle was at each moment, and how large it looked. The server measures the path and forgets it; your account keeps the measures and the result. The last path stays in this browser until you start the exercise over.",
+        "Son image est lue sur votre propre appareil : elle n'est ni enregistrée ni envoyée. Là où un geste est mesuré, ce qui est envoyé, c'est le trajet de votre main, en nombres : où se trouvait son milieu à chaque instant, et quelle taille elle avait à l'image. Le serveur mesure le trajet et l'oublie ; votre compte garde les mesures et le résultat. Le dernier trajet reste dans ce navigateur jusqu'à ce que vous repreniez l'exercice à zéro.",
+        "تُقرأ صورتها على جهازك أنت: لا تُسجَّل ولا تُرسَل. حيث تُقاس حركة، ما يُرسَل هو مسار يدك بالأرقام: أين كان وسطها في كل لحظة، وكم بدا حجمها. يقيس الخادم المسار ثم ينساه، ويحتفظ حسابك بالقياسات والنتيجة. ويبقى آخر مسار في هذا المتصفح إلى أن تبدأ التمرين من جديد.",
+      ),
+      bench: m(
+        "At the zellige bench the camera lets your hand take the pieces and lay them. Nothing about your hand is sent there, not even its path: the server receives the pieces as they lie, exactly as when a mouse laid them.",
+        "À l'établi du zellige, la caméra permet à votre main de prendre les pièces et de les poser. Là, rien de votre main n'est envoyé, pas même son trajet : le serveur reçoit les pièces telles qu'elles sont posées, exactement comme lorsqu'une souris les a posées.",
+        "على طاولة الزليج، تتيح الكاميرا ليدك أن تأخذ القطع وتضعها. وهناك لا يُرسَل شيء عن يدك، ولا حتى مسارها: يتلقّى الخادم القطع كما وُضعت، تماماً كما لو وضعتها فأرة.",
       ),
     },
     films: {
@@ -774,6 +789,11 @@ export const pages = {
         "At the benches, whatever is laid or moved with a pointer can also be laid or moved with buttons or keys, and the 3D view of the joinery can be changed for a flat drawing.",
         "Aux établis, tout ce qui se pose ou se déplace au pointeur peut aussi l'être avec des boutons ou des touches, et la vue 3D de la menuiserie peut être remplacée par un dessin à plat.",
         "على الطاولات، كل ما يوضع أو يُحرَّك بالمؤشّر يمكن وضعه أو تحريكه أيضاً بأزرار أو مفاتيح، ويمكن استبدال مشهد النجارة الثلاثي الأبعاد برسم مسطّح.",
+      ),
+      hand: m(
+        "At the zellige bench, a hand before a camera is one more way to take the pieces and lay them. It replaces nothing: the pointer and the keys do all that it does.",
+        "À l'établi du zellige, une main devant une caméra est une façon de plus de prendre les pièces et de les poser. Elle ne remplace rien : le pointeur et les touches font tout ce qu'elle fait.",
+        "على طاولة الزليج، اليد أمام الكاميرا طريقة إضافية لأخذ القطع ووضعها. وهي لا تعوّض شيئاً: المؤشّر والمفاتيح يفعلان كل ما تفعله.",
       ),
       words: m(
         "Three languages, with Arabic set from right to left. The text can be enlarged to twice its size: the page folds instead of scrolling sideways.",
