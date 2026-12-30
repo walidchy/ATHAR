@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Asking } from "@/components/beside/Asking";
+import { Desk } from "@/components/beside/Desk";
 import { Keeper } from "@/components/beside/Keeper";
 import { PlaceFacts } from "@/components/beside/PlaceFacts";
 import { Offline } from "@/components/Offline";
 import { Crumbs, EnvPanel, EnvScope, Notice } from "@/components/ui";
 import { Words } from "@/i18n/Words";
-import type { PlacePage } from "@/lib/beside";
+import { placeHref, type Mine, type PlacePage } from "@/lib/beside";
+import { signInHref } from "@/lib/door";
 import { capital, formatDate, listOf } from "@/lib/format";
 import { benchHref } from "@/lib/give";
 import { tongue } from "@/lib/learn";
-import { getI18n, serverRead } from "@/lib/server";
+import { getI18n, serverApi, serverRead, serverUser } from "@/lib/server";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -36,16 +39,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PlaceRoute({ params }: Props) {
   const { id } = await params;
   if (!ID.test(id)) notFound();
-  const [{ t, locale, messages }, { data: place, status }] = await Promise.all([
+  const [{ t, locale, messages }, { data: place, status }, user] = await Promise.all([
     getI18n(),
     serverRead<PlacePage>(`/apprenticeships/${id}`, { asUser: true }),
+    serverUser(),
   ]);
   if (status === 404) notFound();
   if (!place) return <Offline />;
 
   const owned = "contact" in place && place.own ? place : null;
+  const mine = owned ? await serverApi<Mine>("/apprenticeships/mine", { asUser: true }) : null;
+  // a request its learner took back is no longer the practitioner's to read
+  const requests =
+    mine?.received.filter((request) => request.opening.id === place.id && request.status !== "withdrawn") ?? [];
   const said = tongue(place.language, locale);
   const tongues: Record<string, string> = messages.tongue;
+  const here = placeHref(place.id);
   const env = place.environment;
 
   return (
@@ -107,6 +116,8 @@ export default async function PlaceRoute({ params }: Props) {
 
           <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
             <div className="space-y-10">
+              {owned && <Desk requests={requests} />}
+
               <section aria-labelledby="teaches-title">
                 <h2 id="teaches-title" className="text-2xl">
                   {t("beside.place.teaches")}
@@ -189,7 +200,28 @@ export default async function PlaceRoute({ params }: Props) {
               )}
             </div>
 
-            <aside className="space-y-6">{owned && <Keeper place={owned} />}</aside>
+            <aside className="space-y-6">
+              {owned ? (
+                <Keeper place={owned} />
+              ) : user ? (
+                (place.shown || place.request) && <Asking place={place} request={place.request} />
+              ) : (
+                place.shown && (
+                  <div className="panel p-5">
+                    <h2 className="text-xl">{t("beside.ask.title")}</h2>
+                    <p className="mt-2 text-muted">{t("beside.ask.account")}</p>
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      <Link href={signInHref(here)} className="btn btn-env">
+                        {t("beside.ask.signIn")}
+                      </Link>
+                      <Link href={signInHref(here, "register")} className="btn btn-ghost">
+                        {t("nav.register")}
+                      </Link>
+                    </div>
+                  </div>
+                )
+              )}
+            </aside>
           </div>
         </div>
       </EnvScope>

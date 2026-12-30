@@ -5,7 +5,8 @@ import { Offline } from "@/components/Offline";
 import { StandingMark } from "@/components/record/StandingMark";
 import { TabRow } from "@/components/TabRow";
 import { Empty, Notice } from "@/components/ui";
-import { PLACE_SIGN, placeHref, type Mine, type PlaceList } from "@/lib/beside";
+import { notebookHref, PLACE_SIGN, placeHref, REQUEST_SIGN, type Mine, type PlaceList } from "@/lib/beside";
+import { apart, formatDate } from "@/lib/format";
 import { getI18n, serverApi, serverUser } from "@/lib/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,7 +23,7 @@ export default async function ApprenticeshipsPage({
 }) {
   const query = await searchParams;
   const craft = /^[a-z0-9-]{1,80}$/.test(one(query.craft) ?? "") ? (one(query.craft) as string) : "";
-  const [{ t }, list, user] = await Promise.all([
+  const [{ t, locale }, list, user] = await Promise.all([
     getI18n(),
     serverApi<PlaceList>(`/apprenticeships${craft && `?craft=${craft}`}`),
     serverUser(),
@@ -55,12 +56,38 @@ export default async function ApprenticeshipsPage({
         <Notice title={t("beside.list.roleTitle")}>{t("beside.list.role")}</Notice>
       </div>
 
-      {mine && mine.openings.length > 0 && (
+      {mine && (mine.sent.length > 0 || mine.openings.length > 0) && (
         <section aria-labelledby="yours-title" className="mt-12">
           <h2 id="yours-title" className="text-2xl">
             {t("beside.list.yours")}
           </h2>
           <div className="mt-5 grid gap-x-14 gap-y-8 lg:grid-cols-2">
+            {mine.sent.length > 0 && (
+              <div>
+                <h3 className="font-semibold">{t("beside.list.asked")}</h3>
+                <ul className="mt-3 divide-y divide-line border-y border-line">
+                  {mine.sent.map((request) => (
+                    <li
+                      key={request.id}
+                      className="opened flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3"
+                    >
+                      <p className="min-w-0">
+                        <Link href={notebookHref(request.id)} className="opens link-name font-semibold">
+                          {t("beside.list.with", { name: apart(request.opening.maker) })}
+                        </Link>
+                        <span className="block text-sm text-muted">
+                          {request.opening.craft.name}, {formatDate(request.created_at, locale)}
+                        </span>
+                      </p>
+                      <StandingMark
+                        standing={REQUEST_SIGN[request.status]}
+                        label={t(`beside.ask.status.${request.status}`)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {mine.openings.length > 0 && (
               <div>
                 <h3 className="font-semibold">{t("beside.list.opened")}</h3>
@@ -77,6 +104,11 @@ export default async function ApprenticeshipsPage({
                         <span className="block text-sm text-muted">
                           {place.craft.name}, <bdi>{place.city}</bdi>
                         </span>
+                        {place.waiting > 0 && (
+                          <span className="block text-sm font-semibold text-envtext">
+                            {t("beside.list.waiting", { n: place.waiting })}
+                          </span>
+                        )}
                       </p>
                       <StandingMark
                         standing={PLACE_SIGN[place.status]}
