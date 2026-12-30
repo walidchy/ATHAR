@@ -6,6 +6,7 @@ import { Check, TriangleAlert } from "lucide-react";
 import { GestureCard } from "@/components/review/GestureCard";
 import { NominationCard, type Settled } from "@/components/review/NominationCard";
 import { OpeningCard } from "@/components/review/OpeningCard";
+import { ReportCard } from "@/components/review/ReportCard";
 import { StatusMark } from "@/components/review/StatusMark";
 import { useToast } from "@/components/Providers";
 import { Empty } from "@/components/ui";
@@ -17,8 +18,8 @@ import { benchHref, type GivenGesture } from "@/lib/give";
 import { blockers, type LessonCard, type Queue } from "@/lib/review";
 
 /**
- * What waits for a reviewer: lessons to read, crafts, gestures and places to let in, and the way back to what was
- * decided.
+ * What waits for a reviewer: lessons to read, crafts, gestures and places to let in, reports to settle, and the way
+ * back to what was decided.
  */
 export function ReviewQueue({ initial }: { initial: Queue }) {
   const { t, locale } = useT();
@@ -213,6 +214,37 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
                   toast(t("review.places.gone"), "warn");
                   void reload();
                   document.getElementById("places-title")?.focus();
+                }}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="reports-title" id="reports" className="mt-12 border-t border-line pt-10">
+        <h2 id="reports-title" tabIndex={-1} className="text-2xl">
+          {t("review.reports.title")}
+        </h2>
+        <p className="mt-2 max-w-[68ch] text-muted">{t("review.reports.lead")}</p>
+        {queue.reports.length === 0 ? (
+          <p className="mt-5 text-muted">{t("review.reports.empty")}</p>
+        ) : (
+          <ul className="mt-6 space-y-4">
+            {queue.reports.map((report) => (
+              <ReportCard
+                key={report.id}
+                report={report}
+                onSettled={(place, upheld) => {
+                  toast(
+                    upheld ? t("review.reports.upheld", { name: apart(place.maker) }) : t("review.reports.dismissed"),
+                  );
+                  void reload();
+                  document.getElementById("reports-title")?.focus();
+                }}
+                onGone={() => {
+                  toast(t("review.reports.gone"), "warn");
+                  void reload();
+                  document.getElementById("reports-title")?.focus();
                 }}
               />
             ))}

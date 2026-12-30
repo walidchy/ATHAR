@@ -607,4 +607,30 @@ export const beside = {
     ),
     export: m("Go to the profile page", "Aller à la page du profil", "اذهب إلى صفحة الملف"),
   },
+  report: {
+    open: m(
+      "Tell the reviewers about this place",
+      "Signaler cette place aux relecteurs",
+      "بلّغ المراجعين عن هذا المكان",
+    ),
+    signIn: m(
+      "Something wrong with this place? Sign in to tell the reviewers.",
+      "Un problème avec cette place ? Connectez-vous pour le signaler aux relecteurs.",
+      "هل هناك مشكلة في هذا المكان؟ سجّل الدخول لتبليغ المراجعين.",
+    ),
+    reason: m("What is wrong", "Ce qui ne va pas", "ما المشكلة"),
+    reasonHelp: m(
+      "A false promise, a request for money, something unsafe. The reviewers read it; the practitioner is not told who wrote it. At least {n} characters.",
+      "Une fausse promesse, une demande d'argent, quelque chose de dangereux. Les relecteurs le lisent ; le praticien ne sait pas qui l'a écrit. Au moins {n} caractères.",
+      "وعد كاذب، طلب مال، شيء غير آمن. يقرؤه المراجعون، ولا يُخبَر الحِرفيّ بمن كتبه. {n} حرفاً على الأقل.",
+    ),
+    send: m("Send to the reviewers", "Envoyer aux relecteurs", "أرسله إلى المراجعين"),
+    cancel: m("Never mind", "Finalement non", "لا داعي"),
+    short: m(
+      "Say more about it: at least {n} characters.",
+      "Dites-en plus : au moins {n} caractères.",
+      "قل أكثر عن ذلك: {n} حرفاً على الأقل.",
+    ),
+    done: m("The reviewers have your report.", "Les relecteurs ont votre signalement.", "وصل تبليغك إلى المراجعين."),
+  },
 } as const;

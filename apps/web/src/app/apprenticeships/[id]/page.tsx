@@ -5,6 +5,7 @@ import { Asking } from "@/components/beside/Asking";
 import { Desk } from "@/components/beside/Desk";
 import { Keeper } from "@/components/beside/Keeper";
 import { PlaceFacts } from "@/components/beside/PlaceFacts";
+import { ReportPlace } from "@/components/beside/ReportPlace";
 import { Offline } from "@/components/Offline";
 import { Crumbs, EnvPanel, EnvScope, Notice } from "@/components/ui";
 import { Words } from "@/i18n/Words";
@@ -220,6 +221,9 @@ export default async function PlaceRoute({ params }: Props) {
                     </div>
                   </div>
                 )
+              )}
+              {!owned && place.shown && (
+                <ReportPlace id={place.id} reported={place.reported} signIn={user ? null : signInHref(here)} />
               )}
             </aside>
           </div>

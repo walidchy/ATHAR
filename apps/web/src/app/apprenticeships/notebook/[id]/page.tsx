@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Ending, NotebookLines } from "@/components/beside/Notebook";
 import { Reach } from "@/components/beside/Reach";
+import { ReportPlace } from "@/components/beside/ReportPlace";
 import { Offline } from "@/components/Offline";
 import { StandingMark } from "@/components/record/StandingMark";
 import { Crumbs, EnvScope, Notice } from "@/components/ui";
@@ -186,6 +187,7 @@ export default async function NotebookPage({ params }: Props) {
                   </Link>
                 </p>
                 {book.status === "accepted" && <Ending id={book.id} />}
+                {book.role === "learner" && <ReportPlace id={place.id} reported={false} signIn={null} />}
               </section>
             </aside>
           )}

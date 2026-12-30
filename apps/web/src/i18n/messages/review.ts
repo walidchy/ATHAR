@@ -225,6 +225,54 @@ export const review = {
       "تقرّر شأنه أو أُغلق أو حُذف في هذه الأثناء.",
     ),
   },
+  /** What a reader of a place told the reviewers about it. */
+  reports: {
+    title: m("Reports about a place", "Signalements sur une place", "تبليغات عن أماكن"),
+    lead: m(
+      "A reader says something is wrong with a place. Put the report aside if it does not hold. If it does, take the place off the list: it then waits above, to be let in again or declined.",
+      "Une personne signale un problème sur une place. Classez le signalement s'il ne tient pas. S'il tient, retirez la place de la liste : elle attend alors plus haut, pour être acceptée de nouveau ou refusée.",
+      "قارئ يقول إن في مكانٍ ما مشكلة. ضع التبليغ جانباً إن لم يثبت. وإن ثبت فأزل المكان من القائمة: ينتظر عندئذ في الأعلى ليُقبل من جديد أو يُرفض.",
+    ),
+    empty: m("No report is waiting.", "Aucun signalement n'est en attente.", "لا تبليغ ينتظر."),
+    told: m("Reported on {date} by {name}", "Signalée le {date} par {name}", "بُلّغ عنه في {date}، من {name}"),
+    nobody: m(
+      "Reported on {date}, from an account deleted since",
+      "Signalée le {date}, depuis un compte supprimé depuis",
+      "بُلّغ عنه في {date}، من حساب حُذف لاحقاً",
+    ),
+    own: m(
+      "This place is yours. Someone else has to decide.",
+      "Cette place est la vôtre. Quelqu'un d'autre doit décider.",
+      "هذا المكان لك. على شخص آخر أن يقرّر.",
+    ),
+    dismiss: m("Put it aside", "Classer", "ضعه جانباً"),
+    dismissTitle: m("Put this report aside?", "Classer ce signalement ?", "هل تضع هذا التبليغ جانباً؟"),
+    dismissBody: m("The place stays as it is.", "La place reste telle quelle.", "يبقى المكان كما هو."),
+    uphold: m("Take the place off the list", "Retirer la place de la liste", "أزل المكان من القائمة"),
+    upholdTitle: m(
+      "Take this place off the list?",
+      "Retirer cette place de la liste ?",
+      "هل تزيل هذا المكان من القائمة؟",
+    ),
+    upholdBody: m(
+      "Nobody can ask for it any more. Those who already learn there go on, and its practitioner reads your note.",
+      "Plus personne ne peut la demander. Celles et ceux qui y apprennent déjà continuent, et son praticien lit votre mot.",
+      "لن يستطيع أحد طلبه بعد الآن. من يتعلّم فيه يواصل، ويقرأ صاحبه ملاحظتك.",
+    ),
+    note: m("What you found", "Ce que vous avez constaté", "ما تبيّن لك"),
+    noteHelp: m(
+      "Kept with the report. When the place leaves the list, its practitioner reads it.",
+      "Gardé avec le signalement. Si la place quitte la liste, son praticien le lit.",
+      "يُحفظ مع التبليغ. إذا أُزيل المكان من القائمة قرأه صاحبه.",
+    ),
+    dismissed: m("The report was put aside.", "Le signalement a été classé.", "وُضع التبليغ جانباً."),
+    upheld: m(
+      "The place of {name} is off the list.",
+      "La place de {name} n'est plus sur la liste.",
+      "أُزيل مكان {name} من القائمة.",
+    ),
+    gone: m("It was settled in the meantime.", "Il a été traité entre-temps.", "تمّت معالجته في هذه الأثناء."),
+  },
   decided: {
     title: m("Decided lately", "Décisions récentes", "ما تقرَّر أخيراً"),
     lead: m(
