@@ -74,6 +74,14 @@ test("a gesture shown to the camera is an exercise once a reviewer has let it in
     await giver.getByRole("button", { name: "Use the camera" }).click();
     await expect(giver.getByText("Your hand is seen.")).toBeVisible({ timeout: 60_000 });
     await giver.getByRole("button", { name: /^(Begin|Once more)$/ }).click();
+    // stopped after a few blows: too few to show how one is repeated, and the page says so
+    await expect(giver.getByText(/^[2-5] of 10$/)).toBeVisible({ timeout: 60_000 });
+    await giver.getByRole("button", { name: "Stop" }).click();
+    const lack = giver.getByText("Too few movements were read");
+    await expect(lack).toBeVisible();
+    // made again: what was said of the first try goes as the second begins
+    await giver.getByRole("button", { name: /^(Begin|Once more)$/ }).click();
+    await expect(lack).toHaveCount(0);
     // the tenth blow ends it, and the server says what it read before anything is asked about it
     await expect(giver.getByText("10 movements were read.")).toBeVisible({ timeout: 90_000 });
 
@@ -96,7 +104,7 @@ test("a gesture shown to the camera is an exercise once a reviewer has let it in
     const sent = went.flatMap(({ url, body }) =>
       body && /\/gestures(\/read)?$/.test(new URL(url).pathname) ? [JSON.parse(body)] : [],
     );
-    expect(sent.length).toBe(2);
+    expect(sent.length).toBe(3); // two gestures were read, and one was given
     for (const { trace } of sent)
       for (const point of trace) expect(point.map((value: unknown) => typeof value)).toEqual(Array(4).fill("number"));
 

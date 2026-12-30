@@ -24,6 +24,8 @@ export interface StageProps {
   done?: Point[];
   /** a gesture has ended, and something was read in it */
   onDone: (trace: Point[]) => void;
+  /** another gesture begins: what was said of the one before may no longer hold */
+  onBegin?: () => void;
   busy?: boolean;
   /** what becomes of the picture and of the path of the hand, said before the camera is asked for */
   promise: string;
@@ -54,7 +56,7 @@ const APART = 15;
 const SETTLED = 160;
 
 /** Where a gesture is made and followed: by a hand before the camera, or by a pointer that stands for it. */
-export function GestureStage({ asked, glaze, done: last, onDone, busy, promise, handOnly }: StageProps) {
+export function GestureStage({ asked, glaze, done: last, onDone, onBegin, busy, promise, handOnly }: StageProps) {
   const { t, locale, dir } = useT();
   const done = useMemo(() => last ?? [], [last]);
   const reading = useMemo(() => report(done, asked), [done, asked]);
@@ -168,6 +170,7 @@ export function GestureStage({ asked, glaze, done: last, onDone, busy, promise, 
   const start = () => {
     setUnread(null);
     setLive([]);
+    onBegin?.();
     used();
     if (aloud && asked.tempo) openSpeaker();
     now.current.from = performance.now();

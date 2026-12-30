@@ -212,6 +212,9 @@ export function GiveGesture({ form, name, initial }: { form: GiveForm; name: str
                 busy={reading}
                 promise={t("record.give.promise", { n: READER_MB })}
                 handOnly
+                // A gesture that lacked something is made again: what was said of it goes as the next one begins.
+                // One that can be sent stays, until another has been read in its place.
+                onBegin={() => !ready && forget()}
                 onDone={(next) => void read(next)}
               />
             </div>
