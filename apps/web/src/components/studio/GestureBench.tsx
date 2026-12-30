@@ -213,8 +213,9 @@ export function GestureBench({ shop, challenge, state, set, check, busy }: Bench
 
       if (held.act === "moving") {
         const ms = at - held.from;
-        // a pointer that rests sends nothing, and yet it is there: its place is written down at every picture
-        if (source === "pointer") {
+        // a pointer that rests sends nothing, and yet it is there: its place is written down at every picture.
+        // A picture is dated from its beginning, which can be before the gesture's: that one is not part of it
+        if (source === "pointer" && ms >= 0) {
           held.sight = looked(held.sight, at, Boolean(held.spot));
           const last = held.trace[held.trace.length - 1];
           if (held.spot && (!last || ms - last[0] >= APART)) added.current([Math.round(ms), ...held.spot, DRAWN]);

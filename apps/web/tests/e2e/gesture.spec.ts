@@ -59,6 +59,10 @@ test("a gesture is read in front of the camera, and only its path leaves the pag
 test("without a camera the same gesture is made with the mouse", async ({ page }) => {
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("", "NotAllowedError"));
+    // a slow device draws a picture well after the moment it is dated from. Here every picture is 20 ms late:
+    // the first one of a gesture is then dated before it began, and the gesture used to be refused for it
+    const frame = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (each) => frame((at) => each(at - 20));
   });
   await open(page, "/workshops/zellige?challenge=even-blow");
   await page.getByRole("button", { name: "Use the camera" }).click();
